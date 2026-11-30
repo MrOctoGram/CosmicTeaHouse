@@ -128,21 +128,22 @@ export interface MiscUpgradeDef {
   cost: number;
   kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength';
   value: number;
-  req: { clicks?: number; totalEarned?: number; species?: SpeciesId };
+  /** `after`: dieses Upgrade muss vorher gekauft sein (z. B. zweite vor dritter Tafel). */
+  req: { clicks?: number; totalEarned?: number; species?: SpeciesId; after?: string };
 }
 
 export const MISC_UPGRADES: MiscUpgradeDef[] = [
   { id: 'spoon1', cost: 100, kind: 'click', value: 2, req: { clicks: 15 } },
-  { id: 'spoon2', cost: 2_000, kind: 'clickPct', value: 0.01, req: { clicks: 150 } },
-  { id: 'spoon3', cost: 50_000, kind: 'clickPct', value: 0.01, req: { clicks: 500 } },
-  { id: 'spoon4', cost: 500_000, kind: 'clickPct', value: 0.01, req: { clicks: 1_500 } },
-  { id: 'spoon5', cost: 10_000_000, kind: 'clickPct', value: 0.01, req: { clicks: 3_000 } },
+  { id: 'spoon2', cost: 2_000, kind: 'clickPct', value: 0.01, req: { clicks: 150, after: 'spoon1' } },
+  { id: 'spoon3', cost: 50_000, kind: 'clickPct', value: 0.01, req: { clicks: 500, after: 'spoon2' } },
+  { id: 'spoon4', cost: 500_000, kind: 'clickPct', value: 0.01, req: { clicks: 1_500, after: 'spoon3' } },
+  { id: 'spoon5', cost: 10_000_000, kind: 'clickPct', value: 0.01, req: { clicks: 3_000, after: 'spoon4' } },
   { id: 'board2', cost: 8_000, kind: 'menuSlot', value: 1, req: { species: 'glorbs' } },
   { id: 'chalk', cost: 40_000, kind: 'menuStrength', value: 0.25, req: { species: 'glorbs', totalEarned: 20_000 } },
-  { id: 'board3', cost: 250_000, kind: 'menuSlot', value: 1, req: { species: 'vexari' } },
-  { id: 'chalk2', cost: 900_000, kind: 'menuStrength', value: 0.25, req: { species: 'vexari', totalEarned: 400_000 } },
-  { id: 'board4', cost: 12_000_000, kind: 'menuSlot', value: 1, req: { species: 'lumids' } },
-  { id: 'chalk3', cost: 40_000_000, kind: 'menuStrength', value: 0.25, req: { species: 'lumids', totalEarned: 15_000_000 } },
+  { id: 'board3', cost: 250_000, kind: 'menuSlot', value: 1, req: { species: 'vexari', after: 'board2' } },
+  { id: 'chalk2', cost: 900_000, kind: 'menuStrength', value: 0.25, req: { species: 'vexari', totalEarned: 400_000, after: 'chalk' } },
+  { id: 'board4', cost: 12_000_000, kind: 'menuSlot', value: 1, req: { species: 'lumids', after: 'board3' } },
+  { id: 'chalk3', cost: 40_000_000, kind: 'menuStrength', value: 0.25, req: { species: 'lumids', totalEarned: 15_000_000, after: 'chalk2' } },
 ];
 
 export const MENU_BASE_STRENGTH = 0.5;
