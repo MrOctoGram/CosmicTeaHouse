@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '0.6.2',
+        date: '30.11.2026',
+        title: 'Umschauen im Laden',
+        items: [
+          'Auf dem Handy ist der Laden jetzt größer und in drei Bereiche aufgeteilt: Regal, Theke und Garten. Wisch nach links oder rechts, um dich umzuschauen, oder tipp unten auf einen Bereich. Am PC siehst du alle drei auf einmal.',
+          'Schnelles Tippen auf dem iPhone zoomt nicht mehr, und die Seite rutscht nicht mehr seitlich weg.',
+          'Fortschrittsbalken sitzen sauber in ihrem Rahmen.',
+          'Tassen-Deko: Streifen, Punkte und Goldrand folgen der Tassenform. Auf hellen Tassen sind die Streifen jetzt farbig und gut zu sehen.',
+        ],
+      },
+      {
         version: '0.6.1',
         date: '30.11.2026',
         title: 'Feinschliff für Handy und Grafik',
@@ -252,6 +263,7 @@ export const extraDe = {
     pinHelp: 'Tippe einen Hinweis an, dann bleibt er beim Brühen oben stehen.',
     unpin: 'Hinweis lösen',
   },
+  pages: { label: 'Im Laden umschauen', left: 'Regal', center: 'Theke', right: 'Garten' },
   festival: {
     button: 'Zum Sternenfest',
     stories: 'Geschichten',

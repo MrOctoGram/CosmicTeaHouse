@@ -18,7 +18,7 @@
   color-scheme: light;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; touch-action: manipulation; }
 
 html, body {
   margin: 0;
@@ -27,6 +27,10 @@ html, body {
   font-family: Nunito, 'Trebuchet MS', system-ui, sans-serif;
   font-size: 16px;
   -webkit-tap-highlight-color: transparent;
+  /* Kein seitliches Verschieben oder Gummiband-Wackeln der ganzen Seite. */
+  overflow-x: clip;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
 }
 
 h1, h2, h3, h4 { font-family: Fredoka, Nunito, system-ui, sans-serif; font-weight: 600; margin: 0; }
@@ -111,8 +115,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .goals { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
 .goals-title { font-size: 16px; align-self: center; }
 .goal { flex: 1 1 220px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; box-shadow: none; border-radius: 14px; }
-.progress { display: block; height: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden; }
-.progress > span { display: block; height: 100%; transition: width 0.3s; }
+.progress { display: block; height: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+/* Füllung mit eigener Rundung (Innenradius des Rahmens), damit sie in jeder Breite sauber im Rahmen sitzt. */
+.progress > span { display: block; height: 100%; max-width: 100%; border-radius: 6px; transition: width 0.3s; }
 
 /* ---------- Layout ---------- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: 18px; align-items: start; }
@@ -122,7 +127,11 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .panel-head > :last-child:not(h2) { margin-left: auto; }
 
 /* ---------- Szene ---------- */
-.scene { position: relative; aspect-ratio: 800 / 420; overflow: hidden; background: var(--wall); user-select: none; -webkit-user-select: none; }
+.scene-wrap { position: relative; overflow: hidden; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.scene-scroll { overflow: hidden; }
+.scene { position: relative; aspect-ratio: 800 / 420; overflow: hidden; background: var(--wall); }
+.scene-pages { display: none; }
+.scene-bar { display: contents; }
 .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .guests { position: absolute; inset: 0; pointer-events: none; }
 .guest { position: absolute; bottom: 22%; width: 16%; aspect-ratio: 200 / 230; pointer-events: none; animation: arrive 0.8s ease-out; }
@@ -300,7 +309,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .app[data-tab='buildings'] .area-shop, .app[data-tab='buildings'] .area-menu, .app[data-tab='buildings'] .area-upgrades { display: none; }
   .app[data-tab='upgrades'] .area-shop, .app[data-tab='upgrades'] .area-menu, .app[data-tab='upgrades'] .area-buildings { display: none; }
   .app[data-tab='menu'] .area-shop, .app[data-tab='menu'] .area-upgrades, .app[data-tab='menu'] .area-buildings { display: none; }
-  .app[data-tab='shop'] .scene { aspect-ratio: 4 / 5; }
   .col-right .upgrades { max-height: none; }
   .tabs {
     display: grid; grid-template-columns: repeat(4, 1fr);
@@ -317,11 +325,24 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .top-actions .btn { flex: 1; }
 }
 
+
+/* ---------- Laden in Seiten (Handy): links Regal, Mitte Theke, rechts Garten; wischen zum Umschauen ---------- */
 @media (max-width: 900px) {
-  .app[data-tab='shop'] .guest { width: 26%; bottom: 20%; }
-  .app[data-tab='shop'] .teapot { width: 56%; bottom: 12%; }
-  .app[data-tab='shop'] .drone { width: 13%; }
-  .app[data-tab='shop'] .scene { --pop-dy: 16%; }
+  .scene-scroll {
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y;
+  }
+  .scene-scroll::-webkit-scrollbar { display: none; }
+  .scene-scroll .scene { height: clamp(330px, 56dvh, 460px); width: auto; aspect-ratio: 800 / 420; }
+  .scene-snap { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: center; pointer-events: none; }
+  .scene-snap.s0 { left: 0; scroll-snap-align: start; } .scene-snap.s1 { left: 50%; } .scene-snap.s2 { right: 0; scroll-snap-align: end; }
+  .scene-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-top: 3px solid var(--ink); background: var(--card); }
+  .scene-bar .scene-actions { position: static; margin-left: auto; }
+  .scene-pages { display: flex; gap: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
+  .scene-pages button { border: none; background: none; border-radius: 999px; padding: 3px 10px; min-height: 34px; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .scene-pages button.on { background: var(--amber); color: var(--ink); }
+  .scene-wrap .cups-offer, .scene-wrap .garden-offer { top: 25%; }
+  .scene-wrap .hint { display: none; }
 }
 
 /* ---------- Regale, Laternen, Ausbaustufen ---------- */
@@ -362,8 +383,8 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .b-stars { position: absolute; bottom: -7px; height: 11px; width: auto; }
 .b-stage { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
 .b-stage strong { color: var(--ink); }
-.stage-bar { width: 54px; height: 8px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--paper); }
-.stage-bar span { display: block; height: 100%; background: var(--amber); transition: width 0.3s; }
+.stage-bar { width: 54px; height: 8px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--paper); isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.stage-bar span { display: block; height: 100%; max-width: 100%; border-radius: 4px; background: var(--amber); transition: width 0.3s; }
 
 .buy-burst { position: absolute; z-index: 6; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 26px; color: var(--matcha); paint-order: stroke fill; -webkit-text-stroke: 5px var(--ink); pointer-events: none; animation: rise 1.3s ease-out forwards; transform: translateX(-50%); }
 .buy-burst.big { font-size: 34px; color: var(--amber); }
@@ -397,17 +418,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 }
 .calm .visitor { transition: none !important; }
 
-@media (max-width: 900px) {
-  .app[data-tab='shop'] .shelf { width: 40%; top: 4%; }
-  .app[data-tab='shop'] .shelf .shelf-item:nth-child(n+5) { display: none; }
-  .app[data-tab='shop'] .shelf-item { width: 21%; }
-  .app[data-tab='shop'] .shelf-item.jar { width: 15%; }
-  .app[data-tab='shop'] .garland { left: 6%; right: 6%; top: 30%; height: 12%; }
-  .app[data-tab='shop'] .lantern { width: 7%; }
-  .app[data-tab='shop'] .visitor { width: 18%; bottom: 21%; }
-  .app[data-tab='shop'] .z-left { left: 22%; } .app[data-tab='shop'] .z-right { left: 78%; }
-  .app[data-tab='shop'] .drone.d3 { left: 80%; top: 52%; }
-}
 
 /* ---------- Minispiele ---------- */
 .garden-offer { position: absolute; right: 3%; top: 27%; z-index: 7; background: var(--matcha); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 800; font-size: 14px; box-shadow: 3px 3px 0 var(--ink); animation: pulse 1.6s ease-in-out infinite; }
@@ -490,7 +500,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .beds-9 .bed { aspect-ratio: 10 / 8; padding: 3px; }
   .seed-chip small { display: none; }
   .seed-bar { gap: 6px; }
-  .app[data-tab='shop'] .garden-offer { top: 22%; }
 }
 
 /* ---------- Tassen der Gäste ---------- */
@@ -524,9 +533,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .calm .face-rest, .calm .face-sip { animation: none !important; }
 .calm .face-sip { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .face-rest, .face-sip { animation: none !important; } }
-@media (max-width: 900px) {
-  .app[data-tab='shop'] .bubble { top: -8%; left: 40%; }
-}
 
 /* ---------- Teekanne gestalten ---------- */
 .pot-style-btn { position: absolute; right: 12px; bottom: 8px; z-index: 8; display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px 4px 8px; min-height: 40px; font-weight: 800; font-size: 13px; }
@@ -554,7 +560,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .cups-offer.resting { background: var(--card); animation: none; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.9; }
 @media (max-width: 1200px) { .scene-btn span { display: none; } .scene-btn { padding: 4px 9px; } }
 @media (max-width: 900px) {
-  .app[data-tab='shop'] .cups-offer { top: 22%; }
   .cups-offer, .garden-offer { font-size: 13px; padding: 5px 10px; }
 }
 
@@ -595,11 +600,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 
 /* sechs Stammgäste: etwas schmaler */
 .scene.many .guest { width: 13%; }
-@media (max-width: 900px) {
-  .app[data-tab='shop'] .cd-aquarium { width: 14%; } .app[data-tab='shop'] .cd-tipjar { left: 30%; width: 7%; }
-  .app[data-tab='shop'] .cd-cakestand { left: 66%; width: 9%; } .app[data-tab='shop'] .cd-robocat { left: 72%; width: 9%; }
-  .app[data-tab='shop'] .cd-jukebox { width: 10%; }
-}
 
 /* ---------- Laden gestalten ---------- */
 .tabbar { margin-bottom: 12px; }

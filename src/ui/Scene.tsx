@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
 import { CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, guestRecipe, click, hasArrived, ownedDecor, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
@@ -22,18 +22,9 @@ interface Pop {
 const POS_WIDE = [4, 21, 64, 80];
 const POS_NARROW = [1, 12, 23, 64, 75, 86];
 
-/** Welche Stammgäste stehen gerade an der Theke? Auf dem Handy höchstens vier,
- *  bevorzugt die mit neuem Kapitel und die zuletzt angekommenen. */
-function shownRegulars(small: boolean): SpeciesId[] {
-  const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => sp.id);
-  if (!small || arrived.length <= 4) return arrived;
-  const rank = (id: SpeciesId) => (regularPresent(game, id) && unreadChapter(game, id) ? 100 : 0) + arrived.indexOf(id);
-  const keep = new Set([...arrived].sort((a, b) => rank(b) - rank(a)).slice(0, 4));
-  return arrived.filter((id) => keep.has(id));
-}
-
-function isSmall(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 900px)').matches;
+/** Alle angekommenen Stammgäste stehen an der Theke (auf dem Handy ist der Laden zum Wischen breit genug). */
+function shownRegulars(): SpeciesId[] {
+  return SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => sp.id);
 }
 
 let popId = 1;
@@ -82,11 +73,33 @@ export function Scene() {
 
   const drones = Math.min(5, game.buildings.drone);
   const decor = ownedDecor(game);
-  const small = isSmall();
-  const regulars = shownRegulars(small);
+  const regulars = shownRegulars();
   const pos = regulars.length <= 4 ? POS_WIDE : POS_NARROW;
+  const scroller = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(1);
+  // Auf dem Handy ist der Laden breiter als der Bildschirm: zu Beginn auf die Theke (Mitte) schauen.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
+  const onScroll = () => {
+    const el = scroller.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const p = max > 0 ? Math.round((el.scrollLeft / max) * 2) : 1;
+    if (p !== page) setPage(p);
+  };
+  const goPage = (p: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: (max * p) / 2, behavior: settings.reduceMotion ? 'auto' : 'smooth' });
+  };
   return (
-    <section class={`scene card light-${game.shop.light} ${regulars.length > 4 ? 'many' : ''} ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
+    <section class={`scene-wrap card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
+    <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
+    <div class={`scene light-${game.shop.light} ${regulars.length > 4 ? 'many' : ''}`}>
+      <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <WallDefs shop={game.shop} />
@@ -162,6 +175,10 @@ export function Scene() {
       </button>
 
       {pops.map((p) => <span key={p.id} class="pop" style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
+    </div>
+    </div>
+
+      <GardenOffer />
 
       {game.star && (
         <button type="button" class="star" style={{ left: `${game.star.x * 100}%`, top: `${game.star.y * 100}%` }} onClick={onStar} aria-label={L.ui.starLabel} title={L.ui.starLabel}>
@@ -170,6 +187,12 @@ export function Scene() {
       )}
 
       <p class="hint">{L.ui.clickHint}</p>
+      <div class="scene-bar">
+      <div class="scene-pages" role="tablist" aria-label={L.pages.label}>
+        {([L.pages.left, L.pages.center, L.pages.right]).map((name, i) => (
+          <button key={i} type="button" role="tab" aria-selected={page === i} class={page === i ? 'on' : ''} onClick={() => goPage(i)}>{name}</button>
+        ))}
+      </div>
       <div class="scene-actions">
         <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'outside' })} aria-label={L.shop.outsideView} title={L.shop.outsideView}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 l9 -7 l9 7" /><path d="M5 10 v10 h14 v-10" /><path d="M10 20 v-6 h4 v6" /></svg>
@@ -183,6 +206,7 @@ export function Scene() {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 l6 6 l-9 9 h-6 v-6 z" /><path d="M12 6 l6 6" /></svg>
           <span>{L.pot.open}</span>
         </button>
+      </div>
       </div>
       {cupsUnlocked(game) && (cupsAvailable(game)
         ? <button type="button" class="cups-offer" onClick={() => openModal({ kind: 'cups' })}>{L.cups.offer}</button>
@@ -229,8 +253,15 @@ function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone
   );
 }
 
-function Shelves() {
+function GardenOffer() {
   const { L, fill } = useL();
+  if (game.buildings.garden <= 0) return null;
+  return gardenAvailable(game)
+    ? <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
+    : <button type="button" class="garden-offer resting" onClick={() => openModal({ kind: 'garden' })}>{fill(L.mini.gardenRest, { t: clock(gardenCooldownLeft(game)) })}</button>;
+}
+
+function Shelves() {
   const lounges = Math.min(LANTERNS.length, game.buildings.lounge);
   const prev = useRef<Record<string, number> | null>(null);
   const [bursts, setBursts] = useState<{ id: number; zone: string; text: string; big: boolean }[]>([]);
@@ -266,10 +297,6 @@ function Shelves() {
       )}
       <Shelf side="left" size={6} zones={[{ id: 'kettle', cap: 6 }]} />
       <Shelf side="right" size={6} zones={[{ id: 'garden', cap: 4 }, { id: 'icewell', cap: 2 }]} />
-      {game.buildings.garden > 0 && (gardenAvailable(game)
-        ? <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
-        : <button type="button" class="garden-offer resting" onClick={() => openModal({ kind: 'garden' })}>{fill(L.mini.gardenRest, { t: clock(gardenCooldownLeft(game)) })}</button>
-      )}
       {bursts.map((b) => <span key={b.id} class={`buy-burst z-${b.zone} ${b.big ? 'big' : ''}`} aria-hidden="true">{b.text}</span>)}
     </>
   );
@@ -302,8 +329,7 @@ function pickSpecies(): SpeciesId {
 function visitorCap(): number {
   const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).length;
   const lounge = Math.min(2, game.buildings.lounge > 0 ? 1 + Math.floor(game.buildings.lounge / 25) : 0);
-  const small = isSmall();
-  return Math.min(small ? 4 : 7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
+  return Math.min(7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
 }
 
 /** Gäste, die hereinkommen, eine Weile bleiben und wieder gehen. */
