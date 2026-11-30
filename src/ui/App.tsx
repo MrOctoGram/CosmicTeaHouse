@@ -109,7 +109,11 @@ function Goals() {
   );
 }
 
+const FULLSCREEN = new Set(['garden', 'decorate', 'cups']);
+
 function Toasts() {
+  // Im Vollbild-Minispiel würden Toasts die Spielfläche verdecken; sie warten bis danach.
+  if (FULLSCREEN.has(ui.modal.kind)) return null;
   return (
     <div class="toasts" role="status" aria-live="polite">
       {ui.toasts.map((t) => <div key={t.id} class={`toast card ${t.tone ?? ''}`}>{t.text}</div>)}

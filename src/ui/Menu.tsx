@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { BASE_IDS, BaseTea, IngredientId, Recipe, SIGNATURES, SPECIES, TEMP_IDS, Temp } from '../game/data';
 import {
   bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
-  recipeKey, setMenuSlot, signatureFor, speciesShares, unlockedIngredients,
+  recipeKey, setMenuSlot, speciesDef, signatureFor, speciesShares, unlockedIngredients,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -98,6 +98,7 @@ export function Brewing({ slot }: { slot?: number }) {
   const [base, setBase] = useState<BaseTea>(initial.base);
   const [temp, setTemp] = useState<Temp>(initial.temp);
   const [ings, setIngs] = useState<IngredientId[]>(initial.ingredients);
+  const [pinned, setPinned] = useState<string | null>(null);
   const max = ingredientSlotCount(game);
   const recipe: Recipe = { base, temp, ingredients: ings };
   const available = unlockedIngredients(game);
@@ -125,8 +126,36 @@ export function Brewing({ slot }: { slot?: number }) {
     if (toSlot !== undefined) closeModal();
   };
 
+  const openHints = SIGNATURES.filter((sg) => hasArrived(game, sg.species) && !game.discovered.includes(sg.id));
+  const pinnedSig = openHints.find((sg) => sg.id === pinned);
+
   return (
     <Modal title={L.ui.brewing} wide>
+      {/* Rezept-Hinweise direkt beim Brühen: angetippter Hinweis bleibt oben stehen (wichtig auf dem Handy). */}
+      <div class="brew-hints">
+        {pinnedSig ? (
+          <button type="button" class="hint-pinned" onClick={() => setPinned(null)} style={{ borderColor: speciesDef(pinnedSig.species).color }}>
+            <span class="hint-dot" style={{ background: speciesDef(pinnedSig.species).color }} />
+            <span><strong>{L.species[pinnedSig.species].name}:</strong> {sigText(pinnedSig.id, L).hint}</span>
+            <span class="hint-x" aria-label={L.brewHints.unpin}>×</span>
+          </button>
+        ) : (
+          <details class="hint-list" open>
+            <summary>{openHints.length ? fill(L.brewHints.title, { n: openHints.length }) : L.brewHints.none}</summary>
+            {openHints.length > 0 && <p class="small-text muted">{L.brewHints.pinHelp}</p>}
+            <ul>
+              {openHints.map((sg) => (
+                <li key={sg.id}>
+                  <button type="button" class="hint-chip" onClick={() => setPinned(sg.id)}>
+                    <span class="hint-dot" style={{ background: speciesDef(sg.species).color }} />
+                    <span><strong>{L.species[sg.species].name}:</strong> {sigText(sg.id, L).hint}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
       <div class="brew">
         <div class="brew-pick">
           <fieldset>

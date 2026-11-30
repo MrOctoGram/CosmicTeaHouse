@@ -165,7 +165,10 @@ function Foam({ art }: { art: FoamArt }) {
         <path d="M0 10 V-8 M0 -2 l-5 -3 M0 2 l5 -3 M0 6 l-6 -3" fill="none" stroke="#B08A5A" stroke-width="1.2" />
       </g>
     );
-    case 'spiral': return <path d="M0 0 m-1 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a6 6 0 1 1 12 0 a8.5 8.5 0 1 1 -17 0" fill="none" stroke="#FFF8EC" stroke-width="2.6" stroke-linecap="round" style={{ filter: 'drop-shadow(0 0 0.6px #8A6A40)' }} />;
+    case 'spiral': {
+      const d = 'M0 0 m-1 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a6 6 0 1 1 12 0 a8.5 8.5 0 1 1 -17 0';
+      return <g fill="none" stroke-linecap="round"><path d={d} stroke="#B08A5A" stroke-width="4" /><path d={d} stroke="#FFF8EC" stroke-width="2.4" /></g>;
+    }
     case 'star': return <path d="M0 -10 l3 6.5 7 .8 -5.2 4.8 1.5 7 -6.3 -3.6 -6.3 3.6 1.5 -7 -5.2 -4.8 7 -.8 z" {...c} />;
     default: return null;
   }

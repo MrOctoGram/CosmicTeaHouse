@@ -10,7 +10,7 @@ import { clock } from './Minigames';
 import { closeModal } from './uistate';
 
 const INK = '#3B2A2F';
-const SLOTS = 10;
+const SLOTS = 12;
 const TRAY_MAX = 6;
 const EMPTY_LIFE = 4.2; // Sekunden, bis eine leere Tasse herunterfällt
 const FULL_LIFE = 3.2; // so lange wird aus einer vollen Tasse noch getrunken, dann ist sie leer
@@ -158,7 +158,7 @@ export function CupsGame() {
   const perCup = Math.max(20, steadyTps(game) * 2.5) * minigameMultiplier(game);
 
   return (
-    <Modal title={L.cups.title} wide>
+    <Modal title={L.cups.title} wide full>
       {phase === 'intro' && (
         <div class="mini-intro">
           <div class="cups-hero" aria-hidden="true"><CupArt state="empty" color="#A9D8E0" /><CupArt state="full" color="#F2B5B0" /><CupArt state="gold" color="#FFF" /></div>
