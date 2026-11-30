@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { CupKind, buildingStage, catchStar, gardenAvailable, gardenCooldownLeft, guestRecipe, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, guestRecipe, click, hasArrived, ownedDecor, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
 import { CupArt, lookForRecipe } from './cups';
 import { StagedBuilding, StagedLantern } from './stageArt';
+import { CounterDecor, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { openModal, toast } from './uistate';
@@ -17,7 +18,23 @@ interface Pop {
   y: number;
 }
 
-const GUEST_POS: Record<string, number> = { crew: 4, glorbs: 21, vexari: 64, lumids: 80 };
+// Plätze der Stammgäste: bis zu vier breit, ab fünf etwas schmaler, damit alle sechs Platz haben.
+const POS_WIDE = [4, 21, 64, 80];
+const POS_NARROW = [1, 12, 23, 64, 75, 86];
+
+/** Welche Stammgäste stehen gerade an der Theke? Auf dem Handy höchstens vier,
+ *  bevorzugt die mit neuem Kapitel und die zuletzt angekommenen. */
+function shownRegulars(small: boolean): SpeciesId[] {
+  const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => sp.id);
+  if (!small || arrived.length <= 4) return arrived;
+  const rank = (id: SpeciesId) => (regularPresent(game, id) && unreadChapter(game, id) ? 100 : 0) + arrived.indexOf(id);
+  const keep = new Set([...arrived].sort((a, b) => rank(b) - rank(a)).slice(0, 4));
+  return arrived.filter((id) => keep.has(id));
+}
+
+function isSmall(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 900px)').matches;
+}
 
 let popId = 1;
 
@@ -64,23 +81,25 @@ export function Scene() {
   };
 
   const drones = Math.min(5, game.buildings.drone);
+  const decor = ownedDecor(game);
+  const small = isSmall();
+  const regulars = shownRegulars(small);
+  const pos = regulars.length <= 4 ? POS_WIDE : POS_NARROW;
   return (
-    <section class={`scene card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
+    <section class={`scene card light-${game.shop.light} ${regulars.length > 4 ? 'many' : ''} ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
-          <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#EBCDA2" /></pattern>
+          <WallDefs shop={game.shop} />
           <clipPath id="hole"><circle cx="400" cy="150" r="104" /></clipPath>
         </defs>
-        <rect width="800" height="420" fill="#F6E3C4" />
-        <rect width="800" height="420" fill="url(#dots)" />
+        <WallFill shop={game.shop} />
         <circle cx="400" cy="150" r="126" fill="#C8693F" stroke="#3B2A2F" stroke-width="5" />
-        <circle cx="400" cy="150" r="104" fill="#2E2F5B" stroke="#3B2A2F" stroke-width="5" />
+        <WindowSky view={game.shop.view} />
         <g clip-path="url(#hole)">
           <g fill="#FFF8D6">
             <circle cx="330" cy="90" r="2.5" /><circle cx="460" cy="80" r="2" /><circle cx="480" cy="170" r="2" /><circle cx="350" cy="200" r="2" /><circle cx="420" cy="110" r="1.6" /><circle cx="310" cy="150" r="1.8" />
           </g>
-          <circle cx="360" cy="120" r="28" fill="#A99BD6" stroke="#3B2A2F" stroke-width="4" />
-          <ellipse cx="360" cy="124" rx="48" ry="10" fill="none" stroke="#F2B5B0" stroke-width="5" transform="rotate(-14 360 124)" />
+          <WindowPlanet view={game.shop.view} />
           {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
             <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
               <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
@@ -88,12 +107,15 @@ export function Scene() {
               {buildingStage(game.buildings.asteroid) >= 3 && <path d="M-30 -8 q26 -40 60 -4" fill="none" stroke="#E6F7FA" stroke-width="3" />}
             </g>
           ))}
+          <WindowObservatory count={game.buildings.observatory} />
+          <WindowPortal count={game.buildings.portal} />
           {SHIPS.slice(0, Math.min(SHIPS.length, game.buildings.caravan)).map((sh, i) => (
             <g key={i} class={`ship ship${i}`} stroke="#3B2A2F" stroke-width="3.5" stroke-linejoin="round" transform={`translate(0 ${sh})`}>
               <path d="M440 0 q4 -12 20 -12 h10 l8 8 l-8 8 h-10 q-16 0 -20 -4 z" fill={i === 0 ? '#A99BD6' : i === 1 ? '#F2B5B0' : '#A9D8E0'} />
             </g>
           ))}
         </g>
+        <WallDecor has={(id) => decor.has(id)} label={L.shop.neonText} />
       </svg>
 
       <Shelves />
@@ -107,11 +129,12 @@ export function Scene() {
       <Crowd />
 
       <div class="guests">
-        {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => {
-          const G = GUESTS[sp.id];
-          const name = L.species[sp.id].regular;
+        {regulars.map((id, i) => {
+          const sp = { id };
+          const G = GUESTS[id];
+          const name = L.species[id].regular;
           return (
-            <div key={sp.id} class={`guest has-cup sp-${sp.id}`} style={{ left: `${GUEST_POS[sp.id]}%`, ...sipVars(GUEST_POS[sp.id]) }}>
+            <div key={id} class={`guest has-cup sp-${id}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
               {regularPresent(game, sp.id) && unreadChapter(game, sp.id) && (
                 <button type="button" class="bubble" onClick={() => openModal({ kind: 'story', species: sp.id, chapter: game.readChapters[sp.id] })}
                   aria-label={fill(L.ui.chapterReady, { name })} title={fill(L.ui.chapterReady, { name })}>
@@ -125,8 +148,10 @@ export function Scene() {
         })}
       </div>
 
-      <div class="counter" aria-hidden="true">
+      <div class={`counter ${decor.has('mosaic') ? 'mosaic' : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
+      <CounterDecor has={(id) => decor.has(id)} />
+      <div class="light-overlay" aria-hidden="true" />
 
       <button type="button" class="teapot" aria-label={L.ui.teapotLabel}
         onPointerDown={onDown as unknown as (e: Event) => void}
@@ -145,10 +170,24 @@ export function Scene() {
       )}
 
       <p class="hint">{L.ui.clickHint}</p>
-      <button type="button" class="pot-style-btn" onClick={() => openModal({ kind: 'teapot' })} aria-label={L.pot.open} title={L.pot.open}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 l6 6 l-9 9 h-6 v-6 z" /><path d="M12 6 l6 6" /></svg>
-        <span>{L.pot.open}</span>
-      </button>
+      <div class="scene-actions">
+        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'outside' })} aria-label={L.shop.outsideView} title={L.shop.outsideView}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 l9 -7 l9 7" /><path d="M5 10 v10 h14 v-10" /><path d="M10 20 v-6 h4 v6" /></svg>
+          <span>{L.shop.outsideView}</span>
+        </button>
+        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'shop' })} aria-label={L.shop.open} title={L.shop.open}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 l4 -1 l11 -11 l-3 -3 l-11 11 z" /><path d="M14 7 l3 3" /><circle cx="18" cy="18" r="2.5" /></svg>
+          <span>{L.shop.open}</span>
+        </button>
+        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'teapot' })} aria-label={L.pot.open} title={L.pot.open}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 l6 6 l-9 9 h-6 v-6 z" /><path d="M12 6 l6 6" /></svg>
+          <span>{L.pot.open}</span>
+        </button>
+      </div>
+      {cupsUnlocked(game) && (cupsAvailable(game)
+        ? <button type="button" class="cups-offer" onClick={() => openModal({ kind: 'cups' })}>{L.cups.offer}</button>
+        : <button type="button" class="cups-offer resting" onClick={() => openModal({ kind: 'cups' })}>{fill(L.cups.rest, { t: clock(cupsCooldownLeft(game)) })}</button>
+      )}
     </section>
   );
 }
@@ -238,7 +277,7 @@ function Shelves() {
 
 let burstId = 1;
 const ZONE_OF: Record<BuildingId, string> = {
-  kettle: 'left', garden: 'right', icewell: 'right', drone: 'air', lounge: 'top', asteroid: 'window', caravan: 'window',
+  kettle: 'left', garden: 'right', icewell: 'right', drone: 'air', lounge: 'top', asteroid: 'window', caravan: 'window', observatory: 'window', portal: 'window',
 };
 
 // ---------- Laufkundschaft ----------
@@ -263,7 +302,7 @@ function pickSpecies(): SpeciesId {
 function visitorCap(): number {
   const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).length;
   const lounge = Math.min(2, game.buildings.lounge > 0 ? 1 + Math.floor(game.buildings.lounge / 25) : 0);
-  const small = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches;
+  const small = isSmall();
   return Math.min(small ? 4 : 7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
 }
 
@@ -352,12 +391,16 @@ const REGULAR_CUPS: Record<SpeciesId, CupStyle> = {
   glorbs: { kind: 'glass', color: '#F2B5B0' },
   vexari: { kind: 'bowl', color: '#C8693F' },
   lumids: { kind: 'goblet', color: '#A99BD6' },
+  pebbles: { kind: 'bowl', color: '#9CC08B' },
+  squids: { kind: 'glass', color: '#5B7DB8' },
 };
 const CUP_POOL: Record<SpeciesId, CupKind[]> = {
   crew: ['cup', 'mug', 'saucer'],
   glorbs: ['glass', 'cup', 'saucer'],
   vexari: ['bowl', 'mug'],
   lumids: ['goblet', 'saucer', 'cup'],
+  pebbles: ['bowl', 'mug', 'cup'],
+  squids: ['glass', 'goblet', 'saucer'],
 };
 const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B', '#E9A23B', '#5B7DB8', '#FFFFFF'];
 

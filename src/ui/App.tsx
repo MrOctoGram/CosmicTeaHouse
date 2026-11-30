@@ -1,9 +1,9 @@
 import { useEffect } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  availableUpgrades, buildingCost, buildingUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, gardenAvailable, greenhouseUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
-import { debugEnabled, game, initialOffline, notify, onGameEvent, saveSettings, settings, startLoop } from '../store';
+import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
 import { Coin } from './art';
 import { useL, useTick } from './hooks';
@@ -13,6 +13,10 @@ import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from '.
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
+import { OutsideModal, ShopStyler } from './ShopStyler';
+import { CupsGame } from './CupsGame';
+import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
+import { APP_VERSION, Achievements, Changelog } from './Extras';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
@@ -38,6 +42,8 @@ function Header() {
       <nav class="top-actions">
         <button type="button" class="btn pink" onClick={() => openModal({ kind: 'book' })}>{L.ui.recipeBook} {game.discovered.length}/{SIGNATURES.length}</button>
         <button type="button" class="btn" onClick={() => openModal({ kind: 'stats' })}>{L.ui.stats}</button>
+        <button type="button" class="btn" onClick={() => openModal({ kind: 'achievements' })}>{L.ach.button} {game.achievements.length}/{ACHIEVEMENTS.length}</button>
+        <button type="button" class="btn news" onClick={() => openModal({ kind: 'changelog' })}>{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
         <button type="button" class="icon-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
           onClick={() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -119,14 +125,43 @@ function Modals() {
     case 'stats': return <Stats />;
     case 'settings': return <SettingsPanel />;
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
-    case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} />;
+    case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} away={m.away} capped={m.capped} />;
     case 'goal': return <Goal />;
     case 'arrival': return <Arrival species={m.species} />;
     case 'garden': return <GardenGame />;
     case 'teapot': return <TeapotStyler />;
     case 'decorate': return <DecorateGame key={m.sig} sig={m.sig} />;
+    case 'shop': return <ShopStyler tab={m.tab} />;
+    case 'outside': return <OutsideModal />;
+    case 'cups': return <CupsGame />;
+    case 'changelog': return <Changelog />;
+    case 'achievements': return <Achievements />;
+    case 'greenDecor': return <GreenDecorModal />;
     default: return null;
   }
+}
+
+/** Teeladen oder Gewächshaus: zwei Orte in derselben Spalte. */
+function Places() {
+  const { L } = useL();
+  const canGreen = greenhouseUnlocked(game);
+  const place = canGreen ? ui.place : 'shop';
+  return (
+    <>
+      {canGreen && (
+        <div class="place-tabs" role="tablist" aria-label={L.places.label}>
+          {(['shop', 'greenhouse'] as const).map((p) => (
+            <button key={p} type="button" role="tab" aria-selected={place === p} class={`place-tab ${place === p ? 'on' : ''}`}
+              onClick={() => { ui.place = p; notify(); }}>
+              {L.places[p]}
+              {p === 'greenhouse' && place !== 'greenhouse' && gardenAvailable(game) && <span class="dot" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+      {place === 'greenhouse' ? <GreenhouseScene /> : <Scene />}
+    </>
+  );
 }
 
 function Tabs() {
@@ -152,7 +187,14 @@ export function App() {
 
   useEffect(() => {
     startLoop();
-    if (initialOffline.seconds > 0) openModal({ kind: 'welcome', seconds: initialOffline.seconds, coins: initialOffline.coins });
+    if (initialOffline.seconds > 0) openModal({ kind: 'welcome', ...initialOffline });
+    const offOffline = onOffline((r) => { if (r.seconds >= 300 && ui.modal.kind !== 'welcome') openModal({ kind: 'welcome', ...r }); });
+    // Neue Version: Wer schon gespielt hat, bekommt einmal die Neuigkeiten gezeigt.
+    if (settings.seenVersion !== APP_VERSION) {
+      if (game.totalEarned > 0 || settings.seenVersion) openModal({ kind: 'changelog' });
+      settings.seenVersion = APP_VERSION;
+      saveSettings();
+    }
     if (!settings.decorHintShown && game.discovered.some((id) => !game.decor[id])) {
       settings.decorHintShown = true;
       saveSettings();
@@ -161,7 +203,7 @@ export function App() {
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
-    return onGameEvent((e) => {
+    const offEvents = onGameEvent((e) => {
       const Lx = textsNow();
       switch (e.type) {
         case 'arrival':
@@ -192,8 +234,18 @@ export function App() {
         case 'gardenReady':
           toast(Lx.mini.gardenReadyToast, 'good', 'garden-ready');
           break;
+        case 'cupsReady':
+          toast(Lx.cups.readyToast, 'info', 'cups-ready');
+          break;
+        case 'achievement': {
+          const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
+          play('upgrade');
+          toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'good');
+          break;
+        }
       }
     });
+    return () => { offEvents(); offOffline(); };
   }, []);
 
   useEffect(() => {
@@ -208,7 +260,7 @@ export function App() {
       <Goals />
       <main class="layout">
         <div class="col-left">
-          <div class="area-shop"><Scene /></div>
+          <div class="area-shop"><Places /></div>
           <div class="area-menu"><MenuPanel /></div>
         </div>
         <div class="col-right">

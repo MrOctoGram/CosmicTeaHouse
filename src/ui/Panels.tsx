@@ -1,15 +1,17 @@
 import { useState } from 'preact/hooks';
-import { BUILDINGS, SpeciesId } from '../game/data';
+import { BUILDINGS, SPECIES, STORY_CHAPTERS, SpeciesId } from '../game/data';
 import {
+  chaptersUnlocked, chooseStory, hasArrived, storyChoice,
   baseProduction, buffClickMult, buffProdMult, buildingProduction, clickValue, criticMultiplier, debugAddProduction,
   debugNextSpecies, exportCode, favorLevel, importCode, menuMultiplier, newGame, recipeBookMultiplier, spawnCritic,
-  spawnStar, speciesDef, tps,
+  spawnStar, speciesDef, tps, offlineCapHours, offlineEfficiency, achievementMultiplier, decorMultiplier, greenhouseMultiplier,
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
 import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { applyVolumes, play } from '../audio';
 import { GUESTS } from './art';
+import { canPromptInstall, isStandalone, platform, promptInstall } from '../install';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { closeModal, openModal, toast } from './uistate';
@@ -28,6 +30,9 @@ export function Stats() {
           <tr><th scope="row">{L.ui.statsMenu}</th><td>{x(menuMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsBook}</th><td>{x(recipeBookMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsCritic} ({game.criticStars})</th><td>{x(criticMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.ach.title} ({game.achievements.length})</th><td>{x(achievementMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.shop.title}</th><td>{x(decorMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.green.title}</th><td>{x(greenhouseMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsBuffs}</th><td>{x(buffProdMult(game))} / {x(buffClickMult(game))}</td></tr>
           <tr class="total"><th scope="row">{L.ui.statsTotal}</th><td>{f(tps(game))}/s</td></tr>
           <tr><th scope="row">{L.ui.statsClick}</th><td>{f(clickValue(game))}</td></tr>
@@ -39,10 +44,25 @@ export function Stats() {
       </table>
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
-        {(['crew', 'glorbs', 'vexari', 'lumids'] as SpeciesId[]).filter((id) => game.arrived[id] !== undefined).map((id) => (
-          <li key={id}><strong>{L.species[id].name}</strong> · {L.ui.favor.replace('{n}', String(favorLevel(game, id)))}<br /><span class="muted">{L.species[id].bonus}</span></li>
+        {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (
+          <li key={id}>
+            <strong>{L.species[id].name}</strong> · {L.ui.favor.replace('{n}', String(favorLevel(game, id)))}<br /><span class="muted">{L.species[id].bonus}</span>
+            <div class="chips story-links">
+              <span class="small-text">{L.festival.stories}:</span>
+              {Array.from({ length: STORY_CHAPTERS }, (_, ch) => {
+                const open = ch < chaptersUnlocked(game, id);
+                return (
+                  <button key={ch} type="button" class="chip small-chip" disabled={!open} title={open ? undefined : L.festival.lockedChapter}
+                    onClick={() => { closeModal(); openModal({ kind: 'story', species: id, chapter: ch }); }}>
+                    {L.festival.chapter.replace('{n}', String(ch + 1))}
+                  </button>
+                );
+              })}
+            </div>
+          </li>
         ))}
       </ul>
+      {game.goalSeen && <button type="button" class="btn pink" onClick={() => { closeModal(); openModal({ kind: 'goal' }); }}>{L.festival.button}</button>}
     </Modal>
   );
 }
@@ -94,7 +114,14 @@ export function SettingsPanel() {
         </label>
       </div>
 
-      <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
+      <div class="row">
+        <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
+        <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'shop' }); }}>{L.shop.open}</button>
+        <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'changelog' }); }}>{L.changelog.button}</button>
+      </div>
+
+      <h3>{L.install.title}</h3>
+      <InstallBox />
 
       <h3>{L.ui.saveSection}</h3>
       <div class="form">
@@ -133,37 +160,84 @@ export function SettingsPanel() {
   );
 }
 
+/** Zeilen aus früheren Antworten, die in dieses Kapitel hineinwirken. */
+function echoLines(echo: Record<string, string>): string[] {
+  return Object.entries(echo).filter(([key]) => {
+    const [sp, ch, choice] = key.split(':');
+    return game.storyChoices[`${sp}:${ch}`] === Number(choice);
+  }).map(([, line]) => line);
+}
+
+function InstallBox() {
+  const { L } = useL();
+  const [, force] = useState(0);
+  const pf = platform();
+  const text = isStandalone() ? L.install.installed : pf === 'ios' ? L.install.ios : pf === 'android' ? L.install.android : L.install.other;
+  return (
+    <div class="install-box">
+      <img src="./icons/icon-192.png" alt="" width="56" height="56" />
+      <div>
+        <p>{text}</p>
+        {!isStandalone() && canPromptInstall() && (
+          <button type="button" class="btn small primary" onClick={() => { void promptInstall().then(() => force((n) => n + 1)); }}>{L.install.button}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Story({ species, chapter }: { species: SpeciesId; chapter: number }) {
   const { L, fill } = useL();
   const story = L.stories[species][chapter];
   const G = GUESTS[species];
+  const earlier = storyChoice(game, species, chapter);
+  const [picked, setPicked] = useState<number | undefined>(earlier);
   if (!story) return null;
-  const done = () => {
-    game.readChapters[species] = Math.max(game.readChapters[species], chapter + 1);
-    notify();
-    closeModal();
+  const answer = (i: number) => {
+    if (chooseStory(game, species, chapter, i)) {
+      setPicked(i);
+      play('page');
+      notify();
+    }
   };
+  const echoes = echoLines(story.echo);
   return (
-    <Modal title={`${L.species[species].regular} · ${fill(L.ui.chapterOf, { n: chapter + 1 })}`} onClose={done}>
+    <Modal title={`${L.species[species].regular} · ${fill(L.ui.chapterOf, { n: chapter + 1 })}`}>
       <div class="story" style={{ background: speciesDef(species).tint }}>
         <G class="story-art" />
         <div>
           <h3>{story.title}</h3>
           {story.lines.map((line, i) => <p key={i}>{line}</p>)}
+          {echoes.map((line, i) => <p key={`e${i}`} class="story-echo">{line}</p>)}
         </div>
       </div>
-      <p class="muted small-text">{L.ui.bonus}: {L.species[species].bonus}</p>
-      <button type="button" class="btn primary" onClick={done}>{L.ui.continue}</button>
+      {picked === undefined ? (
+        <div class="story-choices" role="group" aria-label={L.ui.yourAnswer}>
+          <p class="choice-label">{L.ui.yourAnswer}</p>
+          {story.choices.map((c, i) => (
+            <button key={i} type="button" class="btn choice" onClick={() => answer(i)}>{c.label}</button>
+          ))}
+        </div>
+      ) : (
+        <div class="story-reply" role="status">
+          <p class="muted small-text">{L.ui.answered} <em>{story.choices[picked].label}</em></p>
+          <p class="reply-line">{story.choices[picked].reply}</p>
+          <p class="muted small-text">{L.ui.bonus}: {L.species[species].bonus}</p>
+          <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
+        </div>
+      )}
     </Modal>
   );
 }
 
-export function Welcome({ seconds, coins }: { seconds: number; coins: number }) {
-  const { L, f, ft, fill } = useL();
+export function Welcome({ seconds, coins, away, capped }: { seconds: number; coins: number; away?: number; capped?: boolean }) {
+  const { L, f, ft, fill, pct } = useL();
   return (
     <Modal title={L.ui.welcomeBack}>
-      <p>{fill(L.ui.awayFor, { time: ft(seconds) })}</p>
+      <p>{fill(L.ui.awayFor, { time: ft(away ?? seconds) })}</p>
       <p><strong>{fill(L.ui.earnedAway, { n: f(coins) })}</strong></p>
+      <p class="muted small-text">{fill(L.offline.info, { h: offlineCapHours(game), pct: pct(offlineEfficiency(game)) })}</p>
+      {capped && <p class="offline-capped">{fill(L.offline.capped, { time: ft(seconds) })}</p>}
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
     </Modal>
   );
@@ -190,9 +264,19 @@ export function Arrival({ species }: { species: SpeciesId }) {
 
 export function Goal() {
   const { L } = useL();
+  const fin = L.finale;
+  const echoes = echoLines(fin.echo);
   return (
-    <Modal title={L.ui.goalTitle}>
-      <p>{L.ui.goalText}</p>
+    <Modal title={fin.title} wide>
+      <div class="finale">
+        <div class="finale-guests" aria-hidden="true">
+          {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
+        </div>
+        <p>{L.ui.goalText}</p>
+        <p>{fin.intro}</p>
+        {echoes.map((line, i) => <p key={i} class="story-echo">{line}</p>)}
+        <p><strong>{fin.outro}</strong></p>
+      </div>
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
     </Modal>
   );
@@ -211,7 +295,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { spawnStar(game, rng); play('star'); notify(); }}>{L.ui.debugStar}</button>
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
-      <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
+      <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; game.cupsGame.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
     </div>
   );
 }

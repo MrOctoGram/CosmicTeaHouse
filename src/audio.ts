@@ -1,5 +1,6 @@
 // Geräusche und Hintergrundmusik, komplett per Web Audio erzeugt (keine Audiodateien, keine Lizenzen).
-import { settings } from './store';
+import { game, settings } from './store';
+import { MusicTrack, trackUnlocked } from './game/engine';
 
 export type Sfx = 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page';
 
@@ -99,28 +100,24 @@ export function play(name: Sfx): void {
   }
 }
 
-// ---------- Musik: ruhiger Lo-fi-Loop ----------
+// ---------- Musik: vier kleine, generierte Stücke ----------
 
-const CHORDS = [
-  [174.61, 220.0, 261.63, 329.63], // Fmaj7
-  [164.81, 196.0, 246.94, 293.66], // Em7
-  [146.83, 174.61, 220.0, 261.63], // Dm7
-  [130.81, 164.81, 196.0, 246.94], // Cmaj7
-];
-const BASS = [87.31, 82.41, 73.42, 65.41];
-const MELODY = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
-const BEAT = 60 / 70;
+interface Track {
+  beat: number; // Sekunden pro Schlag
+  beats: number; // Schläge pro Takt
+  chords: number[][];
+  bass: number[];
+  melody: number[];
+  bar: (start: number, t: Track, n: number) => void;
+}
 
-let nextBarTime = 0;
-let bar = 0;
-
-function scheduleBar(start: number): void {
+const BAR_PADS = (start: number, t: Track, n: number, vol = 0.06, cutoff = 900) => {
   if (!ctx) return;
-  const chord = CHORDS[bar % CHORDS.length];
-  const barLen = BEAT * 4;
+  const chord = t.chords[n % t.chords.length];
+  const barLen = t.beat * t.beats;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = 900;
+  filter.frequency.value = cutoff;
   filter.connect(musicGain);
   for (const f of chord) {
     const o = ctx.createOscillator();
@@ -129,22 +126,128 @@ function scheduleBar(start: number): void {
     o.frequency.value = f;
     o.detune.value = (Math.random() - 0.5) * 8;
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.linearRampToValueAtTime(0.06, start + 0.8);
-    g.gain.linearRampToValueAtTime(0.045, start + barLen - 0.4);
+    g.gain.linearRampToValueAtTime(vol, start + 0.8);
+    g.gain.linearRampToValueAtTime(vol * 0.75, start + barLen - 0.4);
     g.gain.linearRampToValueAtTime(0.0001, start + barLen + 0.3);
     o.connect(g);
     g.connect(filter);
     o.start(start);
     o.stop(start + barLen + 0.4);
   }
-  [0, 2].forEach((beat) => tone(BASS[bar % BASS.length], start + beat * BEAT, BEAT * 1.6, 'sine', 0.16, musicGain));
-  for (let i = 0; i < 8; i++) {
-    if (Math.random() < 0.3) {
-      const f = MELODY[Math.floor(Math.random() * MELODY.length)];
-      tone(f, start + i * (BEAT / 2) + Math.random() * 0.03, 0.9, 'sine', 0.05, musicGain);
-    }
+};
+
+let noiseBuffer: AudioBuffer | null = null;
+function noise(start: number, dur: number, vol: number, freq: number, q = 0.8): void {
+  if (!ctx) return;
+  if (!noiseBuffer) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  bar++;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  src.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(vol, start + Math.min(0.4, dur / 3));
+  g.gain.linearRampToValueAtTime(vol, start + dur - Math.min(0.4, dur / 3));
+  g.gain.linearRampToValueAtTime(0.0001, start + dur);
+  src.connect(f);
+  f.connect(g);
+  g.connect(musicGain);
+  src.start(start, Math.random());
+  src.stop(start + dur + 0.05);
+}
+
+const TRACKS: Record<MusicTrack, Track> = {
+  // Teestunde: ruhiger Lo-fi-Loop (das bisherige Stück).
+  teatime: {
+    beat: 60 / 70, beats: 4,
+    chords: [[174.61, 220.0, 261.63, 329.63], [164.81, 196.0, 246.94, 293.66], [146.83, 174.61, 220.0, 261.63], [130.81, 164.81, 196.0, 246.94]],
+    bass: [87.31, 82.41, 73.42, 65.41],
+    melody: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
+    bar(start, t, n) {
+      BAR_PADS(start, t, n);
+      [0, 2].forEach((b) => tone(t.bass[n % t.bass.length], start + b * t.beat, t.beat * 1.6, 'sine', 0.16, musicGain));
+      for (let i = 0; i < 8; i++) {
+        if (Math.random() < 0.3) tone(t.melody[Math.floor(Math.random() * t.melody.length)], start + i * (t.beat / 2) + Math.random() * 0.03, 0.9, 'sine', 0.05, musicGain);
+      }
+    },
+  },
+  // Regen am Fenster: langsam, Moll, leises Rauschen und einzelne Tropfen.
+  rain: {
+    beat: 60 / 58, beats: 4,
+    chords: [[220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [130.81, 164.81, 196.0, 246.94], [196.0, 246.94, 293.66, 329.63]],
+    bass: [110.0, 87.31, 65.41, 98.0],
+    melody: [440.0, 523.25, 587.33, 659.25, 783.99, 880.0],
+    bar(start, t, n) {
+      BAR_PADS(start, t, n, 0.05, 700);
+      tone(t.bass[n % t.bass.length], start, t.beat * 3.5, 'sine', 0.14, musicGain);
+      noise(start, t.beat * 4 + 0.3, 0.035, 2600, 0.6);
+      for (let i = 0; i < 10; i++) {
+        if (Math.random() < 0.35) tone(2000 + Math.random() * 1600, start + Math.random() * t.beat * 4, 0.05, 'sine', 0.025, musicGain, 1200);
+      }
+      for (let i = 0; i < 4; i++) {
+        if (Math.random() < 0.35) tone(t.melody[Math.floor(Math.random() * t.melody.length)], start + i * t.beat + 0.1, 1.6, 'sine', 0.045, musicGain);
+      }
+    },
+  },
+  // Sternenwalzer: Dreivierteltakt mit Bass auf Eins und Akkordtupfern.
+  waltz: {
+    beat: 60 / 132, beats: 3,
+    chords: [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]],
+    bass: [130.81, 110.0, 87.31, 98.0],
+    melody: [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5],
+    bar(start, t, n) {
+      const chord = t.chords[n % t.chords.length];
+      tone(t.bass[n % t.bass.length], start, t.beat * 1.2, 'sine', 0.17, musicGain);
+      [1, 2].forEach((b) => chord.forEach((f) => tone(f, start + b * t.beat, t.beat * 0.6, 'triangle', 0.035, musicGain)));
+      const root = chord[0] * 2;
+      const steps = [root, chord[1] * 2, chord[2] * 2];
+      const pick = Math.random();
+      if (pick < 0.5) tone(steps[n % 3], start, t.beat * 2.6, 'sine', 0.06, musicGain);
+      else steps.forEach((f, i) => tone(f, start + i * t.beat, t.beat * 0.95, 'sine', 0.05, musicGain));
+    },
+  },
+  // Kosmischer Jazz: geswingt, laufender Bass, Akkordtupfer und Besen.
+  jazz: {
+    beat: 60 / 104, beats: 4,
+    chords: [[146.83, 174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 349.23, 440.0], [130.81, 164.81, 196.0, 246.94, 293.66], [220.0, 277.18, 329.63, 392.0, 466.16]],
+    bass: [73.42, 98.0, 65.41, 110.0],
+    melody: [587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66],
+    bar(start, t, n) {
+      const chord = t.chords[n % t.chords.length];
+      const root = t.bass[n % t.bass.length];
+      const walk = [root, root * 1.26, root * 1.5, root * 1.335];
+      walk.forEach((f, i) => tone(f, start + i * t.beat, t.beat * 0.9, 'triangle', 0.12, musicGain));
+      const swing = t.beat * 0.66;
+      [[1, swing], [2, 0], [3, swing]].forEach(([b, off]) => {
+        if (Math.random() < 0.7) chord.slice(1).forEach((f) => tone(f, start + b * t.beat + off, 0.25, 'triangle', 0.025, musicGain));
+      });
+      [1, 3].forEach((b) => noise(start + b * t.beat, 0.12, 0.05, 6000, 1.2));
+      for (let i = 0; i < 4; i++) {
+        if (Math.random() < 0.4) {
+          const f = t.melody[Math.floor(Math.random() * t.melody.length)];
+          tone(f, start + i * t.beat, swing, 'sine', 0.045, musicGain);
+          tone(f * 0.89, start + i * t.beat + swing, t.beat - swing + 0.05, 'sine', 0.035, musicGain);
+        }
+      }
+    },
+  },
+};
+
+let nextBarTime = 0;
+let bar = 0;
+let playing: MusicTrack = 'teatime';
+
+/** Das gewählte Stück, sofern freigeschaltet; sonst die Teestunde. */
+export function currentTrack(): MusicTrack {
+  const want = settings.track ?? 'teatime';
+  return trackUnlocked(game, want) ? want : 'teatime';
 }
 
 function startMusic(): void {
@@ -153,10 +256,17 @@ function startMusic(): void {
   musicTimer = window.setInterval(() => {
     if (!ctx) return;
     if (settings.muted || settings.music === 0) return;
+    const want = currentTrack();
+    if (want !== playing) {
+      playing = want;
+      bar = 0;
+      nextBarTime = Math.max(nextBarTime, ctx.currentTime + 0.3);
+    }
     if (nextBarTime < ctx.currentTime) nextBarTime = ctx.currentTime + 0.1;
     while (nextBarTime < ctx.currentTime + 1.5) {
-      scheduleBar(nextBarTime);
-      nextBarTime += BEAT * 4;
+      const t = TRACKS[playing];
+      t.bar(nextBarTime, t, bar++);
+      nextBarTime += t.beat * t.beats;
     }
   }, 300);
 }

@@ -1,0 +1,506 @@
+// Ladengestaltung und Einrichtung: Wand, Fensterblick, sichtbare Einrichtungs-Upgrades
+// und die Außenansicht. Alles im Stil „Tusche & Tee“.
+import type { JSX } from 'preact';
+import type { BuildingId, DecorId, SpeciesId } from '../game/data';
+import { AWNING_COLORS, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage } from '../game/engine';
+import { GUESTS } from './art';
+import { Spark, starPath } from './stageArt';
+
+const INK = '#3B2A2F';
+const ink = { stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+const thin = { stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+
+/** Etwas dunklerer Ton derselben Farbe für Muster auf der Wand. */
+export function shade(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.max(0, Math.min(255, Math.round(c + amount * 255)));
+  const r = f((n >> 16) & 255), g = f((n >> 8) & 255), b = f(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+}
+
+export function isDark(hex: string): boolean {
+  const n = parseInt(hex.slice(1), 16);
+  return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 110;
+}
+
+// ---------- Wand ----------
+
+/** Muster-Definitionen für die Tapete (in <defs> einsetzen). */
+export function WallDefs({ shop, prefix = 'w' }: { shop: ShopStyle; prefix?: string }) {
+  const base = WALL_COLORS[shop.wall] ?? WALL_COLORS[0];
+  const mark = isDark(base) ? shade(base, 0.12) : shade(base, -0.08);
+  return (
+    <>
+      <pattern id={`${prefix}-dots`} width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill={mark} /></pattern>
+      <pattern id={`${prefix}-stripes`} width="46" height="46" patternUnits="userSpaceOnUse"><rect width="20" height="46" fill={mark} /></pattern>
+      <pattern id={`${prefix}-stars`} width="70" height="60" patternUnits="userSpaceOnUse">
+        <path d={starPath(18, 16, 6)} fill={mark} /><path d={starPath(52, 44, 4)} fill={mark} /><circle cx="56" cy="12" r="1.8" fill={mark} />
+      </pattern>
+      <pattern id={`${prefix}-tiles`} width="36" height="36" patternUnits="userSpaceOnUse">
+        <rect x="2" y="2" width="32" height="32" rx="6" fill="none" stroke={mark} stroke-width="3" />
+        <path d="M18 10 l8 8 l-8 8 l-8 -8 z" fill={mark} />
+      </pattern>
+    </>
+  );
+}
+
+export function WallFill({ shop, prefix = 'w', w = 800, h = 420 }: { shop: ShopStyle; prefix?: string; w?: number; h?: number }) {
+  const base = WALL_COLORS[shop.wall] ?? WALL_COLORS[0];
+  return (
+    <>
+      <rect width={w} height={h} fill={base} />
+      {shop.pattern !== 'plain' && <rect width={w} height={h} fill={`url(#${prefix}-${shop.pattern})`} />}
+    </>
+  );
+}
+
+// ---------- Fensterblick ----------
+
+const SKY: Record<WindowView, string> = { ringed: '#2E2F5B', moon: '#232650', blue: '#1F2B55', nebula: '#2B2150', twins: '#3A2A55' };
+
+/** Der Blick durch das runde Fenster (Mittelpunkt 400/150, Radius 104). */
+export function WindowSky({ view }: { view: WindowView }) {
+  return <circle cx="400" cy="150" r="104" fill={SKY[view]} stroke={INK} stroke-width="5" />;
+}
+
+export function WindowPlanet({ view }: { view: WindowView }) {
+  switch (view) {
+    case 'moon':
+      return (
+        <g {...ink}>
+          <circle cx="368" cy="118" r="34" fill="#FFE08A" />
+          <circle cx="384" cy="108" r="30" fill={SKY.moon} stroke="none" />
+          <circle cx="352" cy="128" r="4" fill="#E9C46A" stroke="none" /><circle cx="360" cy="142" r="3" fill="#E9C46A" stroke="none" />
+          <path d={starPath(450, 92, 7)} fill="#FFF8D6" stroke-width="2" />
+        </g>
+      );
+    case 'blue':
+      return (
+        <g {...ink}>
+          <circle cx="362" cy="122" r="36" fill="#5B7DB8" />
+          <path d="M338 108 q10 -10 22 -4 q6 10 -6 14 q-12 2 -16 -10 z M368 132 q12 -6 22 2 q-2 12 -16 12 q-8 -4 -6 -14 z" fill="#9CC08B" stroke-width="3" />
+          <path d="M332 128 q30 14 62 -6" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.7" />
+          <circle cx="430" cy="96" r="8" fill="#C9CED6" stroke-width="3" />
+        </g>
+      );
+    case 'nebula':
+      return (
+        <g>
+          <ellipse cx="370" cy="120" rx="70" ry="34" fill="#F2B5B0" opacity="0.45" transform="rotate(-18 370 120)" />
+          <ellipse cx="420" cy="150" rx="60" ry="26" fill="#A9D8E0" opacity="0.4" transform="rotate(12 420 150)" />
+          <ellipse cx="390" cy="130" rx="30" ry="14" fill="#FFF3B0" opacity="0.5" transform="rotate(-10 390 130)" />
+          <path d={starPath(382, 128, 9)} fill="#FFF8D6" stroke={INK} stroke-width="2" />
+        </g>
+      );
+    case 'twins':
+      return (
+        <g {...ink}>
+          <circle cx="352" cy="112" r="34" fill="#F4C542" opacity="0.35" stroke="none" />
+          <circle cx="352" cy="112" r="22" fill="#F4C542" />
+          <circle cx="420" cy="100" r="22" fill="#E07B54" opacity="0.35" stroke="none" />
+          <circle cx="420" cy="100" r="13" fill="#E07B54" />
+          <path d="M310 200 q90 -40 190 0 v40 h-190 z" fill="#8A5A3C" stroke-width="3" />
+        </g>
+      );
+    default:
+      return (
+        <>
+          <circle cx="360" cy="120" r="28" fill="#A99BD6" stroke={INK} stroke-width="4" />
+          <ellipse cx="360" cy="124" rx="48" ry="10" fill="none" stroke="#F2B5B0" stroke-width="5" transform="rotate(-14 360 124)" />
+        </>
+      );
+  }
+}
+
+/** Sternwarte: eine kleine Kuppel auf einem Felsen im Fensterblick, wächst mit der Stufe. */
+export function WindowObservatory({ count }: { count: number }) {
+  if (count <= 0) return null;
+  const st = buildingStage(count);
+  const dome = st >= 5 ? '#A99BD6' : st >= 3 ? '#A9D8E0' : '#C9CED6';
+  return (
+    <g class="window-observatory" {...thin} transform="translate(318 212)">
+      <path d="M-34 30 q4 -22 34 -24 q32 2 36 24 z" fill="#8A7F99" />
+      <rect x="-16" y="-6" width="32" height="16" fill="#FBF4E6" />
+      <path d="M-18 -6 q0 -22 18 -22 q18 0 18 22 z" fill={dome} />
+      {st >= 2 && <path d="M2 -24 l16 -14" stroke-width="5" />}
+      {st >= 2 && <path d="M2 -24 l16 -14" stroke="#E9A23B" stroke-width="2" />}
+      {st >= 3 && <rect x="-5" y="0" width="10" height="10" fill="#FFE08A" />}
+      {st >= 4 && <circle cx="-22" cy="-20" r="3" fill="#FFE08A" />}
+      {st >= 6 && <path d={starPath(24, -42, 7)} fill="#FFE08A" />}
+    </g>
+  );
+}
+
+/** Teeportal: ein wirbelnder Ring im Fensterblick. */
+export function WindowPortal({ count }: { count: number }) {
+  if (count <= 0) return null;
+  const st = buildingStage(count);
+  const c1 = st >= 5 ? '#F2B5B0' : '#A99BD6';
+  const c2 = st >= 4 ? '#FFE08A' : '#A9D8E0';
+  return (
+    <g transform="translate(456 196)">
+      <g class="portal-spin">
+        <circle r="26" fill={SKY.ringed} stroke={c1} stroke-width="7" />
+        <path d="M0 -18 a18 18 0 0 1 18 18 M0 18 a18 18 0 0 1 -18 -18" fill="none" stroke={c2} stroke-width="4" stroke-linecap="round" />
+        {st >= 3 && <path d="M-10 -6 a10 10 0 0 1 16 -2" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />}
+      </g>
+      <circle r="30" fill="none" stroke={INK} stroke-width="3" />
+      {st >= 6 && <Spark x={28} y={-28} r={6} />}
+    </g>
+  );
+}
+
+// ---------- Einrichtung an der Wand (im Szenen-SVG) ----------
+
+const BULBS = ['#FFE08A', '#F2B5B0', '#A9D8E0', '#9CC08B', '#A99BD6'];
+
+export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label: string }) {
+  return (
+    <g class="wall-decor">
+      {has('plants') && (
+        <g {...thin}>
+          {[18, 782].map((x, i) => (
+            <g key={x}>
+              <path d={`M${x} 0 v54`} fill="none" stroke-width="2" />
+              <path d={`M${x - 16} 54 h32 l-5 22 h-22 z`} fill="#C8693F" />
+              <path d={`M${x - 8} 58 q-14 22 -6 42 M${x + 6} 58 q16 26 4 48 M${x} 58 q-2 20 4 30`} fill="none" stroke="#6B8F4E" stroke-width="4" />
+              <circle cx={x - 13} cy={88} r="5" fill="#9CC08B" stroke-width="2" /><circle cx={x + 13} cy={96 + i * 4} r="5" fill="#9CC08B" stroke-width="2" />
+            </g>
+          ))}
+        </g>
+      )}
+      {has('fairy') && (
+        <g class="fairy">
+          <circle cx="400" cy="150" r="134" fill="none" stroke={INK} stroke-width="2" stroke-dasharray="1 0" />
+          {Array.from({ length: 22 }, (_, i) => {
+            const a = Math.PI + (i / 21) * Math.PI;
+            return <circle key={i} class={`bulb b${i % 3}`} cx={400 + Math.cos(a) * 134} cy={150 + Math.sin(a) * 134} r="5" fill={BULBS[i % BULBS.length]} stroke={INK} stroke-width="1.8" />;
+          })}
+        </g>
+      )}
+      {has('clock') && (
+        <g {...thin} transform="translate(256 54)">
+          <circle r="17" fill="#FBF4E6" />
+          <circle r="2" fill={INK} />
+          <path class="clock-hand" d="M0 0 v-11" fill="none" />
+          <path d="M0 0 h8" fill="none" />
+          <path d="M-5 17 l-3 7 M5 17 l3 7" fill="none" />
+        </g>
+      )}
+      {has('starmap') && (
+        <g {...thin} transform="translate(42 132)">
+          <rect width="92" height="62" rx="4" fill="#2E2F5B" />
+          <rect x="5" y="5" width="82" height="52" rx="2" fill="none" stroke="#E9A23B" />
+          <path d="M18 44 L34 22 L52 32 L72 14" fill="none" stroke="#FFF8D6" stroke-width="1.5" stroke-dasharray="3 3" />
+          {[[18, 44], [34, 22], [52, 32], [72, 14]].map(([x, y]) => <path key={x} d={starPath(x, y, 4.5)} fill="#FFE08A" stroke-width="1.2" />)}
+        </g>
+      )}
+      {has('neon') && (
+        <g class="neon" transform="translate(588 200)">
+          <rect x="-8" y="-30" width="160" height="44" rx="12" fill="#2E2F5B" stroke={INK} stroke-width="3" />
+          <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#FFD1E8" stroke="#FF6FB5" stroke-width="1.2">{label}</text>
+        </g>
+      )}
+      {has('chandelier') && (
+        <g class="chandelier" {...thin} transform="translate(400 0)">
+          <path d="M0 0 v14" fill="none" />
+          <path d="M-38 22 q38 18 76 0" fill="none" stroke="#E9A23B" stroke-width="4" />
+          <path d="M-20 16 h40 l-6 10 h-28 z" fill="#E9A23B" />
+          {[-38, -14, 14, 38].map((x) => <g key={x}><path d={`M${x} ${x === -38 || x === 38 ? 22 : 30} v6`} fill="none" /><path d={starPath(x, x === -38 || x === 38 ? 34 : 42, 6)} fill="#FFF3B0" stroke-width="1.6" /></g>)}
+        </g>
+      )}
+      {has('bunting') && (
+        <g {...thin}>
+          <path d="M0 6 Q200 40 400 6 Q600 40 800 6" fill="none" stroke-width="2" />
+          {Array.from({ length: 18 }, (_, i) => {
+            const x = 22 + i * 44.5;
+            const t = (x % 400) / 400;
+            const y = 6 + Math.sin(t * Math.PI) * 17;
+            return <path key={i} d={`M${x - 11} ${y} h22 l-11 18 z`} fill={['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B', '#A99BD6'][i % 5]} stroke-width="2" />;
+          })}
+        </g>
+      )}
+    </g>
+  );
+}
+
+// ---------- Einrichtung auf der Theke (HTML-Ebene) ----------
+
+function TipJar() {
+  return (
+    <svg viewBox="0 0 40 50" aria-hidden="true">
+      <g {...thin}>
+        <rect x="7" y="12" width="26" height="34" rx="7" fill="#E6F7FA" opacity="0.9" />
+        <circle cx="16" cy="38" r="5" fill="#F4C542" /><circle cx="25" cy="34" r="5" fill="#F4C542" /><circle cx="20" cy="28" r="5" fill="#F4C542" />
+        <rect x="9" y="6" width="22" height="7" rx="3" fill="#C8693F" />
+        <path d="M13 20 h14" fill="none" stroke-width="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+function CakeStand() {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <g {...thin}>
+        <path d="M30 6 v48" fill="none" />
+        <ellipse cx="30" cy="52" rx="24" ry="5" fill="#FBF4E6" />
+        <ellipse cx="30" cy="30" rx="18" ry="4" fill="#FBF4E6" />
+        <rect x="14" y="40" width="12" height="9" rx="3" fill="#F2B5B0" /><rect x="32" y="40" width="12" height="9" rx="3" fill="#FFE08A" />
+        <circle cx="24" cy="23" r="6" fill="#A99BD6" /><circle cx="37" cy="23" r="6" fill="#9CC08B" />
+        <circle cx="30" cy="5" r="3" fill="#E9A23B" />
+      </g>
+    </svg>
+  );
+}
+
+function Jukebox() {
+  return (
+    <svg viewBox="0 0 60 80" aria-hidden="true">
+      <g {...thin}>
+        <path d="M6 76 v-46 q0 -26 24 -26 q24 0 24 26 v46 z" fill="#C8693F" />
+        <path d="M14 70 v-38 q0 -18 16 -18 q16 0 16 18 v38 z" fill="#FFE08A" />
+        <path d="M20 40 h20 M20 48 h20 M20 56 h20" fill="none" stroke-width="2" />
+        <circle cx="30" cy="28" r="6" fill="#F2B5B0" />
+        <path class="note" d="M50 10 v-8 l6 -2 v8" fill="none" stroke-width="2" />
+      </g>
+    </svg>
+  );
+}
+
+function Aquarium() {
+  return (
+    <svg viewBox="0 0 80 56" aria-hidden="true">
+      <g {...thin}>
+        <rect x="4" y="8" width="72" height="44" rx="6" fill="#A9D8E0" />
+        <path d="M4 44 q36 -6 72 0 v4 q0 4 -6 4 h-60 q-6 0 -6 -4 z" fill="#E9C46A" />
+        <path d="M18 46 q-4 -14 2 -24 M22 46 q6 -10 2 -18" fill="none" stroke="#6B8F4E" stroke-width="3" />
+        <g class="fish"><path d="M44 26 q8 -8 16 0 q-8 8 -16 0 z l-6 -5 v10 z" fill="#F4A15D" stroke-width="2" /></g>
+        <circle cx="58" cy="18" r="2.5" fill="#FFFFFF" stroke-width="1.5" /><circle cx="62" cy="12" r="1.8" fill="#FFFFFF" stroke-width="1.5" />
+        <rect x="2" y="4" width="76" height="6" rx="3" fill="#5B7DB8" />
+      </g>
+    </svg>
+  );
+}
+
+function RoboCat() {
+  return (
+    <svg viewBox="0 0 60 50" aria-hidden="true">
+      <g {...thin}>
+        <path class="robo-tail" d="M48 38 q12 -4 8 -20" fill="none" stroke-width="3" />
+        <rect x="12" y="24" width="38" height="20" rx="8" fill="#C9CED6" />
+        <path d="M8 26 v-14 l6 6 h14 l6 -6 v14 q0 10 -13 10 q-13 0 -13 -10 z" fill="#C9CED6" />
+        <circle cx="16" cy="24" r="2.5" fill="#5BE1E6" /><circle cx="26" cy="24" r="2.5" fill="#5BE1E6" />
+        <path d="M21 4 v6" fill="none" /><circle cx="21" cy="3" r="2" fill="#F2B5B0" />
+        <path d="M18 44 v4 M42 44 v4" fill="none" />
+      </g>
+    </svg>
+  );
+}
+
+const COUNTER_ITEMS: { id: DecorId; el: () => JSX.Element }[] = [
+  { id: 'aquarium', el: Aquarium },
+  { id: 'tipjar', el: TipJar },
+  { id: 'cakestand', el: CakeStand },
+  { id: 'robocat', el: RoboCat },
+  { id: 'jukebox', el: Jukebox },
+];
+
+export function CounterDecor({ has }: { has: (id: DecorId) => boolean }) {
+  return (
+    <div class="counter-decor" aria-hidden="true">
+      {COUNTER_ITEMS.filter((c) => has(c.id)).map((c) => <span key={c.id} class={`cdecor cd-${c.id}`}><c.el /></span>)}
+    </div>
+  );
+}
+
+export function counterStyle(shop: ShopStyle): Record<string, string> {
+  const c = COUNTER_COLORS[shop.counter] ?? COUNTER_COLORS[0];
+  return { '--counter': c, '--counter-top': shade(c, 0.14) };
+}
+
+// ---------- Außenansicht ----------
+
+const SIGN: Record<ShopStyle['sign'], { board: string; text: string; glow?: string }> = {
+  wood: { board: '#B07A4A', text: '#FBF4E6' },
+  chalk: { board: '#3F4A44', text: '#FFFFFF' },
+  neon: { board: '#2E2F5B', text: '#FFD1E8', glow: '#FF6FB5' },
+  stars: { board: '#2E2F5B', text: '#FFE08A', glow: '#F4C542' },
+};
+
+export interface OutsideProps {
+  shop: ShopStyle;
+  name: string;
+  guests: SpeciesId[];
+  buildings: Record<BuildingId, number>;
+  teapot?: JSX.Element;
+  calm?: boolean;
+}
+
+/** Der Laden von außen: Fassade, Markise, Schild, Vorplatz und ein paar Gäste. */
+export function OutsideView({ shop, name, guests, buildings, teapot }: OutsideProps) {
+  const facade = FACADE_COLORS[shop.facade] ?? FACADE_COLORS[0];
+  const awning = AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0];
+  const sign = SIGN[shop.sign];
+  const has = (d: string) => shop.outside.includes(d as never);
+  const wall = WALL_COLORS[shop.wall] ?? WALL_COLORS[0];
+  const drones = Math.min(3, buildings.drone);
+  const shown = guests.slice(-4);
+  return (
+    <svg class="outside-view" viewBox="0 0 800 480" aria-hidden="true">
+      <defs>
+        <clipPath id="ov-win"><circle cx="300" cy="262" r="62" /></clipPath>
+        <clipPath id="ov-door"><path d="M470 360 v-90 q0 -34 40 -34 q40 0 40 34 v90 z" /></clipPath>
+      </defs>
+      {/* Weltraum */}
+      <rect width="800" height="480" fill="#232650" />
+      <g fill="#FFF8D6">
+        {[[40, 40], [120, 90], [210, 30], [660, 60], [740, 120], [590, 26], [90, 200], [720, 220], [380, 30], [480, 70]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 2 : 3} />)}
+      </g>
+      <circle cx="690" cy="110" r="40" fill="#A99BD6" stroke={INK} stroke-width="4" />
+      <ellipse cx="690" cy="114" rx="66" ry="13" fill="none" stroke="#F2B5B0" stroke-width="5" transform="rotate(-14 690 114)" />
+      {buildings.caravan > 0 && (
+        <g class="ov-ship" {...thin}>
+          <path d="M60 140 q6 -16 30 -16 h14 l12 12 l-12 12 h-14 q-24 0 -30 -8 z" fill="#A9D8E0" />
+          <circle cx="92" cy="136" r="4" fill="#FFF8D6" />
+        </g>
+      )}
+      {/* Stationsring als Boden */}
+      <path d="M-20 400 Q400 340 820 400 V480 H-20 Z" fill="#9AA3B5" stroke={INK} stroke-width="5" />
+      <path d="M-20 430 Q400 375 820 430" fill="none" stroke={INK} stroke-width="2" opacity="0.4" />
+      {/* Gebäude */}
+      <g {...ink}>
+        {buildings.kettle > 0 && (<>
+          <rect x="540" y="96" width="30" height="50" fill="#C8693F" />
+          <path class="ov-steam" d="M555 88 q-10 -12 0 -24 q10 -12 0 -24" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.8" />
+        </>)}
+        <path d="M170 380 V170 Q400 120 630 170 V380 Z" fill={facade} />
+        <path d="M170 170 Q400 120 630 170" fill="none" stroke-width="5" />
+        {/* Schild */}
+        <rect x="260" y="128" width="280" height="54" rx="12" fill={sign.board} />
+        {shop.sign === 'wood' && <path d="M270 146 h260 M270 164 h260" fill="none" stroke="#8A5A3C" stroke-width="2" />}
+        <text x="400" y="164" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill={sign.text}
+          stroke={sign.glow ?? 'none'} stroke-width={sign.glow ? 1.2 : 0} class={sign.glow ? 'ov-glow' : ''}>{name}</text>
+        {shop.sign === 'stars' && (<><path d={starPath(276, 140, 8)} fill="#FFE08A" stroke-width="2" /><path d={starPath(524, 170, 7)} fill="#FFE08A" stroke-width="2" /></>)}
+        {/* Markise */}
+        <path d="M190 210 H610 L630 250 H170 Z" fill={awning} />
+        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${218 + i * 70} 210 h35 l5 40 h-45 z`} fill="#FBF4E6" stroke="none" opacity="0.85" />)}
+        <path d="M190 210 H610 L630 250 H170 Z" fill="none" />
+        <path d={Array.from({ length: 12 }, (_, i) => `M${170 + i * 38.3} 250 q19 18 38.3 0`).join(' ')} fill={awning} />
+        {/* Rundes Fenster mit Blick ins Innere */}
+        <circle cx="300" cy="262" r="62" fill={wall} />
+        <g clip-path="url(#ov-win)">
+          <rect x="230" y="296" width="140" height="40" fill={COUNTER_COLORS[shop.counter] ?? COUNTER_COLORS[0]} stroke="none" />
+          {teapot && <g transform="translate(262 236) scale(0.4)">{teapot}</g>}
+          {shop.light === 'night' && <rect x="230" y="190" width="140" height="150" fill="#2E2F5B" opacity="0.3" stroke="none" />}
+          {shop.light === 'dusk' && <rect x="230" y="190" width="140" height="150" fill="#F4A15D" opacity="0.25" stroke="none" />}
+        </g>
+        <circle cx="300" cy="262" r="62" fill="none" stroke-width="5" />
+        <circle cx="300" cy="262" r="70" fill="none" stroke="#C8693F" stroke-width="8" />
+        <circle cx="300" cy="262" r="74" fill="none" stroke-width="3" />
+        {/* Tür */}
+        <path d="M470 360 v-90 q0 -34 40 -34 q40 0 40 34 v90 z" fill="#8A5A3C" />
+        <path d="M486 290 q0 -30 24 -30 q24 0 24 30 z" fill="#FFF3B0" />
+        <circle cx="538" cy="318" r="4" fill="#E9A23B" />
+        <rect x="160" y="370" width="480" height="14" rx="4" fill="#C9CED6" />
+      </g>
+      {/* Vorplatz */}
+      {has('banner') && (
+        <g {...thin}>
+          <path d="M175 186 Q400 214 625 186" fill="none" stroke-width="2" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const x = 195 + i * 37;
+            const y = 186 + Math.sin(((x - 175) / 450) * Math.PI) * 13;
+            return <path key={i} d={`M${x - 9} ${y} h18 l-9 15 z`} fill={['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B'][i % 4]} stroke-width="2" />;
+          })}
+        </g>
+      )}
+      {has('lanterns') && (
+        <g {...thin}>
+          {[200, 600].map((x) => (
+            <g key={x}>
+              <path d={`M${x} 250 v26`} fill="none" stroke-width="2" />
+              <ellipse cx={x} cy={290} rx="16" ry="13" fill="#E9A23B" />
+              <path d={`M${x} 277 q-9 13 0 26 M${x} 277 q9 13 0 26`} fill="none" stroke="#FFFFFF" stroke-width="1.5" />
+              <ellipse class="ov-glow" cx={x} cy={290} rx="22" ry="18" fill="#FFF3B0" opacity="0.35" stroke="none" />
+            </g>
+          ))}
+        </g>
+      )}
+      {has('plants') && (
+        <g {...thin}>
+          {[440, 580].map((x) => (
+            <g key={x}>
+              <path d={`M${x - 18} 352 h36 l-5 26 h-26 z`} fill="#C8693F" />
+              <circle cx={x - 8} cy={344} r="11" fill="#9CC08B" /><circle cx={x + 8} cy={342} r="11" fill="#9CC08B" /><circle cx={x} cy={332} r="10" fill="#B5CF8E" />
+              <circle cx={x + 4} cy={330} r="4" fill="#F2B5B0" />
+            </g>
+          ))}
+        </g>
+      )}
+      {has('bench') && (
+        <g {...thin}>
+          <rect x="80" y="370" width="90" height="10" rx="3" fill="#B07A4A" />
+          <rect x="80" y="350" width="90" height="10" rx="3" fill="#B07A4A" />
+          <path d="M88 380 v18 M162 380 v18 M88 360 v10 M162 360 v10" fill="none" stroke-width="4" />
+        </g>
+      )}
+      {has('telescope') && (
+        <g {...thin}>
+          <path d="M700 400 l14 -40 l14 40 M714 360 v40" fill="none" stroke-width="4" />
+          <rect x="680" y="320" width="64" height="18" rx="7" fill="#5B7DB8" transform="rotate(-28 712 329)" />
+          <circle cx="744" cy="312" r="5" fill="#FFE08A" />
+        </g>
+      )}
+      {has('robot') && (
+        <g transform="translate(560 362) scale(0.9)">
+          <RoboCatG />
+        </g>
+      )}
+      {has('fountain') && (
+        <g {...thin}>
+          <ellipse cx="80" cy="420" rx="46" ry="12" fill="#A9D8E0" />
+          <path d="M56 420 v-12 h48 v12" fill="#C9CED6" />
+          <path d="M80 408 v-36" fill="none" stroke="#A9D8E0" stroke-width="6" />
+          <path class="ov-spray" d="M80 372 q-20 -10 -26 14 M80 372 q20 -10 26 14" fill="none" stroke="#E6F7FA" stroke-width="4" />
+          <path d={starPath(80, 366, 7)} fill="#E6F7FA" stroke-width="2" />
+        </g>
+      )}
+      {drones > 0 && Array.from({ length: drones }, (_, i) => (
+        <g key={i} transform={`translate(${150 + i * 230} ${80 + (i % 2) * 30})`}><g class={`ov-drone od${i}`} {...thin}>
+          <path d="M-18 -10 h14 M4 -10 h14 M-11 -10 v6 M11 -10 v6" fill="none" />
+          <rect x="-14" y="-5" width="28" height="18" rx="7" fill="#C9CED6" />
+          <rect x="-8" y="0" width="16" height="7" rx="3" fill="#5BE1E6" stroke-width="2" />
+          <path d="M-6 13 v4 M6 13 v4" fill="none" stroke-width="2" />
+        </g></g>
+      ))}
+      {/* Gäste vor dem Laden */}
+      {shown.map((sp, i) => {
+        const G = GUESTS[sp];
+        const x = [250, 380, 620, 120][i];
+        return <G key={sp} x={x - 45} y={300} width="90" height="104" class={`ov-guest og${i}`} />;
+      })}
+      {has('snow') && (
+        <g class="ov-snow" fill="#FFF8D6">
+          {Array.from({ length: 24 }, (_, i) => <path key={i} class={`flake f${i % 4}`} d={starPath((i * 97) % 800, (i * 61) % 380, 4 + (i % 3))} />)}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function RoboCatG() {
+  return (
+    <g {...thin}>
+      <path d="M48 38 q12 -4 8 -20" fill="none" stroke-width="3" />
+      <rect x="12" y="24" width="38" height="20" rx="8" fill="#C9CED6" />
+      <path d="M8 26 v-14 l6 6 h14 l6 -6 v14 q0 10 -13 10 q-13 0 -13 -10 z" fill="#C9CED6" />
+      <circle cx="16" cy="24" r="2.5" fill="#5BE1E6" /><circle cx="26" cy="24" r="2.5" fill="#5BE1E6" />
+    </g>
+  );
+}
+
+/** Kleines Farbfeld für die Auswahl im Gestaltungsfenster. */
+export function Swatch({ color }: { color: string }) {
+  return <span class="swatch" style={{ background: color }} />;
+}

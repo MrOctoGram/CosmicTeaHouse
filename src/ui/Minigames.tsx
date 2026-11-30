@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { SIGNATURES } from '../game/data';
 import {
-  CUP_KINDS, CUP_PATTERNS, CupDecor, CupKind, CupPattern, DecorRating, FOAM_ARTS, FoamArt, INGREDIENT_TOPPING, SIDE_TREATS, SideTreat, decorRating, GARDEN_BONUS_MAX, GARDEN_FULL_POINTS, GardenResult, HERBS, HERB_BOOST_MAX, HerbId, MAX_TOPPINGS, MOONLILY_AT, TOPPINGS, ToppingKind,
-  finishDecor, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, pourAccuracy,
+  CUP_KINDS, CUP_PATTERNS, CupDecor, CupKind, CupPattern, DecorRating, FOAM_ARTS, FoamArt, INGREDIENT_TOPPING, SIDE_TREATS, SideTreat, decorRating, GARDEN_BONUS_MAX, GARDEN_FULL_POINTS, GardenResult, HERBS, HerbId, MAX_TOPPINGS, MOONLILY_AT, TOPPINGS, ToppingKind,
+  finishDecor, finishGarden, herbBoostMax, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, pourAccuracy,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -171,7 +171,7 @@ export function GardenGame() {
           <div>
             <p>{L.mini.gardenIntro}</p>
             <p>{L.mini.gardenTips}</p>
-            <p class="muted">{fill(L.mini.gardenReward, { n: `+${pct(GARDEN_BONUS_MAX)}`, boost: `+${pct(HERB_BOOST_MAX)}` })}</p>
+            <p class="muted">{fill(L.mini.gardenReward, { n: `+${pct(GARDEN_BONUS_MAX)}`, boost: `+${pct(herbBoostMax(game))}` })}</p>
             <p class="garden-stats">{g.rounds ? fill(L.mini.gardenStats, { best: g.best, last: g.last, pct: bonusNow }) : L.mini.gardenFirst}</p>
             {wait > 0 && <p class="garden-wait" role="status">{fill(L.mini.gardenReadyIn, { t: clock(wait) })}</p>}
             <div class="row">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -235,8 +235,22 @@ describe('Ankünfte und Offline', () => {
     expect(applyOffline(s, 30_000).coins).toBe(0);
     s.lastSaved = 0;
     const r = applyOffline(s, 100 * 3600 * 1000);
-    expect(r.seconds).toBe(8 * 3600);
+    expect(r.seconds).toBe(3 * 3600);
+    expect(r.capped).toBe(true);
     expect(r.coins).toBeGreaterThan(0);
+  });
+  it('Nachtschicht-Upgrades verlängern die Offline-Zeit bis 24 Stunden', () => {
+    const s = newGame(0);
+    s.coins = 15;
+    buyBuilding(s, 'kettle');
+    expect(offlineCapHours(s)).toBe(3);
+    s.upgrades.push('night1', 'night2', 'night3', 'night4', 'night5');
+    expect(offlineCapHours(s)).toBe(24);
+    const before = offlineEfficiency(s);
+    s.upgrades.push('dream1');
+    expect(offlineEfficiency(s)).toBeCloseTo(before * 1.25);
+    s.lastSaved = 0;
+    expect(applyOffline(s, 30 * 3600 * 1000).seconds).toBe(24 * 3600);
   });
 });
 
@@ -257,7 +271,7 @@ describe('Speichern', () => {
 });
 
 describe('Balancing per Bot', () => {
-  it('aktiver Bot erreicht das Prototyp-Ziel in 45–90 Minuten', () => {
+  it('aktiver Bot erreicht das Prototyp-Ziel in 90–150 Minuten', () => {
     const s = newGame(0);
     const rng = seededRng(7);
     const since = { t: 0 };
@@ -266,18 +280,70 @@ describe('Balancing per Bot', () => {
       botStep(s, ACTIVE, 1, rng, since);
       if (s.totalEarned >= PROTOTYPE_GOAL) at = s.time;
     }
-    expect(at).toBeGreaterThan(45 * 60);
-    expect(at).toBeLessThan(90 * 60);
+    expect(at).toBeGreaterThan(90 * 60);
+    expect(at).toBeLessThan(150 * 60);
   });
-  it('gelegentlicher Bot erreicht das Ziel in unter 3 Stunden', () => {
+  it('gelegentlicher Bot trifft die Kieselinge in unter 3 Stunden', () => {
+    // Das Sternenfest ist für aktives Spielen plus Offline-Zeit gedacht; nebenbei soll man
+    // trotzdem in einem Nachmittag bis zur fünften Spezies kommen.
     const s = newGame(0);
     const rng = seededRng(7);
     const since = { t: 0 };
     let at = -1;
     for (let t = 0; t < 3 * 3600 && at < 0; t++) {
       botStep(s, CASUAL, 1, rng, since);
-      if (s.totalEarned >= PROTOTYPE_GOAL) at = s.time;
+      if (s.arrived.pebbles !== undefined) at = s.time;
     }
     expect(at).toBeGreaterThan(0);
+  });
+});
+
+describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
+  it('Gewächshaus lässt sich ausbauen und stärkt den Kräutergarten', () => {
+    const s = newGame(0);
+    s.buildings.garden = 5;
+    const base = buildingProduction(s, 'garden');
+    s.coins = 1e12;
+    expect(upgradeGreenhouse(s)).toBe(true);
+    expect(s.greenhouse.level).toBe(2);
+    expect(buildingProduction(s, 'garden')).toBeCloseTo(base * 1.15);
+    expect(greenDecorUnlocked(s, 'statue')).toBe(false);
+    for (let i = 0; i < 10; i++) upgradeGreenhouse(s);
+    expect(s.greenhouse.level).toBe(6);
+    expect(toggleGreenDecor(s, 'statue')).toBe(true);
+    expect(s.greenhouse.decor).toContain('statue');
+  });
+  it('Ladengestaltung lehnt gesperrte Teile ab', () => {
+    const s = newGame(0);
+    expect(setShop(s, { ...s.shop, view: 'twins' })).toBe(false);
+    expect(setShop(s, { ...s.shop, wall: 2, pattern: 'stripes' })).toBe(true);
+    expect(s.shop.wall).toBe(2);
+  });
+  it('Tassen einsammeln zahlt Trinkgeld und startet die Abklingzeit', () => {
+    const s = newGame(0);
+    s.arrived.glorbs = 0;
+    expect(cupsAvailable(s)).toBe(true);
+    const coins = finishCups(s, 10, 1);
+    expect(coins).toBeGreaterThan(0);
+    expect(cupsAvailable(s)).toBe(false);
+    expect(finishCups(s, 2, 5)).toBe(0);
+  });
+  it('Antworten in Geschichten werden gespeichert und markieren das Kapitel als gelesen', () => {
+    const s = newGame(0);
+    expect(chooseStory(s, 'crew', 0, 1)).toBe(false);
+    while (chaptersUnlocked(s, 'crew') < 1) s.cups.crew = s.cups.crew * 2 + 10;
+    expect(chooseStory(s, 'crew', 0, 1)).toBe(true);
+    expect(s.storyChoices['crew:0']).toBe(1);
+    expect(s.readChapters.crew).toBe(1);
+    expect(chooseStory(s, 'crew', 2, 0)).toBe(false);
+    const back = deserialize(serialize(s));
+    expect(back.storyChoices['crew:0']).toBe(1);
+  });
+  it('Erfolge werden einmal vergeben und erhöhen die Produktion', () => {
+    const s = newGame(0);
+    s.clicks = 150;
+    expect(checkAchievements(s)).toContain('click100');
+    expect(checkAchievements(s)).not.toContain('click100');
+    expect(achievementMultiplier(s)).toBeGreaterThan(1);
   });
 });

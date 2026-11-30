@@ -260,6 +260,97 @@ export function Lumid({ v = 0, ...props }: GuestProps) {
   );
 }
 
+const PEBBLE = [
+  { stone: '#A7A9A0', moss: '#7FA36A' },
+  { stone: '#C2B59B', moss: '#9CC08B' },
+  { stone: '#8E99A8', moss: '#6B8F5A' },
+  { stone: '#B79F8E', moss: '#A6C47A' },
+];
+
+/** Opa Gneis und die Kieselinge: rundliche Steinwesen mit Moos auf dem Kopf. */
+export function Gneis({ v = 0, ...props }: GuestProps) {
+  const c = PEBBLE[v % PEBBLE.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M40 180 Q34 160 48 150" fill="none" />
+        <path d="M160 180 Q166 160 152 150" fill="none" />
+        <circle cx="44" cy="184" r="11" fill={c.stone} />
+        <circle cx="156" cy="184" r="11" fill={c.stone} />
+        <path d="M100 74 C150 74 168 112 166 158 C164 206 136 226 100 226 C64 226 36 206 34 158 C32 112 50 74 100 74 Z" fill={c.stone} />
+        <path d="M58 98 Q66 70 92 70 Q100 58 112 68 Q140 66 146 94 Q130 86 120 92 Q108 82 98 92 Q84 84 72 96 Q64 92 58 98 Z" fill={c.moss} />
+        {v === 0 && <path d="M100 62 v-10 M100 52 q-8 -6 -10 -14 q8 2 10 14 z" fill={c.moss} stroke-width="3" />}
+        <path d="M60 186 l10 -6 M140 196 l-8 -8 M118 210 l4 -8" fill="none" stroke-width="3" opacity="0.5" />
+        <path d="M70 116 q12 -8 24 0 M106 116 q12 -8 24 0" fill="none" stroke-width="6" />
+        <g class="face-rest">
+          <circle cx="82" cy="130" r="6" fill={INK} stroke="none" />
+          <circle cx="118" cy="130" r="6" fill={INK} stroke="none" />
+          <circle cx="84" cy="128" r="2" fill="#FFFFFF" stroke="none" />
+          <circle cx="120" cy="128" r="2" fill="#FFFFFF" stroke="none" />
+          <path d="M88 152 Q100 160 112 152" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M74 130 q8 6 16 0 M110 130 q8 6 16 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="154" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="68" cy="146" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="132" cy="146" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+      </g>
+      <Accessory v={v} top={72} eyeY={130} eyes={[82, 118]} />
+    </svg>
+  );
+}
+
+const SQUID = [
+  { body: '#7E8FD6', spot: '#B9C4F2' },
+  { body: '#D98BB8', spot: '#F4C6DF' },
+  { body: '#5FB3B0', spot: '#B5E3DF' },
+  { body: '#E0A060', spot: '#F6D2A6' },
+];
+
+/** Ink und die Tintlinge: dichtende Weltraum-Kraken mit acht Armen. */
+export function Ink({ v = 0, ...props }: GuestProps) {
+  const c = SQUID[v % SQUID.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        {v === 0 && (<g stroke-width="3">
+          <circle cx="160" cy="44" r="12" fill="#3B2A5B" opacity="0.85" />
+          <circle cx="176" cy="30" r="8" fill="#3B2A5B" opacity="0.7" />
+          <circle cx="186" cy="16" r="5" fill="#3B2A5B" opacity="0.5" />
+        </g>)}
+        {[52, 74, 126, 148].map((x, i) => (
+          <path key={x} d={`M${x} 176 q${i < 2 ? -14 : 14} 24 ${i < 2 ? -4 : 4} 46`} fill="none" stroke={INK} stroke-width="16" />
+        ))}
+        {[52, 74, 126, 148].map((x, i) => (
+          <path key={`c${x}`} d={`M${x} 176 q${i < 2 ? -14 : 14} 24 ${i < 2 ? -4 : 4} 46`} fill="none" stroke={c.body} stroke-width="10" />
+        ))}
+        <path d="M100 30 C150 30 164 80 160 128 C158 160 140 182 100 182 C60 182 42 160 40 128 C36 80 50 30 100 30 Z" fill={c.body} />
+        <circle cx="70" cy="70" r="8" fill={c.spot} stroke="none" />
+        <circle cx="128" cy="58" r="6" fill={c.spot} stroke="none" />
+        <circle cx="138" cy="86" r="5" fill={c.spot} stroke="none" />
+        <g class="face-rest">
+          <ellipse cx="80" cy="118" rx="14" ry="16" fill="#FFFFFF" />
+          <ellipse cx="120" cy="118" rx="14" ry="16" fill="#FFFFFF" />
+          <circle cx="82" cy="122" r="7" fill={INK} stroke="none" />
+          <circle cx="122" cy="122" r="7" fill={INK} stroke="none" />
+          <circle cx="85" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
+          <circle cx="125" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
+          <path d="M92 146 Q100 152 108 146" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M68 120 q12 9 24 0 M108 120 q12 9 24 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="148" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="64" cy="140" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="136" cy="140" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <path d="M70 52 Q76 40 88 36" fill="none" stroke="#FFFFFF" />
+      </g>
+      <Accessory v={v} top={36} eyeY={118} eyes={[80, 120]} />
+    </svg>
+  );
+}
+
 /** Kleine Erkennungsmerkmale für Laufkundschaft: Variante 1 Mütze, 2 Brille, 3 Schleife. */
 function Accessory({ v, top, eyeY, eyes }: { v: number; top: number; eyeY: number; eyes: [number, number] }) {
   if (v === 1) {
@@ -294,6 +385,8 @@ export const GUESTS: Record<SpeciesId, (p: GuestProps) => JSX.Element> = {
   glorbs: Blubb,
   vexari: Zix,
   lumids: Lumid,
+  pebbles: Gneis,
+  squids: Ink,
 };
 
 export function ShootingStar(props: SvgProps) {
