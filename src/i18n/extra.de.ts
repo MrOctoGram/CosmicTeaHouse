@@ -19,6 +19,7 @@ export const extraDe = {
           'Was im Laden aufgeschrieben ist, steht jetzt in Handschrift: Tagestafel, Sprechblasen der Gäste und die Notizen im Rezeptbuch.',
           'Farbige Knöpfe sind kleine Aufkleber, die beim Drücken in die Seite sinken.',
           'Die Teekanne und deine Gäste blinzeln ab und zu, jede Figur in ihrem eigenen Takt.',
+          'Fenster kommen auf dem Handy als Blatt von unten und lassen sich an der Kopfzeile nach unten wegziehen.',
           'Viele kleine Korrekturen an Abständen, Größen und Lesbarkeit.',
         ],
       },

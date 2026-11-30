@@ -20,6 +20,7 @@ export const extraEn: typeof extraDe = {
           'Everything written down in the shop is now handwritten: the day board, guests’ speech bubbles and the notes in the recipe book.',
           'Coloured buttons are little stickers that sink into the page when pressed.',
           'The teapot and your guests blink now and then, each at their own pace.',
+          'On phones, windows slide up as a sheet and can be dragged down by their header to close.',
           'Lots of small fixes to spacing, sizes and readability.',
         ],
       },
