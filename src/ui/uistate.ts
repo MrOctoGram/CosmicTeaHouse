@@ -11,7 +11,9 @@ export type ModalState =
   | { kind: 'story'; species: SpeciesId; chapter: number }
   | { kind: 'welcome'; seconds: number; coins: number }
   | { kind: 'goal' }
-  | { kind: 'arrival'; species: SpeciesId };
+  | { kind: 'arrival'; species: SpeciesId }
+  | { kind: 'garden' }
+  | { kind: 'decorate'; sig: string };
 
 export interface Toast {
   id: number;

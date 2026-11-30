@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { closeModal, openModal, toast } from './uistate';
 import { recipeName, recipeTags, sigText } from './text';
+import { DecorCup } from './Minigames';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -107,7 +108,12 @@ export function Brewing({ slot }: { slot?: number }) {
     if (res.newDiscovery && res.signature) {
       play('discover');
       toast(fill(L.ui.newSignature, { name: sigText(res.signature.id, L).name }), 'good');
-    } else play('buy');
+      notify();
+      closeModal();
+      openModal({ kind: 'decorate', sig: res.signature.id });
+      return;
+    }
+    play('buy');
     notify();
     if (toSlot !== undefined) closeModal();
   };
@@ -193,11 +199,13 @@ export function RecipeBook() {
               const t = sigText(s.id, L);
               return (
                 <li key={s.id} class={`book-item ${known ? 'known' : 'unknown'}`} style={{ background: known ? sp.tint : undefined }}>
+                  {known && <DecorCup decor={game.decor[s.id]} base={s.base} class="book-cup" />}
                   <strong>{known ? t.name : L.ui.unknownRecipe}</strong>
                   {known ? (
                     <>
                       <span class="muted">{recipeTags(s, L)}</span>
                       <span>{t.blurb}</span>
+                      {!game.decor[s.id] && <button type="button" class="btn small" onClick={() => { closeModal(); openModal({ kind: 'decorate', sig: s.id }); }}>{L.mini.serve}</button>}
                     </>
                   ) : hasArrived(game, sp.id) ? (
                     <span><em>{L.ui.hintLabel}:</em> {t.hint}</span>

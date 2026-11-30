@@ -11,6 +11,7 @@ import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
 import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
 import { Scene } from './Scene';
+import { DecorateGame, GardenGame } from './Minigames';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
@@ -120,6 +121,8 @@ function Modals() {
     case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} />;
     case 'goal': return <Goal />;
     case 'arrival': return <Arrival species={m.species} />;
+    case 'garden': return <GardenGame />;
+    case 'decorate': return <DecorateGame key={m.sig} sig={m.sig} />;
     default: return null;
   }
 }
