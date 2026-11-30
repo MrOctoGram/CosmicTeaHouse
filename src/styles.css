@@ -130,7 +130,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .guest:nth-child(2) .guest-art { animation-delay: -1.1s; }
 .guest:nth-child(3) .guest-art { animation-delay: -2.1s; }
 .guest:nth-child(4) .guest-art { animation-delay: -0.6s; }
-.bubble { position: absolute; top: -18%; left: 55%; background: none; border: none; padding: 4px; pointer-events: auto; animation: pulse 1.4s ease-in-out infinite; min-width: 44px; min-height: 44px; }
+.bubble { position: absolute; z-index: 12; top: -20%; left: 50%; background: none; border: none; padding: 6px; pointer-events: auto; animation: pulse 1.4s ease-in-out infinite; min-width: 56px; min-height: 52px; touch-action: manipulation; }
+.bubble svg { width: 52px; height: 40px; display: block; }
 .counter {
   position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
   background: var(--copper);
@@ -445,7 +446,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 }
 
 /* ---------- Tassen der Gäste ---------- */
-.held-cup { position: absolute; display: block; left: 54%; bottom: 9%; width: 50%; transform-origin: 30% 90%; animation: sip 11s ease-in-out infinite; }
+.held-cup { position: absolute; display: block; left: 54%; bottom: 9%; width: 50%; transform-origin: 30% 90%; animation: sip var(--sip-dur, 11s) ease-in-out var(--sip-delay, 0s) infinite; }
 .held-cup svg { width: 100%; height: auto; display: block; }
 .visitor .held-cup { width: 54%; left: 50%; bottom: 11%; }
 .cup-steam { animation: steam 2.4s ease-in-out infinite; }
@@ -455,3 +456,39 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 }
 .calm .held-cup { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .held-cup, .cup-steam { animation: none !important; } }
+
+/* Schluck: Ruhe-Gesicht ↔ Trink-Gesicht im selben Takt wie die Tasse */
+.face-sip { opacity: 0; }
+.has-cup .face-rest { animation: face-rest var(--sip-dur, 11s) linear var(--sip-delay, 0s) infinite; }
+.has-cup .face-sip { animation: face-sip var(--sip-dur, 11s) linear var(--sip-delay, 0s) infinite; }
+.sp-glorbs .held-cup, .sp-lumids .held-cup { animation-name: sip-soft; }
+@keyframes face-rest { 0%, 85.5%, 96.5%, 100% { opacity: 1; } 87%, 95% { opacity: 0; } }
+@keyframes face-sip { 0%, 85.5%, 96.5%, 100% { opacity: 0; } 87%, 95% { opacity: 1; } }
+@keyframes sip-soft {
+  0%, 84%, 100% { transform: none; }
+  88%, 94% { transform: translate(-30%, -18%) rotate(-14deg); }
+}
+.calm .face-rest, .calm .face-sip { animation: none !important; }
+.calm .face-sip { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .face-rest, .face-sip { animation: none !important; } }
+@media (max-width: 900px) {
+  .app[data-tab='shop'] .bubble { top: -8%; left: 40%; }
+}
+
+/* ---------- Teekanne gestalten ---------- */
+.pot-style-btn { position: absolute; right: 12px; bottom: 8px; z-index: 8; display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px 4px 8px; min-height: 40px; font-weight: 800; font-size: 13px; }
+.pot-style-btn:hover { background: #FFF; }
+.styler { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.styler-preview { background: var(--wall); border: 3px solid var(--ink); border-radius: 18px; padding: 16px; position: sticky; top: 0; }
+.styler-preview svg { width: 100%; height: auto; display: block; }
+.styler-options { display: flex; flex-direction: column; gap: 4px; }
+.locked-chip { opacity: 0.55; border-style: dashed; cursor: not-allowed; }
+.lock-icon { vertical-align: -1px; margin-right: 4px; }
+.lock-list { margin: 0 0 8px; padding-left: 18px; }
+.slot-links { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .styler { grid-template-columns: minmax(0, 1fr); }
+  .styler-preview { position: static; max-width: 260px; margin: 0 auto; }
+  .pot-style-btn span { display: none; }
+  .pot-style-btn { padding: 4px 10px; }
+}

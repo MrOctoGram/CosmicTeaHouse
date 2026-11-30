@@ -16,6 +16,8 @@ export interface Settings {
   muted: boolean;
   reduceMotion: boolean;
   buyAmount: 1 | 10 | 100 | 'max';
+  /** Einmaliger Hinweis, dass entdeckte Rezepte angerichtet werden können. */
+  decorHintShown?: boolean;
 }
 
 function defaultSettings(): Settings {

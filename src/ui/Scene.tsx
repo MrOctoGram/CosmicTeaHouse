@@ -108,7 +108,7 @@ export function Scene() {
           const G = GUESTS[sp.id];
           const name = L.species[sp.id].regular;
           return (
-            <div key={sp.id} class="guest" style={{ left: `${GUEST_POS[sp.id]}%` }}>
+            <div key={sp.id} class={`guest has-cup sp-${sp.id}`} style={{ left: `${GUEST_POS[sp.id]}%`, ...sipVars(GUEST_POS[sp.id]) }}>
               {regularPresent(game, sp.id) && unreadChapter(game, sp.id) && (
                 <button type="button" class="bubble" onClick={() => openModal({ kind: 'story', species: sp.id, chapter: game.readChapters[sp.id] })}
                   aria-label={fill(L.ui.chapterReady, { name })} title={fill(L.ui.chapterReady, { name })}>
@@ -116,7 +116,7 @@ export function Scene() {
                 </button>
               )}
               <G class="guest-art" />
-              <HeldCup cup={REGULAR_CUPS[sp.id]} seed={GUEST_POS[sp.id]} />
+              <HeldCup cup={REGULAR_CUPS[sp.id]} />
             </div>
           );
         })}
@@ -130,7 +130,7 @@ export function Scene() {
         onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold}
         onClick={(e) => { if ((e as MouseEvent).detail === 0) doClick(); }}
         onContextMenu={(e) => e.preventDefault()}>
-        <Teapot class="teapot-art" />
+        <Teapot class="teapot-art" look={game.teapot} />
       </button>
 
       {pops.map((p) => <span key={p.id} class="pop" style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
@@ -142,6 +142,10 @@ export function Scene() {
       )}
 
       <p class="hint">{L.ui.clickHint}</p>
+      <button type="button" class="pot-style-btn" onClick={() => openModal({ kind: 'teapot' })} aria-label={L.pot.open} title={L.pot.open}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 l6 6 l-9 9 h-6 v-6 z" /><path d="M12 6 l6 6" /></svg>
+        <span>{L.pot.open}</span>
+      </button>
     </section>
   );
 }
@@ -325,9 +329,9 @@ function Crowd() {
         const G = GUESTS[x.species];
         const left = x.placed && !x.leaving ? SLOTS[x.slot] : x.from;
         return (
-          <div key={x.id} class={`visitor ${x.placed && !x.leaving ? 'here' : 'walking'}`} style={{ left: `${left}%` }}>
+          <div key={x.id} class={`visitor sp-${x.species} ${x.placed && !x.leaving ? 'here has-cup' : 'walking'}`} style={{ left: `${left}%`, ...sipVars(x.id * 7) }}>
             <G class="guest-art" v={x.v} />
-            {x.placed && !x.leaving && <HeldCup cup={x.cup} seed={x.id * 7} />}
+            {x.placed && !x.leaving && <HeldCup cup={x.cup} />}
           </div>
         );
       })}
@@ -358,12 +362,17 @@ function randomCup(sp: SpeciesId): CupStyle {
   return { kind: pool[Math.floor(Math.random() * pool.length)], color: CUP_COLORS[Math.floor(Math.random() * CUP_COLORS.length)] };
 }
 
-/** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
-function HeldCup({ cup, seed }: { cup: CupStyle; seed: number }) {
+/** Takt für Schluck und Trink-Gesicht, pro Gast versetzt. */
+function sipVars(seed: number): Record<string, string> {
   const duration = 9 + (seed % 7);
   const delay = -((seed * 1.7) % duration);
+  return { '--sip-dur': `${duration}s`, '--sip-delay': `${delay.toFixed(2)}s` };
+}
+
+/** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
+function HeldCup({ cup }: { cup: CupStyle }) {
   return (
-    <span class="held-cup" style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }}>
+    <span class="held-cup">
       <TeaCup kind={cup.kind} color={cup.color} />
     </span>
   );
