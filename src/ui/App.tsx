@@ -4,7 +4,7 @@ import {
   ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyVisible, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
-import { applyVolumes, play, unlockAudio } from '../audio';
+import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
 import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
 import { useFrame } from './frames';
@@ -333,9 +333,9 @@ export function App() {
       saveSettings();
       setTimeout(() => toast(textsNow().mini.decorHintToast, 'good'), 1500);
     }
-    const unlock = () => unlockAudio();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    // iOS entsperrt Ton erst bei touchend/click, und hält ihn nach einem App-Wechsel wieder an: daher bei jeder Berührung prüfen.
+    const unlock = () => wakeAudio();
+    for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true });
     const offEvents = onGameEvent((e) => {
       const Lx = textsNow();
       switch (e.type) {
