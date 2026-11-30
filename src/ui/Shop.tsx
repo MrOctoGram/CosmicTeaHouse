@@ -39,6 +39,7 @@ export function Buildings() {
     const before = buildingStage(game.buildings[id]);
     if (buyBuilding(game, id, n)) {
       const after = buildingStage(game.buildings[id]);
+      if (id === 'garden' && before === 0 && !game.garden.played) toast(L.mini.gardenOfferToast, 'good', 'garden-offer');
       if (after > before && after > 1) {
         play('discover');
         toast(fill(L.ui.stageUp, { name: L.buildings[id].name, n: after }), 'good', `stage-${id}`);

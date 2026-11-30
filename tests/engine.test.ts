@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, availableUpgrades, brew, buyUpgrade, buildingStage, nextStageAt, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -34,6 +34,45 @@ describe('Ausbaustufen', () => {
     expect([0, 1, 9, 10, 24, 25, 50, 100, 150, 400].map(buildingStage)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6, 6]);
     expect(nextStageAt(3)).toBe(10);
     expect(nextStageAt(150)).toBeNull();
+  });
+});
+
+describe('Minispiele', () => {
+  it('Garten: einmalig, Bonus nach Ernte, gedeckelt', () => {
+    const s = newGame(0);
+    expect(gardenAvailable(s)).toBe(false);
+    s.buildings.garden = 2;
+    expect(gardenAvailable(s)).toBe(true);
+    const before = buildingProduction(s, 'garden');
+    expect(finishGarden(s, 6)).toBeCloseTo(0.5);
+    expect(buildingProduction(s, 'garden')).toBeCloseTo(before * 1.25);
+    expect(finishGarden(s, 99)).toBeCloseTo(0.5);
+    expect(gardenAvailable(s)).toBe(false);
+  });
+  it('Eingießen: Linie trifft, Überlauf zählt nicht', () => {
+    expect(pourAccuracy(0.85)).toBe(1);
+    expect(pourAccuracy(1.05)).toBe(0);
+    expect(pourAccuracy(0.6)).toBeGreaterThan(0);
+    expect(pourAccuracy(0.6)).toBeLessThan(0.5);
+  });
+  it('Anrichten: nur für entdeckte Rezepte, Trinkgeld nur beim ersten Mal', () => {
+    const s = newGame(0);
+    const decor = { cup: 1, pour: 0.85, toppings: [{ kind: 'leaf' as const, x: 0, y: 0 }] };
+    expect(finishDecor(s, 'honey_white', decor)).toBe(0);
+    s.discovered.push('honey_white');
+    expect(finishDecor(s, 'honey_white', decor)).toBeGreaterThan(0);
+    expect(s.decor.honey_white.cup).toBe(1);
+    expect(finishDecor(s, 'honey_white', decor)).toBe(0);
+    const back = deserialize(serialize(s));
+    expect(back.decor.honey_white.toppings).toHaveLength(1);
+  });
+  it('alte Spielstände ohne Minispiel-Felder laden', () => {
+    const raw = JSON.parse(serialize(newGame(0)));
+    delete raw.garden;
+    delete raw.decor;
+    const s = deserialize(JSON.stringify(raw));
+    expect(s.garden.played).toBe(false);
+    expect(s.decor).toEqual({});
   });
 });
 

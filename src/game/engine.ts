@@ -37,6 +37,21 @@ export interface UndoInfo {
 
 type PerSpecies<T> = Record<SpeciesId, T>;
 
+/** Selbst angerichtete Signatur-Tasse aus dem Anricht-Minispiel. */
+export interface CupDecor {
+  cup: number;
+  pour: number;
+  toppings: { kind: ToppingKind; x: number; y: number }[];
+}
+
+export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice';
+export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice'];
+export const MAX_TOPPINGS = 7;
+/** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
+export const GARDEN_BONUS_MAX = 0.5;
+/** So viele Ernten ergeben die volle Punktzahl im Garten-Minispiel. */
+export const GARDEN_FULL_HARVEST = 12;
+
 export interface GameState {
   version: 1;
   coins: number;
@@ -63,6 +78,8 @@ export interface GameState {
   undo: UndoInfo | null;
   lastSaved: number;
   goalSeen: boolean;
+  garden: { played: boolean; score: number };
+  decor: Record<string, CupDecor>;
 }
 
 export type GameEvent =
@@ -104,6 +121,8 @@ export function newGame(now = Date.now()): GameState {
     undo: null,
     lastSaved: now,
     goalSeen: false,
+    garden: { played: false, score: 0 },
+    decor: {},
   };
 }
 
@@ -391,10 +410,46 @@ export function criticSatisfiedBy(c: Critic, r: Recipe): boolean {
 
 // ---------- Produktion ----------
 
+// ---------- Minispiele ----------
+
+export function gardenMultiplier(s: GameState): number {
+  return 1 + GARDEN_BONUS_MAX * (s.garden?.score ?? 0);
+}
+
+export function gardenAvailable(s: GameState): boolean {
+  return s.buildings.garden > 0 && !s.garden.played;
+}
+
+/** Garten-Minispiel abschließen: Ernte → dauerhafter Bonus (einmalig). */
+export function finishGarden(s: GameState, harvested: number): number {
+  if (s.garden.played) return s.garden.score;
+  const score = Math.max(0, Math.min(1, harvested / GARDEN_FULL_HARVEST));
+  s.garden = { played: true, score };
+  return score;
+}
+
+/** Wie gut eingegossen wurde: 1 genau auf der Linie (85 %), 0 bei Überlauf oder viel zu wenig. */
+export function pourAccuracy(fill: number): number {
+  if (fill > 1) return 0;
+  return Math.max(0, Math.min(1, 1 - Math.abs(fill - 0.85) / 0.35));
+}
+
+/** Angerichtete Signatur-Tasse speichern; gibt das Trinkgeld der Gäste zurück. */
+export function finishDecor(s: GameState, sigId: string, decor: CupDecor): number {
+  if (!s.discovered.includes(sigId)) return 0;
+  const first = !s.decor[sigId];
+  s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS) };
+  if (!first) return 0;
+  const tip = Math.max(25, steadyTps(s) * 60) * (0.5 + pourAccuracy(decor.pour)) * (1 + 0.05 * Math.min(MAX_TOPPINGS, decor.toppings.length));
+  earn(s, tip);
+  return tip;
+}
+
 export function buildingProduction(s: GameState, id: BuildingId): number {
   const def = buildingDef(id);
   const n = s.buildings[id] ?? 0;
-  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50));
+  const garden = id === 'garden' ? gardenMultiplier(s) : 1;
+  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * garden;
 }
 
 export function baseProduction(s: GameState): number {
@@ -642,6 +697,8 @@ export function deserialize(json: string): GameState {
     cups: { ...base.cups, ...(raw.cups ?? {}) },
     readChapters: { ...base.readChapters, ...(raw.readChapters ?? {}) },
     arrived: { ...base.arrived, ...(raw.arrived ?? {}) },
+    garden: { ...base.garden, ...(raw.garden ?? {}) },
+    decor: { ...(raw.decor ?? {}) },
     version: 1,
   };
   repairUpgradeChain(s);
