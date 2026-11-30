@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { closeModal } from './uistate';
 import { useL } from './hooks';
 
-export function Modal({ title, children, wide, onClose }: { title: string; children: ComponentChildren; wide?: boolean; onClose?: () => void }) {
+export function Modal({ title, children, wide, full, onClose }: { title: string; children: ComponentChildren; wide?: boolean; full?: boolean; onClose?: () => void }) {
   const { L } = useL();
   const ref = useRef<HTMLDivElement>(null);
   const close = onClose ?? closeModal;
@@ -20,8 +20,8 @@ export function Modal({ title, children, wide, onClose }: { title: string; child
     };
   }, []);
   return (
-    <div class="backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div class={`modal card ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+    <div class={`backdrop ${full ? 'full' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div class={`modal card ${wide ? 'wide' : ''} ${full ? 'full' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div class="modal-head">
           <h2>{title}</h2>
           <button type="button" class="icon-btn" aria-label={L.ui.close} onClick={close}>

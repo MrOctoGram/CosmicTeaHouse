@@ -164,7 +164,7 @@ export function GardenGame() {
   };
 
   return (
-    <Modal title={L.mini.gardenTitle} wide>
+    <Modal title={L.mini.gardenTitle} wide full>
       {phase === 'intro' && (
         <div class="mini-intro">
           <GardenArt />
@@ -409,7 +409,7 @@ export function DecorateGame({ sig }: { sig: string }) {
   const tabs: DecorTab[] = ['cup', 'foam', 'toppings', 'side'];
 
   return (
-    <Modal title={fill(L.mini.decorTitle, { name })} wide>
+    <Modal title={fill(L.mini.decorTitle, { name })} wide full>
       {phase !== 'served' && <p class="muted">{L.mini.decorIntro}</p>}
       {phase === 'pour' && (
         <div class="pour">

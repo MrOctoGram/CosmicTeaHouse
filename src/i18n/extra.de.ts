@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '0.6.1',
+        date: '30.11.2026',
+        title: 'Feinschliff für Handy und Grafik',
+        items: [
+          'Schärfere Grafiken: Leuchten und Schimmer sehen auf dem iPhone nicht mehr verwaschen aus.',
+          'Alle Minispiele laufen jetzt im Vollbild, mit mehr Platz für Beete, Tassen und Deko.',
+          'Am Brühtisch stehen die offenen Rezept-Hinweise oben. Tipp einen an, dann bleibt er beim Brühen sichtbar.',
+          'Die Münzanzeige auf dem Handy springt nicht mehr hin und her.',
+          'Kleine Textfehler im Kräutergarten behoben.',
+        ],
+      },
+      {
         version: '0.6',
         date: '30.11.2026',
         title: 'Das Sternenfest-Update',
@@ -233,6 +245,12 @@ export const extraDe = {
     android: 'Tippe auf „Installieren“, dann liegt Orbit & Oolong mit eigenem Icon auf deinem Startbildschirm.',
     installed: 'Orbit & Oolong läuft bereits als App.',
     other: 'Öffne das Spiel auf dem Handy in Safari (iPhone) oder Chrome (Android), um es auf den Homebildschirm zu legen.',
+  },
+  brewHints: {
+    title: 'Offene Rezept-Hinweise ({n})',
+    none: 'Alle Rezepte deiner bisherigen Gäste sind entdeckt!',
+    pinHelp: 'Tippe einen Hinweis an, dann bleibt er beim Brühen oben stehen.',
+    unpin: 'Hinweis lösen',
   },
   festival: {
     button: 'Zum Sternenfest',

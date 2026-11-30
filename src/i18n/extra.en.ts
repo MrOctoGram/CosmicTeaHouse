@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '0.6.1',
+        date: '30 Nov 2026',
+        title: 'Polish for phones and graphics',
+        items: [
+          'Sharper graphics: glows and shimmer no longer look washed out on iPhone.',
+          'All minigames now run full screen, with more room for beds, cups and decor.',
+          'The brewing table shows your open recipe hints at the top. Tap one to keep it in view while you brew.',
+          'The coin display on phones no longer jumps around.',
+          'Fixed small text errors in the herb garden.',
+        ],
+      },
+      {
         version: '0.6',
         date: '30 Nov 2026',
         title: 'The Star Festival Update',
@@ -234,6 +246,12 @@ export const extraEn: typeof extraDe = {
     android: 'Tap “Install” and Orbit & Oolong appears on your home screen with its own icon.',
     installed: 'Orbit & Oolong is already running as an app.',
     other: 'Open the game on your phone in Safari (iPhone) or Chrome (Android) to add it to your home screen.',
+  },
+  brewHints: {
+    title: 'Open recipe hints ({n})',
+    none: 'You have discovered every recipe of your guests so far!',
+    pinHelp: 'Tap a hint and it stays at the top while you brew.',
+    unpin: 'Unpin hint',
   },
   festival: {
     button: 'To the Star Festival',

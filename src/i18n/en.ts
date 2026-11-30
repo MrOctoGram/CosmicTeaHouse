@@ -8,7 +8,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v0.6',
+    version: 'Prototype v0.6.1',
   },
   ui: {
     coins: 'Star Coins',
@@ -146,7 +146,7 @@ export const en: Dict = {
     gardenTitle: 'Herb garden',
     gardenIntro: 'A round lasts 60 seconds. Pick a seed, tap an empty bed to sow, water thirsty plants (drop icon) and harvest once they bloom. Shoo away the space snails!',
     gardenTips: 'Quick harvests in a row earn combo points, and golden blooms count triple. Careful, though: blooms wilt if you leave them waiting too long.',
-    gardenReward: 'Your best round makes your herb garden more productive for good (up to +{n}). Every round also gives you Fresh Herbs: up to +{boost} production for 10 minutes.',
+    gardenReward: 'Your best round makes your herb garden more productive for good (up to {n}). Every round also gives you Fresh Herbs: up to {boost} production for 10 minutes.',
     gardenStats: 'Best: {best} points · Last round: {last} · Lasting bonus: {pct}',
     gardenFirst: 'You haven’t played a round here yet.',
     gardenReadyIn: 'The beds are still resting. Ready again in {t}.',

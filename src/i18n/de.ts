@@ -7,7 +7,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v0.6',
+    version: 'Prototyp v0.6.1',
   },
   ui: {
     coins: 'Sternenmünzen',
@@ -145,7 +145,7 @@ export const de = {
     gardenTitle: 'Kräutergarten',
     gardenIntro: 'Eine Runde dauert 60 Sekunden. Wähl eine Saat, tippe auf ein leeres Beet zum Säen, gieß durstige Pflanzen (Tropfen) und ernte, sobald sie blühen. Verscheuch Weltraumschnecken!',
     gardenTips: 'Schnell hintereinander ernten gibt Combo-Punkte, goldene Blüten zählen dreifach. Aber Vorsicht: Blüten welken, wenn sie zu lange warten.',
-    gardenReward: 'Deine beste Runde macht den Kräutergarten dauerhaft ertragreicher (bis zu +{n}). Jede Runde gibt außerdem Frische Kräuter: bis zu +{boost} Produktion für 10 Minuten.',
+    gardenReward: 'Deine beste Runde macht den Kräutergarten dauerhaft ertragreicher (bis zu {n}). Jede Runde gibt außerdem Frische Kräuter: bis zu {boost} Produktion für 10 Minuten.',
     gardenStats: 'Bestwert: {best} Punkte · Letzte Runde: {last} · Dauerbonus: {pct}',
     gardenFirst: 'Du hast hier noch keine Runde gespielt.',
     gardenReadyIn: 'Die Beete erholen sich noch. Wieder bereit in {t}.',

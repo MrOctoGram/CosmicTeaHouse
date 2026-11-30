@@ -380,7 +380,7 @@ export function OutsideView({ shop, name, guests, buildings, teapot }: OutsidePr
         <rect x="260" y="128" width="280" height="54" rx="12" fill={sign.board} />
         {shop.sign === 'wood' && <path d="M270 146 h260 M270 164 h260" fill="none" stroke="#8A5A3C" stroke-width="2" />}
         <text x="400" y="164" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill={sign.text}
-          stroke={sign.glow ?? 'none'} stroke-width={sign.glow ? 1.2 : 0} class={sign.glow ? 'ov-glow' : ''}>{name}</text>
+          stroke={sign.glow ?? 'none'} stroke-width={sign.glow ? 1.2 : 0}>{name}</text>
         {shop.sign === 'stars' && (<><path d={starPath(276, 140, 8)} fill="#FFE08A" stroke-width="2" /><path d={starPath(524, 170, 7)} fill="#FFE08A" stroke-width="2" /></>)}
         {/* Markise */}
         <path d="M190 210 H610 L630 250 H170 Z" fill={awning} />
