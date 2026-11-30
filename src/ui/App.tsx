@@ -21,6 +21,12 @@ import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
 import { JourneyModal } from './Journey';
 import { APP_VERSION, Achievements, Changelog } from './Extras';
+import { ActivitiesModal, readyActivities } from './Activities';
+import { FishingGame } from './Fishing';
+import { BakeryGame } from './Bakery';
+import { PiratesGame } from './Pirates';
+import { OrdersModal } from './Orders';
+import { AlbumModal } from './Album';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
@@ -100,7 +106,7 @@ function Header() {
             <TopIcon name="rocket" /><span class="top-label">{L.journey.button}</span><span class="top-label-short">{L.topbar.journey}</span>{game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
           </button>
         )}
-        <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'achievements' })} title={L.ach.button} aria-label={`${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
+        <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
         </button>
         <button type="button" class="icon-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
@@ -149,10 +155,13 @@ function Goals() {
     if (sig) goals.push({ text: fill(L.ui.goalRecipe, { hint: sigText(sig.id, L).hint }), color: '#A9D8E0' });
   }
 
+  const [open, setOpen] = useState(false);
+  const all = settings.allGoals || open;
+  const shown = all ? goals : goals.slice(0, 1);
   return (
-    <section class="goals" aria-label={L.ui.nextGoals}>
+    <section class={`goals ${all ? 'all' : 'one'}`} aria-label={L.ui.nextGoals}>
       <h2 class="goals-title">{L.ui.nextGoals}</h2>
-      {goals.map((g, i) => (
+      {shown.map((g, i) => (
         <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}>
           <span class="goal-text">{g.text}</span>
           {g.progress !== undefined && (
@@ -162,11 +171,16 @@ function Goals() {
           )}
         </div>
       ))}
+      {!settings.allGoals && goals.length > 1 && (
+        <button type="button" class="goals-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? L.v1.goals.less : fill(L.v1.goals.more, { n: goals.length - 1 })}
+        </button>
+      )}
     </section>
   );
 }
 
-const FULLSCREEN = new Set(['garden', 'decorate', 'cups', 'weeds']);
+const FULLSCREEN = new Set(['garden', 'decorate', 'cups', 'weeds', 'fishing', 'bakery', 'pirates']);
 
 function Toasts() {
   // Im Vollbild-Minispiel würden Toasts die Spielfläche verdecken; sie warten bis danach.
@@ -202,6 +216,12 @@ function Modals() {
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
+    case 'activities': return <ActivitiesModal />;
+    case 'fishing': return <FishingGame />;
+    case 'bakery': return <BakeryGame />;
+    case 'pirates': return <PiratesGame />;
+    case 'orders': return <OrdersModal />;
+    case 'album': return <AlbumModal tab={m.tab} />;
     default: return null;
   }
 }
@@ -311,6 +331,20 @@ export function App() {
         case 'weedsReady':
           toast(Lx.weeds.readyToast, 'info', 'weeds-ready');
           break;
+        case 'fishReady':
+        case 'bakeReady':
+          break;
+        case 'piratesReady':
+          play('alarm');
+          toast(Lx.v1.pirates.readyToast, 'alert', 'pirates-ready');
+          break;
+        case 'order':
+          play('order');
+          toast(fill(Lx.v1.orders.newToast, { name: Lx.species[e.species].regular }), 'info', `order-${e.species}`);
+          break;
+        case 'jarEmpty':
+          toast(Lx.v1.bakery.jarEmptyToast, 'info', 'jar-empty');
+          break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
@@ -321,6 +355,13 @@ export function App() {
     });
     return () => { offEvents(); offOffline(); };
   }, []);
+
+  // PWA: Zahl der bereiten Aktivitäten als Abzeichen auf dem App-Symbol.
+  const ready = readyActivities();
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    try { if (ready > 0) void nav.setAppBadge?.(ready).catch(() => {}); else void nav.clearAppBadge?.().catch(() => {}); } catch { /* nicht unterstützt */ }
+  }, [ready]);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;

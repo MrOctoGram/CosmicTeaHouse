@@ -24,12 +24,18 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
-  | { kind: 'journey' };
+  | { kind: 'journey' }
+  | { kind: 'activities' }
+  | { kind: 'fishing' }
+  | { kind: 'bakery' }
+  | { kind: 'pirates' }
+  | { kind: 'orders' }
+  | { kind: 'album'; tab?: 'guests' | 'fish' | 'cookies' | 'ach' };
 
 export interface Toast {
   id: number;
   text: string;
-  tone?: 'good' | 'info';
+  tone?: 'good' | 'info' | 'alert';
   key?: string;
 }
 

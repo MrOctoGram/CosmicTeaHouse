@@ -460,3 +460,178 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     expect(achievementMultiplier(s)).toBeGreaterThan(1);
   });
 });
+
+import {
+  FISH, FISH_COOLDOWN, finishFishing, fishingAvailable, fishingUnlocked, pickFish,
+  finishBaking, cookieProdMult, cookieClickMult, cookieFavorMult, bakeryUnlocked, JAR_MAX, cookieInterval,
+  finishPirates, piratesAvailable, PIRATE_WAVES,
+  spawnOrder, orderSatisfied, serveOrder, ordersUnlocked, COOKIE_ORDER_COST, steadyTps, clickValue,
+} from '../src/game/engine';
+
+describe('v1.0: Sternenangeln', () => {
+  it('weite Würfe bringen öfter seltene Fische, der Sektor seinen eigenen', () => {
+    const s = newGame(0);
+    const rng = seededRng(7);
+    const rare = (d: number) => Array.from({ length: 2000 }, () => pickFish(s, d, rng)).filter((c) => FISH.find((f) => f.id === c.id)!.rarity >= 3).length;
+    expect(rare(1)).toBeGreaterThan(rare(0.1) * 3);
+    s.journey.sector = 'nebula';
+    const jelly = Array.from({ length: 2000 }, () => pickFish(s, 0.55, rng)).filter((c) => c.id === 'jelly').length;
+    s.journey.sector = 'home';
+    const jellyHome = Array.from({ length: 2000 }, () => pickFish(s, 0.55, rng)).filter((c) => c.id === 'jelly').length;
+    expect(jelly).toBeGreaterThan(jellyHome * 1.8);
+  });
+  it('Fang wird ins Fangbuch eingetragen, bezahlt und startet die Abklingzeit', () => {
+    const s = newGame(0);
+    s.totalEarned = 50_000;
+    expect(fishingUnlocked(s)).toBe(true);
+    expect(fishingAvailable(s)).toBe(true);
+    const r = finishFishing(s, [{ id: 'carp', size: 40 }, { id: 'carp', size: 52 }, { id: 'teabag', size: 10 }]);
+    expect(r.fresh).toEqual(['carp', 'teabag']);
+    expect(r.coins).toBeGreaterThan(0);
+    expect(s.fishing.caught.carp).toEqual({ n: 2, best: 52 });
+    expect(fishingAvailable(s)).toBe(false);
+    expect(s.fishing.readyAt).toBe(s.time + FISH_COOLDOWN);
+  });
+});
+
+describe('v1.0: Keksbäckerei', () => {
+  it('Kekse kommen in die Dose, wirken und werden genascht', () => {
+    const s = newGame(0);
+    expect(bakeryUnlocked(s)).toBe(false);
+    s.buildings.kettle = 1;
+    expect(bakeryUnlocked(s)).toBe(true);
+    const base = steadyTps(s);
+    expect(finishBaking(s, 'butter', 'star', 5, 3)).toBe(13);
+    expect(s.bakery.jar).toEqual({ dough: 'butter', shape: 'star', n: 13 });
+    expect(cookieProdMult(s)).toBeCloseTo(1.24);
+    expect(steadyTps(s)).toBeGreaterThanOrEqual(base);
+    expect(cookieClickMult(s)).toBe(1);
+    // Gäste naschen alle 20 s einen Keks
+    s.bakery.readyAt = 0;
+    tick(s, cookieInterval('star') * 3, seededRng(1), false);
+    expect(s.bakery.jar!.n).toBe(10);
+    expect(s.bakery.baked).toEqual(['butter-star']);
+  });
+  it('andere Sorte ersetzt die Dose, Planeten ergeben mehr, Dose hat eine Obergrenze', () => {
+    const s = newGame(0);
+    finishBaking(s, 'butter', 'star', 2, 0);
+    finishBaking(s, 'choco', 'planet', 10, 0);
+    expect(s.bakery.jar).toEqual({ dough: 'choco', shape: 'planet', n: 26 });
+    expect(cookieClickMult(s)).toBe(1.5);
+    finishBaking(s, 'choco', 'planet', 40, 0);
+    expect(s.bakery.jar!.n).toBe(JAR_MAX);
+    finishBaking(s, 'matcha', 'moon', 3, 0);
+    expect(cookieFavorMult(s)).toBe(1.5);
+    expect(s.bakery.baked).toHaveLength(3);
+  });
+  it('leere Dose meldet sich', () => {
+    const s = newGame(0);
+    finishBaking(s, 'butter', 'star', 0, 1);
+    const ev = tick(s, 21, seededRng(2), false);
+    expect(s.bakery.jar).toBeNull();
+    expect(ev.some((e) => e.type === 'jarEmpty')).toBe(true);
+  });
+});
+
+describe('v1.0: Piratenabwehr', () => {
+  it('Belohnung je Welle, Sieg zählt, Niederlage kostet nichts', () => {
+    const s = newGame(0);
+    s.totalEarned = 1e6;
+    s.coins = 1000;
+    expect(piratesAvailable(s)).toBe(true);
+    const lost = finishPirates(s, 2, false);
+    expect(lost).toBeGreaterThan(0);
+    expect(s.coins).toBe(1000 + lost);
+    expect(s.pirates.wins).toBe(0);
+    expect(piratesAvailable(s)).toBe(false);
+    s.pirates.readyAt = 0;
+    const won = finishPirates(s, PIRATE_WAVES, true);
+    expect(won).toBeGreaterThan(lost);
+    expect(s.pirates).toMatchObject({ wins: 1, best: PIRATE_WAVES, rounds: 2 });
+  });
+});
+
+describe('v1.0: Bestellungen', () => {
+  it('Wunsch nach Aroma und Temperatur wird mit der Tageskarte erfüllt', () => {
+    const s = newGame(0);
+    expect(ordersUnlocked(s)).toBe(false);
+    s.arrived.glorbs = 0;
+    syncMenu(s);
+    expect(ordersUnlocked(s)).toBe(true);
+    const o = spawnOrder(s, () => 0.99)!;
+    expect(o).toMatchObject({ species: 'glorbs', want: { kind: 'wish', aroma: 'cosmic', temp: 'iced' } });
+    expect(orderSatisfied(s, o)).toBe(false);
+    setMenuSlot(s, 0, { base: 'white', temp: 'iced', ingredients: ['comet_ice'] });
+    expect(orderSatisfied(s, o)).toBe(true);
+    const cupsBefore = s.cups.glorbs;
+    const coins = serveOrder(s, o.id)!;
+    expect(coins).toBeGreaterThan(0);
+    expect(s.cups.glorbs).toBeGreaterThan(cupsBefore);
+    expect(s.orders.list).toHaveLength(0);
+    expect(s.orders.served).toBe(1);
+    expect(s.orders.bySpecies.glorbs).toBe(1);
+  });
+  it('Keks-Wunsch braucht Kekse in der Dose und verbraucht sie', () => {
+    const s = newGame(0);
+    s.bakery.rounds = 1;
+    s.kitchen.level = 1;
+    s.totalEarned = 1e9;
+    finishBaking(s, 'choco', 'star', 3, 0);
+    const o = { id: 99, species: 'crew' as const, want: { kind: 'cookie' as const, dough: 'choco' as const }, until: s.time + 100 };
+    s.orders.list = [o];
+    expect(orderSatisfied(s, o)).toBe(true);
+    serveOrder(s, 99);
+    expect(s.bakery.jar!.n).toBe(6 - COOKIE_ORDER_COST);
+  });
+  it('Bestellungen laufen ab und erscheinen nur, wenn das Spiel sichtbar ist', () => {
+    const s = newGame(0);
+    s.arrived.glorbs = 0;
+    syncMenu(s);
+    s.orders.nextAt = 0;
+    tick(s, 1, seededRng(3), false);
+    expect(s.orders.list).toHaveLength(0);
+    tick(s, 1, seededRng(3), true);
+    expect(s.orders.list).toHaveLength(1);
+    tick(s, 8 * 60 + 2, seededRng(3), false);
+    expect(s.orders.list).toHaveLength(0);
+  });
+});
+
+describe('v1.0: Spielstand und Reise', () => {
+  it('alte Spielstände ohne neue Felder laden', () => {
+    const s = newGame(0);
+    const raw = JSON.parse(serialize(s));
+    delete raw.fishing; delete raw.bakery; delete raw.pirates; delete raw.orders; delete raw.album;
+    const back = deserialize(JSON.stringify(raw));
+    expect(back.fishing.caught).toEqual({});
+    expect(back.bakery.jar).toBeNull();
+    expect(back.orders.list).toEqual([]);
+    expect(back.album.gear).toEqual([]);
+  });
+  it('Sammlungen bleiben über die Sternenreise erhalten, die Keksdose nicht', () => {
+    const s = newGame(0);
+    s.totalEarned = 2e9;
+    finishFishing(s, [{ id: 'koi', size: 60 }]);
+    finishBaking(s, 'matcha', 'moon', 4, 0);
+    finishPirates(s, 6, true);
+    tick(s, 1, seededRng(4), false);
+    const n = embark(s, 'frost')!;
+    expect(n.fishing.caught.koi?.best).toBe(60);
+    expect(n.bakery.baked).toEqual(['matcha-moon']);
+    expect(n.bakery.jar).toBeNull();
+    expect(n.pirates.wins).toBe(1);
+    expect(n.album.gear).toContain('crew:home');
+    tick(n, 1, seededRng(5), false);
+    expect(n.album.gear).toContain('crew:frost');
+  });
+  it('Schokokekse erhöhen den Klickwert', () => {
+    const s = newGame(0);
+    const before = clickValue(s);
+    finishBaking(s, 'choco', 'moon', 3, 0);
+    expect(clickValue(s)).toBeCloseTo(before * 1.5);
+  });
+});
+
+function syncMenu(s: ReturnType<typeof newGame>) {
+  while (s.menu.length < menuSlotCount(s)) s.menu.push(null);
+}

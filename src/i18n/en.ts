@@ -1,14 +1,16 @@
 import { extraEn } from './extra.en';
+import { v1En } from './v1.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
 // English texts. Same structure as de.ts.
 export const en: Dict = {
   ...extraEn,
+  v1: v1En,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v0.9.2',
+    version: 'Prototype v1.0',
   },
   ui: {
     coins: 'Star Coins',

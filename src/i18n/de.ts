@@ -1,13 +1,15 @@
 // Deutsche Texte. Jede Sprache hat exakt dieselbe Struktur (siehe Dict-Typ).
 import { extraDe } from './extra.de';
+import { v1De } from './v1.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
   ...extraDe,
+  v1: v1De,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v0.9.2',
+    version: 'Prototyp v1.0',
   },
   ui: {
     coins: 'Sternenmünzen',

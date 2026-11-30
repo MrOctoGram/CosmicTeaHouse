@@ -22,6 +22,12 @@ export interface Settings {
   track?: MusicTrack;
   /** Zuletzt gesehene Version, für das automatische Öffnen der Neuigkeiten. */
   seenVersion?: string;
+  /** Kurzes Vibrieren in Minispielen (Handy). */
+  haptics?: boolean;
+  /** Eigene Klangschicht je Sektor. */
+  sectorSound?: boolean;
+  /** Alle Ziele statt nur des wichtigsten zeigen. */
+  allGoals?: boolean;
 }
 
 function defaultSettings(): Settings {
