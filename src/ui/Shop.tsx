@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { BUILDINGS, BUILDING_STAGES } from '../game/data';
 import {
   availableUpgrades, bestBuilding, buildingCost, buildingStage, nextStageAt, buildingGain, buildingPayback, buildingUnlocked, buyBuilding, buyUpgrade,
-  maxAffordable, tps, undoPurchase,
+  maxAffordable, tps, undoPurchase, teeduftPoints
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -23,7 +23,9 @@ export function upgradeText(u: UpgradeView, L: Dict, fill: (t: string, p: Record
   if (u.building !== undefined && u.tier !== undefined) {
     return { name: L.buildingUpgrades[u.building][u.tier], desc: fill(L.ui.buildingUpgradeDesc, { name: L.buildings[u.building].name }) };
   }
-  return L.upgrades[u.id as keyof Dict['upgrades']];
+  const t = L.upgrades[u.id as keyof Dict['upgrades']];
+  if (u.kind === 'scent') return { name: t.name, desc: `${t.desc} ${fill(L.reise.scent.stat, { n: teeduftPoints(game) })}` };
+  return t;
 }
 
 export function Buildings() {

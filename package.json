@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "sim": "vite-node scripts/sim.ts"
+    "sim": "vite-node scripts/sim.ts",
+    "sim:reise": "vite-node scripts/sim-reise.ts"
   },
   "dependencies": {
     "preact": "10.26.9",

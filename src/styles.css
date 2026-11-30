@@ -1587,3 +1587,17 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 /* Upgrades-Liste: unten weich ausblenden, damit man sieht, dass es weitergeht */
 .col-right .upgrades { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 24px; }
 @media (max-width: 900px) { .col-right .upgrades { -webkit-mask-image: none; mask-image: none; padding-bottom: 2px; } }
+
+/* v1.6: Sternenbaum, Teeschatz, Markenanzeige */
+.mark-meter { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.mark-meter p { margin: 4px 0; line-height: 1.6; }
+.mark-meter .chip { display: inline-block; margin: 2px 0; }
+.mark-meter .goal-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.stage-bar.wide { width: auto; flex: 1 1 140px; }
+.perk-tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.perk-branch h3 { margin: 4px 0 8px; }
+.perk.closed { opacity: 0.6; }
+.perk.open { border-color: var(--amber); }
+.treasure { padding: 10px 12px; margin-bottom: 12px; }
+.treasure h3, .auto-box h3 { margin: 0 0 4px; }
+.pending-tag { background: var(--amber); color: var(--ink, #3B2A2F); }

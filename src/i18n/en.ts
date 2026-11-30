@@ -4,6 +4,7 @@ import { storyEn } from './story.en';
 import { cloudEn } from './cloud.en';
 import { lifeEn } from './life.en';
 import { sogEn } from './sog.en';
+import { reiseEn } from './reise.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -15,10 +16,11 @@ export const en: Dict = {
   cloud: cloudEn,
   life: lifeEn,
   sog: sogEn,
+  reise: reiseEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.5.0',
+    version: 'Prototype v1.6.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -30,7 +32,7 @@ export const en: Dict = {
     goalBuilding: '{name}: affordable in {time}',
     goalUpgrade: 'Upgrade “{name}”: affordable in {time}',
     goalRecipe: 'Recipe hint: {hint}',
-    goalPrototype: 'End of the prototype at {n} coins earned',
+    goalPrototype: 'Star Festival at {n} coins earned',
     tabShop: 'Shop',
     tabBuildings: 'Buildings',
     tabUpgrades: 'Upgrades',
@@ -140,8 +142,8 @@ export const en: Dict = {
     listen: 'Listen',
     favor: 'Favour {n}',
     regular: 'Regular',
-    goalTitle: 'End of the prototype',
-    goalText: 'The first Krr’Tak appear on the horizon … This is where the test version ends. Thank you for playing! Feel free to keep going, or set off on a star journey to a new sector.',
+    goalTitle: 'The Star Festival',
+    goalText: 'The first Krr’Tak appear on the horizon … You made it to the Star Festival, thank you for playing! Your next big goal: the Grand Tea House of the Galaxy. Set off on star journeys to new sectors and collect 2,000 travel stamps.',
     debug: 'Debug',
     speed: 'Speed',
     debugCoins: '+1 h of production',
@@ -332,6 +334,11 @@ export const en: Dict = {
     stardust2: { name: 'Stardust in the Tea', desc: 'Shooting star effects last another 20 % longer.' },
     wishbone: { name: 'Fortune Cookie with a Comet Tail', desc: 'Golden Comets and star showers come 50 % more often.' },
     wishbone2: { name: 'Lucky Clover from the Ink Sea', desc: 'Golden Comets and star showers come another 50 % more often.' },
+    candle1: { name: 'Bergamot Candle', desc: 'Production +1 % per point of tea aroma.' },
+    candle2: { name: 'Jasmine Candle', desc: 'Another +1 % per point of tea aroma, multiplied with the first candle.' },
+    candle3: { name: 'Smoky Tea Candle', desc: 'Another +1 % per point of tea aroma.' },
+    candle4: { name: 'Comet Blossom Candle', desc: 'Another +1 % per point of tea aroma.' },
+    candle5: { name: 'Starry Night Candle', desc: 'Another +1 % per point of tea aroma.' },
   },
   species: {
     crew: { name: 'Station Crew', regular: 'Captain Ada', bonus: '+2% click value per favour level, +5% per chapter' },

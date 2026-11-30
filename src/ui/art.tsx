@@ -589,6 +589,12 @@ export function UpgradeIcon({ kind, decor, ...props }: { kind: string; decor?: s
           {k === 'buffTime' && <path d="M24 20 v5 l3 2" fill="none" stroke-width="2" />}
           {k === 'starLuck' && <path d="M21 24 q3 -4 6 0 q-3 4 -6 0" fill="#FFF8EC" stroke-width="1.6" />}
         </>)}
+        {k === 'scent' && (<>
+          <rect x="17" y="20" width="14" height="18" rx="3" fill="#F2B5B0" />
+          <path d="M24 20 v-4" fill="none" stroke-width="2" />
+          <path d="M24 9 q4 4 0 7 q-4 -3 0 -7 z" fill="#FFE08A" />
+          <path d="M14 14 q-3 -4 1 -7 M34 14 q3 -4 -1 -7" fill="none" stroke="#A99BD6" stroke-width="2" />
+        </>)}
         {k === 'offlineHours' && <path d="M30 10 a14 14 0 1 0 8 22 a11 11 0 1 1 -8 -22 z" fill="#FFE08A" />}
         {k === 'offlinePct' && (<>
           <path d="M10 32 q-2 -8 6 -9 q2 -8 10 -6 q8 -3 11 5 q7 1 5 10 z" fill="#C9D7F2" />

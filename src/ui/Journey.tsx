@@ -1,8 +1,9 @@
 // Sternenreise (Prestige): aufbrechen in einen neuen Sektor, Reisetagebuch mit Vorteilen, Sektoren und Souvenirs.
 import { useState } from 'preact/hooks';
 import {
-  JOURNEY_UNLOCK, JourneyKeep, PERKS, SECTORS, SOUVENIRS, SectorId, buyPerk, embark, hasPerk, journeyAvailable, journeyMarks,
-  journeyMultiplier, setJourneyKeep,
+  GRAND_GOAL_MARKS, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
+  buyTreasure, embark, hasPerk, journeyAvailable, journeyMarks, journeyMultiplier, lifetimeTotal, marksForLifetime, nextMarkIn, perkOpen,
+  setJourneyAuto, setJourneyKeep, treasureCost,
 } from '../game/engine';
 import { game, notify, replaceGame } from '../store';
 import { play } from '../audio';
@@ -58,6 +59,7 @@ function GoTab() {
     <div class="journey-go">
       <p>{L.journey.intro}</p>
       <p class="muted small-text">{fill(L.journey.current, { name: L.journey.sectors[j.sector].name })}</p>
+      <MarkMeter />
       {!can && <p class="garden-wait">{fill(L.journey.locked, { n: f(JOURNEY_UNLOCK), have: f(game.totalEarned) })}</p>}
       {can && (<>
         <p><strong>{fill(L.journey.gain, { n: marks })}</strong> <span class="muted small-text">{L.journey.gainHint}</span></p>
@@ -104,29 +106,79 @@ function GoTab() {
   );
 }
 
-function BookTab() {
-  const { L, fill } = useL();
+/** Marken auf einen Blick: gesammelt, beim Aufbruch dazu, nächste Marke, Weg zum Großen Teehaus. */
+function MarkMeter() {
+  const { L, f, fill, pct } = useL();
   const j = game.journey;
+  const pending = journeyMarks(game);
+  const reach = marksForLifetime(lifetimeTotal(game), game);
+  return (
+    <div class="mark-meter">
+      <p><strong>{fill(L.reise.marksTotal, { n: j.marksTotal, pct: pct(MARK_BONUS * j.marksTotal) })}</strong></p>
+      <p class="small-text">
+        {pending > 0 && <><span class="chip on">{fill(L.reise.pending, { n: pending })}</span> </>}
+        <span class="muted">{fill(L.reise.nextMark, { n: f(nextMarkIn(game)) })}</span>
+      </p>
+      <div class="goal-line">
+        <span class="small-text">{fill(L.reise.goal, { n: Math.min(reach, GRAND_GOAL_MARKS), goal: GRAND_GOAL_MARKS })}</span>
+        <span class="stage-bar wide"><span style={{ width: `${Math.min(1, reach / GRAND_GOAL_MARKS) * 100}%` }} /></span>
+      </div>
+    </div>
+  );
+}
+
+function BookTab() {
+  const { L, fill, lang } = useL();
+  const j = game.journey;
+  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2 })}`;
+  const auto = (['buy', 'stars', 'orders'] as const).filter((k) => hasPerk(game, k === 'buy' ? 'autobuy' : k === 'stars' ? 'starnet' : 'butler'));
+  const tCost = treasureCost(j.treasure);
   return (
     <div>
       <p>{L.journey.bookIntro}</p>
       <p><strong>{fill(L.journey.marks, { n: j.marks })}</strong></p>
-      <ul class="perk-list">
-        {PERKS.map((p) => {
-          const owned = hasPerk(game, p.id);
-          return (
-            <li key={p.id} class={`perk ${owned ? 'owned' : ''}`}>
-              <div>
-                <strong>{L.journey.perks[p.id].name}</strong>
-                <span class="small-text">{L.journey.perks[p.id].desc}</span>
-              </div>
-              {owned
-                ? <span class="chip on">{L.journey.owned}</span>
-                : <button type="button" class="btn small primary" disabled={j.marks < p.cost} onClick={() => { if (buyPerk(game, p.id)) { play('upgrade'); notify(); } }}>{fill(L.journey.buy, { n: p.cost })}</button>}
-            </li>
-          );
-        })}
-      </ul>
+      <div class="perk-tree">
+        {PERK_BRANCHES.map((br) => (
+          <section key={br} class={`perk-branch br-${br}`}>
+            <h3>{L.reise.branches[br]}</h3>
+            <ul class="perk-list">
+              {PERKS.filter((p) => p.branch === br).map((p) => {
+                const owned = hasPerk(game, p.id);
+                const open = perkOpen(game, p.id);
+                return (
+                  <li key={p.id} class={`perk ${owned ? 'owned' : open ? 'open' : 'closed'}`}>
+                    <div>
+                      <strong>{L.journey.perks[p.id].name}</strong>
+                      <span class="small-text">{L.journey.perks[p.id].desc}</span>
+                      {!owned && !open && p.req && <span class="small-text muted">{fill(L.reise.needs, { name: L.journey.perks[p.req].name })}</span>}
+                    </div>
+                    {owned
+                      ? <span class="chip on">{L.journey.owned}</span>
+                      : <button type="button" class="btn small primary" disabled={!open || j.marks < p.cost} onClick={() => { if (buyPerk(game, p.id)) { play('upgrade'); notify(); } }}>{fill(L.journey.buy, { n: p.cost })}</button>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <section class="treasure card">
+        <h3>{L.reise.treasure.title}</h3>
+        <p class="small-text">{L.reise.treasure.desc}</p>
+        <p class="small-text"><strong>{fill(L.reise.treasure.level, { n: j.treasure, x: x(Math.pow(1 + TREASURE_BONUS, j.treasure)) })}</strong></p>
+        <button type="button" class="btn small primary" disabled={j.marks < tCost} onClick={() => { if (buyTreasure(game)) { play('upgrade'); notify(); } }}>{fill(L.reise.treasure.buy, { n: tCost })}</button>
+      </section>
+      {auto.length > 0 && (
+        <section class="auto-box">
+          <h3>{L.reise.auto.title}</h3>
+          {auto.map((k) => (
+            <label key={k} class="keep-item">
+              <input type="checkbox" checked={j.auto[k]} onChange={() => { setJourneyAuto(game, { [k]: !j.auto[k] }); play('page'); notify(); }} />
+              <span>{L.reise.auto[k]}</span>
+            </label>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
