@@ -22,6 +22,8 @@
   --good-bg: #E4F2DA;
   --lav-bg: #EEE9FA;
   --warn-bg: #FFE9E4;
+  --hover: #FFFFFF;
+  --hover-btn: var(--paper);
   color-scheme: light;
 }
 
@@ -39,6 +41,8 @@
     --good-bg: #24331F;
     --lav-bg: #2E2940;
     --warn-bg: #3A2522;
+    --hover: #352E3C;
+    --hover-btn: #352E3C;
     color-scheme: dark;
   }
   .btn.primary, .btn.pink, .btn.danger, .chip.on, .cups-offer, .garden-offer, .scene-pages button.on, .news-tag, .bed, .swatch,
@@ -160,7 +164,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   font-weight: 800;
   font-size: 15px;
 }
-.btn:hover { background: var(--paper); }
+.btn:hover { background: var(--hover-btn); }
 .btn.pink { background: var(--rose); }
 .btn.primary { background: var(--amber); }
 .btn.ghost { background: transparent; }
@@ -261,7 +265,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .buildings, .upgrades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .building { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--paper); border: 3px solid var(--line); border-radius: 16px; padding: 8px 12px; }
 .building.cannot { opacity: 0.62; }
-.building.can:hover { background: #FFF; transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--drop); }
+.building.can:hover { background: var(--hover); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--drop); }
 .building.best { box-shadow: 0 0 0 3px var(--amber); }
 .building.locked { opacity: 0.5; border-style: dashed; }
 .b-icon { width: 46px; height: 46px; flex-shrink: 0; }
@@ -606,7 +610,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 
 /* ---------- Teekanne gestalten ---------- */
 .pot-style-btn { position: absolute; right: 12px; bottom: 8px; z-index: 8; display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 8px; min-height: 40px; font-weight: 800; font-size: 13px; }
-.pot-style-btn:hover { background: #FFF; }
+.pot-style-btn:hover { background: var(--hover); }
 .styler { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
 .styler-preview { background: var(--wall); border: 3px solid var(--line); border-radius: 18px; padding: 16px; position: sticky; top: 0; }
 .styler-preview svg { width: 100%; height: auto; display: block; }
@@ -625,7 +629,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 /* ---------- v0.6: Szene-Knöpfe ---------- */
 .scene-actions { position: absolute; right: 10px; bottom: 8px; z-index: 8; display: flex; gap: 6px; }
 .scene-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 8px; min-height: 40px; font-weight: 800; font-size: 13px; }
-.scene-btn:hover { background: #FFF; }
+.scene-btn:hover { background: var(--hover); }
 .cups-offer { position: absolute; left: 3%; bottom: 13%; z-index: 7; background: var(--ice); border: 3px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 800; font-size: 14px; box-shadow: 3px 3px 0 var(--drop); animation: pulse 1.6s ease-in-out infinite; }
 .cups-offer.resting { background: var(--card); animation: none; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.9; }
 @media (max-width: 1200px) { .scene-btn span { display: none; } .scene-btn { padding: 4px 9px; } }
