@@ -164,8 +164,8 @@ function CaravanIcon({ st }: { st: number }) {
 const LANTERN_TINT = ['#FBF4E6', '#FBF4E6'];
 
 /**
- * Lampions der Teestube-Module: Stufe 1 schlichte Papierlaterne, dann rund und bunt,
- * gestreift mit Quaste, leuchtend, doppelt mit Goldkappen, am Ende kleine leuchtende Sterne.
+ * Lampions der Teestube-Module: Stufe 1 schlichte Papierlaterne, dann breite Papierlampions mit Rippen,
+ * mit Quaste, leuchtend, goldene Kappen mit Funkeln, am Ende kleine leuchtende Sterne.
  */
 export function StagedLantern({ color, stage, ...props }: { color: string; stage: number } & SvgProps) {
   const st = Math.max(1, Math.min(6, stage));
@@ -173,28 +173,27 @@ export function StagedLantern({ color, stage, ...props }: { color: string; stage
   return (
     <svg viewBox="-4 0 38 50" aria-hidden="true" {...props}>
       <g {...ink}>
-        <path d="M15 0 v6" fill="none" />
-        {st >= 4 && st < 6 && <ellipse cx="15" cy="24" rx="17" ry="18" fill="#FFF3B0" opacity="0.55" stroke="none" />}
+        <path d="M15 0 v7" fill="none" stroke-width="2" />
+        {st >= 4 && st < 6 && <ellipse cx="15" cy="21" rx="19" ry="15" fill="#FFF3B0" opacity="0.5" stroke="none" />}
         {st === 1 && (<>
           <rect x="6" y="8" width="18" height="26" rx="2" fill={fill} />
           <path d="M6 16 h18 M6 26 h18" fill="none" stroke-width="1.5" opacity="0.6" />
         </>)}
-        {st >= 2 && st <= 4 && (<>
-          <rect x="10" y="5" width="10" height="5" rx="2" fill={INK} />
-          <ellipse cx="15" cy="24" rx="12" ry="14" fill={fill} />
-          <path d="M15 10 v28" fill="none" stroke-width="2" />
-          {st >= 3 && <path d="M5 20 q10 4 20 0 M5 28 q10 4 20 0" fill="none" stroke-width="2" />}
-          <rect x="10" y="37" width="10" height="5" rx="2" fill={INK} />
-          {st >= 3 && <path d="M15 42 v6 M13 48 h4" fill="none" stroke="#C8693F" stroke-width="2.5" />}
-          {st >= 4 && <ellipse cx="11" cy="19" rx="3" ry="5" fill="#FFFFFF" opacity="0.6" stroke="none" />}
-        </>)}
-        {st === 5 && (<>
-          <rect x="9" y="5" width="12" height="4" rx="2" fill="#E9A23B" />
-          <ellipse cx="15" cy="16" rx="10" ry="8" fill={fill} />
-          <ellipse cx="15" cy="31" rx="12" ry="9" fill={fill} />
-          <rect x="9" y="39" width="12" height="4" rx="2" fill="#E9A23B" />
-          <path d="M15 43 v5" fill="none" stroke="#E9A23B" stroke-width="2.5" />
-          <ellipse cx="11" cy="29" rx="2.5" ry="4" fill="#FFFFFF" opacity="0.6" stroke="none" />
+        {st >= 2 && st <= 5 && (<>
+          {/* Papierlampion: breit und weich, helle Rippen, dünne Goldkappen, damit er nach Laterne und nicht nach Kugel aussieht */}
+          <rect x="11" y="7" width="8" height="3.5" rx="1.5" fill={st >= 5 ? '#F4C542' : '#E9A23B'} stroke-width="2" />
+          <ellipse cx="15" cy="21" rx="14.5" ry="11" fill={fill} />
+          {st >= 4 && <ellipse cx="15" cy="21" rx="9" ry="7" fill="#FFF3B0" opacity="0.55" stroke="none" />}
+          <g fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.75">
+            <path d="M15 10 v22" />
+            <path d="M15 10 q-8 11 0 22 M15 10 q8 11 0 22" />
+            <path d="M15 10 q-14 11 0 22 M15 10 q14 11 0 22" />
+          </g>
+          <ellipse cx="15" cy="21" rx="14.5" ry="11" fill="none" />
+          <rect x="11" y="31.5" width="8" height="3.5" rx="1.5" fill={st >= 5 ? '#F4C542' : '#E9A23B'} stroke-width="2" />
+          {st >= 3 && <path d="M15 35 v4" fill="none" stroke="#E9A23B" stroke-width="2" />}
+          {st >= 3 && <path d="M12.5 39 h5 l-1 8 h-3 z" fill={st >= 5 ? '#F4C542' : '#C8693F'} stroke-width="1.5" />}
+          {st >= 5 && <Spark x={29} y={10} r={2.6} />}
         </>)}
         {st >= 6 && (<>
           <circle cx="15" cy="24" r="16" fill="#FFF3B0" opacity="0.6" stroke="none" />
