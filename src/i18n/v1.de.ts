@@ -74,6 +74,7 @@ export const v1De = {
     noReward: 'Heute wollte keiner anbeißen. Morgen vielleicht.',
     again: 'Neue Köder in {t}.',
     finish: 'Zurück in den Laden',
+    progressLbl: 'Einholen',
     tension: 'Spannung',
     distance: 'Wurfweite',
     sectorHint: 'In diesem Sektor beißt öfter: {name}',

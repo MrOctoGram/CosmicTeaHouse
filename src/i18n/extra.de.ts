@@ -12,11 +12,12 @@ export const extraDe = {
       {
         version: '1.0.1',
         date: '30.11.2026',
-        title: 'Updates kommen schneller an',
+        title: 'Schöneres Angeln, schnellere Updates',
         items: [
           'Wenn eine neue Version erscheint, zeigt das Spiel jetzt unten den Hinweis „Eine neue Version ist da“ mit einem Knopf zum Neuladen. Das klappt auch, wenn die App auf dem Handy nur im Hintergrund war.',
           'Die Startseite wird nicht mehr vom Browser zwischengespeichert, so kommt eine neue Version sofort an statt erst nach einigen Minuten.',
           'Auf dem iPhone erscheint beim schnellen Mehrfachtippen kein „Kopieren“-Bläschen mehr.',
+          'Das Sternenangeln ist neu gezeichnet: Sternenhimmel mit Milchstraße und Sternschnuppen, Wellen und Mondspiegelung im Fluss, ein Steg mit Laterne und Teetasse. Die Angel biegt sich, die Schnur hängt durch, Fische springen in den Eimer. Alles läuft jetzt flüssig, und auf dem Handy im Hochformat ist die ganze Szene zu sehen.',
         ],
       },
       {

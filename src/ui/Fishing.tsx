@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FISH, FISH_CASTS, FishId, fishDef, fishingAvailable, fishingCooldownLeft, finishFishing, pickFish } from '../game/engine';
 import { game, notify, rng } from '../store';
-import { buzz, play, setMood, unlockAudio } from '../audio';
+import { buzz, play, setMood, setMoodLevel, unlockAudio } from '../audio';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
+import { Ada } from './art';
 
 const INK = '#3B2A2F';
 
@@ -114,24 +115,163 @@ export function FishArt({ id, class: cls, unknown }: { id: FishId; class?: strin
 
 type Step = 'aim' | 'fly' | 'wait' | 'bite' | 'reel' | 'show';
 interface Catch { id: FishId; size: number }
+interface Drop { x: number; y: number; vx: number; vy: number; t: number }
+interface Ring { x: number; y: number; t: number; k: number }
 
-const W = 400, H = 300;
-const ROD_TIP = { x: 124, y: 96 };
-const WATER_Y = 196;
+/** Szene in zwei Zuschnitten: Querformat und Hochformat (Handy). Kein Beschnitt, alles ist immer sichtbar. */
+interface Layout {
+  W: number; H: number; horizon: number;
+  near: [number, number]; far: [number, number];
+  rodBase: [number, number]; rodTip: [number, number];
+  dockY: number; dockX: number; angler: [number, number, number];
+  moon: [number, number]; planet: [number, number];
+}
+const LAND: Layout = {
+  W: 480, H: 320, horizon: 150, near: [250, 282], far: [440, 168],
+  rodBase: [104, 222], rodTip: [196, 112], dockY: 252, dockX: 170, angler: [40, 150, 92],
+  moon: [400, 58], planet: [70, 48],
+};
+const PORT: Layout = {
+  W: 320, H: 480, horizon: 186, near: [200, 410], far: [262, 206],
+  rodBase: [96, 352], rodTip: [176, 240], dockY: 392, dockX: 150, angler: [24, 276, 98],
+  moon: [248, 62], planet: [62, 112],
+};
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => 1 - Math.pow(1 - t, 2);
+
+/** Sternenhimmel mit Milchstraßenband, Mond, Planet und Sternschnuppe. */
+function Sky({ G, t }: { G: Layout; t: number }) {
+  const stars = Array.from({ length: 46 }, (_, i) => [(i * 97.3) % G.W, (i * 53.7 + (i % 5) * 11) % (G.horizon - 8), i] as const);
+  const shoot = (t % 9) / 9;
+  return (
+    <g>
+      <rect width={G.W} height={G.horizon + 4} fill="url(#fs-sky)" />
+      <path d={`M${-20} ${G.horizon * 0.9} Q${G.W * 0.45} ${G.horizon * 0.15} ${G.W + 20} ${-10} L${G.W + 20} ${40} Q${G.W * 0.5} ${G.horizon * 0.5} ${-20} ${G.horizon + 10} Z`} fill="url(#fs-band)" />
+      {stars.map(([x, y, i]) => (
+        <circle key={i} cx={x} cy={y} r={i % 7 === 0 ? 1.8 : i % 3 ? 0.9 : 1.3} fill="#FFF8E0" opacity={i % 4 === 0 ? 0.35 + 0.6 * Math.abs(Math.sin(t * 1.3 + i)) : 0.8} />
+      ))}
+      {shoot < 0.12 && (
+        <path d={`M${G.W * 0.25 + shoot * 900} ${20 + shoot * 300} l-30 -10`} stroke="#FFF8E0" stroke-width="2" stroke-linecap="round" opacity={1 - shoot / 0.12} />
+      )}
+      <g transform={`translate(${G.planet[0]} ${G.planet[1]})`} stroke={INK} stroke-width="2.5">
+        <circle r="15" fill="#E9A2B8" />
+        <path d="M-12 -4 q12 -5 24 2" fill="none" stroke="#D88AA2" stroke-width="3" />
+        <ellipse rx="26" ry="6" fill="none" stroke="#FFE0A8" transform="rotate(-18)" />
+      </g>
+      <circle cx={G.moon[0]} cy={G.moon[1]} r="34" fill="url(#fs-glow)" />
+      <g transform={`translate(${G.moon[0]} ${G.moon[1]})`}>
+        <circle r="20" fill="#FFF3B8" stroke={INK} stroke-width="3" />
+        <circle cx="-6" cy="-4" r="4" fill="#F2E19A" /><circle cx="6" cy="6" r="2.5" fill="#F2E19A" />
+      </g>
+    </g>
+  );
+}
+
+/** Die Milchstraße als Fluss: Wellenlinien, Sternenfunkeln, Mondspiegelung, Fischschatten. */
+function River({ G, t, hideShadows }: { G: Layout; t: number; hideShadows: boolean }) {
+  const waves = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const y = G.horizon + 8 + Math.pow(i / 6, 1.6) * (G.H - G.horizon - 14);
+    const amp = 1 + i * 0.7;
+    const len = 30 + i * 12;
+    let d = `M-10 ${y}`;
+    for (let x = -10; x <= G.W + 10; x += len / 2) d += ` Q${x + len / 4} ${y + Math.sin(t * 1.4 + i + x * 0.02) * amp * 2} ${x + len / 2} ${y}`;
+    return <path key={i} d={d} fill="none" stroke="#E6E9FF" stroke-opacity={0.12 + i * 0.03} stroke-width={1 + i * 0.35} stroke-linecap="round" />;
+  });
+  return (
+    <g>
+      <rect y={G.horizon} width={G.W} height={G.H - G.horizon} fill="url(#fs-water)" />
+      <path d={`M0 ${G.horizon} H${G.W}`} stroke="#9FB4FF" stroke-opacity="0.5" stroke-width="2" />
+      {/* Mondspiegelung */}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <ellipse key={i} cx={G.moon[0] + Math.sin(t * 2 + i) * (2 + i)} cy={G.horizon + 8 + i * 9} rx={14 - i * 0.6 + Math.sin(t * 3 + i * 2) * 3} ry="1.6" fill="#FFF3B8" opacity={0.55 - i * 0.05} />
+      ))}
+      {waves}
+      {/* Funkeln: Sterne treiben im Fluss */}
+      {Array.from({ length: 22 }, (_, i) => {
+        const y = G.horizon + 10 + ((i * 37) % (G.H - G.horizon - 20));
+        const x = ((i * 71 + t * (8 + (i % 5) * 3)) % (G.W + 20)) - 10;
+        const tw = Math.abs(Math.sin(t * 2.2 + i * 1.7));
+        return <path key={i} d={`M${x} ${y - 3 * tw} L${x + 1} ${y} L${x} ${y + 3 * tw} L${x - 1} ${y} Z M${x - 3 * tw} ${y} L${x} ${y - 1} L${x + 3 * tw} ${y} L${x} ${y + 1} Z`} fill="#FFFBE6" opacity={0.3 + 0.6 * tw} />;
+      })}
+      {!hideShadows && [0, 1, 2].map((i) => {
+        const y = G.horizon + 40 + i * ((G.H - G.horizon) / 4);
+        const x = ((i * 170 + t * (14 + i * 6)) % (G.W + 80)) - 40;
+        const k = 0.45 + i * 0.12;
+        return (
+          <g key={i} transform={`translate(${x} ${y}) scale(${k})`} opacity="0.22">
+            <path d={`M-26 0 q14 -14 40 -4 l12 ${-8 + Math.sin(t * 8 + i) * 3} v24 l-12 -8 q-26 10 -40 -4 z`} fill="#0E1030" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Steg mit Laterne, Eimer und Teetasse; dahinter sitzt Ada mit der Rute. */
+function Dock({ G, t, caught }: { G: Layout; t: number; caught: number }) {
+  const y = G.dockY;
+  const planks = Array.from({ length: 6 }, (_, i) => i);
+  return (
+    <g stroke={INK} stroke-width="3" stroke-linejoin="round">
+      {/* Pfosten im Wasser mit Spiegelung */}
+      {[G.dockX - 18, G.dockX - 70, 18].map((x, i) => (
+        <g key={i}>
+          <rect x={x - 6} y={y + 6} width="12" height={G.H - y} fill="#6B4430" />
+          <ellipse cx={x} cy={y + 30 + Math.sin(t * 2 + i) * 1.5} rx="12" ry="3" fill="none" stroke="#E6E9FF" stroke-opacity="0.35" stroke-width="1.5" />
+        </g>
+      ))}
+      <path d={`M-10 ${y - 6} H${G.dockX} l8 10 H-10 Z`} fill="#B5643C" />
+      <path d={`M-10 ${y + 4} H${G.dockX + 8} v8 H-10 Z`} fill="#8A5A3C" />
+      {planks.map((i) => <path key={i} d={`M${(i * G.dockX) / 6} ${y - 6} v10`} stroke="#8A5A3C" stroke-width="2" />)}
+      {/* Laterne mit Schein */}
+      <circle cx={18} cy={y - 62} r={34 + Math.sin(t * 3) * 1.5} fill="url(#fs-lamp)" stroke="none" />
+      <path d={`M18 ${y - 6} V${y - 46}`} stroke-width="4" />
+      <path d={`M10 ${y - 74} h16 l-3 22 h-10 z`} fill="#FFD27A" />
+      <path d={`M8 ${y - 78} h20 l-4 -6 h-12 z`} fill="#3B2A2F" />
+      <path d={`M18 ${y - 70} q3 6 0 12 q-3 -6 0 -12 z`} fill="#FF9E3D" stroke="none" opacity={0.75 + Math.sin(t * 9) * 0.2} />
+      {/* Eimer mit Fischschwänzen je Fang */}
+      <g transform={`translate(${G.dockX - 34} ${y - 22})`}>
+        {Array.from({ length: Math.min(4, caught) }, (_, i) => <path key={i} d={`M${-8 + i * 6} -2 l-4 -10 l8 3 z`} fill={['#E9A23B', '#C9D6E3', '#7FA66A', '#E85D4A'][i]} stroke-width="2" />)}
+        <path d="M-12 -2 h24 l-3 20 h-18 z" fill="#5B7DB8" />
+        <path d="M-12 4 h24" stroke="#A9D8E0" stroke-width="2" />
+      </g>
+      {/* Teetasse mit Dampf */}
+      <g transform={`translate(${G.dockX - 8} ${y - 12})`}>
+        <path d="M-7 -6 h14 v8 q0 6 -7 6 q-7 0 -7 -6 z" fill="#F6E3C4" stroke-width="2.5" />
+        <path d="M7 -3 q5 0 4 4 q-1 3 -4 2" fill="none" stroke-width="2" />
+        <path d={`M-2 -10 q${3 + Math.sin(t * 2) * 2} -5 0 -10`} fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2" />
+      </g>
+    </g>
+  );
+}
 
 export function FishingGame() {
   const { L, f, fill } = useL();
   const [phase, setPhase] = useState<'intro' | 'play' | 'done'>('intro');
   const [, force] = useState(0);
   const [result, setResult] = useState<{ coins: number; fresh: FishId[] } | null>(null);
+  const [portrait] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05);
+  const G = portrait ? PORT : LAND;
   const st = useRef({
     step: 'aim' as Step, baits: FISH_CASTS, holding: false, power: 0, dir: 1, dist: 0.5, t: 0, timer: 0,
     tension: 0.3, progress: 0.25, burst: 0, burstT: 0, low: 0, fish: null as Catch | null, msg: '', msgTone: '' as '' | 'good' | 'bad',
-    catches: [] as Catch[], nibble: 0, bobX: 0,
+    catches: [] as Catch[], nibble: 0, drops: [] as Drop[], rings: [] as Ring[], landed: false,
   });
   const s = st.current;
 
-  useEffect(() => { setMood('fishing'); return () => setMood(null); }, []);
+  useEffect(() => { setMood('fishing'); return () => { setMoodLevel(0); setMood(null); }; }, []);
+
+  /** Wo der Schwimmer bei Wurfweite d (0..1) landet, und wie groß er dort wirkt. */
+  const spot = (d: number): [number, number, number] => [lerp(G.near[0], G.far[0], d), lerp(G.near[1], G.far[1], d), lerp(1.15, 0.6, d)];
+
+  const splash = (x: number, y: number, k: number, n = 8) => {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * 2.2;
+      s.drops.push({ x, y, vx: Math.cos(a) * (40 + Math.random() * 30) * k, vy: Math.sin(a) * (70 + Math.random() * 40) * k, t: 0 });
+    }
+    s.rings.push({ x, y, t: 0, k }, { x, y, t: -0.15, k });
+  };
 
   const next = () => {
     if (s.baits <= 0) {
@@ -142,17 +282,18 @@ export function FishingGame() {
       notify();
       return;
     }
-    s.step = 'aim'; s.power = 0; s.dir = 1; s.holding = false; s.fish = null;
+    s.step = 'aim'; s.power = 0; s.dir = 1; s.holding = false; s.fish = null; s.landed = false;
   };
 
   useEffect(() => {
     if (phase !== 'play') return;
     let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.1, (now - last) / 1000);
+    let raf = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       s.t += dt;
+      const [bx, by, bk] = spot(s.dist);
       switch (s.step) {
         case 'aim':
           if (s.holding) {
@@ -163,13 +304,13 @@ export function FishingGame() {
           break;
         case 'fly':
           s.timer -= dt;
-          if (s.timer <= 0) { s.step = 'wait'; s.timer = 1.4 + Math.random() * 3; s.nibble = 0; play('splash'); }
+          if (s.timer <= 0) { s.step = 'wait'; s.timer = 1.4 + Math.random() * 3; s.nibble = 0; play('splash'); splash(bx, by, bk); }
           break;
         case 'wait':
           s.timer -= dt;
-          if (Math.random() < dt * 0.6) s.nibble = 0.35;
+          if (Math.random() < dt * 0.6) { s.nibble = 0.35; s.rings.push({ x: bx, y: by, t: 0, k: bk * 0.6 }); }
           s.nibble = Math.max(0, s.nibble - dt);
-          if (s.timer <= 0) { s.step = 'bite'; s.timer = 0.95; play('bite'); buzz([30, 30, 30]); }
+          if (s.timer <= 0) { s.step = 'bite'; s.timer = 0.95; play('bite'); buzz([30, 30, 30]); splash(bx, by, bk * 0.7, 6); }
           break;
         case 'bite':
           s.timer -= dt;
@@ -178,7 +319,10 @@ export function FishingGame() {
         case 'reel': {
           const def = fishDef(s.fish!.id);
           s.burstT -= dt;
-          if (s.burstT <= 0) { s.burst = Math.random() < 0.55 ? Math.random() : 0; s.burstT = 0.5 + Math.random() * 0.9; }
+          if (s.burstT <= 0) {
+            s.burst = Math.random() < 0.55 ? Math.random() : 0; s.burstT = 0.5 + Math.random() * 0.9;
+            if (s.burst > 0.5) { const p = 1 - s.progress * 0.85; const [fx, fy, fk] = spot(s.dist * p); splash(fx, fy, fk * 0.8, 6); }
+          }
           const lo = 0.32 + def.pull * 0.08, hi = 0.82 - def.pull * 0.08;
           s.tension += (s.holding ? 0.5 + def.pull * 0.25 : -0.6) * dt + s.burst * def.pull * 0.9 * dt;
           s.tension = Math.max(0, s.tension);
@@ -190,9 +334,12 @@ export function FishingGame() {
           else if (s.progress <= 0 || s.low > 2.2) { s.msg = L.v1.fishing.escaped; s.msgTone = 'bad'; s.step = 'show'; s.timer = 1.4; s.baits--; play('splash'); }
           else if (s.progress >= 1) {
             s.catches = [...s.catches, s.fish!];
+            s.landed = true;
             const fresh = !game.fishing.caught[s.fish!.id] && s.catches.filter((c) => c.id === s.fish!.id).length === 1;
             s.msg = fill(L.v1.fishing.caught, { name: L.v1.fishing.fish[s.fish!.id].name, size: s.fish!.size }) + (fresh ? ` · ${L.v1.fishing.newFish}` : '');
-            s.msgTone = 'good'; s.step = 'show'; s.timer = 2; s.baits--; play('catch'); buzz([20, 40, 60]);
+            s.msgTone = 'good'; s.step = 'show'; s.timer = 2.2; s.baits--; play('catch'); buzz([20, 40, 60]);
+            const [fx, fy, fk] = spot(s.dist * 0.15);
+            splash(fx, fy, fk, 10);
           }
           break;
         }
@@ -201,9 +348,16 @@ export function FishingGame() {
           if (s.timer <= 0) next();
           break;
       }
+      // Spritzer und Wellenringe
+      for (const d of s.drops) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 260 * dt; }
+      s.drops = s.drops.filter((d) => d.t < 0.7);
+      for (const r of s.rings) r.t += dt;
+      s.rings = s.rings.filter((r) => r.t < 1.2);
       force((n) => n + 1);
-    }, 40);
-    return () => clearInterval(timer);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
   }, [phase]);
 
   const down = () => {
@@ -220,8 +374,7 @@ export function FishingGame() {
     if (s.step === 'aim' && s.holding) {
       s.holding = false;
       s.dist = Math.max(0.05, s.power);
-      s.bobX = 130 + s.dist * 240;
-      s.step = 'fly'; s.timer = 0.6;
+      s.step = 'fly'; s.timer = 0.75;
       play('page');
     } else if (s.step === 'reel') s.holding = false;
   };
@@ -237,7 +390,7 @@ export function FishingGame() {
 
   const start = () => {
     unlockAudio();
-    st.current = { ...st.current, step: 'aim', baits: FISH_CASTS, holding: false, power: 0, dir: 1, catches: [], fish: null, msg: '', t: 0 };
+    st.current = { ...st.current, step: 'aim', baits: FISH_CASTS, holding: false, power: 0, dir: 1, catches: [], fish: null, msg: '', t: 0, drops: [], rings: [], landed: false };
     setPhase('play');
   };
 
@@ -245,18 +398,42 @@ export function FishingGame() {
   const known = Object.keys(game.fishing.caught).length;
   const sectorFish = FISH.find((x) => x.sector && x.sector === game.journey.sector);
 
-  // Position des Schwimmers / Fischs
-  const flyT = s.step === 'fly' ? 1 - s.timer / 0.6 : 1;
-  const bobX = s.step === 'aim' ? ROD_TIP.x + 20 : ROD_TIP.x + (s.bobX - ROD_TIP.x) * (s.step === 'reel' ? 1 - s.progress * 0.85 : flyT);
-  const bobY = s.step === 'aim' ? ROD_TIP.y + 30 : s.step === 'fly' ? WATER_Y - Math.sin(flyT * Math.PI) * 80 : WATER_Y + (s.step === 'bite' ? 6 + Math.sin(s.t * 40) * 4 : s.nibble > 0 ? Math.sin(s.t * 30) * 3 : Math.sin(s.t * 3) * 1.5);
-  const rodBend = s.step === 'reel' ? s.tension * 18 : s.step === 'aim' && s.holding ? -s.power * 20 : 0;
-  const tip = { x: ROD_TIP.x + rodBend * 0.6, y: ROD_TIP.y + rodBend * 0.5 };
+  setMoodLevel(s.step === 'reel' ? 1 : s.step === 'wait' || s.step === 'bite' ? 0.1 : 0.4);
+
+  // Rute: biegt sich beim Ausholen nach hinten und beim Drillen nach vorn.
+  const back = s.step === 'aim' && s.holding ? s.power : 0;
+  const pullK = s.step === 'reel' ? Math.min(1, s.tension) : s.step === 'bite' ? 0.3 : 0;
+  const [rbx, rby] = G.rodBase;
+  const tipX = G.rodTip[0] - back * 50 + pullK * 26;
+  const tipY = G.rodTip[1] - back * 6 + pullK * 34;
+  const ctrlX = lerp(rbx, tipX, 0.55) - pullK * 6 - back * 10, ctrlY = lerp(rby, tipY, 0.55) - 10 - back * 8 + pullK * 6;
+
+  // Schwimmer bzw. Fisch
+  const [sx, sy, sk] = spot(s.dist);
+  let bobX = tipX + 6, bobY = tipY + 34, bobK = 1, inAir = true;
+  if (s.step === 'fly') {
+    const k = ease(1 - s.timer / 0.75);
+    bobX = lerp(tipX, sx, k); bobY = lerp(tipY, sy, k) - Math.sin(k * Math.PI) * 70; bobK = lerp(1, sk, k);
+  } else if (s.step === 'wait' || s.step === 'bite' || (s.step === 'show' && !s.landed && s.fish === null)) {
+    inAir = false;
+    bobX = sx; bobK = sk;
+    bobY = sy + (s.step === 'bite' ? 5 * sk + Math.sin(s.t * 38) * 3 : s.nibble > 0 ? Math.sin(s.t * 30) * 2.5 : Math.sin(s.t * 2.6) * 1.2);
+  } else if (s.step === 'reel' || (s.step === 'show' && s.fish)) {
+    inAir = false;
+    const p = s.step === 'reel' ? 1 - s.progress * 0.85 : 0.15;
+    [bobX, bobY, bobK] = spot(s.dist * p);
+  }
+  const sag = s.step === 'reel' ? 6 * (1 - Math.min(1, s.tension)) : inAir ? 4 : 22;
+  const lineD = `M${tipX} ${tipY} Q${(tipX + bobX) / 2} ${Math.max(tipY, bobY) - (s.step === 'reel' ? 4 : 0) + sag} ${bobX} ${bobY}`;
   const def = s.fish ? fishDef(s.fish.id) : null;
   const zoneLo = def ? 0.32 + def.pull * 0.08 : 0.35, zoneHi = def ? 0.82 - def.pull * 0.08 : 0.8;
+  const caughtNow = s.step === 'show' && s.landed && s.fish;
+  const jump = caughtNow ? Math.min(1, (2.2 - s.timer) / 0.6) : 0;
   const label = s.step === 'aim' ? (s.holding ? L.v1.fishing.release : L.v1.fishing.hold)
     : s.step === 'wait' || s.step === 'fly' ? L.v1.fishing.waiting
     : s.step === 'bite' ? L.v1.fishing.bite
     : s.step === 'reel' ? L.v1.fishing.reel : s.msg;
+  const [ax, ay, aw] = G.angler;
 
   return (
     <Modal title={L.v1.fishing.title} wide full>
@@ -280,72 +457,104 @@ export function FishingGame() {
       )}
       {phase === 'play' && (
         <>
-          <div class="mini-bar">
-            <strong>{fill(L.v1.fishing.baits, { n: s.baits })}</strong>
+          <div class="mini-bar fish-bar">
+            <span class="fish-baits" aria-label={fill(L.v1.fishing.baits, { n: s.baits })}>
+              {Array.from({ length: FISH_CASTS }, (_, i) => <i key={i} class={i < s.baits ? 'on' : ''} aria-hidden="true" />)}
+              <strong>{fill(L.v1.fishing.baits, { n: s.baits })}</strong>
+            </span>
             <span class="fish-caught">{s.catches.map((c, i) => <FishArt key={i} id={c.id} class="fish-mini" />)}</span>
           </div>
-          <div class={`fish-stage step-${s.step}`}
+          <div class={`fish-stage step-${s.step} ${portrait ? 'portrait' : ''}`}
             onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); down(); }}
             onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <svg viewBox={`0 0 ${G.W} ${G.H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
               <defs>
-                <linearGradient id="fish-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1E2147" /><stop offset="1" stop-color="#3B3F7A" /></linearGradient>
-                <linearGradient id="fish-river" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5B7DB8" /><stop offset="0.5" stop-color="#A99BD6" /><stop offset="1" stop-color="#5B7DB8" /></linearGradient>
+                <linearGradient id="fs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#141638" /><stop offset="0.65" stop-color="#2E2A66" /><stop offset="1" stop-color="#5A4A8E" /></linearGradient>
+                <linearGradient id="fs-band" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#B9A6FF" stop-opacity="0" /><stop offset="0.5" stop-color="#E6D9FF" stop-opacity="0.22" /><stop offset="1" stop-color="#B9A6FF" stop-opacity="0" /></linearGradient>
+                <linearGradient id="fs-water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6E6AB8" /><stop offset="0.35" stop-color="#4C5AA8" /><stop offset="1" stop-color="#22265E" /></linearGradient>
+                <radialGradient id="fs-glow"><stop offset="0" stop-color="#FFF3B8" stop-opacity="0.5" /><stop offset="1" stop-color="#FFF3B8" stop-opacity="0" /></radialGradient>
+                <radialGradient id="fs-lamp"><stop offset="0" stop-color="#FFC861" stop-opacity="0.55" /><stop offset="1" stop-color="#FFC861" stop-opacity="0" /></radialGradient>
+                <radialGradient id="fs-spark"><stop offset="0" stop-color="#FFF8D6" /><stop offset="1" stop-color="#FFE08A" stop-opacity="0" /></radialGradient>
               </defs>
-              <rect width={W} height={H} fill="url(#fish-sky)" />
-              {[[30, 30], [90, 60], [160, 22], [230, 50], [300, 28], [370, 64], [340, 110], [200, 96], [60, 110]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 1.6 : 2.4} fill="#FFF8D6" />)}
-              <circle cx="330" cy="70" r="26" fill="#FFF3B0" stroke={INK} stroke-width="3" /><circle cx="320" cy="64" r="5" fill="#F0E2A0" />
-              {/* Milchstraße als Fluss */}
-              <path d={`M0 ${WATER_Y - 14} Q100 ${WATER_Y - 24} 200 ${WATER_Y - 12} T400 ${WATER_Y - 16} V${H} H0 Z`} fill="url(#fish-river)" stroke={INK} stroke-width="3" />
-              <g fill="#FFFFFF" opacity="0.7">
-                {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={(i * 53 + s.t * 18) % 420 - 10} cy={WATER_Y + 10 + (i % 4) * 22} r={i % 2 ? 1.5 : 2.5} />)}
-              </g>
-              <path d={`M${(s.t * 25) % 80 + 120} ${WATER_Y + 30} q10 -4 20 0 M${(s.t * 18) % 120 + 230} ${WATER_Y + 62} q12 -4 24 0`} fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
-              {/* Fischschatten */}
-              {s.step !== 'reel' && [0, 1, 2].map((i) => (
-                <g key={i} transform={`translate(${(i * 140 + s.t * (12 + i * 5)) % 440 - 20} ${WATER_Y + 34 + i * 24}) scale(${0.5 - i * 0.05})`} opacity="0.3">
-                  <path d="M-26 0 q14 -14 40 -4 l12 -8 v24 l-12 -8 q-26 10 -40 -4 z" fill={INK} />
-                </g>
+              <Sky G={G} t={s.t} />
+              <River G={G} t={s.t} hideShadows={s.step === 'reel'} />
+              {/* Wellenringe */}
+              {s.rings.filter((r) => r.t > 0).map((r, i) => (
+                <ellipse key={i} cx={r.x} cy={r.y + 2} rx={(8 + r.t * 36) * r.k} ry={(2.5 + r.t * 10) * r.k} fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity={Math.max(0, 0.7 - r.t * 0.6)} />
               ))}
-              {/* Steg */}
-              <path d={`M0 ${WATER_Y - 30} H120 V${WATER_Y - 18} H0 Z`} fill="#C8693F" stroke={INK} stroke-width="3" />
-              {[20, 60, 100].map((x) => <rect key={x} x={x} y={WATER_Y - 18} width="9" height="70" fill="#8A5A3C" stroke={INK} stroke-width="3" />)}
-              <path d={`M0 ${WATER_Y - 24} H120`} stroke="#8A5A3C" stroke-width="2" />
-              {/* Anglerin: Kapitänin Ada auf dem Steg */}
-              <g transform={`translate(52 ${WATER_Y - 58})`} stroke={INK} stroke-width="3" stroke-linejoin="round">
-                <path d="M-14 28 q0 -24 14 -24 q14 0 14 24 z" fill="#5B7DB8" />
-                <circle cx="0" cy="-8" r="13" fill="#8A5A3C" />
-                <path d="M-13 -12 q13 -14 26 0 q-6 -4 -13 -4 q-7 0 -13 4 z" fill="#3B2A2F" />
-                <circle cx="5" cy="-8" r="1.8" fill={INK} stroke="none" />
-                <path d="M2 -2 q4 2 7 0" fill="none" stroke-width="2" />
-                <path d="M6 10 q10 2 18 -6" fill="none" stroke="#8A5A3C" stroke-width="5" stroke-linecap="round" />
-                <circle cx="25" cy="3" r="4" fill="#8A5A3C" stroke-width="2" />
-              </g>
-              {/* Rute und Schnur */}
-              <path d={`M70 ${WATER_Y - 50} Q${(70 + tip.x) / 2} ${(WATER_Y - 50 + tip.y) / 2 - 8} ${tip.x} ${tip.y}`} fill="none" stroke="#3B2A2F" stroke-width="5" stroke-linecap="round" />
-              <path d={`M70 ${WATER_Y - 50} Q${(70 + tip.x) / 2} ${(WATER_Y - 50 + tip.y) / 2 - 8} ${tip.x} ${tip.y}`} fill="none" stroke="#C8693F" stroke-width="2.5" stroke-linecap="round" />
-              <path d={`M${tip.x} ${tip.y} Q${(tip.x + bobX) / 2} ${s.step === 'reel' ? (tip.y + bobY) / 2 : Math.max(tip.y, bobY) + 10} ${bobX} ${bobY}`} fill="none" stroke="#FBF4E6" stroke-width="1.6" />
-              {s.step === 'reel' && def ? (
-                <g transform={`translate(${bobX} ${bobY + 6}) rotate(${-10 + Math.sin(s.t * 12) * 12 * (0.5 + s.burst)}) scale(0.9)`}><FishShape id={def.id} /></g>
-              ) : (
-                <g transform={`translate(${bobX} ${bobY})`} stroke={INK} stroke-width="2.5">
-                  <path d="M-6 0 a6 6 0 0 1 12 0 z" fill="#E85D4A" /><path d="M-6 0 a6 6 0 0 0 12 0 z" fill="#FFFFFF" />
-                  {s.step === 'bite' && <text x="0" y="-14" text-anchor="middle" font-size="22" font-weight="900" fill="#FFE08A" stroke={INK} stroke-width="1.5">!</text>}
+              {/* Gehakter Fisch unter Wasser */}
+              {s.step === 'reel' && def && (
+                <g transform={`translate(${bobX + 6 * bobK} ${bobY + 10 * bobK}) rotate(${-12 + Math.sin(s.t * 14) * 14 * (0.4 + s.burst)}) scale(${0.75 * bobK})`} opacity="0.85">
+                  <FishShape id={def.id} />
                 </g>
               )}
-              {s.step !== 'aim' && s.step !== 'reel' && s.step !== 'show' && <circle cx={bobX} cy={WATER_Y + 2} r={8 + (s.t * 10) % 10} fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity={0.6 - ((s.t * 10) % 10) / 20} />}
+              {s.step === 'reel' && <ellipse cx={bobX} cy={bobY + 2} rx={12 * bobK} ry={3 * bobK} fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity={0.4 + s.burst * 0.5} />}
+              <Dock G={G} t={s.t} caught={s.catches.length} />
+              {/* Ada sitzt am Ende des Stegs */}
+              <Ada x={ax} y={ay} width={aw} height={aw * 1.15} class="fish-angler" />
+              <g stroke={INK} stroke-linecap="round" stroke-linejoin="round">
+                {/* Rute mit Rolle */}
+                <path d={`M${rbx} ${rby} Q${ctrlX} ${ctrlY} ${tipX} ${tipY}`} fill="none" stroke-width="6" />
+                <path d={`M${rbx} ${rby} Q${ctrlX} ${ctrlY} ${tipX} ${tipY}`} fill="none" stroke="#C8693F" stroke-width="3" />
+                <path d={`M${rbx - 4} ${rby + 6} L${rbx + 10} ${rby - 8}`} stroke-width="7" />
+                <path d={`M${rbx - 4} ${rby + 6} L${rbx + 10} ${rby - 8}`} stroke="#3B2A2F" stroke-width="4" />
+                <circle cx={rbx + 12} cy={rby + 2} r="6" fill="#A9D8E0" stroke-width="2.5" />
+                <path d={`M${rbx + 12} ${rby + 2} l${Math.cos(s.t * (s.step === 'reel' && s.holding ? 16 : 0)) * 7} ${Math.sin(s.t * (s.step === 'reel' && s.holding ? 16 : 0)) * 7}`} stroke-width="2.5" />
+                {/* Hand an der Rute */}
+                <circle cx={rbx + 6} cy={rby - 4} r="5.5" fill="#A8704C" stroke-width="2.5" />
+              </g>
+              <path d={lineD} fill="none" stroke="#FFF8EC" stroke-width={s.step === 'reel' ? 1.8 : 1.3} opacity="0.9" />
+              {/* Schwimmer */}
+              {!(s.step === 'reel' || caughtNow) && (
+                <g transform={`translate(${bobX} ${bobY}) scale(${bobK})`} stroke={INK} stroke-width="2.2">
+                  {!inAir && <ellipse cy="3" rx="9" ry="2.5" fill="#0E1030" fill-opacity="0.35" stroke="none" />}
+                  <path d="M0 -14 v-6" stroke-width="2" />
+                  <path d="M-7 0 a7 7 0 0 1 14 0 z" fill="#E85D4A" />
+                  <path d="M-7 0 a7 7 0 0 0 14 0 z" fill="#FFFFFF" />
+                  <circle cx="-2.5" cy="-3" r="1.6" fill="#FFFFFF" stroke="none" opacity="0.8" />
+                  {s.step === 'bite' && (
+                    <g transform="translate(0 -30)">
+                      <circle r="11" fill="#FFD447" stroke-width="2.5" />
+                      <path d="M0 -6 v6" stroke-width="3" /><circle cy="5" r="1.4" fill={INK} stroke="none" />
+                    </g>
+                  )}
+                </g>
+              )}
+              {/* Gefangen: Fisch springt aus dem Wasser in den Eimer */}
+              {caughtNow && def && (() => {
+                const [fx, fy] = spot(s.dist * 0.15);
+                const ex = G.dockX - 34, ey = G.dockY - 40;
+                const k = ease(jump);
+                const x = lerp(fx, ex, k), y = lerp(fy, ey, k) - Math.sin(k * Math.PI) * 60;
+                return (
+                  <g>
+                    <circle cx={x} cy={y} r={30} fill="url(#fs-spark)" opacity={0.7 * (1 - k * 0.5)} />
+                    <g transform={`translate(${x} ${y}) rotate(${-30 + k * 50}) scale(${1.1 - k * 0.4})`}><FishShape id={def.id} /></g>
+                  </g>
+                );
+              })()}
+              {/* Spritzer */}
+              {s.drops.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={2.2} fill="#E6F0FF" opacity={1 - d.t / 0.7} />)}
             </svg>
             {s.step === 'aim' && (
-              <div class="fish-power" aria-hidden="true"><span class="lbl">{L.v1.fishing.distance}</span><span class="bar"><span style={{ width: `${s.power * 100}%` }} /></span></div>
+              <div class="fish-power" aria-hidden="true">
+                <span class="lbl">{L.v1.fishing.distance}</span>
+                <span class="bar"><span style={{ width: `${s.power * 100}%` }} /><i style={{ left: '33%' }} /><i style={{ left: '66%' }} /></span>
+              </div>
             )}
             {s.step === 'reel' && (
-              <div class="fish-tension" aria-hidden="true">
-                <span class="lbl">{L.v1.fishing.tension}</span>
-                <span class="meter">
-                  <span class="zone" style={{ bottom: `${zoneLo * 100}%`, height: `${(zoneHi - zoneLo) * 100}%` }} />
-                  <span class="needle" style={{ bottom: `${Math.min(1, s.tension) * 100}%` }} />
+              <div class="fish-gauges" aria-hidden="true">
+                <span class="gauge-row">
+                  <span class="lbl">{L.v1.fishing.tension}</span>
+                  <span class="meter">
+                    <span class="zone" style={{ left: `${zoneLo * 100}%`, width: `${(zoneHi - zoneLo) * 100}%` }} />
+                    <span class="needle" style={{ left: `${Math.min(1, s.tension) * 100}%` }} />
+                  </span>
                 </span>
-                <span class="prog"><span style={{ height: `${Math.max(0, s.progress) * 100}%` }} /></span>
+                <span class="gauge-row">
+                  <span class="lbl">{L.v1.fishing.progressLbl}</span>
+                  <span class="prog"><span style={{ width: `${Math.max(0, s.progress) * 100}%` }} /></span>
+                </span>
               </div>
             )}
             <div class={`fish-label ${s.step} ${s.step === 'show' ? s.msgTone : ''}`} role="status">{label}</div>

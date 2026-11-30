@@ -75,6 +75,7 @@ export const v1En: typeof v1De = {
     noReward: 'Nobody wanted to bite today. Maybe tomorrow.',
     again: 'New bait in {t}.',
     finish: 'Back to the shop',
+    progressLbl: 'Reel in',
     tension: 'Tension',
     distance: 'Cast',
     sectorHint: 'Bites more often in this sector: {name}',
