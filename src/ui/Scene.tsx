@@ -9,6 +9,7 @@ import { StagedBuilding, StagedLantern } from './stageArt';
 import { CounterDecor, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
 import { ActivitiesButton, DesignMenu } from './Activities';
+import { CueBubble, StoryButton, guestCue } from './Campaign';
 import { OrderBubble } from './Orders';
 import { CookieJarArt } from './Bakery';
 import { openModal, toast } from './uistate';
@@ -173,6 +174,7 @@ export function Scene() {
                   <svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M4 4 h32 v16 h-20 l-8 7 v-7 h-4 z" fill="#FFFFFF" stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" /><circle cx="13" cy="12" r="2" fill="#3B2A2F" /><circle cx="20" cy="12" r="2" fill="#3B2A2F" /><circle cx="27" cy="12" r="2" fill="#3B2A2F" /></svg>
                 </button>
               )}
+              {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const cue = guestCue(id, L, fill); return cue && <CueBubble cue={cue} />; })()}
               <G class="guest-art" />
               <HeldCup cup={REGULAR_CUPS[sp.id]} recipe={guestRecipe(game, sp.id)} />
             </div>
@@ -215,6 +217,7 @@ export function Scene() {
         ))}
       </div>
       <div class="scene-actions">
+        <StoryButton />
         <ActivitiesButton />
         <DesignMenu />
       </div>

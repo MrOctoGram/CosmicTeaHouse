@@ -192,6 +192,8 @@ export interface GameState {
   pirates: PirateState;
   orders: OrderState;
   album: { gear: string[] };
+  /** v1.1: Hauptgeschichte (Opa Oolongs Rezeptbuch), Bitten der Gäste, Plaudereien am Tresen. */
+  story: StoryState;
 }
 
 export type GameEvent =
@@ -211,7 +213,10 @@ export type GameEvent =
   | { type: 'piratesReady' }
   | { type: 'order'; species: SpeciesId }
   | { type: 'jarEmpty' }
-  | { type: 'achievement'; id: string };
+  | { type: 'achievement'; id: string }
+  | { type: 'mainReady'; chapter: number }
+  | { type: 'questReady'; species: SpeciesId }
+  | { type: 'chat'; species: SpeciesId };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -258,6 +263,7 @@ export function newGame(now = Date.now()): GameState {
     bakery: newBakery(),
     pirates: newPirates(),
     orders: newOrders(),
+    story: newStory(),
     album: { gear: [] },
   };
 }
@@ -1028,6 +1034,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
       events.push({ type: 'criticArrived' });
     }
   }
+  tickStory(s, rng, visible, events);
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   return events;
 }
@@ -1096,6 +1103,7 @@ export function deserialize(json: string): GameState {
     pirates: { ...newPirates(), ...(raw.pirates ?? {}) },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
     album: { gear: [...(raw.album?.gear ?? [])] },
+    story: migrateStory(raw.story),
     version: 1,
   };
   if (s.journey.count > 0 && !raw.journey?.unlocked) {
@@ -1523,9 +1531,11 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   // Sammlungen bleiben: Fangbuch, Keksrezepte, Piraten-Siege, Bestellungen, Gästealbum.
   n.fishing = { ...newFishing(), caught: JSON.parse(JSON.stringify(s.fishing.caught)), rounds: s.fishing.rounds };
   n.bakery = { ...newBakery(), baked: [...s.bakery.baked], rounds: s.bakery.rounds, total: s.bakery.total };
-  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins };
+  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies } };
   n.album = { gear: [...s.album.gear] };
+  // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
+  n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
   // Freiwillig (Kosmetik).
   if (keep.inventory) n.shopDecor = { hidden: [...s.shopDecor.hidden], variant: { ...s.shopDecor.variant } };
   if (keep.recipeDecor) n.decor = JSON.parse(JSON.stringify(s.decor));
@@ -1771,17 +1781,44 @@ function tickCookies(s: GameState, step: number, events: GameEvent[]): void {
 export const PIRATE_COOLDOWN = 30 * 60;
 export const PIRATE_UNLOCK_EARNED = 500_000;
 export const PIRATE_WAVES = 6;
-export interface PirateState { readyAt: number; rounds: number; best: number; wins: number }
-export function newPirates(): PirateState { return { readyAt: 0, rounds: 0, best: 0, wins: 0 }; }
+/** v1.1: Einsätze der Piraten-Kampagne (Käpt'n Bitterblatt). */
+export const PIRATE_MISSIONS = 5;
+export type PirateMode = { kind: 'mission'; idx: number } | { kind: 'raid' } | { kind: 'endless' };
+export interface PirateState {
+  readyAt: number; rounds: number; best: number; wins: number;
+  /** Abgeschlossene Kampagnen-Einsätze (0..PIRATE_MISSIONS). */
+  mission: number;
+  /** Beste Welle im Endlosmodus. */
+  endless: number;
+  /** Gemütlich: schwächere Schiffe, mehr Schilde. */
+  cozy: boolean;
+}
+export function newPirates(): PirateState { return { readyAt: 0, rounds: 0, best: 0, wins: 0, mission: 0, endless: 0, cozy: false }; }
 export function piratesUnlocked(s: GameState): boolean { return s.totalEarned >= PIRATE_UNLOCK_EARNED || s.pirates.rounds > 0; }
 export function piratesAvailable(s: GameState): boolean { return piratesUnlocked(s) && s.time >= s.pirates.readyAt; }
 export function piratesCooldownLeft(s: GameState): number { return Math.max(0, s.pirates.readyAt - s.time); }
+export function pirateCampaignDone(s: GameState): boolean { return s.pirates.mission >= PIRATE_MISSIONS; }
 
-/** Abwehr abgeschlossen: Belohnung je überstandener Welle, Bonus für den Sieg. Verlieren kostet nichts. */
-export function finishPirates(s: GameState, waves: number, won: boolean): number {
-  const w = Math.max(0, Math.min(PIRATE_WAVES, Math.floor(waves)));
-  const coins = Math.max(400 * w + (won ? 3000 : 0), steadyTps(s) * (45 * w + (won ? 240 : 0))) * minigameMultiplier(s);
-  s.pirates = { readyAt: s.time + PIRATE_COOLDOWN * minigameCooldownMult(s), rounds: s.pirates.rounds + 1, best: Math.max(s.pirates.best, w), wins: s.pirates.wins + (won ? 1 : 0) };
+/**
+ * Abwehr abgeschlossen: Belohnung je überstandener Welle, Bonus für den Sieg. Verlieren kostet nichts,
+ * nur die Pause bis zur nächsten Sichtung ist dann kürzer.
+ */
+export function finishPirates(s: GameState, waves: number, won: boolean, mode: PirateMode = { kind: 'raid' }): number {
+  const raw = Math.max(0, Math.floor(waves));
+  const w = mode.kind === 'endless' ? Math.min(12, raw) * 0.75 : Math.min(PIRATE_WAVES, raw);
+  const win = won && mode.kind !== 'endless';
+  const coins = Math.max(400 * w + (win ? 3000 : 0), steadyTps(s) * (45 * w + (win ? 240 : 0))) * minigameMultiplier(s);
+  const p = s.pirates;
+  const cooldown = PIRATE_COOLDOWN * minigameCooldownMult(s) * (won || mode.kind === 'endless' ? 1 : 0.35);
+  s.pirates = {
+    ...p,
+    readyAt: s.time + cooldown,
+    rounds: p.rounds + 1,
+    best: mode.kind === 'endless' ? p.best : Math.max(p.best, Math.min(PIRATE_WAVES, raw)),
+    wins: p.wins + (win ? 1 : 0),
+    mission: mode.kind === 'mission' && won && mode.idx === p.mission ? p.mission + 1 : p.mission,
+    endless: mode.kind === 'endless' ? Math.max(p.endless, raw) : p.endless,
+  };
   if (coins > 0) earn(s, coins);
   return coins;
 }
@@ -1861,5 +1898,225 @@ function recordGear(s: GameState): void {
     if (!hasArrived(s, sp.id)) continue;
     const key = `${sp.id}:${s.journey.sector}`;
     if (!s.album.gear.includes(key)) s.album.gear = [...s.album.gear, key];
+  }
+}
+
+// ---------- v1.1: Kampagne ----------
+// Drei Ebenen: die Hauptgeschichte „Opa Oolongs Rezeptbuch“ (8 Kapitel, an Meilensteine gebunden),
+// Bitten der Stammgäste (2 je Spezies, kleine Aufgaben mit Gesprächen) und kurze Plaudereien am Tresen.
+
+export const MAIN_CHAPTERS = 8;
+export const CHATS_PER_SPECIES = 3;
+export const CHAT_LIFETIME = 4 * 60;
+
+export interface QuestEntry { st: 'active' | 'done'; base: number; ready?: boolean }
+export interface StoryState {
+  /** Abgeschlossene Kapitel der Hauptgeschichte. */
+  main: number;
+  /** Antwort je Kapitel (Index = Kapitel). */
+  choices: number[];
+  /** Höchstes Kapitel, für das schon ein Hinweis kam. */
+  notified: number;
+  /** Spielzeit, zu der das letzte Kapitel abgeschlossen wurde. */
+  lastAt: number;
+  quests: Record<string, QuestEntry>;
+  chat: { species: SpeciesId; id: number; until: number } | null;
+  chatAt: number;
+  chats: string[];
+}
+export function newStory(): StoryState {
+  return { main: 0, choices: [], notified: 0, lastAt: 0, quests: {}, chat: null, chatAt: 180, chats: [] };
+}
+function migrateStory(raw: Partial<StoryState> | undefined): StoryState {
+  const b = newStory();
+  if (!raw) return b;
+  return {
+    ...b, ...raw,
+    choices: [...(raw.choices ?? [])],
+    quests: Object.fromEntries(Object.entries(raw.quests ?? {}).map(([k, v]) => [k, { ...v }])),
+    chats: [...(raw.chats ?? [])],
+    chat: raw.chat ? { ...raw.chat } : null,
+  };
+}
+
+const lifetime = (s: GameState) => s.journey.lifetimeEarned + s.totalEarned;
+
+/** Wann ein Kapitel der Hauptgeschichte bereit ist (Index = Kapitel). */
+const MAIN_REQ: ((s: GameState) => boolean)[] = [
+  (s) => lifetime(s) >= 2_000,
+  (s) => s.fishing.rounds >= 1,
+  (s) => s.bakery.rounds >= 1,
+  (s) => s.pirates.mission >= 1,
+  (s) => s.pirates.mission >= 3,
+  (s) => s.pirates.mission >= 4,
+  (s) => s.pirates.mission >= 5,
+  (s) => s.time >= s.story.lastAt + 120,
+];
+/** Was für das nächste Kapitel noch fehlt (für das Geschichtenbuch). */
+export type MainHint = 'earn' | 'fish' | 'bake' | 'pirate1' | 'pirate3' | 'pirate4' | 'pirate5' | 'wait';
+const MAIN_HINT: MainHint[] = ['earn', 'fish', 'bake', 'pirate1', 'pirate3', 'pirate4', 'pirate5', 'wait'];
+
+export function mainReady(s: GameState): boolean {
+  return s.story.main < MAIN_CHAPTERS && MAIN_REQ[s.story.main](s);
+}
+export function mainHint(s: GameState): MainHint | null {
+  return s.story.main < MAIN_CHAPTERS ? MAIN_HINT[s.story.main] : null;
+}
+export function mainChoice(s: GameState, ch: number): number | undefined {
+  const c = s.story.choices[ch];
+  return c === undefined || c < 0 ? undefined : c;
+}
+
+/** Belohnung für Kapitel und Bitten: Teeproduktion einiger Minuten, mindestens ein kleiner Grundbetrag. */
+export function storyReward(s: GameState, seconds: number): number {
+  return Math.max(150, tps(s) * seconds);
+}
+
+/** Kapitel abschließen. Gibt die Belohnung zurück (0, wenn das Kapitel nicht dran war). */
+export function finishMain(s: GameState, ch: number, choice: number): number {
+  if (ch !== s.story.main || !mainReady(s)) return 0;
+  s.story.choices[ch] = choice;
+  s.story.main = ch + 1;
+  s.story.lastAt = s.time;
+  const r = storyReward(s, 120);
+  earn(s, r);
+  return r;
+}
+
+// Bitten der Gäste. Ziele zählen nur, was nach dem Annehmen passiert.
+export type QuestMetric = 'fish' | 'bake' | 'orders' | 'ordersOwn' | 'stars' | 'pirates' | 'fishKind';
+export interface QuestDef { id: string; species: SpeciesId; metric: QuestMetric; n: number; fish?: FishId }
+export const QUESTS: QuestDef[] = [
+  { id: 'crew1', species: 'crew', metric: 'fish', n: 3 },
+  { id: 'crew2', species: 'crew', metric: 'ordersOwn', n: 2 },
+  { id: 'glorbs1', species: 'glorbs', metric: 'bake', n: 10 },
+  { id: 'glorbs2', species: 'glorbs', metric: 'fishKind', n: 1, fish: 'jelly' },
+  { id: 'vexari1', species: 'vexari', metric: 'orders', n: 3 },
+  { id: 'vexari2', species: 'vexari', metric: 'stars', n: 3 },
+  { id: 'lumids1', species: 'lumids', metric: 'stars', n: 2 },
+  { id: 'lumids2', species: 'lumids', metric: 'fish', n: 4 },
+  { id: 'pebbles1', species: 'pebbles', metric: 'bake', n: 20 },
+  { id: 'pebbles2', species: 'pebbles', metric: 'pirates', n: 1 },
+  { id: 'squids1', species: 'squids', metric: 'fish', n: 5 },
+  { id: 'squids2', species: 'squids', metric: 'ordersOwn', n: 3 },
+];
+export function questDef(id: string): QuestDef { return QUESTS.find((q) => q.id === id)!; }
+
+function fishTotal(s: GameState, kind?: FishId): number {
+  if (kind) return s.fishing.caught[kind]?.n ?? 0;
+  return Object.values(s.fishing.caught).reduce((a, c) => a + (c?.n ?? 0), 0);
+}
+function questMetric(s: GameState, q: QuestDef): number {
+  switch (q.metric) {
+    case 'fish': return fishTotal(s);
+    case 'fishKind': return fishTotal(s, q.fish);
+    case 'bake': return s.bakery.total;
+    case 'orders': return s.orders.served;
+    case 'ordersOwn': return s.orders.bySpecies[q.species] ?? 0;
+    case 'stars': return s.starsCaught;
+    case 'pirates': return s.pirates.wins;
+  }
+}
+/** Ist die Aufgabe überhaupt machbar (Aktivität freigeschaltet)? */
+function questPossible(s: GameState, q: QuestDef): boolean {
+  switch (q.metric) {
+    case 'fish': case 'fishKind': return fishingUnlocked(s);
+    case 'bake': return bakeryUnlocked(s);
+    case 'orders': case 'ordersOwn': return ordersUnlocked(s);
+    case 'pirates': return piratesUnlocked(s);
+    case 'stars': return true;
+  }
+}
+export function questProgress(s: GameState, id: string): number {
+  const q = questDef(id);
+  const e = s.story.quests[id];
+  if (!e) return 0;
+  if (e.st === 'done') return q.n;
+  return Math.max(0, Math.min(q.n, questMetric(s, q) - e.base));
+}
+
+/** Welche Bitte ein Gast gerade hat: angeboten, läuft, fertig zum Abgeben, oder keine. */
+export type QuestView = { id: string; st: 'offer' | 'active' | 'ready' } | null;
+export function questFor(s: GameState, sp: SpeciesId): QuestView {
+  if (!regularPresent(s, sp)) return null;
+  const list = QUESTS.filter((q) => q.species === sp);
+  for (let i = 0; i < list.length; i++) {
+    const q = list[i];
+    const e = s.story.quests[q.id];
+    if (e?.st === 'done') continue;
+    if (e?.st === 'active') return { id: q.id, st: questProgress(s, q.id) >= q.n ? 'ready' : 'active' };
+    // Die erste Bitte nach dem ersten Kapitel der Gastgeschichte, die zweite nach dem zweiten.
+    if (s.readChapters[sp] >= i + 1 && questPossible(s, q)) return { id: q.id, st: 'offer' };
+    return null;
+  }
+  return null;
+}
+export function acceptQuest(s: GameState, id: string): boolean {
+  const q = questDef(id);
+  const v = questFor(s, q.species);
+  if (!v || v.id !== id || v.st !== 'offer') return false;
+  s.story.quests[id] = { st: 'active', base: questMetric(s, q) };
+  return true;
+}
+/** Bitte abgeben. Gibt die Belohnung zurück. */
+export function completeQuest(s: GameState, id: string): number {
+  const q = questDef(id);
+  const v = questFor(s, q.species);
+  if (!v || v.id !== id || v.st !== 'ready') return 0;
+  s.story.quests[id] = { ...s.story.quests[id], st: 'done' };
+  const lvl = favorLevel(s, q.species);
+  s.cups[q.species] += Math.max(10, (favorThreshold(lvl + 1) - favorThreshold(Math.max(1, lvl))) * 0.25);
+  const r = storyReward(s, 300);
+  earn(s, r);
+  return r;
+}
+export function questsDone(s: GameState): number {
+  return Object.values(s.story.quests).filter((e) => e.st === 'done').length;
+}
+
+/** Plaudereien: ab und zu möchte ein Stammgast kurz reden. */
+export function chatFor(s: GameState, sp: SpeciesId): number | null {
+  const c = s.story.chat;
+  return c && c.species === sp && c.until > s.time ? c.id : null;
+}
+/** Plauderei beenden. Gibt die Belohnung zurück. */
+export function finishChat(s: GameState, sp: SpeciesId): number {
+  const id = chatFor(s, sp);
+  if (id === null) return 0;
+  const key = `${sp}:${id}`;
+  if (!s.story.chats.includes(key)) s.story.chats.push(key);
+  s.story.chat = null;
+  s.cups[sp] += 5 + favorLevel(s, sp) * 2;
+  const r = storyReward(s, 45);
+  earn(s, r);
+  return r;
+}
+
+function tickStory(s: GameState, rng: Rng, visible: boolean, events: GameEvent[]): void {
+  const st = s.story;
+  if (mainReady(s) && st.notified <= st.main) {
+    st.notified = st.main + 1;
+    events.push({ type: 'mainReady', chapter: st.main });
+  }
+  for (const [id, e] of Object.entries(st.quests)) {
+    if (e.st !== 'active' || e.ready) continue;
+    const q = questDef(id);
+    if (questMetric(s, q) - e.base >= q.n) {
+      e.ready = true;
+      events.push({ type: 'questReady', species: q.species });
+    }
+  }
+  if (st.chat && st.chat.until <= s.time) st.chat = null;
+  if (!st.chat && visible && s.time >= st.chatAt) {
+    const present = SPECIES.filter((sp) => regularPresent(s, sp.id) && !questFor(s, sp.id) && !unreadChapter(s, sp.id));
+    st.chatAt = s.time + 240 + Math.floor(rng() * 240);
+    if (present.length) {
+      const sp = present[Math.floor(rng() * present.length)].id;
+      // Noch nicht gehörte Plaudereien zuerst.
+      const fresh = Array.from({ length: CHATS_PER_SPECIES }, (_, i) => i).filter((i) => !st.chats.includes(`${sp}:${i}`));
+      const pool = fresh.length ? fresh : Array.from({ length: CHATS_PER_SPECIES }, (_, i) => i);
+      st.chat = { species: sp, id: pool[Math.floor(rng() * pool.length)], until: s.time + CHAT_LIFETIME };
+      events.push({ type: 'chat', species: sp });
+    }
   }
 }

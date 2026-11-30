@@ -25,6 +25,7 @@ import { ActivitiesModal, readyActivities } from './Activities';
 import { FishingGame } from './Fishing';
 import { BakeryGame } from './Bakery';
 import { PiratesGame } from './Pirates';
+import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
 import { openModal, toast, ui } from './uistate';
@@ -221,6 +222,10 @@ function Modals() {
     case 'fishing': return <FishingGame />;
     case 'bakery': return <BakeryGame />;
     case 'pirates': return <PiratesGame />;
+    case 'campaign': return <MainChapterModal key={m.chapter} chapter={m.chapter} />;
+    case 'quest': return <QuestModal key={m.species} species={m.species} />;
+    case 'chat': return <ChatModal key={m.species} species={m.species} />;
+    case 'storybook': return <StoryBook />;
     case 'orders': return <OrdersModal />;
     case 'album': return <AlbumModal tab={m.tab} />;
     default: return null;
@@ -345,6 +350,17 @@ export function App() {
           break;
         case 'jarEmpty':
           toast(Lx.v1.bakery.jarEmptyToast, 'info', 'jar-empty');
+          break;
+        case 'mainReady':
+          play('discover');
+          toast(fill(Lx.story.ui.chapterReadyToast, { n: e.chapter + 1 }), 'good', 'main-ready');
+          break;
+        case 'questReady':
+          play('discover');
+          toast(fill(Lx.story.ui.questReadyToast, { name: Lx.species[e.species].regular }), 'good', `quest-${e.species}`);
+          break;
+        case 'chat':
+          toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
           break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
