@@ -30,6 +30,7 @@ import { AlbumModal } from './Album';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
+import { reloadNow, update } from '../update';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -384,6 +385,12 @@ export function App() {
         </div>
       </main>
       <Tabs />
+      {update.ready && (
+        <div class="update-bar" role="status">
+          <span>{L.ui.updateReady}</span>
+          <button type="button" class="btn small primary" onClick={reloadNow}>{L.ui.updateReload}</button>
+        </div>
+      )}
       <Toasts />
       <Modals />
     </div>

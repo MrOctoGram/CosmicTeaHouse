@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.0.1',
+        date: '30.11.2026',
+        title: 'Prettier fishing, faster updates',
+        items: [
+          'When a new version is released, the game now shows “A new version is available” at the bottom with a button to reload. This also works if the app was only paused in the background on your phone.',
+          'The start page is no longer cached by the browser, so a new version arrives right away instead of after a few minutes.',
+          'On iPhone, tapping quickly several times no longer brings up the “Copy” bubble.',
+          'Star fishing has been redrawn: a starry sky with the Milky Way and shooting stars, waves and the moon reflected in the river, a dock with a lantern and a cup of tea. The rod bends, the line sags and fish leap into the bucket. Everything now runs smoothly, and in portrait mode on your phone you can see the whole scene.',
+        ],
+      },
+      {
         version: '1.0',
         date: '30.11.2026',
         title: "Jetty, oven and battle stations",

@@ -62,6 +62,9 @@
 }
 
 * { box-sizing: border-box; touch-action: manipulation; }
+/* iPhone: schnelles Mehrfachtippen soll keinen Text markieren und kein „Kopieren“-Bläschen öffnen. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, select, [contenteditable], .selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 html, body {
   margin: 0;
@@ -1034,22 +1037,30 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 
 /* Sternenangeln */
 .fish-hero svg { width: 90px; height: 70px; }
-.fish-stage { position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 4 / 3; max-height: calc(100dvh - 190px); border: 4px solid var(--line); border-radius: 20px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; background: #1E2147; }
+.fish-stage { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 480 / 320; max-height: calc(100dvh - 180px); border: 4px solid var(--line); border-radius: 22px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; background: #22265E; box-shadow: 4px 4px 0 var(--drop, #3B2A2F); }
+.fish-stage.portrait { aspect-ratio: 320 / 480; max-width: min(100%, calc((100dvh - 180px) * 0.667)); }
 .fish-stage svg { width: 100%; height: 100%; display: block; }
-@media (orientation: portrait) and (max-width: 700px) { .fish-stage { aspect-ratio: 3 / 4; } }
-.fish-label { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--paper); border: 3px solid #3B2A2F; border-radius: 999px; padding: 8px 18px; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: #3B2A2F; white-space: nowrap; box-shadow: 3px 3px 0 #3B2A2F; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.fish-angler { overflow: visible; }
+.fish-label { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 14px; background: rgba(251, 244, 230, 0.96); border: 3px solid #3B2A2F; border-radius: 999px; padding: 7px 18px; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 17px; color: #3B2A2F; white-space: nowrap; box-shadow: 3px 3px 0 #3B2A2F; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; transition: background 0.2s; }
 .fish-label.bite { background: #FFD447; animation: pulse 0.3s ease-in-out infinite; }
 .fish-label.good { background: #E4F2DA; }
 .fish-label.bad { background: #FBE1DC; }
-.fish-power { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(70%, 360px); display: flex; align-items: center; gap: 8px; color: #FFF6EE; font-weight: 800; font-size: 14px; }
-.fish-power .bar { flex: 1; height: 16px; background: #FBF4E6; border: 3px solid #3B2A2F; }
-.fish-power .bar span { display: block; height: 100%; background: linear-gradient(90deg, #9CC08B, #E9A23B, #E85D4A); }
-.fish-tension { position: absolute; right: 14px; top: 14px; bottom: 70px; display: flex; gap: 6px; align-items: stretch; color: #FFF6EE; font-weight: 800; font-size: 12px; }
-.fish-tension .lbl { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
-.fish-tension .meter, .fish-tension .prog { position: relative; width: 22px; background: #FBF4E6; border: 3px solid #3B2A2F; border-radius: 10px; overflow: hidden; }
-.fish-tension .zone { position: absolute; left: 0; right: 0; background: #9CC08B; }
-.fish-tension .needle { position: absolute; left: -2px; right: -2px; height: 5px; margin-bottom: -2px; background: #3B2A2F; }
-.fish-tension .prog span { position: absolute; left: 0; right: 0; bottom: 0; background: #E9A23B; }
+.fish-stage.step-reel .fish-label { bottom: auto; top: 12px; }
+.fish-power { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(76%, 380px); display: flex; align-items: center; gap: 8px; color: #FFF6EE; font-weight: 800; font-size: 14px; background: rgba(20, 22, 56, 0.6); border-radius: 999px; padding: 6px 12px; }
+.fish-power .bar { position: relative; flex: 1; height: 14px; background: rgba(255, 255, 255, 0.85); border: 2.5px solid #3B2A2F; border-radius: 999px; overflow: hidden; }
+.fish-power .bar span { display: block; height: 100%; background: linear-gradient(90deg, #9CC08B, #FFD447 55%, #E85D4A); border-radius: 999px; }
+.fish-power .bar i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(59, 42, 47, 0.35); }
+.fish-gauges { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(88%, 420px); display: flex; flex-direction: column; gap: 6px; background: rgba(20, 22, 56, 0.72); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 16px; padding: 8px 12px; color: #FFF6EE; font-weight: 800; font-size: 12px; }
+.gauge-row { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 8px; }
+.fish-gauges .meter, .fish-gauges .prog { position: relative; height: 14px; background: rgba(255, 255, 255, 0.9); border: 2.5px solid #3B2A2F; border-radius: 999px; overflow: hidden; }
+.fish-gauges .zone { position: absolute; top: 0; bottom: 0; background: #9CC08B; }
+.fish-gauges .needle { position: absolute; top: -3px; bottom: -3px; width: 5px; margin-left: -2px; background: #3B2A2F; border-radius: 3px; transition: left 0.05s linear; }
+.fish-gauges .prog span { display: block; height: 100%; background: linear-gradient(90deg, #E9A23B, #FFD447); }
+.fish-bar { align-items: center; }
+.fish-baits { display: inline-flex; align-items: center; gap: 4px; }
+.fish-baits i { width: 12px; height: 12px; border-radius: 50%; background: var(--line, #3B2A2F); opacity: 0.18; }
+.fish-baits i.on { background: #E85D4A; opacity: 1; box-shadow: inset 0 -4px 0 #FFFFFF; border: 2px solid var(--line, #3B2A2F); }
+.fish-baits strong { margin-left: 6px; }
 .fish-mini { width: 36px; height: 28px; vertical-align: middle; }
 .fish-caught { display: flex; gap: 2px; margin-left: auto; }
 .fish-results { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -1118,3 +1129,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .ghosted { opacity: 0.2; }
 .album-item .stars { color: #E9A23B; letter-spacing: 2px; font-size: 13px; }
 @media (max-width: 520px) { .album-guest { grid-template-columns: 64px 1fr; } .album-portrait { width: 64px; height: 80px; } .album-guest-art { width: 62px; height: 84px; } .album-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* v1.0.1: Hinweis auf neue Version */
+.update-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; background: var(--card, #FFF8EC); color: var(--ink); border: 3px solid var(--line, #3B2A2F); border-radius: 999px; padding: 6px 6px 6px 16px; box-shadow: 3px 3px 0 var(--drop, #3B2A2F); font-weight: 800; white-space: nowrap; max-width: calc(100vw - 24px); }
+@media (max-width: 900px) { .update-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
