@@ -11,6 +11,14 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.1.1',
+        date: '30.11.2026',
+        title: 'Easier to read in dark mode',
+        items: [
+          'Guest wishes on the daily menu and ready activities (green cards) are easy to read in dark mode again.',
+        ],
+      },
+      {
         version: '1.1',
         date: '30.11.2026',
         title: 'Grandpa Oolong’s Recipe Book',

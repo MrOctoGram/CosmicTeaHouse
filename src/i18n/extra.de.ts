@@ -10,6 +10,14 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.1.1',
+        date: '30.11.2026',
+        title: 'Besser lesbar im Dunkelmodus',
+        items: [
+          'Wünsche der Gäste auf der Tageskarte und bereite Aktivitäten (grüne Karten) sind im Dunkelmodus wieder gut lesbar.',
+        ],
+      },
+      {
         version: '1.1',
         date: '30.11.2026',
         title: 'Opa Oolongs Rezeptbuch',
