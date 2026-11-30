@@ -56,12 +56,12 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'glorbs', threshold: 1_000, temp: 'iced', likes: ['sweet', 'cosmic'], dislikes: ['spicy'], ingredients: ['comet_ice', 'jelly_pearls', 'moon_sugar'], color: '#3E9C7E', tint: '#DDF3EC' },
   { id: 'vexari', threshold: 50_000, temp: 'boiling', likes: ['spicy', 'herb'], dislikes: ['floral'], ingredients: ['ember_pepper', 'amber_resin', 'roast_spores'], color: '#7E5BA6', tint: '#E8DFF3' },
   { id: 'lumids', threshold: 2_000_000, temp: 'hot', likes: ['floral', 'cosmic'], dislikes: ['herb'], ingredients: ['star_blossom', 'photon_nectar', 'aurora_dew'], color: '#B07A12', tint: '#FFF4CF' },
-  { id: 'pebbles', threshold: 120_000_000, temp: 'warm', likes: ['mineral', 'herb'], dislikes: ['cosmic'], ingredients: ['geode_salt', 'moss_milk', 'cave_honey'], color: '#6B7F5A', tint: '#E7EEDC' },
-  { id: 'squids', threshold: 3_000_000_000, temp: 'iced', likes: ['cosmic', 'spicy'], dislikes: ['herb'], ingredients: ['ink_berry', 'nebula_foam', 'tide_pepper'], color: '#3D5A9E', tint: '#DFE6F7' },
+  { id: 'pebbles', threshold: 80_000_000, temp: 'warm', likes: ['mineral', 'herb'], dislikes: ['cosmic'], ingredients: ['geode_salt', 'moss_milk', 'cave_honey'], color: '#6B7F5A', tint: '#E7EEDC' },
+  { id: 'squids', threshold: 1_500_000_000, temp: 'iced', likes: ['cosmic', 'spicy'], dislikes: ['herb'], ingredients: ['ink_berry', 'nebula_foam', 'tide_pepper'], color: '#3D5A9E', tint: '#DFE6F7' },
 ];
 
 /** Ende des Prototyps: das Sternenfest. */
-export const PROTOTYPE_GOAL = 25_000_000_000;
+export const PROTOTYPE_GOAL = 10_000_000_000;
 
 export const INGREDIENTS: Record<IngredientId, { aromas: Aroma[] }> = {
   honey: { aromas: ['sweet'] },
@@ -146,7 +146,7 @@ export const REGULAR_FROM_LEVEL = 2;
 export interface MiscUpgradeDef {
   id: string;
   cost: number;
-  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct';
+  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct' | 'offlineHours' | 'offlinePct';
   value: number;
   /** Sichtbare Einrichtung im Laden, die dieses Upgrade mitbringt. */
   decor?: DecorId;
@@ -171,6 +171,13 @@ export const MISC_UPGRADES: MiscUpgradeDef[] = [
   { id: 'board6', cost: 12_000_000_000, kind: 'menuSlot', value: 1, req: { species: 'squids', after: 'board5' } },
   { id: 'spoon6', cost: 400_000_000, kind: 'clickPct', value: 0.01, req: { clicks: 5_000, after: 'spoon5' } },
   // Einrichtung: kleine Boni, die man im Laden sieht.
+  { id: 'night1', cost: 2_500, kind: 'offlineHours', value: 2, req: { totalEarned: 1_000 } },
+  { id: 'night2', cost: 150_000, kind: 'offlineHours', value: 3, req: { after: 'night1', totalEarned: 60_000 } },
+  { id: 'night3', cost: 12_000_000, kind: 'offlineHours', value: 4, req: { after: 'night2', totalEarned: 5_000_000 } },
+  { id: 'night4', cost: 800_000_000, kind: 'offlineHours', value: 6, req: { after: 'night3', totalEarned: 300_000_000 } },
+  { id: 'night5', cost: 9_000_000_000, kind: 'offlineHours', value: 6, req: { after: 'night4', totalEarned: 5_000_000_000 } },
+  { id: 'dream1', cost: 400_000, kind: 'offlinePct', value: 0.25, req: { after: 'night1', totalEarned: 200_000 } },
+  { id: 'dream2', cost: 2_000_000_000, kind: 'offlinePct', value: 0.25, req: { after: 'dream1', totalEarned: 1_000_000_000 } },
   { id: 'bunting', cost: 600, kind: 'prodPct', value: 0.03, decor: 'bunting', req: { totalEarned: 300 } },
   { id: 'tipjar', cost: 4_000, kind: 'clickPct', value: 0.005, decor: 'tipjar', req: { clicks: 60 } },
   { id: 'plants', cost: 18_000, kind: 'prodPct', value: 0.04, decor: 'plants', req: { totalEarned: 10_000 } },
@@ -190,7 +197,8 @@ export type DecorId = 'bunting' | 'tipjar' | 'plants' | 'fairy' | 'clock' | 'neo
 
 export const MENU_BASE_STRENGTH = 0.5;
 export const OFFLINE_EFFICIENCY = 0.5;
-export const OFFLINE_CAP_HOURS = 8;
+/** Grundzeit, die der Laden ohne dich weiterläuft; Upgrades verlängern sie bis auf 24 Stunden. */
+export const OFFLINE_CAP_HOURS = 3;
 export const UNDO_SECONDS = 10;
 export const ARRIVAL_RAMP_SECONDS = 600;
 export const CRITIC_STARS_MAX = 30;

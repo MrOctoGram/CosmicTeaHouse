@@ -177,6 +177,7 @@ export interface GameState {
   achievements: string[];
   shop: ShopStyle;
   cupsGame: { readyAt: number; best: number; rounds: number };
+  greenhouse: GreenhouseState;
 }
 
 export type GameEvent =
@@ -228,6 +229,7 @@ export function newGame(now = Date.now()): GameState {
     achievements: [],
     shop: { ...DEFAULT_SHOP },
     cupsGame: { readyAt: 0, best: 0, rounds: 0 },
+    greenhouse: { level: 1, frame: 0, decor: ['path'] },
   };
 }
 
@@ -518,7 +520,69 @@ export function criticSatisfiedBy(c: Critic, r: Recipe): boolean {
 // ---------- Minispiele ----------
 
 export function gardenMultiplier(s: GameState): number {
-  return 1 + GARDEN_BONUS_MAX * (s.garden?.score ?? 0);
+  return (1 + GARDEN_BONUS_MAX * (s.garden?.score ?? 0)) * greenhouseMultiplier(s);
+}
+
+// ---------- Gewächshaus (zweiter Ort) ----------
+
+/** Kosten, um die jeweilige Stufe zu erreichen (Stufe 1 ist gratis, sobald ein Kräutergarten steht). */
+export const GREENHOUSE_COSTS = [0, 20_000, 400_000, 8_000_000, 150_000_000, 3_000_000_000];
+export const GREENHOUSE_MAX = GREENHOUSE_COSTS.length;
+export const GREEN_FRAMES = ['#FBF4E6', '#9CC08B', '#A9D8E0', '#F2B5B0', '#A99BD6', '#3B2A2F'];
+export type GreenDecor = 'path' | 'gnome' | 'pond' | 'bees' | 'lights' | 'swing' | 'chimes' | 'statue';
+export const GREEN_DECOR: { id: GreenDecor; level: number }[] = [
+  { id: 'path', level: 1 }, { id: 'gnome', level: 1 }, { id: 'pond', level: 2 }, { id: 'bees', level: 3 },
+  { id: 'lights', level: 3 }, { id: 'swing', level: 4 }, { id: 'chimes', level: 5 }, { id: 'statue', level: 6 },
+];
+export interface GreenhouseState { level: number; frame: number; decor: GreenDecor[] }
+
+export function greenhouseUnlocked(s: GameState): boolean {
+  return s.buildings.garden > 0;
+}
+
+/** Jede Gewächshausstufe ab der zweiten: +15 % Kräutergarten-Produktion. */
+export function greenhouseMultiplier(s: GameState): number {
+  return 1 + 0.15 * Math.max(0, (s.greenhouse?.level ?? 1) - 1);
+}
+
+export function greenhouseNextCost(s: GameState): number | null {
+  return s.greenhouse.level >= GREENHOUSE_MAX ? null : GREENHOUSE_COSTS[s.greenhouse.level];
+}
+
+export function upgradeGreenhouse(s: GameState): boolean {
+  const cost = greenhouseNextCost(s);
+  if (cost === null || !greenhouseUnlocked(s) || s.coins < cost) return false;
+  s.coins -= cost;
+  s.greenhouse = { ...s.greenhouse, level: s.greenhouse.level + 1 };
+  return true;
+}
+
+export function greenDecorUnlocked(s: GameState, id: GreenDecor): boolean {
+  const d = GREEN_DECOR.find((x) => x.id === id);
+  return !!d && s.greenhouse.level >= d.level;
+}
+
+export function toggleGreenDecor(s: GameState, id: GreenDecor): boolean {
+  if (!greenDecorUnlocked(s, id)) return false;
+  const has = s.greenhouse.decor.includes(id);
+  s.greenhouse = { ...s.greenhouse, decor: has ? s.greenhouse.decor.filter((d) => d !== id) : [...s.greenhouse.decor, id] };
+  return true;
+}
+
+export function setGreenFrame(s: GameState, frame: number): boolean {
+  if (frame < 0 || frame >= GREEN_FRAMES.length) return false;
+  s.greenhouse = { ...s.greenhouse, frame };
+  return true;
+}
+
+/** Abklingzeit der Gartenrunde: je Stufe 8 % kürzer. */
+export function gardenCooldown(s: GameState): number {
+  return GARDEN_COOLDOWN * (1 - 0.08 * Math.max(0, s.greenhouse.level - 1));
+}
+
+/** Höchster Kräuter-Boost: je Stufe +10 %. */
+export function herbBoostMax(s: GameState): number {
+  return HERB_BOOST_MAX * (1 + 0.1 * Math.max(0, s.greenhouse.level - 1));
 }
 
 /** Garten gekauft und Abklingzeit vorbei: eine neue Runde ist möglich. */
@@ -533,7 +597,7 @@ export function gardenCooldownLeft(s: GameState): number {
 
 /** Mehr Beete, wenn der Kräutergarten ausgebaut ist (ab 10 Stück). */
 export function gardenBeds(s: GameState): number {
-  return buildingStage(s.buildings.garden) >= 2 ? 9 : 6;
+  return buildingStage(s.buildings.garden) >= 2 || s.greenhouse.level >= 3 ? 9 : 6;
 }
 
 export function herbUnlocked(s: GameState, id: HerbId): boolean {
@@ -556,8 +620,8 @@ export function finishGarden(s: GameState, points: number): GardenResult {
   const newBest = p > prevBest;
   const best = Math.max(s.garden.best, p);
   const score = Math.min(1, best / GARDEN_FULL_POINTS);
-  s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + GARDEN_COOLDOWN };
-  const boost = HERB_BOOST_MAX * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s);
+  s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + gardenCooldown(s) };
+  const boost = herbBoostMax(s) * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s);
   s.buffs = s.buffs.filter((b) => b.id !== 'herbs');
   if (boost > 0) s.buffs.push({ id: 'herbs', prodMult: 1 + boost, clickMult: 1, until: s.time + HERB_BOOST_SECONDS });
   return { points: p, best, prevBest, newBest, score, boost };
@@ -868,20 +932,26 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
 // ---------- Offline-Fortschritt ----------
 
 export function offlineEfficiency(s: GameState): number {
-  return OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05;
+  const dream = MISC_UPGRADES.filter((u) => u.kind === 'offlinePct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+  return OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream);
 }
 
-export function applyOffline(s: GameState, now: number): { seconds: number; coins: number } {
+/** Wie viele Stunden der Laden ohne dich weiterläuft (Grundzeit plus Nachtschicht-Upgrades). */
+export function offlineCapHours(s: GameState): number {
+  return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+}
+
+export function applyOffline(s: GameState, now: number): { seconds: number; coins: number; away: number; capped: boolean } {
   const elapsed = Math.max(0, (now - s.lastSaved) / 1000);
-  const seconds = Math.min(elapsed, OFFLINE_CAP_HOURS * 3600);
+  const seconds = Math.min(elapsed, offlineCapHours(s) * 3600);
   s.lastSaved = now;
-  if (seconds < 60) return { seconds: 0, coins: 0 };
+  if (seconds < 60) return { seconds: 0, coins: 0, away: elapsed, capped: false };
   // Der Garten erholt sich auch, während der Laden geschlossen ist.
   s.garden.readyAt = Math.max(Math.min(s.garden.readyAt, s.time), s.garden.readyAt - seconds);
   s.cupsGame.readyAt = Math.max(Math.min(s.cupsGame.readyAt, s.time), s.cupsGame.readyAt - seconds);
   const coins = steadyTps(s) * seconds * offlineEfficiency(s);
   earn(s, coins);
-  return { seconds, coins };
+  return { seconds, coins, away: elapsed, capped: elapsed > seconds + 1 };
 }
 
 // ---------- Speichern ----------
@@ -908,6 +978,7 @@ export function deserialize(json: string): GameState {
     achievements: [...(raw.achievements ?? [])],
     shop: { ...DEFAULT_SHOP, ...(raw.shop ?? {}), outside: [...(raw.shop?.outside ?? DEFAULT_SHOP.outside)] },
     cupsGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.cupsGame ?? {}) },
+    greenhouse: { level: 1, frame: 0, decor: ['path'], ...(raw.greenhouse ?? {}) },
     version: 1,
   };
   repairUpgradeChain(s);
@@ -1141,6 +1212,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'stylist', check: (s) => JSON.stringify(s.teapot) !== JSON.stringify(DEFAULT_TEAPOT) },
   { id: 'decorator', check: (s) => JSON.stringify(s.shop) !== JSON.stringify(DEFAULT_SHOP) },
   { id: 'cozy', check: (s) => ownedDecor(s).size >= 6 },
+  { id: 'greenhouse3', check: (s) => s.greenhouse.level >= 3 },
+  { id: 'greenhouseMax', check: (s) => s.greenhouse.level >= GREENHOUSE_MAX },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

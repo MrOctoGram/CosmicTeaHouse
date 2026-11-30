@@ -9,12 +9,18 @@ export type ModalState =
   | { kind: 'stats' }
   | { kind: 'settings' }
   | { kind: 'story'; species: SpeciesId; chapter: number }
-  | { kind: 'welcome'; seconds: number; coins: number }
+  | { kind: 'welcome'; seconds: number; coins: number; away?: number; capped?: boolean }
   | { kind: 'goal' }
   | { kind: 'arrival'; species: SpeciesId }
   | { kind: 'garden' }
   | { kind: 'decorate'; sig: string }
-  | { kind: 'teapot' };
+  | { kind: 'teapot' }
+  | { kind: 'shop'; tab?: 'inside' | 'outside' | 'music' }
+  | { kind: 'outside' }
+  | { kind: 'cups' }
+  | { kind: 'changelog' }
+  | { kind: 'achievements' }
+  | { kind: 'greenDecor' };
 
 export interface Toast {
   id: number;
@@ -28,6 +34,8 @@ export const ui = {
   queue: [] as ModalState[],
   toasts: [] as Toast[],
   tab: 'shop' as 'shop' | 'buildings' | 'upgrades' | 'menu',
+  /** Welcher Ort in der Szene gezeigt wird: Teeladen oder Gewächshaus. */
+  place: 'shop' as 'shop' | 'greenhouse',
 };
 
 let toastId = 1;

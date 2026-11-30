@@ -1,6 +1,6 @@
 // Spielzustand, Einstellungen, Speichern und Spielschleife.
 import {
-  GameEvent, GameState, applyOffline, deserialize, newGame, serialize, tick,
+  GameEvent, GameState, MusicTrack, applyOffline, deserialize, newGame, serialize, tick,
 } from './game/engine';
 import { Lang, detectLang } from './i18n';
 import type { NumberFormat } from './i18n/numbers';
@@ -18,6 +18,10 @@ export interface Settings {
   buyAmount: 1 | 10 | 100 | 'max';
   /** Einmaliger Hinweis, dass entdeckte Rezepte angerichtet werden können. */
   decorHintShown?: boolean;
+  /** Gewähltes Musikstück (wird nur gespielt, wenn freigeschaltet). */
+  track?: MusicTrack;
+  /** Zuletzt gesehene Version, für das automatische Öffnen der Neuigkeiten. */
+  seenVersion?: string;
 }
 
 function defaultSettings(): Settings {
@@ -57,7 +61,9 @@ export function saveSettings(): void {
   safeSet(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-function loadGame(): { state: GameState; offline: { seconds: number; coins: number } } {
+export interface OfflineResult { seconds: number; coins: number; away: number; capped: boolean }
+
+function loadGame(): { state: GameState; offline: OfflineResult } {
   const raw = safeGet(SAVE_KEY);
   if (raw) {
     try {
@@ -68,7 +74,7 @@ function loadGame(): { state: GameState; offline: { seconds: number; coins: numb
       /* defekter Spielstand: neues Spiel */
     }
   }
-  return { state: newGame(), offline: { seconds: 0, coins: 0 } };
+  return { state: newGame(), offline: { seconds: 0, coins: 0, away: 0, capped: false } };
 }
 
 const loaded = loadGame();
@@ -112,6 +118,13 @@ export function onGameEvent(fn: EventListener): () => void {
 
 export const rng = () => Math.random();
 
+type OfflineListener = (r: OfflineResult) => void;
+const offlineListeners = new Set<OfflineListener>();
+export function onOffline(fn: OfflineListener): () => void {
+  offlineListeners.add(fn);
+  return () => offlineListeners.delete(fn);
+}
+
 // ---------- Spielschleife ----------
 
 let last = performance.now();
@@ -142,7 +155,16 @@ export function startLoop(): void {
   setInterval(loop, 100);
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveGame();
+      if (document.visibilityState === 'hidden') {
+        saveGame();
+        return;
+      }
+      // Zurück aus dem Hintergrund (z. B. iPhone-App wieder geöffnet): die Zeit dazwischen
+      // als Offline-Fortschritt abrechnen, statt sie in der Spielschleife zu überspringen.
+      const r = applyOffline(game, Date.now());
+      last = performance.now();
+      if (r.seconds > 0) offlineListeners.forEach((fn) => fn(r));
+      notify();
     });
     window.addEventListener('beforeunload', () => saveGame());
   }
