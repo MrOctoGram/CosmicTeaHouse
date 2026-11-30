@@ -99,23 +99,57 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   min-height: 100vh;
 }
 
-/* ---------- Kopfzeile ---------- */
+/* ---------- Kopfzeile ----------
+   Eine ruhige Zeile mit festen Spalten: Marke | Münzen (Zahl oben, Rate darunter) | wenige Knöpfe + „Mehr“.
+   Feste Spalten und eigene Zeile für die Rate, damit beim Zählen nichts springt. */
 .top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  padding: 10px 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 10px 18px; padding: 8px 14px;
 }
 .brand { display: flex; align-items: center; gap: 8px; }
-.brand h1 { font-size: 22px; font-weight: 700; white-space: nowrap; }
-.money { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-.money svg { align-self: center; }
-.coins { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
-.coins-label { font-weight: 800; color: var(--muted); font-size: 14px; }
-.rate { font-family: Fredoka, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--good); font-size: 18px; }
-.buff { background: var(--amber); border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; }
-.top-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.brand h1 { font-size: 21px; font-weight: 700; white-space: nowrap; }
+.money { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.money svg { flex: none; }
+.money-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.05; }
+.money-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.coins { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coins-label { font-weight: 800; color: var(--muted); font-size: 13px; }
+.rate { font-family: Fredoka, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--good); font-size: 15px; }
+.buff { background: var(--amber); border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; white-space: nowrap; color: var(--on-color); }
+.top-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.top-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 42px; white-space: nowrap; }
+.top-btn svg { flex: none; }
+.top-btn .top-label-short { display: none; }
+.top-btn .count { font-variant-numeric: tabular-nums; font-size: 13px; opacity: 0.85; }
+.more { position: relative; }
+.more-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 45; display: flex; flex-direction: column; padding: 6px; min-width: 210px; gap: 2px; animation: pop-in 0.15s ease-out; }
+.more-menu button { display: flex; align-items: center; gap: 10px; background: none; border: none; border-radius: 10px; padding: 10px 12px; min-height: 44px; font: inherit; font-weight: 800; color: var(--ink); text-align: left; }
+.more-menu button:hover, .more-menu button:focus-visible { background: var(--hi); }
+.more-menu .news-tag { margin-left: auto; }
+@media (max-width: 1180px) and (min-width: 901px) {
+  .brand h1 { display: none; }
+}
+@media (max-width: 900px) {
+  /* Handy: oben Münzen mit Ton- und Mehr-Knopf, darunter die drei Hauptknöpfe in einer Reihe. */
+  .top { position: relative; grid-template-columns: minmax(0, 1fr); padding: 8px 10px; gap: 8px; }
+  .top .brand { display: none; }
+  .money { padding-right: 100px; }
+  .coins { font-size: 26px; }
+  .money-sub { font-size: 13px; }
+  .money-sub .coins-label, .money .buff { display: none; }
+  .top-actions { gap: 6px; }
+  .top-actions > .icon-btn { position: absolute; top: 9px; right: 56px; }
+  .top-actions > .more { position: absolute; top: 9px; right: 10px; }
+  .top-actions > .top-btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 6px 8px; gap: 5px; font-size: 14px; }
+  .top-actions > .top-btn:last-of-type { flex: 0 0 auto; }
+  .top-actions > .top-btn.pink { flex-grow: 1.5; }
+  .top-btn .top-label { display: none; }
+  .top-btn .top-label-short { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  .top-btn .news-tag { display: none; }
+}
+@media (max-width: 400px) {
+  .top-actions > .top-btn.pink svg { display: none; }
+}
 
 .btn {
   background: var(--card);
@@ -335,10 +369,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .coins { font-size: 28px; }
   /* Feste Zeilen statt Umbruch je nach Zahlenbreite: sonst springt das Layout beim Zählen. */
-  .money { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
-  .money .coins, .money .coins-label { white-space: nowrap; }
-  .money .rate { flex-basis: 100%; white-space: nowrap; font-size: 16px; }
-  .money .buff { white-space: nowrap; }
   .brand h1 { font-size: 18px; }
   .goals-title { display: none; }
   .goal { flex-basis: 100%; }
@@ -359,8 +389,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .tabs button.on { background: var(--amber); }
   .brew { grid-template-columns: minmax(0, 1fr); }
   .toasts { bottom: 80px; left: 12px; right: 12px; max-width: none; }
-  .top-actions { margin-left: 0; width: 100%; }
-  .top-actions .btn { flex: 1; }
 }
 
 
@@ -869,17 +897,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .inv-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
 .inv-controls .chips { gap: 6px; }
 
-/* Kopfzeile am PC: feste Spalten statt Umbruch je nach Zahlenbreite, damit nichts springt. */
-@media (min-width: 901px) {
-  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-  .money { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
-  .money .coins, .money .coins-label, .money .rate, .money .buff { white-space: nowrap; }
-  .top-actions { margin-left: 0; flex-wrap: nowrap; justify-content: flex-end; }
-}
-@media (min-width: 901px) and (max-width: 1500px) {
-  .top { grid-template-columns: auto minmax(0, 1fr); }
-  .top-actions { grid-column: 1 / -1; flex-wrap: wrap; }
-}
 .cd-nebulaJar { left: 14%; width: 2.8%; }
 .cd-frostCrystal { left: 31.5%; width: 2.6%; }
 .cd-emberLantern { left: 65.5%; width: 2.6%; }

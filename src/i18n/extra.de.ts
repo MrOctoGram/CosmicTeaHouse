@@ -10,6 +10,22 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '0.9',
+        date: '30.11.2026',
+        title: "Sektoren mit Gesicht",
+        items: [
+          "Jeder Sektor sieht jetzt anders aus: Im Nebelhafen tragen alle Gäste Nebelmasken und Schwaden ziehen durch den Laden, im Frostring gibt es Bommelmützen und Schnee, in der Glutstation Hitzebrillen und Glutfunken, auf der Stillen Bahn Schlafmützen und Glühwürmchen. Auch der Blick aus dem Fenster passt sich an.",
+          "Der Kannengeist ist jetzt zu sehen: Ein kleines Dampfgespenst schwebt neben der Kanne und tippt jede Sekunde sichtbar für dich.",
+          "Laden gestalten funktioniert nach einer Reise wieder. Alles, was du einmal freigeschaltet hast (Ladengestaltung, Musik, Kannen-Look), bleibt für immer freigeschaltet.",
+          "Kein falsches „Möchte mit dir reden“ mehr nach einer Reise, wenn du die Geschichte schon kennst. Bekannte Gäste werden auf späteren Reisen nur kurz begrüßt.",
+          "Dunkelmodus: Die App folgt der Einstellung deines Geräts.",
+          "Neue Kopfzeile: Münzen groß mit der Rate darunter, die wichtigsten Knöpfe vorne, der Rest im Menü „Mehr“. Am Handy zwei ruhige Zeilen.",
+          "Tee-Dekorieren: Geodenkristall, Moosflocke, Tintenbeere, Nebelwölkchen und Gezeitenwelle haben jetzt ihre Bilder.",
+          "Eingießen: neue Kanne mit Gesicht, der Strahl kommt jetzt direkt aus der Tülle.",
+          "Sternwarte und Teeportal haben in der Gebäudeliste endlich ihre Symbole.",
+        ],
+      },
+      {
         version: '0.8',
         date: '30.11.2026',
         title: 'Die Sternenreise',
@@ -349,6 +365,7 @@ export const extraDe = {
   },
   journey: {
     button: 'Sternenreise',
+    welcomeBack: 'Die {name} haben dich auch hier gefunden.',
     title: 'Sternenreise',
     tabs: { go: 'Aufbrechen', book: 'Reisetagebuch', map: 'Sektoren' },
     intro: 'Pack den Laden zusammen und reise mit der ganzen Teestube in einen neuen Sektor der Galaxis. Dort fängst du klein neu an, aber mit Reisemarken für dein Reisetagebuch, einem Souvenir und einem Sektor, der anders spielt.',
@@ -410,6 +427,7 @@ export const extraDe = {
     pinHelp: 'Tippe einen Hinweis an, dann bleibt er beim Brühen oben stehen.',
     unpin: 'Hinweis lösen',
   },
+  topbar: { more: 'Mehr', menu: 'Menü', perSecondShort: '{n} pro Sekunde', recipes: 'Rezepte', journey: 'Reise' },
   pages: { label: 'Im Laden umschauen', left: 'Regal', center: 'Theke', right: 'Garten' },
   festival: {
     button: 'Zum Sternenfest',

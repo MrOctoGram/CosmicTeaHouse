@@ -959,7 +959,8 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
       s.cups[sp.id] += rate * shares[sp.id] * (1 + 2 * bestMatch(s, sp.id).score) * step;
     }
     SPECIES.forEach((sp, i) => {
-      if (chaptersUnlocked(s, sp.id) > chaptersBefore[i]) events.push({ type: 'chapter', species: sp.id });
+      // Nur melden, wenn das Kapitel noch ungelesen ist (nach einer Reise wächst die Freundschaft neu, gelesene Kapitel bleiben gelesen).
+      if (chaptersUnlocked(s, sp.id) > chaptersBefore[i] && chaptersUnlocked(s, sp.id) > s.readChapters[sp.id]) events.push({ type: 'chapter', species: sp.id });
     });
 
     for (const sp of SPECIES) {

@@ -11,6 +11,22 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '0.9',
+        date: '30 Nov 2026',
+        title: "Sectors with character",
+        items: [
+          "Every sector now looks different: in Nebula Harbour all guests wear fog masks and mist drifts through the shop, the Frost Ring brings bobble hats and snow, Ember Station has heat goggles and sparks, and the Quiet Line has nightcaps and fireflies. The view from the window changes too.",
+          "You can now see the teapot spirit: a little steam ghost floats next to the teapot and visibly taps it for you every second.",
+          "Shop styling works again after a journey. Anything you have unlocked once (shop styling, music, teapot look) stays unlocked for good.",
+          "No more false “wants to talk to you” after a journey when you already know the story. Guests you already know just get a short welcome on later journeys.",
+          "Dark mode: the app follows your device setting.",
+          "New top bar: big coin count with the rate below, the main buttons up front, everything else in the “More” menu. Two calm rows on phones.",
+          "Tea decorating: geode crystal, moss flake, ink berry, nebula cloud and tidal wave now have their pictures.",
+          "Pouring: a new teapot with a face, and the stream now comes straight from the spout.",
+          "The observatory and the tea portal finally have their icons in the building list.",
+        ],
+      },
+      {
         version: '0.8',
         date: '30 Nov 2026',
         title: 'The Star Journey',
@@ -350,6 +366,7 @@ export const extraEn: typeof extraDe = {
   },
   journey: {
     button: 'Star journey',
+    welcomeBack: 'The {name} found you here too.',
     title: 'Star journey',
     tabs: { go: 'Set off', book: 'Travel journal', map: 'Sectors' },
     intro: 'Pack up the shop and travel with the whole tea house to a new sector of the galaxy. You start small again, but with travel stamps for your journal, a souvenir and a sector that plays differently.',
@@ -411,6 +428,7 @@ export const extraEn: typeof extraDe = {
     pinHelp: 'Tap a hint and it stays at the top while you brew.',
     unpin: 'Unpin hint',
   },
+  topbar: { more: 'More', menu: 'Menu', perSecondShort: '{n} per second', recipes: 'Recipes', journey: 'Journey' },
   pages: { label: 'Look around the shop', left: 'Shelf', center: 'Counter', right: 'Garden' },
   festival: {
     button: 'To the Star Festival',
