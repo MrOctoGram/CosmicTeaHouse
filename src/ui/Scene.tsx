@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, guestRecipe, click, hasArrived, ownedDecor, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { AnyDecor, CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -72,7 +72,8 @@ export function Scene() {
   };
 
   const drones = Math.min(5, game.buildings.drone);
-  const decor = ownedDecor(game);
+  const decor = visibleDecor(game);
+  const dv = (id: AnyDecor) => decorVariant(game, id);
   const regulars = shownRegulars();
   const pos = regulars.length <= 4 ? POS_WIDE : POS_NARROW;
   const scroller = useRef<HTMLDivElement>(null);
@@ -128,7 +129,7 @@ export function Scene() {
             </g>
           ))}
         </g>
-        <WallDecor has={(id) => decor.has(id)} label={L.shop.neonText} />
+        <WallDecor has={(id) => decor.has(id)} v={dv} label={L.shop.neonText} />
       </svg>
 
       <Shelves />
@@ -161,9 +162,9 @@ export function Scene() {
         })}
       </div>
 
-      <div class={`counter ${decor.has('mosaic') ? 'mosaic' : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
+      <div class={`counter ${decor.has('mosaic') ? `mosaic mv${dv('mosaic')}` : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
-      <CounterDecor has={(id) => decor.has(id)} />
+      <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <div class="light-overlay" aria-hidden="true" />
 
       <button type="button" class="teapot" aria-label={L.ui.teapotLabel}
@@ -194,9 +195,13 @@ export function Scene() {
         ))}
       </div>
       <div class="scene-actions">
-        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'outside' })} aria-label={L.shop.outsideView} title={L.shop.outsideView}>
+        <button type="button" class={`scene-btn ${weedsAvailable(game) ? 'has-dot' : ''}`} onClick={() => openModal({ kind: 'outside' })} aria-label={weedsAvailable(game) ? `${L.shop.outsideView} · ${L.weeds.ready}` : L.shop.outsideView} title={weedsAvailable(game) ? L.weeds.ready : L.shop.outsideView}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 l9 -7 l9 7" /><path d="M5 10 v10 h14 v-10" /><path d="M10 20 v-6 h4 v6" /></svg>
           <span>{L.shop.outsideView}</span>
+        </button>
+        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'inventory' })} aria-label={L.inventory.open} title={L.inventory.open}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 l9 -4 l9 4 v9 l-9 4 l-9 -4 z" /><path d="M3 8 l9 4 l9 -4 M12 12 v9" /></svg>
+          <span>{L.inventory.open}</span>
         </button>
         <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'shop' })} aria-label={L.shop.open} title={L.shop.open}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 l4 -1 l11 -11 l-3 -3 l-11 11 z" /><path d="M14 7 l3 3" /><circle cx="18" cy="18" r="2.5" /></svg>

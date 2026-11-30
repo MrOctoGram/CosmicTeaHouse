@@ -339,7 +339,10 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .scene-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-top: 3px solid var(--ink); background: var(--card); }
   .scene-bar .scene-actions { position: static; margin-left: auto; }
   .scene-pages { display: flex; gap: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
-  .scene-pages button { border: none; background: none; border-radius: 999px; padding: 3px 10px; min-height: 34px; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .scene-pages button { border: none; background: none; border-radius: 999px; padding: 3px 8px; min-height: 34px; font-weight: 800; font-size: 12px; color: var(--muted); }
+  .scene-bar { gap: 6px; padding: 6px; flex-wrap: wrap; justify-content: space-between; }
+  .scene-bar .scene-actions { gap: 4px; }
+  .scene-bar .scene-btn { padding: 4px 7px; min-height: 36px; }
   .scene-pages button.on { background: var(--amber); color: var(--ink); }
   .scene-wrap .cups-offer, .scene-wrap .garden-offer { top: 25%; }
   .scene-wrap .hint { display: none; }
@@ -757,3 +760,55 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .hint-pinned { background: #FFF4CF; border-width: 3px; box-shadow: 3px 3px 0 var(--ink); }
 .hint-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
 .hint-x { margin-left: auto; font-size: 22px; line-height: 1; font-weight: 800; padding-left: 8px; }
+
+/* ---------- Minispiel: Unkraut jäten ---------- */
+.weed-front { max-width: min(100%, calc((100dvh - 250px) * 1.3)); margin: 0 auto; border: 3px solid var(--ink); border-bottom: none; border-radius: 14px 14px 0 0; overflow: hidden; height: 34px; }
+.weed-front svg { width: 100%; height: 100%; display: block; }
+.weed-yard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #9CC08B; border: 3px solid var(--ink); border-radius: 0 0 14px 14px; padding: 10px; max-width: min(100%, calc((100dvh - 250px) * 1.3)); margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.weed-slot { position: relative; aspect-ratio: 1; }
+.weed-stone { position: absolute; inset: 0; width: 100%; height: 100%; }
+.weed-btn { position: absolute; inset: 4%; background: none; border: none; padding: 0; animation: sprout 0.35s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 90%; }
+.weed-btn svg { width: 100%; height: 100%; display: block; }
+.weed-btn.gold { background: radial-gradient(circle at 50% 35%, rgba(255, 211, 77, 0.65), rgba(255, 211, 77, 0) 60%); }
+.weed-btn.s3 { animation: weed-wiggle 0.9s ease-in-out infinite; }
+@keyframes sprout { from { transform: scale(0.2); } to { transform: scale(1); } }
+@keyframes weed-wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.weed-slot .pop { position: absolute; left: 50%; top: 10%; z-index: 2; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: var(--paper); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation: float-up 0.8s ease-out forwards; white-space: nowrap; pointer-events: none; }
+.weed-slot .pop.bad { color: #FF9C8A; }
+.calm .weed-btn { animation: none !important; }
+@media (max-width: 900px) {
+  .weed-yard { gap: 4px; padding: 6px; max-width: min(100%, calc((100dvh - 260px) * 1.33)); }
+  .weed-front { max-width: min(100%, calc((100dvh - 260px) * 1.33)); }
+}
+.wash-go { background: var(--ice); animation: pulse 1.6s ease-in-out infinite; }
+.weed-go { background: var(--matcha); animation: pulse 1.6s ease-in-out infinite; }
+.scene-btn.has-dot { position: relative; }
+.scene-btn.has-dot::after { content: ''; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--matcha); border: 2px solid var(--ink); }
+.counter.mosaic.mv1 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 14px, transparent 14px 28px); background-size: auto; }
+.counter.mosaic.mv2 { background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,.28) 0 5px, transparent 6px), radial-gradient(circle at 50% 50%, rgba(0,0,0,.08) 0 3px, transparent 4px); background-size: 24px 24px, 24px 24px; background-position: 0 0, 12px 12px; }
+.cd-globe { left: 9%; width: 4.2%; }
+.cd-cupTower { left: 28%; width: 3.2%; }
+.cd-moonLamp { left: 75%; width: 4%; }
+.cd-moonLamp .moon-glow { animation: glow-pulse 3s ease-in-out infinite; }
+
+/* ---------- Inventar ---------- */
+.inv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.inv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; }
+.inv-row.locked { opacity: 0.6; border-style: dashed; }
+.inv-row.off .inv-name strong { text-decoration: line-through; text-decoration-thickness: 2px; }
+.inv-name { display: flex; flex-direction: column; flex: 1 1 180px; }
+.inv-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+.inv-controls .chips { gap: 6px; }
+
+/* Kopfzeile am PC: feste Spalten statt Umbruch je nach Zahlenbreite, damit nichts springt. */
+@media (min-width: 901px) {
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .money { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+  .money .coins, .money .coins-label, .money .rate, .money .buff { white-space: nowrap; }
+  .money .coins { min-width: 6.2ch; }
+  .top-actions { margin-left: 0; flex-wrap: nowrap; justify-content: flex-end; }
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  .top { grid-template-columns: auto minmax(0, 1fr); }
+  .top-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+}

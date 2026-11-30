@@ -20,7 +20,10 @@ export type ModalState =
   | { kind: 'cups' }
   | { kind: 'changelog' }
   | { kind: 'achievements' }
-  | { kind: 'greenDecor' };
+  | { kind: 'greenDecor' }
+  | { kind: 'kitchenDecor' }
+  | { kind: 'weeds' }
+  | { kind: 'inventory' };
 
 export interface Toast {
   id: number;
@@ -35,7 +38,7 @@ export const ui = {
   toasts: [] as Toast[],
   tab: 'shop' as 'shop' | 'buildings' | 'upgrades' | 'menu',
   /** Welcher Ort in der Szene gezeigt wird: Teeladen oder Gewächshaus. */
-  place: 'shop' as 'shop' | 'greenhouse',
+  place: 'shop' as 'shop' | 'greenhouse' | 'kitchen',
 };
 
 let toastId = 1;
