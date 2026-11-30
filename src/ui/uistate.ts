@@ -30,6 +30,10 @@ export type ModalState =
   | { kind: 'bakery' }
   | { kind: 'pirates' }
   | { kind: 'orders' }
+  | { kind: 'campaign'; chapter: number }
+  | { kind: 'quest'; species: SpeciesId }
+  | { kind: 'chat'; species: SpeciesId }
+  | { kind: 'storybook' }
   | { kind: 'album'; tab?: 'guests' | 'fish' | 'cookies' | 'ach' };
 
 export interface Toast {

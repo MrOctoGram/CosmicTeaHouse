@@ -1,5 +1,6 @@
 import { extraEn } from './extra.en';
 import { v1En } from './v1.en';
+import { storyEn } from './story.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -7,10 +8,11 @@ import type { Dict } from './de';
 export const en: Dict = {
   ...extraEn,
   v1: v1En,
+  story: storyEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.0.1',
+    version: 'Prototype v1.1',
   },
   ui: {
     updateReady: 'A new version is available.',

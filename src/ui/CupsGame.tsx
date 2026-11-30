@@ -1,10 +1,11 @@
 // Minispiel „Tassen einsammeln“: leere Tassen aufs Tablett, volle stehen lassen,
 // volles Tablett zur Spüle bringen. Leere Tassen, die zu lange stehen, fallen herunter.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { CUPS_SECONDS, cupsAvailable, cupsCooldownLeft, finishCups, minigameMultiplier, steadyTps } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
 import { Modal } from './Modal';
+import { useFrame } from './frames';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
@@ -58,13 +59,7 @@ export function CupsGame() {
     setTimeout(() => setFx((x) => x.filter((y) => y.id !== id)), 800);
   };
 
-  useEffect(() => {
-    if (phase !== 'play') return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.3, (now - last) / 1000);
-      last = now;
+  useFrame((dt) => {
       const s = st.current;
       s.t += dt;
       // Altern: volle Tassen werden leer, leere fallen nach einer Weile herunter.
@@ -109,9 +104,7 @@ export function CupsGame() {
       setCups(s.cups);
       setBroken(s.broken);
       setLeft(remaining);
-    }, 100);
-    return () => clearInterval(timer);
-  }, [phase]);
+  }, phase === 'play', 0.3);
 
   const start = () => {
     unlockAudio();

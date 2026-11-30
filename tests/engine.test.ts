@@ -635,3 +635,90 @@ describe('v1.0: Spielstand und Reise', () => {
 function syncMenu(s: ReturnType<typeof newGame>) {
   while (s.menu.length < menuSlotCount(s)) s.menu.push(null);
 }
+
+import { finishMain, mainReady, questFor, acceptQuest, completeQuest, questProgress, chatFor, finishChat, MAIN_CHAPTERS } from '../src/game/engine';
+
+describe('v1.1 Piraten-Kampagne', () => {
+  it('Missionen zählen nur, wenn die aktuelle Mission gewonnen wird', () => {
+    const s = newGame(0);
+    finishPirates(s, 4, true, { kind: 'mission', idx: 1 });
+    expect(s.pirates.mission).toBe(0);
+    finishPirates(s, 4, true, { kind: 'mission', idx: 0 });
+    expect(s.pirates.mission).toBe(1);
+    finishPirates(s, 2, false, { kind: 'mission', idx: 1 });
+    expect(s.pirates.mission).toBe(1);
+  });
+  it('Endlosmodus merkt sich die beste Welle', () => {
+    const s = newGame(0);
+    finishPirates(s, 7, false, { kind: 'endless' });
+    finishPirates(s, 3, false, { kind: 'endless' });
+    expect(s.pirates.endless).toBe(7);
+  });
+});
+
+describe('v1.1 Geschichte', () => {
+  it('Hauptkapitel folgen den Meilensteinen und speichern die Antwort', () => {
+    const s = newGame(0);
+    expect(mainReady(s)).toBe(false);
+    s.totalEarned = 5000;
+    expect(mainReady(s)).toBe(true);
+    expect(finishMain(s, 1, 0)).toBe(0);
+    expect(finishMain(s, 0, 1)).toBeGreaterThan(0);
+    expect(s.story.main).toBe(1);
+    expect(s.story.choices[0]).toBe(1);
+    expect(mainReady(s)).toBe(false);
+    s.fishing.rounds = 1;
+    expect(mainReady(s)).toBe(true);
+  });
+  it('das letzte Kapitel kommt kurz nach dem Flaggschiff', () => {
+    const s = newGame(0);
+    s.story.main = MAIN_CHAPTERS - 1;
+    s.story.lastAt = s.time;
+    expect(mainReady(s)).toBe(false);
+    s.time += 121;
+    expect(mainReady(s)).toBe(true);
+  });
+  it('Bitten zählen erst ab dem Annehmen und geben Gunst', () => {
+    const s = newGame(0);
+    s.totalEarned = 1e6;
+    s.arrived.crew = 0;
+    s.cups.crew = favorThreshold(REGULAR_FROM_LEVEL) + 1;
+    s.readChapters.crew = 1;
+    s.fishing.caught = { teabag: { n: 5, best: 10 } };
+    const q = questFor(s, 'crew');
+    expect(q).toEqual({ id: 'crew1', st: 'offer' });
+    expect(acceptQuest(s, 'crew1')).toBe(true);
+    expect(questProgress(s, 'crew1')).toBe(0);
+    s.fishing.caught.teabag!.n += 3;
+    expect(questFor(s, 'crew')?.st).toBe('ready');
+    const cups = s.cups.crew;
+    expect(completeQuest(s, 'crew1')).toBeGreaterThan(0);
+    expect(s.cups.crew).toBeGreaterThan(cups);
+    // Die zweite Bitte erst nach dem zweiten Kapitel.
+    expect(questFor(s, 'crew')).toBeNull();
+    s.readChapters.crew = 2;
+    // Bestellungs-Bitten gibt es erst, wenn Bestellungen freigeschaltet sind.
+    expect(questFor(s, 'crew')?.id).toBe(menuSlotCount(s) > 0 ? 'crew2' : undefined);
+  });
+  it('Plaudereien erscheinen bei Stammgästen und lassen sich beenden', () => {
+    const s = newGame(0);
+    s.arrived.crew = 0;
+    s.cups.crew = favorThreshold(REGULAR_FROM_LEVEL) + 1;
+    s.readChapters.crew = 3;
+    s.story.chatAt = 0;
+    tick(s, 1, seededRng(3));
+    expect(chatFor(s, 'crew')).not.toBeNull();
+    expect(finishChat(s, 'crew')).toBeGreaterThan(0);
+    expect(chatFor(s, 'crew')).toBeNull();
+    expect(s.story.chats.length).toBe(1);
+  });
+  it('Geschichte übersteht Speichern und Sternenreise', () => {
+    const s = newGame(0);
+    s.story.main = 3;
+    s.story.choices = [0, 1, 0];
+    s.story.quests.crew1 = { st: 'done', base: 0 };
+    const back = deserialize(serialize(s));
+    expect(back.story.main).toBe(3);
+    expect(back.story.quests.crew1.st).toBe('done');
+  });
+});

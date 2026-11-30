@@ -28,6 +28,8 @@ export interface Settings {
   sectorSound?: boolean;
   /** Alle Ziele statt nur des wichtigsten zeigen. */
   allGoals?: boolean;
+  /** Bildrate für Minispiele und Zähler (0 = nativ, so schnell wie der Bildschirm). */
+  fps?: number;
 }
 
 function defaultSettings(): Settings {
@@ -135,6 +137,8 @@ export function onOffline(fn: OfflineListener): () => void {
 
 let last = performance.now();
 let sinceSave = 0;
+/** Zeitpunkt des letzten Spielschritts (für den flüssig mitlaufenden Zähler). */
+export let lastTickAt = performance.now();
 
 function loop(): void {
   const now = performance.now();
@@ -144,6 +148,7 @@ function loop(): void {
   dt *= debug.speed;
   // Sehr lange Pausen (Tab im Hintergrund) grob nachrechnen.
   const events = tick(game, Math.min(dt, 3600), rng, visible && dt < 5 * debug.speed);
+  lastTickAt = now;
   events.forEach((e) => eventListeners.forEach((fn) => fn(e)));
   sinceSave += dt / debug.speed;
   if (sinceSave > 30) {

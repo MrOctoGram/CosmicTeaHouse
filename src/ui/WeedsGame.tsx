@@ -1,10 +1,11 @@
 // Minispiel „Unkraut jäten“: vor dem Laden sprießt Weltraum-Unkraut aus den Pflasterfugen.
 // Kleines Unkraut: einmal tippen. Große Büschel: zweimal. Blumen stehen lassen, goldene Pusteblumen schnell pflücken.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { WEEDS_SECONDS, finishWeeds, minigameMultiplier, steadyTps, weedsAvailable, weedsCooldownLeft } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
 import { Modal } from './Modal';
+import { useFrame } from './frames';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
@@ -109,13 +110,7 @@ export function WeedsGame() {
     setTimeout(() => setFx((x) => x.filter((y) => y.id !== id)), 800);
   };
 
-  useEffect(() => {
-    if (phase !== 'play') return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.3, (now - last) / 1000);
-      last = now;
+  useFrame((dt) => {
       const s = st.current;
       s.t += dt;
       const used = new Set(s.sprouts.map((x) => x.slot));
@@ -162,9 +157,7 @@ export function WeedsGame() {
       }
       setSprouts(s.sprouts);
       setLeft(remaining);
-    }, 100);
-    return () => clearInterval(timer);
-  }, [phase]);
+  }, phase === 'play', 0.3);
 
   const start = () => {
     unlockAudio();
