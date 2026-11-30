@@ -255,6 +255,7 @@ export function availableUpgrades(s: GameState): UpgradeView[] {
     if (u.req.clicks !== undefined && s.clicks < u.req.clicks) continue;
     if (u.req.totalEarned !== undefined && s.totalEarned < u.req.totalEarned) continue;
     if (u.req.species !== undefined && !hasArrived(s, u.req.species)) continue;
+    if (u.req.after !== undefined && !s.upgrades.includes(u.req.after)) continue;
     list.push({ id: u.id, cost: u.cost });
   }
   return list.sort((a, b) => a.cost - b.cost);
@@ -700,8 +701,26 @@ export function deserialize(json: string): GameState {
     decor: { ...(raw.decor ?? {}) },
     version: 1,
   };
+  repairUpgradeChain(s);
   syncMenuSlots(s);
   return s;
+}
+
+/**
+ * Ältere Spielstände konnten z. B. die dritte Tafel ohne die zweite kaufen.
+ * Fehlende Vorgänger werden geschenkt, damit „Dritte Tafel“ auch drei Plätze bedeutet.
+ */
+export function repairUpgradeChain(s: GameState): void {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const u of MISC_UPGRADES) {
+      if (s.upgrades.includes(u.id) && u.req.after && !s.upgrades.includes(u.req.after)) {
+        s.upgrades.push(u.req.after);
+        changed = true;
+      }
+    }
+  }
 }
 
 export function exportCode(s: GameState): string {

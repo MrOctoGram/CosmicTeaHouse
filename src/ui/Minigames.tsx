@@ -356,8 +356,11 @@ function PourArt({ level, pouring, tea, cupColor }: { level: number; pouring: bo
         <clipPath id="glass"><path d="M46 40 h88 v58 q0 30 -44 30 q-44 0 -44 -30 z" /></clipPath>
       </defs>
       <g class={`pour-pot ${pouring ? 'tilt' : ''}`} {...ink}>
-        <path d="M150 6 q22 0 24 18 q2 16 -20 18 h-14 q-10 0 -10 -12 q0 -24 20 -24 z" fill="#9CC08B" />
-        <path d="M132 24 q-12 -2 -16 6" fill="none" />
+        <path d="M138 14 q-14 2 -20 14" fill="none" stroke-width="6" />
+        <ellipse cx="160" cy="26" rx="26" ry="20" fill="#9CC08B" />
+        <path d="M144 10 q16 -8 32 0" fill="#E9A23B" />
+        <circle cx="160" cy="4" r="4" fill="#F2B5B0" />
+        <path d="M186 18 q12 4 8 16 q-4 8 -12 6" fill="none" />
       </g>
       {pouring && <path d={`M116 30 Q100 ${36 + (y - 36) / 2} 92 ${y}`} fill="none" stroke={tea} stroke-width="6" stroke-linecap="round" />}
       <rect x="46" y={y} width="88" height={bottom - y + 4} fill={tea} clip-path="url(#glass)" />
