@@ -3,7 +3,7 @@ import { BuildingId, SPECIES, SpeciesId } from '../game/data';
 import { buildingStage, catchStar, gardenAvailable, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { BuildingIcon, GUESTS, Jar, Lantern, MiniDrone, ShootingStar, StageStars, Teapot, Cup } from './art';
+import { BuildingIcon, GUESTS, Jar, Lantern, MiniDrone, ShootingStar, StageStars, Teapot, TeaCup, CupKind } from './art';
 import { useL } from './hooks';
 import { openModal, toast } from './uistate';
 
@@ -116,13 +116,13 @@ export function Scene() {
                 </button>
               )}
               <G class="guest-art" />
+              <HeldCup cup={REGULAR_CUPS[sp.id]} seed={GUEST_POS[sp.id]} />
             </div>
           );
         })}
       </div>
 
       <div class="counter" aria-hidden="true">
-        <Cup class="cup c1" /><Cup class="cup c2" /><Cup class="cup c3" />
       </div>
 
       <button type="button" class="teapot" aria-label={L.ui.teapotLabel}
@@ -235,7 +235,7 @@ const ZONE_OF: Record<BuildingId, string> = {
 
 // ---------- Laufkundschaft ----------
 
-interface Visitor { id: number; species: SpeciesId; v: number; slot: number; from: number; placed: boolean; leaving: boolean; until: number }
+interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; slot: number; from: number; placed: boolean; leaving: boolean; until: number }
 
 // Plätze links und rechts der Teekanne, damit niemand ganz verdeckt wird.
 const SLOTS = [7, 15, 25, 33, 67, 75, 85, 93];
@@ -272,7 +272,8 @@ function Crowd() {
       if (!free.length) return null;
       const slot = free[Math.floor(Math.random() * free.length)];
       return {
-        id: visitorId++, species: pickSpecies(), v: 1 + Math.floor(Math.random() * 3), slot,
+        ...((sp) => ({ species: sp, cup: randomCup(sp) }))(pickSpecies()),
+        id: visitorId++, v: 1 + Math.floor(Math.random() * 3), slot,
         from: SLOTS[slot] < 50 ? -14 : 114, placed: seated, leaving: false,
         until: Date.now() + (25 + Math.random() * 50) * 1000,
       };
@@ -326,9 +327,44 @@ function Crowd() {
         return (
           <div key={x.id} class={`visitor ${x.placed && !x.leaving ? 'here' : 'walking'}`} style={{ left: `${left}%` }}>
             <G class="guest-art" v={x.v} />
+            {x.placed && !x.leaving && <HeldCup cup={x.cup} seed={x.id * 7} />}
           </div>
         );
       })}
     </div>
+  );
+}
+
+// ---------- Tassen ----------
+
+interface CupStyle { kind: CupKind; color: string }
+
+const REGULAR_CUPS: Record<SpeciesId, CupStyle> = {
+  crew: { kind: 'mug', color: '#E9A23B' },
+  glorbs: { kind: 'glass', color: '#F2B5B0' },
+  vexari: { kind: 'bowl', color: '#C8693F' },
+  lumids: { kind: 'goblet', color: '#A99BD6' },
+};
+const CUP_POOL: Record<SpeciesId, CupKind[]> = {
+  crew: ['cup', 'mug', 'saucer'],
+  glorbs: ['glass', 'cup', 'saucer'],
+  vexari: ['bowl', 'mug'],
+  lumids: ['goblet', 'saucer', 'cup'],
+};
+const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B', '#E9A23B', '#5B7DB8', '#FFFFFF'];
+
+function randomCup(sp: SpeciesId): CupStyle {
+  const pool = CUP_POOL[sp];
+  return { kind: pool[Math.floor(Math.random() * pool.length)], color: CUP_COLORS[Math.floor(Math.random() * CUP_COLORS.length)] };
+}
+
+/** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
+function HeldCup({ cup, seed }: { cup: CupStyle; seed: number }) {
+  const duration = 9 + (seed % 7);
+  const delay = -((seed * 1.7) % duration);
+  return (
+    <span class="held-cup" style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }}>
+      <TeaCup kind={cup.kind} color={cup.color} />
+    </span>
   );
 }
