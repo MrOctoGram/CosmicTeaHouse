@@ -1,0 +1,664 @@
+// Reine Spiellogik ohne Oberfläche und ohne Texte.
+// Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
+import {
+  ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_UPGRADE_TIERS, BuildingId, CRITIC_STARS_MAX,
+  CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
+  OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
+  STORY_CHAPTERS, SignatureDef, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
+} from './data';
+
+export type Rng = () => number;
+
+export interface Buff {
+  id: 'rush' | 'ceremony';
+  prodMult: number;
+  clickMult: number;
+  until: number;
+}
+
+export interface Star {
+  x: number; // 0..1 relativ zur Szene
+  y: number;
+  until: number;
+}
+
+export interface Critic {
+  temp: Temp;
+  aroma: Aroma;
+  until: number;
+}
+
+export interface UndoInfo {
+  buildingId: BuildingId;
+  count: number;
+  spent: number;
+  until: number;
+}
+
+type PerSpecies<T> = Record<SpeciesId, T>;
+
+export interface GameState {
+  version: 1;
+  coins: number;
+  totalEarned: number;
+  clicks: number;
+  clickEarned: number;
+  buildings: Record<BuildingId, number>;
+  upgrades: string[];
+  arrived: Partial<PerSpecies<number>>;
+  cups: PerSpecies<number>;
+  readChapters: PerSpecies<number>;
+  discovered: string[];
+  myRecipes: Recipe[];
+  menu: (Recipe | null)[];
+  time: number;
+  buffs: Buff[];
+  star: Star | null;
+  nextStarAt: number;
+  lastStarAt: number;
+  starsCaught: number;
+  critic: Critic | null;
+  nextCriticAt: number;
+  criticStars: number;
+  undo: UndoInfo | null;
+  lastSaved: number;
+  goalSeen: boolean;
+}
+
+export type GameEvent =
+  | { type: 'arrival'; species: SpeciesId }
+  | { type: 'chapter'; species: SpeciesId }
+  | { type: 'goal' }
+  | { type: 'starSpawn' }
+  | { type: 'starGone' }
+  | { type: 'criticArrived' }
+  | { type: 'criticSuccess' }
+  | { type: 'criticGone' };
+
+const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0 });
+
+export function newGame(now = Date.now()): GameState {
+  return {
+    version: 1,
+    coins: 0,
+    totalEarned: 0,
+    clicks: 0,
+    clickEarned: 0,
+    buildings: Object.fromEntries(BUILDINGS.map((b) => [b.id, 0])) as Record<BuildingId, number>,
+    upgrades: [],
+    arrived: { crew: 0 },
+    cups: zeroSpecies(),
+    readChapters: zeroSpecies(),
+    discovered: [],
+    myRecipes: [],
+    menu: [],
+    time: 0,
+    buffs: [],
+    star: null,
+    nextStarAt: 150,
+    lastStarAt: 0,
+    starsCaught: 0,
+    critic: null,
+    nextCriticAt: 900,
+    criticStars: 0,
+    undo: null,
+    lastSaved: now,
+    goalSeen: false,
+  };
+}
+
+// ---------- Spezies und Gunst ----------
+
+export function speciesDef(id: SpeciesId): SpeciesDef {
+  return SPECIES.find((s) => s.id === id)!;
+}
+
+export function hasArrived(s: GameState, id: SpeciesId): boolean {
+  return s.arrived[id] !== undefined;
+}
+
+export function favorLevel(s: GameState, id: SpeciesId): number {
+  let level = 0;
+  while (s.cups[id] >= favorThreshold(level + 1)) level++;
+  return level;
+}
+
+export function favorProgress(s: GameState, id: SpeciesId): number {
+  const lvl = favorLevel(s, id);
+  const lo = lvl === 0 ? 0 : favorThreshold(lvl);
+  const hi = favorThreshold(lvl + 1);
+  return Math.min(1, (s.cups[id] - lo) / (hi - lo));
+}
+
+export function chaptersUnlocked(s: GameState, id: SpeciesId): number {
+  const n = favorLevel(s, id) - REGULAR_FROM_LEVEL + 1;
+  return Math.max(0, Math.min(STORY_CHAPTERS, n));
+}
+
+export function regularPresent(s: GameState, id: SpeciesId): boolean {
+  return hasArrived(s, id) && favorLevel(s, id) >= REGULAR_FROM_LEVEL;
+}
+
+export function unreadChapter(s: GameState, id: SpeciesId): boolean {
+  return chaptersUnlocked(s, id) > s.readChapters[id];
+}
+
+export function buildingDiscount(s: GameState): number {
+  const pct = 0.01 * favorLevel(s, 'vexari') + 0.02 * chaptersUnlocked(s, 'vexari');
+  return Math.max(0.5, 1 - pct);
+}
+
+export function starFrequency(s: GameState): number {
+  return 1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids');
+}
+
+// ---------- Gebäude ----------
+
+export function buildingDef(id: BuildingId) {
+  return BUILDINGS.find((b) => b.id === id)!;
+}
+
+export function buildingCost(s: GameState, id: BuildingId, count = 1): number {
+  const def = buildingDef(id);
+  const n = s.buildings[id] ?? 0;
+  const first = def.baseCost * Math.pow(PRICE_GROWTH, n);
+  const sum = count === 1 ? first : first * (Math.pow(PRICE_GROWTH, count) - 1) / (PRICE_GROWTH - 1);
+  return Math.ceil(sum * buildingDiscount(s));
+}
+
+export function maxAffordable(s: GameState, id: BuildingId): number {
+  if (buildingCost(s, id, 1) > s.coins) return 0;
+  let lo = 1;
+  let hi = 2;
+  while (buildingCost(s, id, hi) <= s.coins && hi < 100_000) {
+    lo = hi;
+    hi *= 2;
+  }
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (buildingCost(s, id, mid) <= s.coins) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+export function buildingUnlocked(s: GameState, index: number): boolean {
+  if (index === 0) return true;
+  const prev = BUILDINGS[index - 1];
+  return (s.buildings[prev.id] ?? 0) > 0 || s.totalEarned >= BUILDINGS[index].baseCost * 0.5;
+}
+
+// ---------- Upgrades ----------
+
+export interface UpgradeView {
+  id: string;
+  cost: number;
+  /** Gebäude-Upgrade: Gebäude-ID und Stufe */
+  building?: BuildingId;
+  tier?: number;
+}
+
+export function buildingUpgradeId(buildingId: BuildingId, tier: number): string {
+  return `b:${buildingId}:${tier}`;
+}
+
+export function buildingUpgradeCost(buildingId: BuildingId, tier: number): number {
+  return buildingDef(buildingId).baseCost * 50 * Math.pow(15, tier);
+}
+
+export function buildingUpgradeMult(s: GameState, buildingId: BuildingId): number {
+  let m = 1;
+  BUILDING_UPGRADE_TIERS.forEach((_, t) => {
+    if (s.upgrades.includes(buildingUpgradeId(buildingId, t))) m *= 2;
+  });
+  return m;
+}
+
+export function availableUpgrades(s: GameState): UpgradeView[] {
+  const list: UpgradeView[] = [];
+  for (const b of BUILDINGS) {
+    const owned = s.buildings[b.id] ?? 0;
+    BUILDING_UPGRADE_TIERS.forEach((need, t) => {
+      const id = buildingUpgradeId(b.id, t);
+      if (owned >= need && !s.upgrades.includes(id)) list.push({ id, cost: buildingUpgradeCost(b.id, t), building: b.id, tier: t });
+    });
+  }
+  for (const u of MISC_UPGRADES) {
+    if (s.upgrades.includes(u.id)) continue;
+    if (u.req.clicks !== undefined && s.clicks < u.req.clicks) continue;
+    if (u.req.totalEarned !== undefined && s.totalEarned < u.req.totalEarned) continue;
+    if (u.req.species !== undefined && !hasArrived(s, u.req.species)) continue;
+    list.push({ id: u.id, cost: u.cost });
+  }
+  return list.sort((a, b) => a.cost - b.cost);
+}
+
+export function buyUpgrade(s: GameState, id: string): boolean {
+  const up = availableUpgrades(s).find((u) => u.id === id);
+  if (!up || s.coins < up.cost) return false;
+  s.coins -= up.cost;
+  s.upgrades.push(id);
+  syncMenuSlots(s);
+  return true;
+}
+
+// ---------- Rezepte und Tageskarte ----------
+
+export function normalizeRecipe(r: Recipe): Recipe {
+  const ingredients = [...new Set(r.ingredients.filter((i) => INGREDIENTS[i]))].sort() as IngredientId[];
+  return { base: r.base, temp: r.temp, ingredients };
+}
+
+export function recipeKey(r: Recipe): string {
+  const n = normalizeRecipe(r);
+  return `${n.base}|${n.temp}|${n.ingredients.join('+')}`;
+}
+
+export function recipeAromas(r: Recipe): Aroma[] {
+  const set = new Set<Aroma>([BASES[r.base].aroma]);
+  for (const i of r.ingredients) INGREDIENTS[i]?.aromas.forEach((a) => set.add(a));
+  return [...set];
+}
+
+let signatureIndex: Map<string, SignatureDef> | null = null;
+
+export function signatureFor(r: Recipe): SignatureDef | undefined {
+  if (!signatureIndex) signatureIndex = new Map(SIGNATURES.map((sig) => [recipeKey(sig), sig]));
+  return signatureIndex.get(recipeKey(r));
+}
+
+export function matchScore(r: Recipe, speciesId: SpeciesId): number {
+  const sp = speciesDef(speciesId);
+  const aromas = recipeAromas(r);
+  const t = r.temp === sp.temp ? 1 : 0;
+  const hits = sp.likes.filter((a) => aromas.includes(a)).length;
+  const dis = sp.dislikes.some((a) => aromas.includes(a)) ? 1 : 0;
+  const sig = signatureFor(r);
+  const raw = 0.25 * t + 0.3 * hits - 0.5 * dis;
+  // Signaturrezepte fühlen sich für „ihre“ Spezies immer richtig gut an.
+  if (sig && sig.species === speciesId) return Math.min(1, Math.max(0.8, raw + 0.25));
+  return Math.max(0, Math.min(1, raw));
+}
+
+export function menuSlotCount(s: GameState): number {
+  if (!hasArrived(s, 'glorbs')) return 0;
+  const extra = MISC_UPGRADES.filter((u) => u.kind === 'menuSlot' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+  return 1 + extra;
+}
+
+export function ingredientSlotCount(s: GameState): number {
+  return hasArrived(s, 'vexari') ? 2 : 1;
+}
+
+export function menuStrength(s: GameState): number {
+  return MENU_BASE_STRENGTH + MISC_UPGRADES.filter((u) => u.kind === 'menuStrength' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+}
+
+export function syncMenuSlots(s: GameState): void {
+  const n = menuSlotCount(s);
+  while (s.menu.length < n) s.menu.push(null);
+  if (s.menu.length > n) s.menu.length = n;
+}
+
+export function unlockedIngredients(s: GameState): IngredientId[] {
+  return SPECIES.filter((sp) => hasArrived(s, sp.id)).flatMap((sp) => sp.ingredients);
+}
+
+export function speciesShares(s: GameState): PerSpecies<number> {
+  const weights = zeroSpecies();
+  for (const sp of SPECIES) {
+    const at = s.arrived[sp.id];
+    if (at === undefined) continue;
+    weights[sp.id] = sp.id === 'crew' ? 1 : Math.min(1, Math.max(0.05, (s.time - at) / ARRIVAL_RAMP_SECONDS));
+  }
+  const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
+  const out = zeroSpecies();
+  for (const sp of SPECIES) out[sp.id] = weights[sp.id] / total;
+  return out;
+}
+
+/** Bestes Rezept der Karte für eine Spezies (Passung 0..1). */
+export function bestMatch(s: GameState, id: SpeciesId): { score: number; slot: number } {
+  let best = { score: 0, slot: -1 };
+  s.menu.forEach((r, i) => {
+    if (!r) return;
+    const sc = matchScore(r, id);
+    if (sc > best.score) best = { score: sc, slot: i };
+  });
+  return best;
+}
+
+export function menuMultiplier(s: GameState): number {
+  if (menuSlotCount(s) === 0) return 1;
+  const shares = speciesShares(s);
+  let sum = 0;
+  for (const sp of SPECIES) sum += shares[sp.id] * bestMatch(s, sp.id).score;
+  return 1 + menuStrength(s) * sum;
+}
+
+export function recipeBookMultiplier(s: GameState): number {
+  return 1 + 0.01 * s.discovered.length;
+}
+
+export function criticMultiplier(s: GameState): number {
+  return 1 + 0.01 * s.criticStars;
+}
+
+/** Setzt ein Rezept zusammen; neue Rezepte landen in „Meine Rezepte“. */
+export function brew(s: GameState, raw: Recipe): { recipe: Recipe; signature?: SignatureDef; newDiscovery: boolean } {
+  const allowed = new Set(unlockedIngredients(s));
+  const recipe = normalizeRecipe({ ...raw, ingredients: raw.ingredients.filter((i) => allowed.has(i)).slice(0, ingredientSlotCount(s)) });
+  const key = recipeKey(recipe);
+  if (!s.myRecipes.some((r) => recipeKey(r) === key)) {
+    s.myRecipes.unshift(recipe);
+    if (s.myRecipes.length > 16) {
+      const onMenu = new Set(s.menu.filter(Boolean).map((r) => recipeKey(r!)));
+      for (let i = s.myRecipes.length - 1; i >= 0; i--) {
+        if (!onMenu.has(recipeKey(s.myRecipes[i]))) {
+          s.myRecipes.splice(i, 1);
+          break;
+        }
+      }
+    }
+  }
+  const signature = signatureFor(recipe);
+  let newDiscovery = false;
+  if (signature && !s.discovered.includes(signature.id)) {
+    s.discovered.push(signature.id);
+    newDiscovery = true;
+  }
+  return { recipe, signature, newDiscovery };
+}
+
+export function setMenuSlot(s: GameState, slot: number, recipe: Recipe | null): void {
+  syncMenuSlots(s);
+  if (slot < 0 || slot >= s.menu.length) return;
+  s.menu[slot] = recipe ? normalizeRecipe(recipe) : null;
+}
+
+export function criticSatisfiedBy(c: Critic, r: Recipe): boolean {
+  return r.temp === c.temp && recipeAromas(r).includes(c.aroma);
+}
+
+// ---------- Produktion ----------
+
+export function buildingProduction(s: GameState, id: BuildingId): number {
+  const def = buildingDef(id);
+  const n = s.buildings[id] ?? 0;
+  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50));
+}
+
+export function baseProduction(s: GameState): number {
+  return BUILDINGS.reduce((sum, b) => sum + buildingProduction(s, b.id), 0);
+}
+
+export function buffProdMult(s: GameState): number {
+  return s.buffs.filter((b) => b.until > s.time).reduce((m, b) => m * b.prodMult, 1);
+}
+
+export function buffClickMult(s: GameState): number {
+  return s.buffs.filter((b) => b.until > s.time).reduce((m, b) => m * b.clickMult, 1);
+}
+
+/** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
+export function globalMultiplier(s: GameState): number {
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s);
+}
+
+/** Dauerhafte Produktion ohne temporäre Effekte. */
+export function steadyTps(s: GameState): number {
+  return baseProduction(s) * globalMultiplier(s);
+}
+
+export function tps(s: GameState): number {
+  return steadyTps(s) * buffProdMult(s);
+}
+
+export function clickValue(s: GameState): number {
+  const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
+  const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+  const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
+  return (flat + pct * tps(s)) * favor * buffClickMult(s);
+}
+
+/** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
+export function buildingGain(s: GameState, id: BuildingId): number {
+  const def = buildingDef(id);
+  const n = s.buildings[id] ?? 0;
+  const mult = buildingUpgradeMult(s, id);
+  const before = def.baseProd * n * mult * (1 + 0.1 * Math.floor(n / 50));
+  const after = def.baseProd * (n + 1) * mult * (1 + 0.1 * Math.floor((n + 1) / 50));
+  return (after - before) * globalMultiplier(s);
+}
+
+/** Amortisationszeit in Sekunden (Kosten geteilt durch zusätzliche Produktion). */
+export function buildingPayback(s: GameState, id: BuildingId): number {
+  const gain = buildingGain(s, id);
+  return gain > 0 ? buildingCost(s, id) / gain : Infinity;
+}
+
+export function bestBuilding(s: GameState): BuildingId | null {
+  let best: BuildingId | null = null;
+  let bestPb = Infinity;
+  BUILDINGS.forEach((b, i) => {
+    if (!buildingUnlocked(s, i)) return;
+    const pb = buildingPayback(s, b.id);
+    if (pb < bestPb) {
+      bestPb = pb;
+      best = b.id;
+    }
+  });
+  return best;
+}
+
+// ---------- Aktionen ----------
+
+export function earn(s: GameState, amount: number): void {
+  s.coins += amount;
+  s.totalEarned += amount;
+}
+
+export function click(s: GameState): number {
+  const v = clickValue(s);
+  earn(s, v);
+  s.clicks++;
+  s.clickEarned += v;
+  return v;
+}
+
+export function buyBuilding(s: GameState, id: BuildingId, count = 1): boolean {
+  const idx = BUILDINGS.findIndex((b) => b.id === id);
+  if (idx < 0 || count < 1 || !buildingUnlocked(s, idx)) return false;
+  const cost = buildingCost(s, id, count);
+  if (cost > s.coins) return false;
+  s.coins -= cost;
+  s.buildings[id] = (s.buildings[id] ?? 0) + count;
+  s.undo = { buildingId: id, count, spent: cost, until: s.time + UNDO_SECONDS };
+  return true;
+}
+
+export function undoPurchase(s: GameState): boolean {
+  const u = s.undo;
+  if (!u || u.until < s.time || (s.buildings[u.buildingId] ?? 0) < u.count) return false;
+  s.buildings[u.buildingId] -= u.count;
+  s.coins += u.spent;
+  s.undo = null;
+  return true;
+}
+
+export type StarReward = { kind: 'tip'; amount: number } | { kind: 'rush' } | { kind: 'ceremony' };
+
+export function catchStar(s: GameState, rng: Rng): StarReward {
+  s.star = null;
+  s.starsCaught++;
+  const roll = rng();
+  if (roll < 0.5) {
+    const t = steadyTps(s);
+    const amount = Math.max(Math.min(t * 900, s.coins * 0.15), t * 60 + 25);
+    earn(s, amount);
+    return { kind: 'tip', amount };
+  }
+  if (roll < 0.8) {
+    s.buffs = s.buffs.filter((b) => b.id !== 'rush');
+    s.buffs.push({ id: 'rush', prodMult: 7, clickMult: 1, until: s.time + 77 });
+    return { kind: 'rush' };
+  }
+  s.buffs = s.buffs.filter((b) => b.id !== 'ceremony');
+  s.buffs.push({ id: 'ceremony', prodMult: 1, clickMult: 40, until: s.time + 12 });
+  return { kind: 'ceremony' };
+}
+
+export function spawnStar(s: GameState, rng: Rng): void {
+  s.star = { x: 0.1 + rng() * 0.65, y: 0.08 + rng() * 0.45, until: s.time + 13 };
+  s.lastStarAt = s.time;
+  s.nextStarAt = s.time + (180 + rng() * 300) / starFrequency(s);
+}
+
+export function spawnCritic(s: GameState, rng: Rng): boolean {
+  if (menuSlotCount(s) === 0) return false;
+  const arrived = SPECIES.filter((sp) => hasArrived(s, sp.id));
+  let pick: Critic | null = null;
+  for (let i = 0; i < 12; i++) {
+    const sp = arrived[Math.floor(rng() * arrived.length)];
+    const c: Critic = { temp: sp.temp, aroma: sp.likes[Math.floor(rng() * sp.likes.length)], until: s.time + CRITIC_WINDOW_SECONDS };
+    pick = c;
+    if (!s.menu.some((r) => r && criticSatisfiedBy(c, r))) break;
+  }
+  s.critic = pick;
+  return pick !== null;
+}
+
+function cupsRate(s: GameState): number {
+  const buildings = Object.values(s.buildings).reduce((a, b) => a + b, 0);
+  return 0.5 + 0.02 * buildings;
+}
+
+/**
+ * Lässt die Spielzeit um dt Sekunden laufen.
+ * `visible`: Sternschnuppen erscheinen nur, wenn das Spiel sichtbar ist.
+ */
+export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEvent[] {
+  const events: GameEvent[] = [];
+  let remaining = dt;
+  while (remaining > 0) {
+    const step = Math.min(remaining, 1);
+    remaining -= step;
+    const chaptersBefore = SPECIES.map((sp) => chaptersUnlocked(s, sp.id));
+    earn(s, tps(s) * step);
+    s.time += step;
+
+    const shares = speciesShares(s);
+    const rate = cupsRate(s);
+    for (const sp of SPECIES) {
+      if (!hasArrived(s, sp.id)) continue;
+      s.cups[sp.id] += rate * shares[sp.id] * (1 + 2 * bestMatch(s, sp.id).score) * step;
+    }
+    SPECIES.forEach((sp, i) => {
+      if (chaptersUnlocked(s, sp.id) > chaptersBefore[i]) events.push({ type: 'chapter', species: sp.id });
+    });
+
+    for (const sp of SPECIES) {
+      if (!hasArrived(s, sp.id) && s.totalEarned >= sp.threshold) {
+        s.arrived[sp.id] = s.time;
+        syncMenuSlots(s);
+        events.push({ type: 'arrival', species: sp.id });
+      }
+    }
+    if (!s.goalSeen && s.totalEarned >= PROTOTYPE_GOAL) {
+      s.goalSeen = true;
+      events.push({ type: 'goal' });
+    }
+
+    s.buffs = s.buffs.filter((b) => b.until > s.time);
+    if (s.undo && s.undo.until < s.time) s.undo = null;
+
+    if (s.star && s.star.until <= s.time) {
+      s.star = null;
+      events.push({ type: 'starGone' });
+    }
+    if (visible && !s.star && (s.time >= s.nextStarAt || s.time - s.lastStarAt >= 600)) {
+      spawnStar(s, rng);
+      events.push({ type: 'starSpawn' });
+    }
+
+    if (s.critic) {
+      const c = s.critic;
+      if (s.menu.some((r) => r && criticSatisfiedBy(c, r))) {
+        s.critic = null;
+        s.criticStars = Math.min(CRITIC_STARS_MAX, s.criticStars + 1);
+        s.nextCriticAt = s.time + 1200 + rng() * 1200;
+        events.push({ type: 'criticSuccess' });
+      } else if (c.until <= s.time) {
+        s.critic = null;
+        s.nextCriticAt = s.time + 900 + rng() * 600;
+        events.push({ type: 'criticGone' });
+      }
+    } else if (visible && s.time >= s.nextCriticAt && s.criticStars < CRITIC_STARS_MAX && spawnCritic(s, rng)) {
+      events.push({ type: 'criticArrived' });
+    }
+  }
+  return events;
+}
+
+// ---------- Offline-Fortschritt ----------
+
+export function offlineEfficiency(s: GameState): number {
+  return OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05;
+}
+
+export function applyOffline(s: GameState, now: number): { seconds: number; coins: number } {
+  const elapsed = Math.max(0, (now - s.lastSaved) / 1000);
+  const seconds = Math.min(elapsed, OFFLINE_CAP_HOURS * 3600);
+  s.lastSaved = now;
+  if (seconds < 60) return { seconds: 0, coins: 0 };
+  const coins = steadyTps(s) * seconds * offlineEfficiency(s);
+  earn(s, coins);
+  return { seconds, coins };
+}
+
+// ---------- Speichern ----------
+
+export function serialize(s: GameState, now = Date.now()): string {
+  return JSON.stringify({ ...s, lastSaved: now });
+}
+
+export function deserialize(json: string): GameState {
+  const raw = JSON.parse(json) as Partial<GameState>;
+  if (typeof raw !== 'object' || raw === null || typeof raw.coins !== 'number') throw new Error('invalid save');
+  const base = newGame(raw.lastSaved ?? Date.now());
+  const s: GameState = {
+    ...base,
+    ...raw,
+    buildings: { ...base.buildings, ...(raw.buildings ?? {}) },
+    cups: { ...base.cups, ...(raw.cups ?? {}) },
+    readChapters: { ...base.readChapters, ...(raw.readChapters ?? {}) },
+    arrived: { ...base.arrived, ...(raw.arrived ?? {}) },
+    version: 1,
+  };
+  syncMenuSlots(s);
+  return s;
+}
+
+export function exportCode(s: GameState): string {
+  const bytes = new TextEncoder().encode(serialize(s));
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin);
+}
+
+export function importCode(code: string): GameState {
+  const bin = atob(code.trim());
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return deserialize(new TextDecoder().decode(bytes));
+}
+
+// ---------- Debug ----------
+
+export function debugAddProduction(s: GameState, seconds: number): void {
+  earn(s, Math.max(steadyTps(s) * seconds, 1000));
+}
+
+export function debugNextSpecies(s: GameState): void {
+  const next = SPECIES.find((sp) => !hasArrived(s, sp.id));
+  if (next && s.totalEarned < next.threshold) earn(s, next.threshold - s.totalEarned);
+}

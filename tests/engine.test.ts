@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applyOffline, brew, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
+} from '../src/game/engine';
+import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
+import { PROTOTYPE_GOAL, SIGNATURES } from '../src/game/data';
+
+describe('Gebäude', () => {
+  it('Preis wächst geometrisch und Mehrfachkauf summiert', () => {
+    const s = newGame(0);
+    const one = buildingCost(s, 'kettle');
+    expect(one).toBe(15);
+    expect(buildingCost(s, 'kettle', 2)).toBeCloseTo(15 + 15 * 1.17, 0);
+  });
+  it('Kauf zieht Münzen ab und lässt sich rückgängig machen', () => {
+    const s = newGame(0);
+    s.coins = 100;
+    expect(buyBuilding(s, 'kettle', 1)).toBe(true);
+    expect(s.buildings.kettle).toBe(1);
+    expect(s.coins).toBe(85);
+    expect(undoPurchase(s)).toBe(true);
+    expect(s.buildings.kettle).toBe(0);
+    expect(s.coins).toBe(100);
+  });
+  it('kein Kauf ohne Geld', () => {
+    const s = newGame(0);
+    expect(buyBuilding(s, 'kettle', 1)).toBe(false);
+  });
+});
+
+describe('Klicks und Produktion', () => {
+  it('Klick bringt Münzen', () => {
+    const s = newGame(0);
+    click(s);
+    expect(s.coins).toBeGreaterThan(0);
+    expect(s.clicks).toBe(1);
+  });
+  it('tick produziert TpS × Zeit', () => {
+    const s = newGame(0);
+    s.coins = 15;
+    buyBuilding(s, 'kettle');
+    const rate = tps(s);
+    const before = s.coins;
+    tick(s, 10, seededRng(1));
+    expect(s.coins - before).toBeCloseTo(rate * 10, 3);
+  });
+});
+
+describe('Rezepte und Karte', () => {
+  it('Signaturrezept passt sehr gut zur eigenen Spezies', () => {
+    for (const sig of SIGNATURES) expect(matchScore(sig, sig.species)).toBeGreaterThanOrEqual(0.8);
+  });
+  it('Werte bleiben zwischen 0 und 1', () => {
+    const m = matchScore({ base: 'black', temp: 'iced', ingredients: [] }, 'crew');
+    expect(m).toBeGreaterThanOrEqual(0);
+    expect(m).toBeLessThanOrEqual(1);
+  });
+  it('Karte erhöht den Multiplikator, sobald Glorbs da sind', () => {
+    const s = newGame(0);
+    expect(menuSlotCount(s)).toBe(0);
+    s.totalEarned = 1000;
+    tick(s, 1, seededRng(1));
+    expect(menuSlotCount(s)).toBeGreaterThan(0);
+    const res = brew(s, SIGNATURES.find((x) => x.species === 'crew')!);
+    setMenuSlot(s, 0, res.recipe);
+    expect(res.newDiscovery).toBe(true);
+    expect(menuMultiplier(s)).toBeGreaterThan(1);
+  });
+});
+
+describe('Ankünfte und Offline', () => {
+  it('Glorbs kommen bei 1000 verdienten Münzen', () => {
+    const s = newGame(0);
+    s.totalEarned = 999;
+    const ev1 = tick(s, 1, seededRng(1));
+    expect(ev1.some((e) => e.type === 'arrival')).toBe(false);
+    s.totalEarned = 1000;
+    const ev2 = tick(s, 1, seededRng(1));
+    expect(ev2.some((e) => e.type === 'arrival' && e.species === 'glorbs')).toBe(true);
+  });
+  it('Offline-Fortschritt ist gedeckelt und unter 60 s null', () => {
+    const s = newGame(0);
+    s.coins = 15;
+    buyBuilding(s, 'kettle');
+    s.lastSaved = 0;
+    expect(applyOffline(s, 30_000).coins).toBe(0);
+    s.lastSaved = 0;
+    const r = applyOffline(s, 100 * 3600 * 1000);
+    expect(r.seconds).toBe(8 * 3600);
+    expect(r.coins).toBeGreaterThan(0);
+  });
+});
+
+describe('Speichern', () => {
+  it('serialize/deserialize und Export-Code sind verlustfrei', () => {
+    const s = newGame(0);
+    s.coins = 1234.5;
+    s.buildings.drone = 3;
+    const back = deserialize(serialize(s, 99));
+    expect(back.coins).toBe(1234.5);
+    expect(back.buildings.drone).toBe(3);
+    expect(importCode(exportCode(s)).buildings.drone).toBe(3);
+  });
+  it('kaputte Spielstände werden abgelehnt', () => {
+    expect(() => deserialize('{"foo":1}')).toThrow();
+    expect(() => importCode('%%%')).toThrow();
+  });
+});
+
+describe('Balancing per Bot', () => {
+  it('aktiver Bot erreicht das Prototyp-Ziel in 45–90 Minuten', () => {
+    const s = newGame(0);
+    const rng = seededRng(7);
+    const since = { t: 0 };
+    let at = -1;
+    for (let t = 0; t < 3 * 3600 && at < 0; t++) {
+      botStep(s, ACTIVE, 1, rng, since);
+      if (s.totalEarned >= PROTOTYPE_GOAL) at = s.time;
+    }
+    expect(at).toBeGreaterThan(45 * 60);
+    expect(at).toBeLessThan(90 * 60);
+  });
+  it('gelegentlicher Bot erreicht das Ziel in unter 3 Stunden', () => {
+    const s = newGame(0);
+    const rng = seededRng(7);
+    const since = { t: 0 };
+    let at = -1;
+    for (let t = 0; t < 3 * 3600 && at < 0; t++) {
+      botStep(s, CASUAL, 1, rng, since);
+      if (s.totalEarned >= PROTOTYPE_GOAL) at = s.time;
+    }
+    expect(at).toBeGreaterThan(0);
+  });
+});

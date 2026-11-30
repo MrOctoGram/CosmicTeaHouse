@@ -1,0 +1,138 @@
+import { BUILDINGS } from '../game/data';
+import {
+  availableUpgrades, bestBuilding, buildingCost, buildingGain, buildingPayback, buildingUnlocked, buyBuilding, buyUpgrade,
+  maxAffordable, tps, undoPurchase,
+} from '../game/engine';
+import { game, notify, saveSettings, settings } from '../store';
+import { play, unlockAudio } from '../audio';
+import { BuildingIcon } from './art';
+import { useL } from './hooks';
+import { toast } from './uistate';
+import type { Dict } from '../i18n';
+import type { UpgradeView } from '../game/engine';
+
+const AMOUNTS: Settings['buyAmount'][] = [1, 10, 100, 'max'];
+type Settings = typeof settings;
+
+export function upgradeText(u: UpgradeView, L: Dict, fill: (t: string, p: Record<string, string | number>) => string) {
+  if (u.building !== undefined && u.tier !== undefined) {
+    return { name: L.buildingUpgrades[u.building][u.tier], desc: fill(L.ui.buildingUpgradeDesc, { name: L.buildings[u.building].name }) };
+  }
+  return L.upgrades[u.id as keyof Dict['upgrades']];
+}
+
+export function Buildings() {
+  const { L, f, ft, fill } = useL();
+  const best = bestBuilding(game);
+  const rate = tps(game);
+
+  const amountFor = (id: (typeof BUILDINGS)[number]['id'], e?: MouseEvent): number => {
+    if (e?.shiftKey) return 10;
+    if (e?.ctrlKey || e?.metaKey) return 100;
+    if (settings.buyAmount === 'max') return Math.max(1, maxAffordable(game, id));
+    return settings.buyAmount;
+  };
+
+  const buy = (id: (typeof BUILDINGS)[number]['id'], e: MouseEvent) => {
+    unlockAudio();
+    const n = amountFor(id, e);
+    if (buyBuilding(game, id, n)) {
+      play('buy');
+      notify();
+    }
+  };
+
+  return (
+    <section class="card panel" aria-labelledby="buildings-title">
+      <div class="panel-head">
+        <h2 id="buildings-title">{L.ui.buildings}</h2>
+        <div class="seg" role="group" aria-label={L.ui.buyAmount}>
+          {AMOUNTS.map((a) => (
+            <button key={String(a)} type="button" aria-pressed={settings.buyAmount === a} class={settings.buyAmount === a ? 'on' : ''}
+              onClick={() => { settings.buyAmount = a; saveSettings(); notify(); }}>
+              {a === 'max' ? L.ui.max : `×${a}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {game.undo && game.undo.until > game.time && (
+        <button type="button" class="undo" onClick={() => { if (undoPurchase(game)) { play('page'); notify(); } }}>
+          {fill(L.ui.undo, { s: Math.ceil(game.undo.until - game.time) })} · {fill(L.ui.bought, { n: game.undo.count, name: L.buildings[game.undo.buildingId].name })}
+        </button>
+      )}
+
+      <ul class="buildings">
+        {BUILDINGS.map((b, i) => {
+          if (!buildingUnlocked(game, i)) {
+            if (i > 0 && !buildingUnlocked(game, i - 1)) return null;
+            return (
+              <li key={b.id} class="building locked">
+                <span class="b-icon unknown" aria-hidden="true">?</span>
+                <span class="b-main"><span class="b-name">{L.ui.lockedBuilding}</span><span class="b-sub">{f(b.baseCost)}</span></span>
+              </li>
+            );
+          }
+          const n = settings.buyAmount === 'max' ? Math.max(1, maxAffordable(game, b.id)) : settings.buyAmount;
+          const cost = buildingCost(game, b.id, n);
+          const can = cost <= game.coins;
+          const gainEach = buildingGain(game, b.id);
+          const wait = rate > 0 ? (cost - game.coins) / rate : Infinity;
+          const isBest = best === b.id;
+          return (
+            <li key={b.id}>
+              <button type="button" class={`building ${can ? 'can' : 'cannot'} ${isBest ? 'best' : ''}`} onClick={(e) => buy(b.id, e as MouseEvent)}
+                aria-disabled={!can} title={L.buildings[b.id].flavor}>
+                <BuildingIcon id={b.id} class="b-icon" />
+                <span class="b-main">
+                  <span class="b-name">{L.buildings[b.id].name}{isBest && <span class="best-tag"> ★ {L.ui.bestBuy}</span>}</span>
+                  <span class="b-sub">
+                    {fill(L.ui.perUnit, { n: f(gainEach) })}{can ? ` · ${fill(L.ui.payback, { time: ft(buildingPayback(game, b.id)) })}` : Number.isFinite(wait) ? ` · ${fill(L.ui.affordIn, { time: ft(wait) })}` : ''}
+                  </span>
+                </span>
+                <span class="b-side">
+                  <span class="b-count">{game.buildings[b.id]}</span>
+                  <span class={`b-cost ${can ? 'ok' : ''}`}>{n > 1 ? `×${n} ` : ''}{f(cost)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function Upgrades() {
+  const { L, f, fill } = useL();
+  const list = availableUpgrades(game);
+  return (
+    <section class="card panel" aria-labelledby="upgrades-title">
+      <div class="panel-head"><h2 id="upgrades-title">{L.ui.upgrades}</h2></div>
+      {list.length === 0 && <p class="muted">{L.ui.noUpgrades}</p>}
+      <ul class="upgrades">
+        {list.slice(0, 12).map((u) => {
+          const t = upgradeText(u, L, fill);
+          const can = u.cost <= game.coins;
+          return (
+            <li key={u.id}>
+              <button type="button" class={`upgrade ${can ? 'can' : 'cannot'}`} aria-disabled={!can}
+                onClick={() => {
+                  unlockAudio();
+                  if (buyUpgrade(game, u.id)) {
+                    play('upgrade');
+                    toast(t.name, 'good');
+                    notify();
+                  }
+                }}>
+                {u.building ? <BuildingIcon id={u.building} class="u-icon" /> : <span class="u-icon spoon" aria-hidden="true">✦</span>}
+                <span class="u-main"><span class="u-name">{t.name}</span><span class="u-desc">{t.desc}</span></span>
+                <span class={`u-cost ${can ? 'ok' : ''}`}>{f(u.cost)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

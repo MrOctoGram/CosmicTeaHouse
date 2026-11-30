@@ -1,0 +1,215 @@
+import { useState } from 'preact/hooks';
+import { BASE_IDS, BaseTea, IngredientId, Recipe, SIGNATURES, SPECIES, TEMP_IDS, Temp } from '../game/data';
+import {
+  bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
+  recipeKey, setMenuSlot, speciesShares, unlockedIngredients,
+} from '../game/engine';
+import { game, notify } from '../store';
+import { play, unlockAudio } from '../audio';
+import { Critic as CriticArt } from './art';
+import { Modal } from './Modal';
+import { useL } from './hooks';
+import { closeModal, openModal, toast } from './uistate';
+import { recipeName, recipeTags, sigText } from './text';
+
+export function MenuPanel() {
+  const { L, ft, fill, pct, lang } = useL();
+  const slots = menuSlotCount(game);
+  if (slots === 0) {
+    return (
+      <section class="card panel menu-panel" aria-labelledby="menu-title">
+        <div class="panel-head"><h2 id="menu-title">{L.ui.menu}</h2></div>
+        <p class="muted">{L.ui.menuLocked}</p>
+      </section>
+    );
+  }
+  const shares = speciesShares(game);
+  const k = menuMultiplier(game);
+  const critic = game.critic;
+  return (
+    <section class="card panel menu-panel" aria-labelledby="menu-title">
+      <div class="panel-head">
+        <h2 id="menu-title">{L.ui.menu}</h2>
+        <span class="good-text">{fill(L.ui.menuBonus, { n: k.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) })}</span>
+        <button type="button" class="btn small" onClick={() => openModal({ kind: 'brewing' })}>{L.ui.toBrewing}</button>
+      </div>
+
+      {critic && (
+        <div class="critic" role="status">
+          <CriticArt width="44" height="44" />
+          <div>
+            <strong>{L.ui.critic}</strong>
+            <span>{fill(L.ui.criticWants, { temp: L.temps[critic.temp], aroma: L.aromas[critic.aroma] })}</span>
+            <span class="muted">{fill(L.ui.criticTime, { time: ft(critic.until - game.time) })}</span>
+          </div>
+        </div>
+      )}
+
+      <div class="slots">
+        {game.menu.map((r, i) => (
+          <div key={i} class={`slot ${r ? 'filled' : 'empty'}`}>
+            {r ? (
+              <>
+                <button type="button" class="slot-main" onClick={() => openModal({ kind: 'brewing', slot: i })}>
+                  <span class="slot-name">{recipeName(r, L)}</span>
+                  <span class="slot-tags">{recipeTags(r, L)}</span>
+                  <span class="slot-fit">
+                    {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => {
+                      const m = matchScore(r, sp.id);
+                      const isBest = bestMatch(game, sp.id).slot === i;
+                      return (
+                        <span key={sp.id} class={`fit ${isBest ? 'used' : ''}`} style={{ '--c': sp.color } as Record<string, string>}>
+                          {fill(L.ui.likesBest, { name: L.species[sp.id].name, pct: pct(m) })}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  {critic && criticSatisfiedBy(critic, r) && <span class="good-text">★ {L.ui.critic}</span>}
+                </button>
+                <button type="button" class="link-btn" onClick={() => { setMenuSlot(game, i, null); notify(); }}>{L.ui.remove}</button>
+              </>
+            ) : (
+              <button type="button" class="slot-main" onClick={() => openModal({ kind: 'brewing', slot: i })}>
+                <span class="slot-name">{L.ui.emptySlot}</span>
+                <span class="slot-tags">{L.ui.toBrewing}</span>
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <p class="muted small-text">
+        {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => `${L.species[sp.id].name} ${pct(shares[sp.id])}`).join(' · ')}
+      </p>
+    </section>
+  );
+}
+
+export function Brewing({ slot }: { slot?: number }) {
+  const { L, fill, pct } = useL();
+  const initial: Recipe = (slot !== undefined && game.menu[slot]) || { base: 'white', temp: 'hot', ingredients: [] };
+  const [base, setBase] = useState<BaseTea>(initial.base);
+  const [temp, setTemp] = useState<Temp>(initial.temp);
+  const [ings, setIngs] = useState<IngredientId[]>(initial.ingredients);
+  const max = ingredientSlotCount(game);
+  const recipe: Recipe = { base, temp, ingredients: ings };
+  const available = unlockedIngredients(game);
+  const slots = menuSlotCount(game);
+
+  const toggle = (id: IngredientId) => {
+    play('page');
+    setIngs((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-max)));
+  };
+
+  const commit = (toSlot?: number) => {
+    unlockAudio();
+    const res = brew(game, recipe);
+    if (toSlot !== undefined) setMenuSlot(game, toSlot, res.recipe);
+    if (res.newDiscovery && res.signature) {
+      play('discover');
+      toast(fill(L.ui.newSignature, { name: sigText(res.signature.id, L).name }), 'good');
+    } else play('buy');
+    notify();
+    if (toSlot !== undefined) closeModal();
+  };
+
+  return (
+    <Modal title={L.ui.brewing} wide>
+      <div class="brew">
+        <div class="brew-pick">
+          <fieldset>
+            <legend>{L.ui.base}</legend>
+            <div class="chips">
+              {BASE_IDS.map((b) => (
+                <button key={b} type="button" class={`chip ${base === b ? 'on' : ''}`} aria-pressed={base === b} onClick={() => { play('page'); setBase(b); }}>{L.bases[b]}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{L.ui.temp}</legend>
+            <div class="chips">
+              {TEMP_IDS.map((t) => (
+                <button key={t} type="button" class={`chip ${temp === t ? 'on' : ''}`} aria-pressed={temp === t} onClick={() => { play('page'); setTemp(t); }}>{L.temps[t]}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{fill(L.ui.ingredients, { n: max })}</legend>
+            <div class="chips">
+              {available.map((i) => (
+                <button key={i} type="button" class={`chip ${ings.includes(i) ? 'on' : ''}`} aria-pressed={ings.includes(i)} onClick={() => toggle(i)}>{L.ingredients[i]}</button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <div class="brew-preview">
+          <h3>{recipeName(recipe, L)}</h3>
+          <p class="muted">{recipeTags(recipe, L)}</p>
+          <h4>{L.ui.preview}</h4>
+          <ul class="bars">
+            {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => {
+              const m = matchScore(recipe, sp.id);
+              return (
+                <li key={sp.id}>
+                  <span>{L.species[sp.id].name}</span>
+                  <span class="bar"><span style={{ width: `${m * 100}%`, background: sp.color }} /></span>
+                  <span class="bar-val">{pct(m)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div class="brew-actions">
+            {Array.from({ length: slots }, (_, i) => (
+              <button key={i} type="button" class={`btn ${slot === i ? 'primary' : ''}`} onClick={() => commit(i)}>{fill(L.ui.putOnSlot, { n: i + 1 })}</button>
+            ))}
+            <button type="button" class="btn ghost" onClick={() => commit()}>{L.ui.saveRecipe}</button>
+          </div>
+        </div>
+      </div>
+      <h3>{L.ui.myRecipes}</h3>
+      {game.myRecipes.length === 0 ? <p class="muted">{L.ui.noRecipes}</p> : (
+        <div class="chips">
+          {game.myRecipes.map((r) => (
+            <button key={recipeKey(r)} type="button" class="chip recipe-chip" onClick={() => { setBase(r.base); setTemp(r.temp); setIngs(r.ingredients); }}>
+              {recipeName(r, L)}
+            </button>
+          ))}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function RecipeBook() {
+  const { L, fill } = useL();
+  return (
+    <Modal title={L.ui.recipeBook} wide>
+      <p>{L.ui.recipeBookBonus} <strong>{game.discovered.length}/{SIGNATURES.length}</strong></p>
+      {SPECIES.map((sp) => (
+        <div key={sp.id} class="book-group">
+          <h3 style={{ color: sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
+          <ul class="book">
+            {SIGNATURES.filter((s) => s.species === sp.id).map((s) => {
+              const known = game.discovered.includes(s.id);
+              const t = sigText(s.id, L);
+              return (
+                <li key={s.id} class={`book-item ${known ? 'known' : 'unknown'}`} style={{ background: known ? sp.tint : undefined }}>
+                  <strong>{known ? t.name : L.ui.unknownRecipe}</strong>
+                  {known ? (
+                    <>
+                      <span class="muted">{recipeTags(s, L)}</span>
+                      <span>{t.blurb}</span>
+                    </>
+                  ) : hasArrived(game, sp.id) ? (
+                    <span><em>{L.ui.hintLabel}:</em> {t.hint}</span>
+                  ) : (
+                    <span class="muted">{fill(L.ui.forSpecies, { name: '???' })}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </Modal>
+  );
+}

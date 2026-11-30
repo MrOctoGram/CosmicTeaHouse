@@ -1,0 +1,250 @@
+// SVG-Grafiken im Stil „Tusche & Tee“: dicke runde Tuschelinie, flache Farben.
+import type { JSX } from 'preact';
+import type { BuildingId, SpeciesId } from '../game/data';
+
+const INK = '#3B2A2F';
+const ink = { stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+
+type SvgProps = JSX.SVGAttributes<SVGSVGElement>;
+
+export function Teapot(props: SvgProps) {
+  return (
+    <svg viewBox="-20 0 320 250" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M70 60 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s1" />
+        <path d="M100 52 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s2" />
+        <path d="M130 60 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s3" />
+        <path d="M195 120 Q285 110 272 192 Q260 248 195 234 L195 212 Q242 216 248 188 Q256 140 195 144 Z" fill="#E9A23B" />
+        <path d="M56 168 Q24 168 6 122 L-10 130 Q4 200 56 220 Z" fill="#9CC08B" />
+        <path d="M50 140 Q50 80 150 80 Q250 80 250 140 L250 200 Q250 245 150 245 Q50 245 50 200 Z" fill="#9CC08B" />
+        <path d="M51 166 Q150 190 249 166" fill="none" />
+        <circle cx="90" cy="182" r="4" fill="#FFF8D6" stroke="none" />
+        <circle cx="150" cy="190" r="4" fill="#FFF8D6" stroke="none" />
+        <circle cx="210" cy="182" r="4" fill="#FFF8D6" stroke="none" />
+        <path d="M90 80 Q95 45 150 45 Q205 45 210 80 Z" fill="#E9A23B" />
+        <circle cx="150" cy="34" r="12" fill="#F2B5B0" />
+        <path d="M72 132 Q78 106 102 96" fill="none" stroke="#FFFFFF" />
+        <circle cx="122" cy="210" r="7" fill={INK} stroke="none" />
+        <circle cx="178" cy="210" r="7" fill={INK} stroke="none" />
+        <circle cx="125" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+        <circle cx="181" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+        <ellipse cx="102" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="198" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
+        <path d="M138 224 Q150 234 162 224" fill="none" stroke-width="4" />
+      </g>
+    </svg>
+  );
+}
+
+export function Ada(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M58 228 Q56 160 100 156 Q144 160 142 228 Z" fill="#5B7DB8" />
+        <path d="M84 158 L100 178 L116 158" fill="#FBF4E6" />
+        <circle cx="128" cy="176" r="7" fill="#E9A23B" stroke-width="4" />
+        <circle cx="100" cy="48" r="18" fill={INK} />
+        <circle cx="100" cy="104" r="46" fill="#A8704C" />
+        <path d="M54 100 Q52 56 100 54 Q148 56 146 100 Q138 78 112 74 Q92 86 62 84 Q56 90 54 100 Z" fill={INK} />
+        <path d="M118 62 Q132 68 138 84" fill="none" stroke="#E8E1D9" stroke-width="4" />
+        <path d="M76 102 Q84 98 92 102" fill="none" stroke-width="4" />
+        <path d="M108 102 Q116 98 124 102" fill="none" stroke-width="4" />
+        <circle cx="84" cy="110" r="5" fill={INK} stroke="none" />
+        <circle cx="116" cy="110" r="5" fill={INK} stroke="none" />
+        <ellipse cx="73" cy="122" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="127" cy="122" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <path d="M92 126 Q100 133 108 126" fill="none" stroke-width="4" />
+      </g>
+    </svg>
+  );
+}
+
+export function Blubb(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M100 96 Q96 72 108 62" fill="none" />
+        <circle cx="110" cy="58" r="8" fill="#F2B5B0" />
+        <path d="M36 222 Q26 128 100 96 Q174 128 164 222 Q132 232 100 224 Q68 232 36 222 Z" fill="#9FE0C9" />
+        <circle cx="70" cy="194" r="8" fill="#C9F0E2" stroke-width="3" />
+        <circle cx="128" cy="202" r="5" fill="#C9F0E2" stroke-width="3" />
+        <path d="M54 170 Q54 136 78 118" fill="none" stroke="#FFFFFF" />
+        <circle cx="80" cy="146" r="16" fill="#FFFFFF" />
+        <circle cx="120" cy="146" r="16" fill="#FFFFFF" />
+        <circle cx="83" cy="149" r="7" fill={INK} stroke="none" />
+        <circle cx="123" cy="149" r="7" fill={INK} stroke="none" />
+        <circle cx="86" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+        <circle cx="126" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+        <ellipse cx="66" cy="170" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="134" cy="170" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <path d="M92 174 Q100 182 108 174" fill="none" stroke-width="4" />
+      </g>
+    </svg>
+  );
+}
+
+export function Zix(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M86 72 Q76 42 60 36" fill="none" />
+        <circle cx="58" cy="34" r="7" fill="#E9A23B" />
+        <path d="M114 72 Q124 42 140 36" fill="none" />
+        <circle cx="142" cy="34" r="7" fill="#E9A23B" />
+        <path d="M66 172 Q44 170 40 150" fill="none" />
+        <path d="M134 172 Q156 170 160 150" fill="none" />
+        <circle cx="40" cy="126" r="13" fill="#E9A23B" />
+        <circle cx="40" cy="126" r="5" fill="none" stroke-width="3" />
+        <rect x="148" y="108" width="24" height="32" rx="4" fill="#C8693F" />
+        <circle cx="40" cy="146" r="8" fill="#B9C76A" />
+        <circle cx="160" cy="146" r="8" fill="#B9C76A" />
+        <path d="M52 228 L66 156 Q100 140 134 156 L148 228 Z" fill="#7E5BA6" />
+        <ellipse cx="100" cy="108" rx="40" ry="44" fill="#B9C76A" />
+        <ellipse cx="82" cy="104" rx="14" ry="17" fill="#E9A23B" />
+        <ellipse cx="118" cy="104" rx="14" ry="17" fill="#E9A23B" />
+        <ellipse cx="85" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
+        <ellipse cx="121" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
+        <ellipse cx="78" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
+        <ellipse cx="114" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
+        <path d="M88 134 Q100 141 112 134" fill="none" stroke-width="4" />
+      </g>
+    </svg>
+  );
+}
+
+export function Lumid(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <circle cx="100" cy="146" r="70" fill="#FFFBE6" opacity="0.9" />
+      <g stroke="#E9A23B" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M100 34 V50" /><path d="M162 66 L152 78" /><path d="M38 66 L48 78" /><path d="M186 140 H170" /><path d="M14 140 H30" />
+      </g>
+      <g {...ink}>
+        <path d="M100 62 Q150 128 144 178 Q138 224 100 224 Q62 224 56 178 Q50 128 100 62 Z" fill="#FFE68A" />
+        <ellipse cx="100" cy="184" rx="22" ry="26" fill="#FFF8D6" stroke="none" />
+        <path d="M78 142 Q85 148 92 142" fill="none" stroke-width="4" />
+        <path d="M108 142 Q115 148 122 142" fill="none" stroke-width="4" />
+        <ellipse cx="75" cy="156" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="125" cy="156" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <path d="M94 162 Q100 167 106 162" fill="none" stroke-width="4" />
+        <path d="M70 100 Q74 86 84 78" fill="none" stroke="#FFFFFF" />
+      </g>
+    </svg>
+  );
+}
+
+export const GUESTS: Record<SpeciesId, (p: SvgProps) => JSX.Element> = {
+  crew: Ada,
+  glorbs: Blubb,
+  vexari: Zix,
+  lumids: Lumid,
+};
+
+export function ShootingStar(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 120 80" aria-hidden="true" {...props}>
+      <path d="M8 70 L60 40" stroke="#FFE68A" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" fill="none" />
+      <g {...ink} stroke-width="4">
+        <path d="M78 6 l8 17 l18 2 l-13 12 l4 18 l-17 -9 l-16 9 l3 -18 l-13 -12 l18 -2 z" fill="#FFE68A" />
+        <circle cx="74" cy="30" r="2.5" fill={INK} stroke="none" />
+        <circle cx="86" cy="30" r="2.5" fill={INK} stroke="none" />
+        <path d="M76 37 Q80 41 84 37" fill="none" stroke-width="3" />
+      </g>
+    </svg>
+  );
+}
+
+export function Coin(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 30 30" aria-hidden="true" {...props}>
+      <circle cx="15" cy="15" r="12" fill="#E9A23B" stroke={INK} stroke-width="3" />
+      <path d="M15 8 l2 4.5 l5 .5 l-3.8 3.3 l1.2 4.9 l-4.4 -2.7 l-4.4 2.7 l1.2 -4.9 l-3.8 -3.3 l5 -.5 z" fill="#FFF8D6" stroke={INK} stroke-width="1.5" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+export function Critic(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true" {...props}>
+      <g {...ink} stroke-width="3.5">
+        <circle cx="30" cy="34" r="18" fill="#F3D9C1" />
+        <path d="M10 22 h40 l-6 -12 h-28 z" fill={INK} />
+        <circle cx="23" cy="34" r="6" fill="#FFFFFF" fill-opacity="0.6" />
+        <circle cx="37" cy="34" r="6" fill="#FFFFFF" fill-opacity="0.6" />
+        <path d="M24 46 h12" fill="none" />
+      </g>
+    </svg>
+  );
+}
+
+const iconInk = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+
+export function BuildingIcon({ id, ...props }: { id: BuildingId } & SvgProps) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" {...props}>
+      <g {...iconInk}>
+        {id === 'kettle' && (<>
+          <path d="M10 20 q0 -8 14 -8 q14 0 14 8 v14 q0 6 -14 6 q-14 0 -14 -6 z" fill="#F2B5B0" />
+          <path d="M38 22 l6 -4" fill="none" /><path d="M17 12 q0 -6 7 -6 q7 0 7 6" fill="none" />
+          <circle cx="19" cy="28" r="2" fill={INK} stroke="none" /><circle cx="29" cy="28" r="2" fill={INK} stroke="none" />
+        </>)}
+        {id === 'drone' && (<>
+          <path d="M10 8 h28 M24 8 v6" fill="none" />
+          <circle cx="24" cy="24" r="11" fill="#A9D8E0" />
+          <rect x="17" y="20" width="14" height="6" rx="3" fill="#2E2F5B" />
+          <path d="M16 34 l-4 6 h24 l-4 -6" fill="none" />
+        </>)}
+        {id === 'garden' && (<>
+          <path d="M12 30 h24 l-3 12 h-18 z" fill="#C8693F" />
+          <path d="M24 30 q-10 -10 -4 -20 q8 8 4 20 M24 30 q8 -14 16 -12 q-2 10 -16 12 M24 30 q-12 -2 -14 -12 q10 0 14 12" fill="#9CC08B" />
+        </>)}
+        {id === 'lounge' && (<>
+          <rect x="6" y="14" width="36" height="24" rx="8" fill="#E9A23B" />
+          <circle cx="18" cy="26" r="6" fill="#2E2F5B" /><circle cx="32" cy="26" r="6" fill="#2E2F5B" />
+          <path d="M14 14 v-6 M34 14 v-6" fill="none" />
+        </>)}
+        {id === 'asteroid' && (<>
+          <path d="M6 32 q0 -16 18 -18 q20 -1 20 14 q-2 14 -20 14 q-18 0 -18 -10 z" fill="#9AA3B5" />
+          <path d="M14 22 q8 -14 20 -8 q6 4 4 10 z" fill="#E6F7FA" />
+          <circle cx="20" cy="22" r="4" fill="#9CC08B" /><circle cx="28" cy="19" r="5" fill="#9CC08B" />
+        </>)}
+        {id === 'caravan' && (<>
+          <path d="M6 28 q4 -12 20 -12 h10 l8 8 l-8 8 h-10 q-16 0 -20 -4 z" fill="#A99BD6" />
+          <rect x="16" y="20" width="10" height="8" rx="2" fill="#FFF8D6" />
+          <path d="M2 24 h4 M2 30 h4" fill="none" stroke="#E9A23B" />
+        </>)}
+        {id === 'icewell' && (<>
+          <path d="M10 40 h28 l-4 -16 h-20 z" fill="#C8693F" />
+          <path d="M14 24 q10 -18 20 0 z" fill="#A9D8E0" />
+          <path d="M24 10 v-6 M20 7 l8 0" fill="none" />
+        </>)}
+      </g>
+    </svg>
+  );
+}
+
+/** Kleine Drohne, die durch die Szene fliegt. */
+export function MiniDrone(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 70 70" aria-hidden="true" {...props}>
+      <g {...iconInk} stroke-width="4">
+        <path d="M10 8 h50 M35 8 v10" fill="none" />
+        <circle cx="35" cy="34" r="16" fill="#A9D8E0" />
+        <rect x="25" y="28" width="20" height="9" rx="4.5" fill="#2E2F5B" />
+        <path d="M24 48 l-8 10 h38 l-8 -10" fill="none" />
+        <path d="M30 50 h10 v5 q0 6 -5 6 q-5 0 -5 -6 z" fill="#FFF8D6" stroke-width="3" />
+      </g>
+    </svg>
+  );
+}
+
+export function Cup(props: SvgProps) {
+  return (
+    <svg viewBox="0 0 44 34" aria-hidden="true" {...props}>
+      <g {...iconInk} stroke-width="3.5">
+        <path d="M30 8 q10 0 9 8 q-1 7 -9 6" fill="none" />
+        <path d="M4 4 h28 v12 q0 14 -14 14 q-14 0 -14 -14 z" fill="#FFF8D6" />
+      </g>
+    </svg>
+  );
+}
