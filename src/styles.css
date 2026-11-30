@@ -1366,3 +1366,25 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 @media (prefers-reduced-motion: reduce) {
   .backdrop:not(.dock):not(.full) > .modal, .toast, .pop { animation-duration: 0.01s; }
 }
+
+/* ---------- Cloud-Speicher ---------- */
+.cloud-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.cloud-box p { margin: 0; flex: 1 1 200px; }
+.cloud-key { display: block; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 17px; letter-spacing: 0.04em; padding: 10px 12px; border: 2px dashed var(--line); border-radius: 12px; background: var(--hi); word-break: break-all; user-select: all; }
+.cloud-qr { width: 180px; height: 180px; align-self: center; border-radius: 10px; border: 3px solid var(--line); }
+.cloud-sync { justify-content: space-between; }
+.cloud-err { color: #C7413E; }
+.cloud-msg { margin: 0; font-weight: 700; }
+.cloud-tip { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--good-bg); }
+.cloud-pk { justify-content: space-between; }
+.link-btn { background: none; border: 0; padding: 4px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; font-size: 14px; text-align: left; align-self: flex-start; }
+.cloud-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.cloud-side { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--line); border-radius: 14px; }
+.cloud-side.best { border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 35%, transparent); }
+.cloud-side h3 { margin: 0; }
+.cloud-side dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 14px; }
+.cloud-side dt { color: var(--muted); }
+.cloud-side dd { margin: 0; font-weight: 700; text-align: right; }
+.cloud-side .btn { margin-top: auto; }
+.cloud-badge { align-self: flex-start; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--amber); color: var(--on-color, #3B2A2F); }
+@media (max-width: 480px) { .cloud-compare { grid-template-columns: 1fr; } .cloud-key { font-size: 15px; letter-spacing: 0; } }

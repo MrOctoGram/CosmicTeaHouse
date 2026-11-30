@@ -2,16 +2,18 @@
 import { extraDe } from './extra.de';
 import { v1De } from './v1.de';
 import { storyDe } from './story.de';
+import { cloudDe } from './cloud.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
   ...extraDe,
   v1: v1De,
   story: storyDe,
+  cloud: cloudDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.1.2',
+    version: 'Prototyp v1.2.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

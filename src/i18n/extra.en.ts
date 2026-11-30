@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.2.0',
+        date: '30.11.2026',
+        title: 'Cloud save',
+        items: [
+          'New and entirely optional: in the settings you can back up your save in the cloud and keep playing on phone, tablet and PC.',
+          'Sign in with a passkey (fingerprint, Face ID or device PIN). On a PC without a passkey, just scan a QR code with your phone.',
+          'As a backup there’s a name and password plus a recovery code. We store no email address and no personal data.',
+          'Rather stay anonymous? You get a secret key with a link and QR code for your other devices.',
+          'Your existing save comes along. If there are two different saves, the game shows both and you decide.',
+        ],
+      },
+      {
         version: '1.1.2',
         date: '30.11.2026',
         title: 'Buttons in dark mode',
