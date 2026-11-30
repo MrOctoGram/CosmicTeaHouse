@@ -14,6 +14,9 @@ import { TasksButton } from './Tasks';
 import { OrderBubble } from './Orders';
 import { CookieJarArt } from './Bakery';
 import { openModal, toast } from './uistate';
+import { CounterTraces, CounterWear, SpeechBubble, WindowRain, pickMemory } from './Life';
+import { crowdFactor } from '../life';
+import { setAmbienceGuests } from '../audio';
 
 interface Pop {
   id: number;
@@ -89,6 +92,27 @@ export function Scene() {
     return () => clearInterval(t);
   }, [spirit]);
 
+  // Stammgäste sprechen dich ab und zu an, mit dem, woran sie sich erinnern. Antippen geht auch.
+  const [talk, setTalk] = useState<{ sp: SpeciesId; text: string } | null>(null);
+  const talkSalt = useRef(Math.floor(Math.random() * 1000));
+  const say = (sp: SpeciesId) => {
+    talkSalt.current++;
+    setTalk({ sp, text: pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current) });
+  };
+  useEffect(() => {
+    if (!talk) return;
+    const t = window.setTimeout(() => setTalk(null), 6500);
+    return () => clearTimeout(t);
+  }, [talk]);
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      const quiet = shownRegulars().filter((sp) => regularPresent(game, sp) && !game.orders.list.some((o) => o.species === sp) && !unreadChapter(game, sp));
+      if (quiet.length && Math.random() < 0.5) say(quiet[Math.floor(Math.random() * quiet.length)]);
+    }, 40000);
+    return () => clearInterval(t);
+  }, [settings.lang]);
+
   const drones = Math.min(5, game.buildings.drone);
   const decor = visibleDecor(game);
   const dv = (id: AnyDecor) => decorVariant(game, id);
@@ -133,6 +157,7 @@ export function Scene() {
           </g>
           <WindowPlanet view={game.shop.view} />
           <SectorWindow sector={game.journey.sector} />
+          <WindowRain />
           {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
             <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
               <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
@@ -176,8 +201,10 @@ export function Scene() {
                 </button>
               )}
               {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const cue = guestCue(id, L, fill); return cue && <CueBubble cue={cue} />; })()}
+              {talk?.sp === id && <SpeechBubble text={talk.text} edge={pos[i] < 20 ? 'l' : pos[i] > 70 ? 'r' : undefined} />}
               <G class="guest-art" />
               <HeldCup cup={REGULAR_CUPS[sp.id]} recipe={guestRecipe(game, sp.id)} />
+              {regularPresent(game, id) && <button type="button" class="guest-talk" aria-label={name} title={name} onClick={() => { unlockAudio(); say(id); }} />}
             </div>
           );
         })}
@@ -185,7 +212,9 @@ export function Scene() {
 
       <div class={`counter ${decor.has('mosaic') ? `mosaic mv${dv('mosaic')}` : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
+      <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
+      <CounterTraces />
       {game.bakery.jar && <CookieJarArt n={game.bakery.jar.n} dough={game.bakery.jar.dough} />}
       {piratesAvailable(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />
@@ -388,7 +417,9 @@ function pickSpecies(): SpeciesId {
 function visitorCap(): number {
   const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).length;
   const lounge = Math.min(2, game.buildings.lounge > 0 ? 1 + Math.floor(game.buildings.lounge / 25) : 0);
-  return Math.min(7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
+  const base = Math.min(7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
+  // Tagesablauf: morgens ruhig, abends voll, nachts fast leer.
+  return Math.max(1, Math.min(8, Math.round(base * crowdFactor(new Date()))));
 }
 
 /** Gäste, die hereinkommen, eine Weile bleiben und wieder gehen. */
@@ -447,6 +478,7 @@ function Crowd() {
         }
       }
       if (changed) setList(cur);
+      setAmbienceGuests(cur.filter((x) => !x.leaving).length);
     }, 1000);
     return () => clearInterval(timer);
   }, []);

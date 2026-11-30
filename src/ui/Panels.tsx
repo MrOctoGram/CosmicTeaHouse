@@ -135,6 +135,10 @@ export function SettingsPanel() {
           <span>{L.ui.reduceMotion}</span>
         </label>
         <label class="check">
+          <input type="checkbox" checked={settings.ambience !== false} onChange={(e) => set('ambience', (e.target as HTMLInputElement).checked)} />
+          <span>{L.life.settings.ambience}</span>
+        </label>
+        <label class="check">
           <input type="checkbox" checked={settings.sectorSound !== false} onChange={(e) => set('sectorSound', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.sectorSound}</span>
         </label>

@@ -10,6 +10,19 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.3.0',
+        date: '30.11.2026',
+        title: 'Lebendiger Laden',
+        items: [
+          'Echte Teekultur: Jeder Signature-Tee im Rezeptbuch zeigt sein echtes Vorbild mit Wassertemperatur, Ziehzeit und einer kleinen Geschichte zur Herkunft.',
+          'Der Laden folgt deinem Tag: morgens ruhig, abends voll, nachts fast leer und sonntags kommt der Stammtisch. Ab und zu regnet es ans Fenster.',
+          'Neue Tagestafel auf der Tageskarte mit Spruch und Tee des Tages.',
+          'Stammgäste erinnern sich an ihre letzte Bestellung, ihre Lieblingstasse und eure Gespräche. Tippe sie an, dann erzählen sie dir etwas.',
+          'Spuren der Zeit: Postkarten der Stammgäste, Fotos vom größten Fang und Andenken an Piraten, Kekse und Reisen hängen vorne am Tresen. Der Tresen nutzt sich mit jeder Tasse ein wenig ab.',
+          'Umgebungsgeräusche: Stimmengewirr je nach Gästen, klirrendes Porzellan, ab und zu der Kessel und Regen. Abschaltbar in den Einstellungen.',
+        ],
+      },
+      {
         version: '1.2.1',
         date: '30.11.2026',
         title: 'Aufgabenbuch',
