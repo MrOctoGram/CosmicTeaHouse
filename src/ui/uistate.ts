@@ -17,6 +17,7 @@ export interface Toast {
   id: number;
   text: string;
   tone?: 'good' | 'info';
+  key?: string;
 }
 
 export const ui = {
@@ -39,9 +40,11 @@ export function closeModal(): void {
   notify();
 }
 
-export function toast(text: string, tone: Toast['tone'] = 'info'): void {
+/** `key`: ein älterer Hinweis mit gleichem Schlüssel wird ersetzt statt gestapelt. */
+export function toast(text: string, tone: Toast['tone'] = 'info', key?: string): void {
   const id = toastId++;
-  ui.toasts = [...ui.toasts.slice(-3), { id, text, tone }];
+  const rest = key ? ui.toasts.filter((t) => t.key !== key) : ui.toasts;
+  ui.toasts = [...rest.slice(-3), { id, text, tone, key }];
   notify();
   setTimeout(() => {
     ui.toasts = ui.toasts.filter((t) => t.id !== id);

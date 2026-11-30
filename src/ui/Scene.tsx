@@ -1,9 +1,9 @@
-import { useRef, useState } from 'preact/hooks';
-import { SPECIES } from '../game/data';
-import { catchStar, click, hasArrived, unreadChapter, regularPresent } from '../game/engine';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { BuildingId, SPECIES, SpeciesId } from '../game/data';
+import { buildingStage, catchStar, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { GUESTS, MiniDrone, ShootingStar, Teapot, Cup } from './art';
+import { BuildingIcon, GUESTS, Jar, Lantern, MiniDrone, ShootingStar, StageStars, Teapot, Cup } from './art';
 import { useL } from './hooks';
 import { openModal, toast } from './uistate';
 
@@ -60,7 +60,7 @@ export function Scene() {
     else toast(L.ui.starCeremony, 'good');
   };
 
-  const drones = Math.min(3, game.buildings.drone);
+  const drones = Math.min(5, game.buildings.drone);
   return (
     <section class={`scene card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -78,37 +78,30 @@ export function Scene() {
           </g>
           <circle cx="360" cy="120" r="28" fill="#A99BD6" stroke="#3B2A2F" stroke-width="4" />
           <ellipse cx="360" cy="124" rx="48" ry="10" fill="none" stroke="#F2B5B0" stroke-width="5" transform="rotate(-14 360 124)" />
-          {game.buildings.asteroid > 0 && (
-            <g stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round">
-              <path d="M420 210 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
-              <circle cx="448" cy="184" r="9" fill="#9CC08B" /><circle cx="466" cy="180" r="10" fill="#9CC08B" />
+          {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
+            <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
+              <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
+              <circle cx="-12" cy="-16" r="9" fill="#9CC08B" /><circle cx="6" cy="-20" r="10" fill="#9CC08B" />
+              {buildingStage(game.buildings.asteroid) >= 3 && <path d="M-30 -8 q26 -40 60 -4" fill="none" stroke="#E6F7FA" stroke-width="3" />}
             </g>
-          )}
-          {game.buildings.caravan > 0 && (
-            <g class="ship" stroke="#3B2A2F" stroke-width="3.5" stroke-linejoin="round">
-              <path d="M440 120 q4 -12 20 -12 h10 l8 8 l-8 8 h-10 q-16 0 -20 -4 z" fill="#A99BD6" />
+          ))}
+          {SHIPS.slice(0, Math.min(SHIPS.length, game.buildings.caravan)).map((sh, i) => (
+            <g key={i} class={`ship ship${i}`} stroke="#3B2A2F" stroke-width="3.5" stroke-linejoin="round" transform={`translate(0 ${sh})`}>
+              <path d="M440 0 q4 -12 20 -12 h10 l8 8 l-8 8 h-10 q-16 0 -20 -4 z" fill={i === 0 ? '#A99BD6' : i === 1 ? '#F2B5B0' : '#A9D8E0'} />
             </g>
-          )}
-        </g>
-        <g stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round">
-          <rect x="560" y="70" width="200" height="12" rx="4" fill="#C8693F" />
-          <rect x="574" y="34" width="30" height="36" rx="5" fill="#9CC08B" /><rect x="614" y="42" width="26" height="28" rx="5" fill="#F2B5B0" /><rect x="652" y="30" width="32" height="40" rx="5" fill="#A99BD6" /><rect x="696" y="40" width="26" height="30" rx="5" fill="#E9A23B" />
-          <rect x="40" y="70" width="200" height="12" rx="4" fill="#C8693F" />
-          <rect x="54" y="38" width="28" height="32" rx="5" fill="#A9D8E0" /><rect x="92" y="30" width="32" height="40" rx="5" fill="#5B7DB8" /><rect x="136" y="42" width="26" height="28" rx="5" fill="#9CC08B" />
-          {game.buildings.garden > 0 && (
-            <g>
-              <path d="M186 70 l-6 -24 h36 l-6 24 z" fill="#C8693F" />
-              <path d="M198 46 q-16 -20 -4 -34 q12 10 4 34 M198 46 q14 -22 30 -20 q-2 16 -30 20" fill="#9CC08B" />
-            </g>
-          )}
+          ))}
         </g>
       </svg>
 
+      <Shelves />
+
       {drones > 0 && (
-        <div class="drones" aria-hidden="true">
+        <div class={`drones st${buildingStage(game.buildings.drone)}`} aria-hidden="true">
           {Array.from({ length: drones }, (_, i) => <MiniDrone key={i} class={`drone d${i}`} />)}
         </div>
       )}
+
+      <Crowd />
 
       <div class="guests">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => {
@@ -150,5 +143,188 @@ export function Scene() {
 
       <p class="hint">{L.ui.clickHint}</p>
     </section>
+  );
+}
+
+const ASTEROIDS = [{ x: 460, y: 200, s: 1 }, { x: 330, y: 214, s: 0.6 }, { x: 492, y: 120, s: 0.45 }];
+const SHIPS = [120, 92, 160];
+const JARS = ['#A9D8E0', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6', '#E9A23B'];
+const LANTERNS = ['#E9A23B', '#F2B5B0', '#A9D8E0', '#9CC08B', '#A99BD6', '#FFE08A', '#C8693F'];
+
+interface ShelfZone { id: BuildingId; cap: number }
+
+/** Ein Regalbrett: gekaufte Gebäude verdrängen nach und nach die Deko-Gläser. */
+function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone[]; size: number }) {
+  const items: preact.JSX.Element[] = [];
+  const extras: preact.JSX.Element[] = [];
+  for (const z of zones) {
+    const n = game.buildings[z.id];
+    const stage = buildingStage(n);
+    for (let i = 0; i < Math.min(n, z.cap); i++) {
+      items.push(<span key={`${z.id}${i}`} class={`shelf-item st${stage}`}><BuildingIcon id={z.id} /></span>);
+    }
+    if (n > 0) {
+      extras.push(
+        <span key={`${z.id}-tag`} class="shelf-tag">
+          <BuildingIcon id={z.id} class="tag-icon" />
+          <span key={n} class="tag-count">{n}</span>
+          <StageStars stage={stage} class="tag-stars" />
+        </span>,
+      );
+    }
+  }
+  for (let i = items.length; i < size; i++) items.push(<span key={`jar${i}`} class="shelf-item jar"><Jar color={JARS[(i + (side === 'right' ? 3 : 0)) % JARS.length]} /></span>);
+  return (
+    <div class={`shelf ${side}`} aria-hidden="true">
+      <div class="shelf-items">{items}</div>
+      <div class="shelf-board" />
+      <div class="shelf-tags">{extras}</div>
+    </div>
+  );
+}
+
+function Shelves() {
+  const lounges = Math.min(LANTERNS.length, game.buildings.lounge);
+  const prev = useRef<Record<string, number> | null>(null);
+  const [bursts, setBursts] = useState<{ id: number; zone: string; text: string; big: boolean }[]>([]);
+
+  // Kauf erkennen: kleine „+N“-Wolke und bei neuer Stufe ein großes Funkeln.
+  useEffect(() => {
+    const now: Record<string, number> = { ...game.buildings };
+    const before = prev.current;
+    prev.current = now;
+    if (!before) return;
+    const fresh: typeof bursts = [];
+    for (const id of Object.keys(now) as BuildingId[]) {
+      const d = now[id] - (before[id] ?? 0);
+      if (d > 0) fresh.push({ id: burstId++, zone: ZONE_OF[id], text: `+${d}`, big: buildingStage(now[id]) > buildingStage(before[id] ?? 0) });
+    }
+    if (!fresh.length) return;
+    setBursts((b) => [...b.slice(-6), ...fresh]);
+    const ids = fresh.map((f) => f.id);
+    setTimeout(() => setBursts((b) => b.filter((x) => !ids.includes(x.id))), 1400);
+  });
+
+  return (
+    <>
+      {lounges > 0 && (
+        <div class={`garland st${buildingStage(game.buildings.lounge)}`} aria-hidden="true">
+          <svg class="garland-line" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 1 Q50 12 100 1" fill="none" stroke="#3B2A2F" stroke-width="0.6" /></svg>
+          {Array.from({ length: lounges }, (_, i) => (
+            <span key={i} class="lantern" style={{ left: `${10 + i * 12.5}%`, top: `${Math.sin(((10 + i * 12.5) / 100) * Math.PI) * 9}%` }}>
+              <Lantern color={LANTERNS[i]} />
+            </span>
+          ))}
+        </div>
+      )}
+      <Shelf side="left" size={6} zones={[{ id: 'kettle', cap: 6 }]} />
+      <Shelf side="right" size={6} zones={[{ id: 'garden', cap: 4 }, { id: 'icewell', cap: 2 }]} />
+      {bursts.map((b) => <span key={b.id} class={`buy-burst z-${b.zone} ${b.big ? 'big' : ''}`} aria-hidden="true">{b.text}</span>)}
+    </>
+  );
+}
+
+let burstId = 1;
+const ZONE_OF: Record<BuildingId, string> = {
+  kettle: 'left', garden: 'right', icewell: 'right', drone: 'air', lounge: 'top', asteroid: 'window', caravan: 'window',
+};
+
+// ---------- Laufkundschaft ----------
+
+interface Visitor { id: number; species: SpeciesId; v: number; slot: number; from: number; placed: boolean; leaving: boolean; until: number }
+
+// Plätze links und rechts der Teekanne, damit niemand ganz verdeckt wird.
+const SLOTS = [7, 15, 25, 33, 67, 75, 85, 93];
+let visitorId = 1;
+
+function pickSpecies(): SpeciesId {
+  const shares = speciesShares(game);
+  const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id));
+  let r = Math.random() * arrived.reduce((a, sp) => a + Math.max(0.05, shares[sp.id]), 0);
+  for (const sp of arrived) {
+    r -= Math.max(0.05, shares[sp.id]);
+    if (r <= 0) return sp.id;
+  }
+  return arrived[0]?.id ?? 'crew';
+}
+
+function visitorCap(): number {
+  const arrived = SPECIES.filter((sp) => hasArrived(game, sp.id)).length;
+  const lounge = Math.min(2, game.buildings.lounge > 0 ? 1 + Math.floor(game.buildings.lounge / 25) : 0);
+  const small = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches;
+  return Math.min(small ? 4 : 7, 1 + arrived + lounge + (game.totalEarned > 300 ? 1 : 0));
+}
+
+/** Gäste, die hereinkommen, eine Weile bleiben und wieder gehen. */
+function Crowd() {
+  const [list, setList] = useState<Visitor[]>([]);
+  const listRef = useRef(list);
+  listRef.current = list;
+
+  useEffect(() => {
+    const spawn = (seated: boolean): Visitor | null => {
+      const used = new Set(listRef.current.filter((x) => !x.leaving).map((x) => x.slot));
+      const free = SLOTS.map((_, i) => i).filter((i) => !used.has(i));
+      if (!free.length) return null;
+      const slot = free[Math.floor(Math.random() * free.length)];
+      return {
+        id: visitorId++, species: pickSpecies(), v: 1 + Math.floor(Math.random() * 3), slot,
+        from: SLOTS[slot] < 50 ? -14 : 114, placed: seated, leaving: false,
+        until: Date.now() + (25 + Math.random() * 50) * 1000,
+      };
+    };
+    // Beim Öffnen sitzen schon ein paar Gäste da.
+    const initial: Visitor[] = [];
+    const startCount = Math.max(1, visitorCap() - 2);
+    for (let i = 0; i < startCount; i++) {
+      listRef.current = initial;
+      const v = spawn(true);
+      if (v) initial.push(v);
+    }
+    setList(initial);
+
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      let cur = listRef.current;
+      let changed = false;
+      cur = cur.map((x) => {
+        if (!x.leaving && now > x.until) {
+          changed = true;
+          return { ...x, leaving: true, until: now + 6000 };
+        }
+        return x;
+      }).filter((x) => {
+        const keep = !(x.leaving && now > x.until);
+        if (!keep) changed = true;
+        return keep;
+      });
+      const active = cur.filter((x) => !x.leaving).length;
+      if (active < visitorCap() && Math.random() < 0.3) {
+        listRef.current = cur;
+        const v = spawn(false);
+        if (v) {
+          cur = [...cur, v];
+          changed = true;
+          const id = v.id;
+          setTimeout(() => setList((l) => l.map((x) => (x.id === id ? { ...x, placed: true } : x))), 60);
+        }
+      }
+      if (changed) setList(cur);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div class="crowd" aria-hidden="true">
+      {list.map((x) => {
+        const G = GUESTS[x.species];
+        const left = x.placed && !x.leaving ? SLOTS[x.slot] : x.from;
+        return (
+          <div key={x.id} class={`visitor ${x.placed && !x.leaving ? 'here' : 'walking'}`} style={{ left: `${left}%` }}>
+            <G class="guest-art" v={x.v} />
+          </div>
+        );
+      })}
+    </div>
   );
 }

@@ -1,11 +1,11 @@
-import { BUILDINGS } from '../game/data';
+import { BUILDINGS, BUILDING_STAGES } from '../game/data';
 import {
-  availableUpgrades, bestBuilding, buildingCost, buildingGain, buildingPayback, buildingUnlocked, buyBuilding, buyUpgrade,
+  availableUpgrades, bestBuilding, buildingCost, buildingStage, nextStageAt, buildingGain, buildingPayback, buildingUnlocked, buyBuilding, buyUpgrade,
   maxAffordable, tps, undoPurchase,
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { BuildingIcon } from './art';
+import { BuildingIcon, StageStars } from './art';
 import { useL } from './hooks';
 import { toast } from './uistate';
 import type { Dict } from '../i18n';
@@ -36,8 +36,13 @@ export function Buildings() {
   const buy = (id: (typeof BUILDINGS)[number]['id'], e: MouseEvent) => {
     unlockAudio();
     const n = amountFor(id, e);
+    const before = buildingStage(game.buildings[id]);
     if (buyBuilding(game, id, n)) {
-      play('buy');
+      const after = buildingStage(game.buildings[id]);
+      if (after > before && after > 1) {
+        play('discover');
+        toast(fill(L.ui.stageUp, { name: L.buildings[id].name, n: after }), 'good', `stage-${id}`);
+      } else play('buy');
       notify();
     }
   };
@@ -83,12 +88,16 @@ export function Buildings() {
             <li key={b.id}>
               <button type="button" class={`building ${can ? 'can' : 'cannot'} ${isBest ? 'best' : ''}`} onClick={(e) => buy(b.id, e as MouseEvent)}
                 aria-disabled={!can} title={L.buildings[b.id].flavor}>
-                <BuildingIcon id={b.id} class="b-icon" />
+                <span class={`b-icon-wrap st${buildingStage(game.buildings[b.id])}`}>
+                  <BuildingIcon id={b.id} class="b-icon" />
+                  <StageStars stage={buildingStage(game.buildings[b.id])} class="b-stars" />
+                </span>
                 <span class="b-main">
                   <span class="b-name">{L.buildings[b.id].name}{isBest && <span class="best-tag"> ★ {L.ui.bestBuy}</span>}</span>
                   <span class="b-sub">
                     {fill(L.ui.perUnit, { n: f(gainEach) })}{can ? ` · ${fill(L.ui.payback, { time: ft(buildingPayback(game, b.id)) })}` : Number.isFinite(wait) ? ` · ${fill(L.ui.affordIn, { time: ft(wait) })}` : ''}
                   </span>
+                  {game.buildings[b.id] > 0 && <StageLine count={game.buildings[b.id]} />}
                 </span>
                 <span class="b-side">
                   <span class="b-count">{game.buildings[b.id]}</span>
@@ -134,5 +143,20 @@ export function Upgrades() {
         })}
       </ul>
     </section>
+  );
+}
+
+function StageLine({ count }: { count: number }) {
+  const { L, fill } = useL();
+  const stage = buildingStage(count);
+  const next = nextStageAt(count);
+  const prevAt = [0, ...BUILDING_STAGES][stage];
+  const progress = next ? (count - prevAt) / (next - prevAt) : 1;
+  return (
+    <span class="b-stage">
+      <strong>{fill(L.ui.stage, { n: stage })}</strong>
+      <span class="stage-bar"><span style={{ width: `${progress * 100}%` }} /></span>
+      <span>{next ? fill(L.ui.nextStage, { n: next }) : L.ui.maxStage}</span>
+    </span>
   );
 }

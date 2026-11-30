@@ -36,17 +36,27 @@ export function Teapot(props: SvgProps) {
   );
 }
 
-export function Ada(props: SvgProps) {
+type GuestProps = SvgProps & { v?: number };
+
+const CREW = [
+  { skin: '#A8704C', hair: INK, suit: '#5B7DB8', bun: true },
+  { skin: '#F1C9A5', hair: '#C8693F', suit: '#9CC08B', bun: false },
+  { skin: '#6B4430', hair: '#2B2024', suit: '#C8693F', bun: true },
+  { skin: '#E3B48A', hair: '#E9D8A6', suit: '#A99BD6', bun: false },
+];
+
+export function Ada({ v = 0, ...props }: GuestProps) {
+  const c = CREW[v % CREW.length];
   return (
     <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
       <g {...ink}>
-        <path d="M58 228 Q56 160 100 156 Q144 160 142 228 Z" fill="#5B7DB8" />
+        <path d="M58 228 Q56 160 100 156 Q144 160 142 228 Z" fill={c.suit} />
         <path d="M84 158 L100 178 L116 158" fill="#FBF4E6" />
         <circle cx="128" cy="176" r="7" fill="#E9A23B" stroke-width="4" />
-        <circle cx="100" cy="48" r="18" fill={INK} />
-        <circle cx="100" cy="104" r="46" fill="#A8704C" />
-        <path d="M54 100 Q52 56 100 54 Q148 56 146 100 Q138 78 112 74 Q92 86 62 84 Q56 90 54 100 Z" fill={INK} />
-        <path d="M118 62 Q132 68 138 84" fill="none" stroke="#E8E1D9" stroke-width="4" />
+        {c.bun && <circle cx="100" cy="48" r="18" fill={c.hair} />}
+        <circle cx="100" cy="104" r="46" fill={c.skin} />
+        <path d="M54 100 Q52 56 100 54 Q148 56 146 100 Q138 78 112 74 Q92 86 62 84 Q56 90 54 100 Z" fill={c.hair} />
+        {v === 0 && <path d="M118 62 Q132 68 138 84" fill="none" stroke="#E8E1D9" stroke-width="4" />}
         <path d="M76 102 Q84 98 92 102" fill="none" stroke-width="4" />
         <path d="M108 102 Q116 98 124 102" fill="none" stroke-width="4" />
         <circle cx="84" cy="110" r="5" fill={INK} stroke="none" />
@@ -55,17 +65,20 @@ export function Ada(props: SvgProps) {
         <ellipse cx="127" cy="122" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
         <path d="M92 126 Q100 133 108 126" fill="none" stroke-width="4" />
       </g>
+      <Accessory v={v} top={58} eyeY={110} eyes={[84, 116]} />
     </svg>
   );
 }
 
-export function Blubb(props: SvgProps) {
+const GLORB = ['#9FE0C9', '#F2B5B0', '#A9D8E0', '#FFE08A'];
+
+export function Blubb({ v = 0, ...props }: GuestProps) {
   return (
     <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
       <g {...ink}>
         <path d="M100 96 Q96 72 108 62" fill="none" />
         <circle cx="110" cy="58" r="8" fill="#F2B5B0" />
-        <path d="M36 222 Q26 128 100 96 Q174 128 164 222 Q132 232 100 224 Q68 232 36 222 Z" fill="#9FE0C9" />
+        <path d="M36 222 Q26 128 100 96 Q174 128 164 222 Q132 232 100 224 Q68 232 36 222 Z" fill={GLORB[v % GLORB.length]} />
         <circle cx="70" cy="194" r="8" fill="#C9F0E2" stroke-width="3" />
         <circle cx="128" cy="202" r="5" fill="#C9F0E2" stroke-width="3" />
         <path d="M54 170 Q54 136 78 118" fill="none" stroke="#FFFFFF" />
@@ -79,11 +92,20 @@ export function Blubb(props: SvgProps) {
         <ellipse cx="134" cy="170" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
         <path d="M92 174 Q100 182 108 174" fill="none" stroke-width="4" />
       </g>
+      <Accessory v={v} top={100} eyeY={148} eyes={[80, 120]} />
     </svg>
   );
 }
 
-export function Zix(props: SvgProps) {
+const VEXARI = [
+  { skin: '#B9C76A', robe: '#7E5BA6' },
+  { skin: '#8FC1A9', robe: '#C8693F' },
+  { skin: '#D9A066', robe: '#2E2F5B' },
+  { skin: '#A3B0D9', robe: '#9CC08B' },
+];
+
+export function Zix({ v = 0, ...props }: GuestProps) {
+  const c = VEXARI[v % VEXARI.length];
   return (
     <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
       <g {...ink}>
@@ -93,13 +115,13 @@ export function Zix(props: SvgProps) {
         <circle cx="142" cy="34" r="7" fill="#E9A23B" />
         <path d="M66 172 Q44 170 40 150" fill="none" />
         <path d="M134 172 Q156 170 160 150" fill="none" />
-        <circle cx="40" cy="126" r="13" fill="#E9A23B" />
-        <circle cx="40" cy="126" r="5" fill="none" stroke-width="3" />
-        <rect x="148" y="108" width="24" height="32" rx="4" fill="#C8693F" />
-        <circle cx="40" cy="146" r="8" fill="#B9C76A" />
-        <circle cx="160" cy="146" r="8" fill="#B9C76A" />
-        <path d="M52 228 L66 156 Q100 140 134 156 L148 228 Z" fill="#7E5BA6" />
-        <ellipse cx="100" cy="108" rx="40" ry="44" fill="#B9C76A" />
+        {v === 0 && <circle cx="40" cy="126" r="13" fill="#E9A23B" />}
+        {v === 0 && <circle cx="40" cy="126" r="5" fill="none" stroke-width="3" />}
+        {v === 0 && <rect x="148" y="108" width="24" height="32" rx="4" fill="#C8693F" />}
+        <circle cx="40" cy="146" r="8" fill={c.skin} />
+        <circle cx="160" cy="146" r="8" fill={c.skin} />
+        <path d="M52 228 L66 156 Q100 140 134 156 L148 228 Z" fill={c.robe} />
+        <ellipse cx="100" cy="108" rx="40" ry="44" fill={c.skin} />
         <ellipse cx="82" cy="104" rx="14" ry="17" fill="#E9A23B" />
         <ellipse cx="118" cy="104" rx="14" ry="17" fill="#E9A23B" />
         <ellipse cx="85" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
@@ -108,11 +130,14 @@ export function Zix(props: SvgProps) {
         <ellipse cx="114" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
         <path d="M88 134 Q100 141 112 134" fill="none" stroke-width="4" />
       </g>
+      <Accessory v={v} top={64} eyeY={106} eyes={[82, 118]} />
     </svg>
   );
 }
 
-export function Lumid(props: SvgProps) {
+const LUMID = ['#FFE68A', '#FFD0E0', '#CDE8FF', '#E0D4FF'];
+
+export function Lumid({ v = 0, ...props }: GuestProps) {
   return (
     <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
       <circle cx="100" cy="146" r="70" fill="#FFFBE6" opacity="0.9" />
@@ -120,7 +145,7 @@ export function Lumid(props: SvgProps) {
         <path d="M100 34 V50" /><path d="M162 66 L152 78" /><path d="M38 66 L48 78" /><path d="M186 140 H170" /><path d="M14 140 H30" />
       </g>
       <g {...ink}>
-        <path d="M100 62 Q150 128 144 178 Q138 224 100 224 Q62 224 56 178 Q50 128 100 62 Z" fill="#FFE68A" />
+        <path d="M100 62 Q150 128 144 178 Q138 224 100 224 Q62 224 56 178 Q50 128 100 62 Z" fill={LUMID[v % LUMID.length]} />
         <ellipse cx="100" cy="184" rx="22" ry="26" fill="#FFF8D6" stroke="none" />
         <path d="M78 142 Q85 148 92 142" fill="none" stroke-width="4" />
         <path d="M108 142 Q115 148 122 142" fill="none" stroke-width="4" />
@@ -129,11 +154,41 @@ export function Lumid(props: SvgProps) {
         <path d="M94 162 Q100 167 106 162" fill="none" stroke-width="4" />
         <path d="M70 100 Q74 86 84 78" fill="none" stroke="#FFFFFF" />
       </g>
+      <Accessory v={v} top={86} eyeY={144} eyes={[85, 115]} />
     </svg>
   );
 }
 
-export const GUESTS: Record<SpeciesId, (p: SvgProps) => JSX.Element> = {
+/** Kleine Erkennungsmerkmale für Laufkundschaft: Variante 1 Mütze, 2 Brille, 3 Schleife. */
+function Accessory({ v, top, eyeY, eyes }: { v: number; top: number; eyeY: number; eyes: [number, number] }) {
+  if (v === 1) {
+    return (
+      <g {...ink} stroke-width="4">
+        <path d={`M66 ${top + 4} Q100 ${top - 30} 134 ${top + 4} Z`} fill="#C8693F" />
+        <circle cx="100" cy={top - 16} r="6" fill="#E9A23B" />
+      </g>
+    );
+  }
+  if (v === 2) {
+    return (
+      <g stroke={INK} stroke-width="4" fill="rgba(255,255,255,0.25)">
+        <circle cx={eyes[0]} cy={eyeY} r="14" /><circle cx={eyes[1]} cy={eyeY} r="14" />
+        <path d={`M${eyes[0] + 14} ${eyeY} H${eyes[1] - 14}`} fill="none" />
+      </g>
+    );
+  }
+  if (v === 3) {
+    return (
+      <g {...ink} stroke-width="4" fill="#F2B5B0">
+        <path d={`M100 ${top + 2} l-22 -12 v24 z M100 ${top + 2} l22 -12 v24 z`} />
+        <circle cx="100" cy={top + 2} r="6" />
+      </g>
+    );
+  }
+  return null;
+}
+
+export const GUESTS: Record<SpeciesId, (p: GuestProps) => JSX.Element> = {
   crew: Ada,
   glorbs: Blubb,
   vexari: Zix,
@@ -245,6 +300,45 @@ export function Cup(props: SvgProps) {
         <path d="M30 8 q10 0 9 8 q-1 7 -9 6" fill="none" />
         <path d="M4 4 h28 v12 q0 14 -14 14 q-14 0 -14 -14 z" fill="#FFF8D6" />
       </g>
+    </svg>
+  );
+}
+
+export function Jar({ color, ...props }: SvgProps & { color: string }) {
+  return (
+    <svg viewBox="0 0 30 40" aria-hidden="true" {...props}>
+      <g {...iconInk}>
+        <rect x="4" y="8" width="22" height="30" rx="5" fill={color} />
+        <rect x="7" y="3" width="16" height="6" rx="2" fill="#FBF4E6" />
+      </g>
+    </svg>
+  );
+}
+
+export function Lantern({ color, ...props }: SvgProps & { color: string }) {
+  return (
+    <svg viewBox="0 0 30 44" aria-hidden="true" {...props}>
+      <g {...iconInk}>
+        <path d="M15 0 v6" fill="none" />
+        <rect x="10" y="5" width="10" height="5" rx="2" fill={INK} />
+        <ellipse cx="15" cy="24" rx="12" ry="14" fill={color} />
+        <path d="M15 10 v28 M5 20 q10 4 20 0 M5 28 q10 4 20 0" fill="none" stroke-width="2" />
+        <rect x="10" y="37" width="10" height="5" rx="2" fill={INK} />
+      </g>
+    </svg>
+  );
+}
+
+/** Sterne für Ausbaustufen (1 Stern ab Stufe 2). */
+export function StageStars({ stage, ...props }: SvgProps & { stage: number }) {
+  const n = Math.max(0, stage - 1);
+  if (n === 0) return null;
+  return (
+    <svg viewBox={`0 0 ${n * 14 + 2} 14`} aria-hidden="true" {...props}>
+      {Array.from({ length: n }, (_, i) => (
+        <path key={i} transform={`translate(${i * 14 + 1} 0)`} d="M6 0.8 l1.6 3.6 3.9 .4 -2.9 2.6 .9 3.8 -3.5 -2 -3.5 2 .9 -3.8 -2.9 -2.6 3.9 -.4 z"
+          fill={stage >= 6 ? '#A99BD6' : '#E9A23B'} stroke={INK} stroke-width="1.2" stroke-linejoin="round" />
+      ))}
     </svg>
   );
 }
