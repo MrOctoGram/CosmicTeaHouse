@@ -18,6 +18,7 @@ export const extraDe = {
           "Die Wanduhr hängt jetzt an der Wand und zeigt die echte Uhrzeit deines Geräts.",
           "Neue Beleuchtung „Echte Tageszeit“: Der Laden ist tagsüber hell, morgens und abends im Abendrot und nachts in Nachtstimmung, passend zur Uhr deines Geräts.",
           "Eigene Schilder: Den Text auf dem Neonschild im Laden und auf dem Ladenschild draußen kannst du getrennt selbst festlegen (unter „Laden gestalten“).",
+          "Dunkelmodus: Völker-Markierungen auf der Tageskarte, Rezeptbuch, Geschichten und Beete sind wieder gut lesbar.",
           "Im Dunkelmodus leuchten Knöpfe beim Draufzeigen nicht mehr grell auf.",
         ],
       },

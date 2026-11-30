@@ -53,6 +53,12 @@
   /* Gezeichnete Symbole mit dunkler Tusche bekommen ein helles Papierschild. */
   .b-icon-wrap, .u-icon, .inv-icon, .brand svg { background: #F6EBDD; border-radius: 12px; }
   .b-stars { color: #E9A23B; }
+  /* Flächen, die auch im Dunkelmodus hell bleiben (Völkerfarben, Geschichten, Beete …), behalten dunkle Schrift. */
+  .story, .book-item.known, .bed, .undo, .tray-cups, .garden-go, .wash-go, .weed-go, .scene-pages button.on, .journey-btn .news-tag, .pour-btn.active {
+    --ink: #3B2A2F; --muted: #6B5249; --good: #3F6B30; color: var(--ink);
+  }
+  :root .fit.used { background: color-mix(in srgb, var(--c) 38%, var(--card)); }
+  :root .fit { opacity: 0.85; }
 }
 
 * { box-sizing: border-box; touch-action: manipulation; }

@@ -19,6 +19,7 @@ export const extraEn: typeof extraDe = {
           "The wall clock now hangs on the wall and shows the real time of your device.",
           "New lighting “Real time of day”: the shop is bright during the day, in sunset colours in the morning and evening, and in night mode at night, following your device clock.",
           "Your own signs: you can set the text on the neon sign inside and on the shop sign outside separately (under “Style the shop”).",
+          "Dark mode: species tags on the daily menu, the recipe book, stories and garden beds are easy to read again.",
           "In dark mode, buttons no longer flash brightly when you hover over them.",
         ],
       },
