@@ -11,6 +11,14 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.1.2',
+        date: '30.11.2026',
+        title: 'Buttons in dark mode',
+        items: [
+          'Coloured buttons such as “Wash cups”, “Let’s go” or the garden button no longer turn dark when you hover over them, they just get a little lighter.',
+        ],
+      },
+      {
         version: '1.1.1',
         date: '30.11.2026',
         title: 'Easier to read in dark mode',

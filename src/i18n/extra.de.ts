@@ -10,6 +10,14 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.1.2',
+        date: '30.11.2026',
+        title: 'Knöpfe im Dunkelmodus',
+        items: [
+          'Farbige Knöpfe wie „Tassen spülen“, „Los geht’s“ oder der Gartenknopf werden beim Drüberfahren mit der Maus nicht mehr dunkel, sondern nur etwas heller.',
+        ],
+      },
+      {
         version: '1.1.1',
         date: '30.11.2026',
         title: 'Besser lesbar im Dunkelmodus',
