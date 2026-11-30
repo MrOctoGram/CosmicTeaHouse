@@ -1,9 +1,13 @@
 // Deutsche Texte. Jede Sprache hat exakt dieselbe Struktur (siehe Dict-Typ).
+import { extraDe } from './extra.de';
+import { finaleDe, storiesDe } from './stories.de';
+
 export const de = {
+  ...extraDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v0.1',
+    version: 'Prototyp v0.6',
   },
   ui: {
     coins: 'Sternenmünzen',
@@ -117,6 +121,9 @@ export const de = {
     criticArrived: 'Ein Gourmet-Kritiker ist da! Schau auf die Tageskarte.',
     chapterReady: '{name} möchte dir etwas erzählen.',
     chapterOf: 'Kapitel {n}',
+    yourAnswer: 'Deine Antwort',
+    answered: 'Du hast geantwortet:',
+    finaleTitle: 'Das Sternenfest',
     listen: 'Zuhören',
     favor: 'Gunst {n}',
     regular: 'Stammgast',
@@ -214,7 +221,7 @@ export const de = {
     serve: 'Servieren',
     skip: 'Überspringen',
     served: 'Die Gäste lieben deine Tasse und geben {n} Trinkgeld!',
-    toppings: { leaf: 'Minzblatt', blossom: 'Blüte', star: 'Sternenzucker', lemon: 'Zitronenscheibe', heart: 'Sahneherz', ice: 'Kometeneis', honey: 'Honig', pearl: 'Geleeperlen', moon: 'Mondzucker', ember: 'Glutpfeffer', sparkle: 'Photonenfunkeln', spore: 'Röstpilz' },
+    toppings: { leaf: 'Minzblatt', blossom: 'Blüte', star: 'Sternenzucker', lemon: 'Zitronenscheibe', heart: 'Sahneherz', ice: 'Kometeneis', honey: 'Honig', pearl: 'Geleeperlen', moon: 'Mondzucker', ember: 'Glutpfeffer', sparkle: 'Photonenfunkeln', spore: 'Röstpilz', crystal: 'Geodenkristall', moss: 'Moosflocke', berry: 'Tintenbeere', cloud: 'Nebelwölkchen', wave: 'Gezeitenwelle' },
   },
   pot: {
     open: 'Kanne gestalten',
@@ -250,6 +257,8 @@ export const de = {
     asteroid: { name: 'Gewächshaus-Asteroid', flavor: 'Ein ganzer Felsbrocken voller Teesträucher.' },
     caravan: { name: 'Teekarawane', flavor: 'Frachter, die zwischen den Systemen liefern.' },
     icewell: { name: 'Kometen-Eisbrunnen', flavor: 'Uraltes, glasklares Kometenwasser.' },
+    observatory: { name: 'Sternwarte', flavor: 'Liest im Sternenlicht, wann der Tee am besten zieht.' },
+    portal: { name: 'Teeportal', flavor: 'Liefert frischen Tee direkt von anderen Planeten.' },
   },
   buildingUpgrades: {
     kettle: ['Doppelwandiger Kessel', 'Pfeifkonzert', 'Kupferspirale', 'Schnellsieder', 'Kessel-Chor'],
@@ -259,6 +268,8 @@ export const de = {
     asteroid: ['Glaskuppel', 'Schwerkraftbeete', 'Kometendünger', 'Sonnensegel', 'Teewald'],
     caravan: ['Hyperraum-Karten', 'Frachtkatzen', 'Konvoi-Funk', 'Warp-Kessel', 'Handelsroute'],
     icewell: ['Frostfilter', 'Eiskristall-Siebe', 'Tiefbohrung', 'Kometenfang', 'Gletscherquelle'],
+    observatory: ['Messinglinsen', 'Sternkarten-Archiv', 'Kometenkalender', 'Teleskop-Chor', 'Himmelsuhrwerk'],
+    portal: ['Stabile Ränder', 'Doppelportal', 'Duftschleuse', 'Planetenfahrplan', 'Portalgarten'],
   },
   upgrades: {
     spoon1: { name: 'Mondsilber-Teelöffel', desc: 'Klickwert ×2.' },
@@ -272,12 +283,31 @@ export const de = {
     chalk2: { name: 'Leuchtkreide', desc: 'Kartenstärke +0,25.' },
     board4: { name: 'Vierte Kreidetafel', desc: 'Ein weiterer Platz auf der Tageskarte.' },
     chalk3: { name: 'Sternenstaub-Kreide', desc: 'Kartenstärke +0,25.' },
+    board5: { name: 'Fünfte Kreidetafel', desc: 'Ein weiterer Platz auf der Tageskarte.' },
+    chalk4: { name: 'Kristallkreide', desc: 'Kartenstärke +0,25.' },
+    board6: { name: 'Sechste Kreidetafel', desc: 'Ein weiterer Platz auf der Tageskarte.' },
+    spoon6: { name: 'Tinten-Teelöffel', desc: 'Jeder Klick bringt weitere 1 % deiner Produktion.' },
+    bunting: { name: 'Wimpelkette', desc: 'Bunte Wimpel über der Theke. Produktion +3 %.' },
+    tipjar: { name: 'Trinkgeldglas', desc: 'Ein Glas auf dem Tresen. Jeder Klick bringt zusätzlich 0,5 % deiner Produktion.' },
+    plants: { name: 'Zimmerpflanzen', desc: 'Große Blätter in den Ecken. Produktion +4 %.' },
+    fairy: { name: 'Lichterkette', desc: 'Warme Lichter unter der Decke. Produktion +5 %.' },
+    clock: { name: 'Wanduhr', desc: 'Damit niemand die Teezeit verpasst. Tassen pro Sekunde +10 % (mehr Gunst).' },
+    neon: { name: 'Neonschild', desc: 'Leuchtet den Gästen den Weg. Produktion +5 %.' },
+    cakestand: { name: 'Etagere', desc: 'Törtchen auf dem Tresen. Tassen pro Sekunde +10 %.' },
+    starmap: { name: 'Sternenkarte', desc: 'Eine Karte des Himmels an der Wand. Sternschnuppen 10 % häufiger.' },
+    jukebox: { name: 'Jukebox', desc: 'Spielt Kosmischen Jazz. Produktion +6 %.' },
+    aquarium: { name: 'Sternfisch-Aquarium', desc: 'Leuchtende Fische blubbern vor sich hin. Produktion +6 %.' },
+    robocat: { name: 'Robo-Katze', desc: 'Schnurrt auf dem Tresen. Jeder Klick bringt weitere 1 % deiner Produktion.' },
+    mosaic: { name: 'Sternenmosaik', desc: 'Funkelnde Kacheln an der Theke. Produktion +7 %.' },
+    chandelier: { name: 'Kristallkronleuchter', desc: 'Ein Geschenk aus Opa Gneis’ Höhlen. Produktion +8 %.' },
   },
   species: {
     crew: { name: 'Stationscrew', regular: 'Kapitänin Ada', bonus: '+2 % Klickwert je Gunst-Stufe, +5 % je Kapitel' },
     glorbs: { name: 'Glorbs', regular: 'Blubb', bonus: '+3 % Offline-Ertrag je Gunst-Stufe, +5 % je Kapitel' },
     vexari: { name: 'Vexari', regular: 'Z’ix die Händlerin', bonus: 'Gebäude 1 % günstiger je Gunst-Stufe, 2 % je Kapitel' },
     lumids: { name: 'Lumiden', regular: 'Eins-das-Leuchtet', bonus: 'Sternschnuppen 3 % häufiger je Gunst-Stufe, 5 % je Kapitel' },
+    pebbles: { name: 'Kieselinge', regular: 'Opa Gneis', bonus: '+2 % Produktion je Gunst-Stufe, +5 % je Kapitel' },
+    squids: { name: 'Tintlinge', regular: 'Ink', bonus: 'Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel' },
   },
   ingredients: {
     honey: 'Honig',
@@ -292,6 +322,12 @@ export const de = {
     star_blossom: 'Sternblüte',
     photon_nectar: 'Photonennektar',
     aurora_dew: 'Aurora-Tau',
+    geode_salt: 'Geodensalz',
+    moss_milk: 'Moosmilch',
+    cave_honey: 'Höhlenhonig',
+    ink_berry: 'Tintenbeere',
+    nebula_foam: 'Nebelschaum',
+    tide_pepper: 'Gezeitenpfeffer',
   },
   bases: { green: 'Grüntee', black: 'Schwarztee', white: 'Weißtee' },
   temps: { iced: 'eiskalt', warm: 'warm', hot: 'heiß', boiling: 'kochend' },
@@ -315,57 +351,17 @@ export const de = {
     photon_glow: { name: 'Photonenglanz', hint: 'Hell und heiß, süßes Licht und ein Tropfen Polarlicht.', blurb: 'Eins-das-Leuchtet nennt ihn „Sonnenaufgang“.' },
     night_sky: { name: 'Nachthimmel', hint: 'Dunkel und heiß, mit einem Hauch Polarlicht.', blurb: 'Wer genau hinsieht, entdeckt Sterne in der Tasse.' },
     quiet_light: { name: 'Leises Licht', hint: 'Hell und nur warm, mit Blüte und Nektar aus Licht.', blurb: 'Für ruhige Abende am Bullauge.' },
+    geode_green: { name: 'Geoden-Grüner', hint: 'Grün, nur warm, mit einer Prise funkelndem Stein.', blurb: 'Opa Gneis trinkt ihn seit dreihundert Jahren.' },
+    moss_latte: { name: 'Moos-Latte', hint: 'Schwarz, warm und etwas Weiches, Grünes.', blurb: 'Schmeckt nach Waldboden nach dem Regen.' },
+    cave_dawn: { name: 'Höhlendämmerung', hint: 'Weiß und warm, mit süßem Stein und salzigem Funkeln.', blurb: 'Für Morgen, die tief unter der Erde beginnen.' },
+    slow_hills: { name: 'Langsame Hügel', hint: 'Grün, warm, mit Moos und Honig aus der Tiefe.', blurb: 'Man soll ihn eine Stunde lang trinken.' },
+    ink_cooler: { name: 'Tintenkühler', hint: 'Schwarz, eiskalt und eine dunkle Beere.', blurb: 'Färbt die Zunge für einen Tag blau.' },
+    nebula_float: { name: 'Nebelschwebe', hint: 'Weiß, eiskalt, mit einer kosmischen Wolke obendrauf.', blurb: 'Ink sagt, er schmeckt nach Gedichten.' },
+    deep_current: { name: 'Tiefenströmung', hint: 'Schwarz, eiskalt, mit Gezeiten und Beeren.', blurb: 'Für Gäste mit acht Armen und großen Gefühlen.' },
+    eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
-  stories: {
-    crew: [
-      { title: 'Die letzte Schicht', lines: [
-        'Ada stellt die Tasse ab und seufzt zufrieden.',
-        '„Dreißig Jahre leite ich diese Station. Morgen sollte eigentlich meine letzte Schicht sein.“',
-        'Sie schaut aus dem Bullauge. „Aber wer kümmert sich dann um den besten Tee am Rand der Galaxie?“',
-      ] },
-      { title: 'Ein Brief von früher', lines: [
-        'Ada zeigt dir einen zerknitterten Brief.',
-        '„Den hat mir der erste Besitzer dieses Ladens geschrieben. Er meinte, hier würden eines Tages Gäste von überall her sitzen.“',
-        'Sie lächelt in die bunte Runde am Tresen. „Er hatte recht.“',
-      ] },
-    ],
-    glorbs: [
-      { title: 'Bläschen', lines: [
-        'Blubb wackelt nervös auf dem Hocker.',
-        '„Ich bin zum ersten Mal so weit weg von zu Hause“, gluckert er.',
-        '„Aber hier riecht es ein bisschen nach Mondzucker. Das ist gut.“',
-      ] },
-      { title: 'Eine Postkarte', lines: [
-        'Blubb hat eine Postkarte mitgebracht. Sie ist ein wenig feucht.',
-        '„Von meiner Mama! Sie fragt, ob ich auch genug esse.“',
-        'Er nimmt die Tasse in sich auf, bis sie ganz verschwunden ist. „Jetzt schon.“',
-      ] },
-    ],
-    vexari: [
-      { title: 'Vier Hände, vier Geschäfte', lines: [
-        'Z’ix zählt Münzen mit zwei Händen, trinkt mit der dritten und winkt mit der vierten.',
-        '„Netter Laden. Wirklich netter Laden. Wäre doch schade, wenn er nicht gut liefe, hm?“',
-        'Dann lacht sie. „Nur ein Scherz. Ich bin zum Kaufen hier, nicht zum Drohen.“',
-      ] },
-      { title: 'Kleingedrucktes', lines: [
-        'Z’ix ist heute leiser. Ihre Fühler hängen.',
-        '„Sagen wir, ich schulde ein paar Leuten etwas. Mehr als Münzen.“',
-        'Sie schiebt dir die leere Tasse hin. „Noch einen. Aber diesmal etwas Beruhigendes.“',
-      ] },
-    ],
-    lumids: [
-      { title: 'Ein Leuchten', lines: [
-        'Eins-das-Leuchtet schwebt eine Handbreit über dem Hocker.',
-        '„Jeder Schluck macht mich ein wenig heller“, sagt es mit einer Stimme wie ein Glockenspiel.',
-        '„Das ist schön. Ich habe in letzter Zeit nicht mehr so hell geleuchtet.“',
-      ] },
-      { title: 'Verblassen', lines: [
-        'Am Rand von Eins-das-Leuchtet flackert das Licht.',
-        '„Lumiden verblassen irgendwann. Das ist nicht traurig, nur ein Teil des Weges.“',
-        'Es betrachtet die Gäste am Tresen. „Aber ich möchte noch ein bisschen bleiben. Hier ist es warm.“',
-      ] },
-    ],
-  },
+  stories: storiesDe,
+  finale: finaleDe,
 };
 
 export type Dict = typeof de;

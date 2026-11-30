@@ -1,11 +1,14 @@
+import { extraEn } from './extra.en';
+import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
 // English texts. Same structure as de.ts.
 export const en: Dict = {
+  ...extraEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v0.1',
+    version: 'Prototype v0.6',
   },
   ui: {
     coins: 'Star Coins',
@@ -119,6 +122,9 @@ export const en: Dict = {
     criticArrived: 'A food critic has arrived! Check your menu.',
     chapterReady: '{name} has something to tell you.',
     chapterOf: 'Chapter {n}',
+    yourAnswer: 'Your reply',
+    answered: 'You replied:',
+    finaleTitle: 'The Star Festival',
     listen: 'Listen',
     favor: 'Favour {n}',
     regular: 'Regular',
@@ -216,7 +222,7 @@ export const en: Dict = {
     serve: 'Serve',
     skip: 'Skip',
     served: 'Your guests love the cup and leave a {n} tip!',
-    toppings: { leaf: 'Mint leaf', blossom: 'Blossom', star: 'Star sugar', lemon: 'Lemon slice', heart: 'Cream heart', ice: 'Comet ice', honey: 'Honey', pearl: 'Jelly pearls', moon: 'Moon sugar', ember: 'Ember pepper', sparkle: 'Photon sparkle', spore: 'Roast spore' },
+    toppings: { leaf: 'Mint leaf', blossom: 'Blossom', star: 'Star sugar', lemon: 'Lemon slice', heart: 'Cream heart', ice: 'Comet ice', honey: 'Honey', pearl: 'Jelly pearls', moon: 'Moon sugar', ember: 'Ember pepper', sparkle: 'Photon sparkle', spore: 'Roast spore', crystal: 'Geode crystal', moss: 'Moss flake', berry: 'Ink berry', cloud: 'Nebula puff', wave: 'Tide wave' },
   },
   pot: {
     open: 'Style teapot',
@@ -252,6 +258,8 @@ export const en: Dict = {
     asteroid: { name: 'Greenhouse Asteroid', flavor: 'An entire rock covered in tea bushes.' },
     caravan: { name: 'Tea Caravan', flavor: 'Freighters delivering between star systems.' },
     icewell: { name: 'Comet Ice Well', flavor: 'Ancient, crystal-clear comet water.' },
+    observatory: { name: 'Observatory', flavor: 'Reads the starlight to know when tea steeps best.' },
+    portal: { name: 'Tea Portal', flavor: 'Delivers fresh tea straight from other planets.' },
   },
   buildingUpgrades: {
     kettle: ['Double-Walled Kettle', 'Whistle Concert', 'Copper Coil', 'Rapid Boil', 'Kettle Choir'],
@@ -261,6 +269,8 @@ export const en: Dict = {
     asteroid: ['Glass Dome', 'Gravity Beds', 'Comet Fertiliser', 'Solar Sails', 'Tea Forest'],
     caravan: ['Hyperspace Charts', 'Cargo Cats', 'Convoy Radio', 'Warp Kettles', 'Trade Route'],
     icewell: ['Frost Filter', 'Ice Crystal Sieves', 'Deep Drilling', 'Comet Catcher', 'Glacier Spring'],
+    observatory: ['Brass Lenses', 'Star Chart Archive', 'Comet Calendar', 'Telescope Choir', 'Celestial Clockwork'],
+    portal: ['Stable Edges', 'Twin Portal', 'Aroma Airlock', 'Planet Timetable', 'Portal Garden'],
   },
   upgrades: {
     spoon1: { name: 'Moon-Silver Teaspoon', desc: 'Click value ×2.' },
@@ -274,12 +284,31 @@ export const en: Dict = {
     chalk2: { name: 'Glow Chalk', desc: 'Menu strength +0.25.' },
     board4: { name: 'Fourth Chalkboard', desc: 'One more slot on today’s menu.' },
     chalk3: { name: 'Stardust Chalk', desc: 'Menu strength +0.25.' },
+    board5: { name: 'Fifth Chalkboard', desc: 'One more slot on the menu.' },
+    chalk4: { name: 'Crystal Chalk', desc: 'Menu strength +0.25.' },
+    board6: { name: 'Sixth Chalkboard', desc: 'One more slot on the menu.' },
+    spoon6: { name: 'Ink Teaspoon', desc: 'Every click earns another 1 % of your production.' },
+    bunting: { name: 'Bunting', desc: 'Colourful flags above the counter. Production +3 %.' },
+    tipjar: { name: 'Tip Jar', desc: 'A jar on the counter. Every click earns an extra 0.5 % of your production.' },
+    plants: { name: 'House Plants', desc: 'Big leaves in the corners. Production +4 %.' },
+    fairy: { name: 'Fairy Lights', desc: 'Warm lights under the ceiling. Production +5 %.' },
+    clock: { name: 'Wall Clock', desc: 'So nobody misses tea time. Cups per second +10 % (more favour).' },
+    neon: { name: 'Neon Sign', desc: 'Lights the way for guests. Production +5 %.' },
+    cakestand: { name: 'Cake Stand', desc: 'Little cakes on the counter. Cups per second +10 %.' },
+    starmap: { name: 'Star Map', desc: 'A map of the sky on the wall. Shooting stars 10 % more often.' },
+    jukebox: { name: 'Jukebox', desc: 'Plays Cosmic Jazz. Production +6 %.' },
+    aquarium: { name: 'Starfish Aquarium', desc: 'Glowing fish bubble away. Production +6 %.' },
+    robocat: { name: 'Robo-Cat', desc: 'Purrs on the counter. Every click earns another 1 % of your production.' },
+    mosaic: { name: 'Star Mosaic', desc: 'Sparkling tiles on the counter. Production +7 %.' },
+    chandelier: { name: 'Crystal Chandelier', desc: 'A gift from Grandpa Gneiss’ caves. Production +8 %.' },
   },
   species: {
     crew: { name: 'Station Crew', regular: 'Captain Ada', bonus: '+2% click value per favour level, +5% per chapter' },
     glorbs: { name: 'Glorbs', regular: 'Blubb', bonus: '+3% offline earnings per favour level, +5% per chapter' },
     vexari: { name: 'Vexari', regular: 'Z’ix the Trader', bonus: 'Buildings 1% cheaper per favour level, 2% per chapter' },
     lumids: { name: 'Lumids', regular: 'One-Who-Glows', bonus: 'Shooting stars 3% more often per favour level, 5% per chapter' },
+    pebbles: { name: 'Pebblings', regular: 'Grandpa Gneiss', bonus: '+2 % production per favour level, +5 % per chapter' },
+    squids: { name: 'Inklings', regular: 'Ink', bonus: 'Minigame rewards +5 % per favour level, +10 % per chapter' },
   },
   ingredients: {
     honey: 'Honey',
@@ -294,6 +323,12 @@ export const en: Dict = {
     star_blossom: 'Star Blossom',
     photon_nectar: 'Photon Nectar',
     aurora_dew: 'Aurora Dew',
+    geode_salt: 'Geode salt',
+    moss_milk: 'Moss milk',
+    cave_honey: 'Cave honey',
+    ink_berry: 'Ink berry',
+    nebula_foam: 'Nebula foam',
+    tide_pepper: 'Tide pepper',
   },
   bases: { green: 'Green tea', black: 'Black tea', white: 'White tea' },
   temps: { iced: 'iced', warm: 'warm', hot: 'hot', boiling: 'boiling' },
@@ -317,55 +352,15 @@ export const en: Dict = {
     photon_glow: { name: 'Photon Glow', hint: 'Pale and hot, sweet light and a drop of aurora.', blurb: 'One-Who-Glows calls it “sunrise”.' },
     night_sky: { name: 'Night Sky', hint: 'Dark and hot, with a touch of aurora.', blurb: 'Look closely and you will find stars in the cup.' },
     quiet_light: { name: 'Quiet Light', hint: 'Pale and only warm, with a blossom and nectar made of light.', blurb: 'For calm evenings by the porthole.' },
+    geode_green: { name: 'Geode Green', hint: 'Green, only warm, with a pinch of sparkling stone.', blurb: 'Grandpa Gneiss has been drinking it for three hundred years.' },
+    moss_latte: { name: 'Moss Latte', hint: 'Black, warm and something soft and green.', blurb: 'Tastes like the forest floor after rain.' },
+    cave_dawn: { name: 'Cave Dawn', hint: 'White and warm, with sweet stone and salty sparkle.', blurb: 'For mornings that begin deep underground.' },
+    slow_hills: { name: 'Slow Hills', hint: 'Green, warm, with moss and honey from the deep.', blurb: 'Meant to be sipped for a whole hour.' },
+    ink_cooler: { name: 'Ink Cooler', hint: 'Black, ice-cold and a dark berry.', blurb: 'Turns your tongue blue for a day.' },
+    nebula_float: { name: 'Nebula Float', hint: 'White, ice-cold, with a cosmic cloud on top.', blurb: 'Ink says it tastes like poetry.' },
+    deep_current: { name: 'Deep Current', hint: 'Black, ice-cold, with tides and berries.', blurb: 'For guests with eight arms and big feelings.' },
+    eight_arms: { name: 'Eight Arms', hint: 'Green, ice-cold, with nebula and tide pepper.', blurb: 'Traditionally drunk with all arms at once.' },
   },
-  stories: {
-    crew: [
-      { title: 'The Last Shift', lines: [
-        'Ada sets down her cup with a contented sigh.',
-        '“Thirty years I’ve been running this station. Tomorrow was supposed to be my last shift.”',
-        'She looks out of the porthole. “But then who would look after the best tea at the edge of the galaxy?”',
-      ] },
-      { title: 'A Letter from Long Ago', lines: [
-        'Ada shows you a crumpled letter.',
-        '“The first owner of this shop wrote it to me. He said that one day, guests from all over would sit here.”',
-        'She smiles at the colourful crowd along the counter. “He was right.”',
-      ] },
-    ],
-    glorbs: [
-      { title: 'Bubbles', lines: [
-        'Blubb wobbles nervously on his stool.',
-        '“This is the first time I’ve been so far from home,” he gurgles.',
-        '“But it smells a bit like moon sugar in here. That’s good.”',
-      ] },
-      { title: 'A Postcard', lines: [
-        'Blubb has brought a postcard. It is slightly damp.',
-        '“From my mum! She’s asking whether I’m eating enough.”',
-        'He absorbs the cup until it has disappeared completely. “I am now.”',
-      ] },
-    ],
-    vexari: [
-      { title: 'Four Hands, Four Deals', lines: [
-        'Z’ix counts coins with two hands, drinks with the third and waves with the fourth.',
-        '“Nice shop. Really nice shop. Would be a shame if business went badly, hm?”',
-        'Then she laughs. “Just kidding. I’m here to buy, not to threaten.”',
-      ] },
-      { title: 'The Small Print', lines: [
-        'Z’ix is quieter today. Her antennae droop.',
-        '“Let’s just say I owe some people something. More than coins.”',
-        'She slides her empty cup towards you. “Another one. But this time, something calming.”',
-      ] },
-    ],
-    lumids: [
-      { title: 'A Glow', lines: [
-        'One-Who-Glows hovers a hand’s breadth above the stool.',
-        '“Every sip makes me a little brighter,” it says, in a voice like a glockenspiel.',
-        '“That is lovely. I have not shone this brightly in a long time.”',
-      ] },
-      { title: 'Fading', lines: [
-        'At the edge of One-Who-Glows, the light flickers.',
-        '“Lumids fade one day. That is not sad, just part of the journey.”',
-        'It looks at the guests along the counter. “But I would like to stay a little longer. It is warm here.”',
-      ] },
-    ],
-  },
+  stories: storiesEn,
+  finale: finaleEn,
 };

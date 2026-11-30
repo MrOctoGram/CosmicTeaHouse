@@ -4,7 +4,7 @@ import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
   OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
-  STORY_CHAPTERS, SignatureDef, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
+  STORY_CHAPTERS, SignatureDef, DecorId, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
 } from './data';
 
 export type Rng = () => number;
@@ -60,13 +60,14 @@ export interface CupDecor {
   stars?: number;
 }
 
-export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice' | 'honey' | 'pearl' | 'moon' | 'ember' | 'sparkle' | 'spore';
-export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice', 'honey', 'pearl', 'moon', 'ember', 'sparkle', 'spore'];
+export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice' | 'honey' | 'pearl' | 'moon' | 'ember' | 'sparkle' | 'spore' | 'crystal' | 'moss' | 'berry' | 'cloud' | 'wave';
+export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice', 'honey', 'pearl', 'moon', 'ember', 'sparkle', 'spore', 'crystal', 'moss', 'berry', 'cloud', 'wave'];
 export const MAX_TOPPINGS = 7;
 /** Welche Deko zu welcher Zutat passt. */
 export const INGREDIENT_TOPPING: Record<IngredientId, ToppingKind> = {
   honey: 'honey', lemon: 'lemon', mint: 'leaf', comet_ice: 'ice', jelly_pearls: 'pearl', moon_sugar: 'moon',
   ember_pepper: 'ember', amber_resin: 'honey', roast_spores: 'spore', star_blossom: 'blossom', photon_nectar: 'sparkle', aurora_dew: 'star',
+  geode_salt: 'crystal', moss_milk: 'moss', cave_honey: 'honey', ink_berry: 'berry', nebula_foam: 'cloud', tide_pepper: 'wave',
 };
 /** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
 export const GARDEN_BONUS_MAX = 0.5;
@@ -171,6 +172,11 @@ export interface GameState {
   garden: GardenState;
   decor: Record<string, CupDecor>;
   teapot: TeapotStyle;
+  /** Antworten in Geschichten: Schlüssel „spezies:kapitel“ → gewählte Antwort (0/1). */
+  storyChoices: Record<string, number>;
+  achievements: string[];
+  shop: ShopStyle;
+  cupsGame: { readyAt: number; best: number; rounds: number };
 }
 
 export type GameEvent =
@@ -182,9 +188,11 @@ export type GameEvent =
   | { type: 'criticArrived' }
   | { type: 'criticSuccess' }
   | { type: 'criticGone' }
-  | { type: 'gardenReady' };
+  | { type: 'gardenReady' }
+  | { type: 'cupsReady' }
+  | { type: 'achievement'; id: string };
 
-const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0 });
+const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
 export function newGame(now = Date.now()): GameState {
   return {
@@ -216,6 +224,10 @@ export function newGame(now = Date.now()): GameState {
     garden: { played: false, score: 0, best: 0, last: 0, rounds: 0, readyAt: 0 },
     decor: {},
     teapot: { ...DEFAULT_TEAPOT },
+    storyChoices: {},
+    achievements: [],
+    shop: { ...DEFAULT_SHOP },
+    cupsGame: { readyAt: 0, best: 0, rounds: 0 },
   };
 }
 
@@ -261,7 +273,7 @@ export function buildingDiscount(s: GameState): number {
 }
 
 export function starFrequency(s: GameState): number {
-  return 1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids');
+  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct'));
 }
 
 // ---------- Gebäude ----------
@@ -545,7 +557,7 @@ export function finishGarden(s: GameState, points: number): GardenResult {
   const best = Math.max(s.garden.best, p);
   const score = Math.min(1, best / GARDEN_FULL_POINTS);
   s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + GARDEN_COOLDOWN };
-  const boost = HERB_BOOST_MAX * Math.min(1, p / GARDEN_FULL_POINTS);
+  const boost = HERB_BOOST_MAX * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s);
   s.buffs = s.buffs.filter((b) => b.id !== 'herbs');
   if (boost > 0) s.buffs.push({ id: 'herbs', prodMult: 1 + boost, clickMult: 1, until: s.time + HERB_BOOST_SECONDS });
   return { points: p, best, prevBest, newBest, score, boost };
@@ -585,7 +597,7 @@ export function finishDecor(s: GameState, sigId: string, decor: CupDecor): numbe
   const prevStars = prev ? (prev.stars ?? 1) : 0;
   s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS), stars: Math.max(stars, prevStars) };
   if (stars <= prevStars) return 0;
-  const base = Math.max(25, steadyTps(s) * 60);
+  const base = Math.max(25, steadyTps(s) * 60) * minigameMultiplier(s);
   const tip = prev ? base * 0.5 * (stars - prevStars) : base * (0.5 + stars * 0.5);
   earn(s, tip);
   return tip;
@@ -621,7 +633,36 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s);
+}
+
+function upgradeSum(s: GameState, kind: string): number {
+  return MISC_UPGRADES.filter((u) => u.kind === kind && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+}
+
+/** Einrichtung (Wimpel, Pflanzen, Lichterkette …): kleine dauerhafte Produktionsboni. */
+export function decorMultiplier(s: GameState): number {
+  return 1 + upgradeSum(s, 'prodPct');
+}
+
+/** Jeder Erfolg gibt +1 % Produktion. */
+export function achievementMultiplier(s: GameState): number {
+  return 1 + 0.01 * s.achievements.length;
+}
+
+/** Kieselinge: +2 % Produktion je Gunst-Stufe, +5 % je Kapitel. */
+export function pebbleMultiplier(s: GameState): number {
+  return 1 + 0.02 * favorLevel(s, 'pebbles') + 0.05 * chaptersUnlocked(s, 'pebbles');
+}
+
+/** Tintlinge: Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel. */
+export function minigameMultiplier(s: GameState): number {
+  return 1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids');
+}
+
+/** Sichtbare Einrichtung aus gekauften Upgrades. */
+export function ownedDecor(s: GameState): Set<DecorId> {
+  return new Set(MISC_UPGRADES.filter((u) => u.decor && s.upgrades.includes(u.id)).map((u) => u.decor!));
 }
 
 /** Dauerhafte Produktion ohne temporäre Effekte. */
@@ -749,7 +790,7 @@ export function spawnCritic(s: GameState, rng: Rng): boolean {
 
 function cupsRate(s: GameState): number {
   const buildings = Object.values(s.buildings).reduce((a, b) => a + b, 0);
-  return 0.5 + 0.02 * buildings;
+  return (0.5 + 0.02 * buildings) * (1 + upgradeSum(s, 'cupsPct'));
 }
 
 /**
@@ -765,8 +806,10 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     const chaptersBefore = SPECIES.map((sp) => chaptersUnlocked(s, sp.id));
     earn(s, tps(s) * step);
     const gardenWaiting = s.time < s.garden.readyAt;
+    const cupsWaiting = s.time < s.cupsGame.readyAt;
     s.time += step;
     if (gardenWaiting && s.time >= s.garden.readyAt && s.buildings.garden > 0) events.push({ type: 'gardenReady' });
+    if (cupsWaiting && s.time >= s.cupsGame.readyAt && cupsUnlocked(s)) events.push({ type: 'cupsReady' });
 
     const shares = speciesShares(s);
     const rate = cupsRate(s);
@@ -818,6 +861,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
       events.push({ type: 'criticArrived' });
     }
   }
+  for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   return events;
 }
 
@@ -834,6 +878,7 @@ export function applyOffline(s: GameState, now: number): { seconds: number; coin
   if (seconds < 60) return { seconds: 0, coins: 0 };
   // Der Garten erholt sich auch, während der Laden geschlossen ist.
   s.garden.readyAt = Math.max(Math.min(s.garden.readyAt, s.time), s.garden.readyAt - seconds);
+  s.cupsGame.readyAt = Math.max(Math.min(s.cupsGame.readyAt, s.time), s.cupsGame.readyAt - seconds);
   const coins = steadyTps(s) * seconds * offlineEfficiency(s);
   earn(s, coins);
   return { seconds, coins };
@@ -859,6 +904,10 @@ export function deserialize(json: string): GameState {
     garden: migrateGarden(base.garden, raw.garden),
     decor: { ...(raw.decor ?? {}) },
     teapot: { ...DEFAULT_TEAPOT, ...(raw.teapot ?? {}) },
+    storyChoices: { ...(raw.storyChoices ?? {}) },
+    achievements: [...(raw.achievements ?? [])],
+    shop: { ...DEFAULT_SHOP, ...(raw.shop ?? {}), outside: [...(raw.shop?.outside ?? DEFAULT_SHOP.outside)] },
+    cupsGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.cupsGame ?? {}) },
     version: 1,
   };
   repairUpgradeChain(s);
@@ -913,4 +962,196 @@ export function debugAddProduction(s: GameState, seconds: number): void {
 export function debugNextSpecies(s: GameState): void {
   const next = SPECIES.find((sp) => !hasArrived(s, sp.id));
   if (next && s.totalEarned < next.threshold) earn(s, next.threshold - s.totalEarned);
+}
+
+// ---------- Laden gestalten (innen, außen, Musik) ----------
+
+export const WALL_COLORS = ['#F6E3C4', '#E3EEDB', '#DDE6F3', '#F3DDE3', '#EAE1F4', '#FBF0C8', '#2E2F5B'];
+export const COUNTER_COLORS = ['#C8693F', '#8A5A3C', '#5B7DB8', '#6B7F5A', '#A99BD6', '#3B2A2F'];
+export const FACADE_COLORS = ['#F2B5B0', '#A9D8E0', '#9CC08B', '#FFE08A', '#A99BD6', '#FBF4E6'];
+export const AWNING_COLORS = ['#C8693F', '#E9A23B', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6'];
+export type WallPattern = 'dots' | 'plain' | 'stripes' | 'stars' | 'tiles';
+export const WALL_PATTERNS: WallPattern[] = ['dots', 'plain', 'stripes', 'stars', 'tiles'];
+export type WindowView = 'ringed' | 'moon' | 'blue' | 'nebula' | 'twins';
+export const WINDOW_VIEWS: WindowView[] = ['ringed', 'moon', 'blue', 'nebula', 'twins'];
+export type ShopLight = 'day' | 'dusk' | 'night';
+export const SHOP_LIGHTS: ShopLight[] = ['day', 'dusk', 'night'];
+export type SignStyle = 'wood' | 'chalk' | 'neon' | 'stars';
+export const SIGN_STYLES: SignStyle[] = ['wood', 'chalk', 'neon', 'stars'];
+export type OutsideDecor = 'plants' | 'bench' | 'lanterns' | 'banner' | 'telescope' | 'robot' | 'fountain' | 'snow';
+export const OUTSIDE_DECOR: OutsideDecor[] = ['plants', 'bench', 'lanterns', 'banner', 'telescope', 'robot', 'fountain', 'snow'];
+export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz';
+export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz'];
+
+export interface ShopStyle {
+  wall: number;
+  pattern: WallPattern;
+  counter: number;
+  view: WindowView;
+  light: ShopLight;
+  facade: number;
+  awning: number;
+  sign: SignStyle;
+  outside: OutsideDecor[];
+}
+
+export const DEFAULT_SHOP: ShopStyle = { wall: 0, pattern: 'dots', counter: 0, view: 'ringed', light: 'day', facade: 0, awning: 0, sign: 'wood', outside: ['plants'] };
+
+/** Freischaltbedingungen für Gestaltungsteile (ohne Eintrag: sofort frei). */
+export type ShopLock = { upgrade?: string; species?: SpeciesId; building?: BuildingId; achievements?: number; stars?: number };
+export const SHOP_LOCKS: Record<string, ShopLock> = {
+  stars: { upgrade: 'fairy' },
+  tiles: { upgrade: 'mosaic' },
+  nebula: { upgrade: 'starmap' },
+  twins: { species: 'squids' },
+  blue: { species: 'pebbles' },
+  night: { upgrade: 'neon' },
+  dusk: { upgrade: 'fairy' },
+  neon: { upgrade: 'neon' },
+  'sign-stars': { achievements: 15 },
+  lanterns: { building: 'lounge' },
+  banner: { upgrade: 'bunting' },
+  telescope: { building: 'observatory' },
+  robot: { upgrade: 'robocat' },
+  fountain: { building: 'icewell' },
+  snow: { achievements: 25 },
+  'wall-6': { upgrade: 'neon' },
+  'counter-5': { species: 'squids' },
+  rain: { building: 'garden' },
+  waltz: { species: 'lumids' },
+  jazz: { upgrade: 'jukebox' },
+};
+
+export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
+  if (!lock) return true;
+  if (lock.upgrade && !s.upgrades.includes(lock.upgrade)) return false;
+  if (lock.species && !hasArrived(s, lock.species)) return false;
+  if (lock.building && !(s.buildings[lock.building] > 0)) return false;
+  if (lock.achievements && s.achievements.length < lock.achievements) return false;
+  if (lock.stars && s.starsCaught < lock.stars) return false;
+  return true;
+}
+
+export function shopUnlocked(s: GameState, key: string): boolean {
+  return shopLockMet(s, SHOP_LOCKS[key]);
+}
+
+/** Gestaltung übernehmen, gesperrte oder unbekannte Teile werden abgelehnt. */
+export function setShop(s: GameState, style: ShopStyle): boolean {
+  const ok = style.wall >= 0 && style.wall < WALL_COLORS.length && shopUnlocked(s, `wall-${style.wall}`)
+    && style.counter >= 0 && style.counter < COUNTER_COLORS.length && shopUnlocked(s, `counter-${style.counter}`)
+    && style.facade >= 0 && style.facade < FACADE_COLORS.length
+    && style.awning >= 0 && style.awning < AWNING_COLORS.length
+    && WALL_PATTERNS.includes(style.pattern) && shopUnlocked(s, style.pattern)
+    && WINDOW_VIEWS.includes(style.view) && shopUnlocked(s, style.view)
+    && SHOP_LIGHTS.includes(style.light) && shopUnlocked(s, style.light)
+    && SIGN_STYLES.includes(style.sign) && shopUnlocked(s, style.sign === 'stars' ? 'sign-stars' : style.sign)
+    && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && shopUnlocked(s, d));
+  if (!ok) return false;
+  s.shop = { ...style, outside: [...new Set(style.outside)] };
+  return true;
+}
+
+export function trackUnlocked(s: GameState, id: MusicTrack): boolean {
+  return MUSIC_TRACKS.includes(id) && shopUnlocked(s, id);
+}
+
+// ---------- Minispiel: Tassen einsammeln ----------
+
+export const CUPS_COOLDOWN = 10 * 60;
+export const CUPS_SECONDS = 40;
+
+export function cupsUnlocked(s: GameState): boolean {
+  return hasArrived(s, 'glorbs');
+}
+
+export function cupsAvailable(s: GameState): boolean {
+  return cupsUnlocked(s) && s.time >= s.cupsGame.readyAt;
+}
+
+export function cupsCooldownLeft(s: GameState): number {
+  return Math.max(0, s.cupsGame.readyAt - s.time);
+}
+
+/** Runde abschließen: Trinkgeld je eingesammelter Tasse, Abzug für Scherben. */
+export function finishCups(s: GameState, collected: number, broken: number): number {
+  const c = Math.max(0, Math.floor(collected));
+  const b = Math.max(0, Math.floor(broken));
+  const net = Math.max(0, c - 2 * b);
+  const coins = Math.max(20 * net, steadyTps(s) * 2.5 * net) * minigameMultiplier(s);
+  s.cupsGame = { readyAt: s.time + CUPS_COOLDOWN, best: Math.max(s.cupsGame.best, c), rounds: s.cupsGame.rounds + 1 };
+  if (coins > 0) earn(s, coins);
+  return coins;
+}
+
+// ---------- Geschichten mit Antworten ----------
+
+export function storyChoice(s: GameState, species: SpeciesId, chapter: number): number | undefined {
+  return s.storyChoices[`${species}:${chapter}`];
+}
+
+/** Antwort auf ein Kapitel geben; das Kapitel gilt damit als gelesen. */
+export function chooseStory(s: GameState, species: SpeciesId, chapter: number, choice: number): boolean {
+  if (chapter >= chaptersUnlocked(s, species) || (choice !== 0 && choice !== 1)) return false;
+  s.storyChoices[`${species}:${chapter}`] = choice;
+  s.readChapters[species] = Math.max(s.readChapters[species], chapter + 1);
+  return true;
+}
+
+// ---------- Erfolge ----------
+
+export interface AchievementDef { id: string; check: (s: GameState) => boolean }
+
+const totalBuildings = (s: GameState) => Object.values(s.buildings).reduce((a, b) => a + b, 0);
+const readTotal = (s: GameState) => Object.values(s.readChapters).reduce((a, b) => a + b, 0);
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'click100', check: (s) => s.clicks >= 100 },
+  { id: 'click1k', check: (s) => s.clicks >= 1_000 },
+  { id: 'click10k', check: (s) => s.clicks >= 10_000 },
+  { id: 'earn1k', check: (s) => s.totalEarned >= 1e3 },
+  { id: 'earn1m', check: (s) => s.totalEarned >= 1e6 },
+  { id: 'earn1b', check: (s) => s.totalEarned >= 1e9 },
+  { id: 'earn10b', check: (s) => s.totalEarned >= 1e10 },
+  { id: 'kettle50', check: (s) => s.buildings.kettle >= 50 },
+  { id: 'build100', check: (s) => totalBuildings(s) >= 100 },
+  { id: 'build500', check: (s) => totalBuildings(s) >= 500 },
+  { id: 'allBuildings', check: (s) => BUILDINGS.every((b) => s.buildings[b.id] > 0) },
+  { id: 'stage6', check: (s) => BUILDINGS.some((b) => s.buildings[b.id] >= 150) },
+  { id: 'glorbs', check: (s) => hasArrived(s, 'glorbs') },
+  { id: 'vexari', check: (s) => hasArrived(s, 'vexari') },
+  { id: 'lumids', check: (s) => hasArrived(s, 'lumids') },
+  { id: 'pebbles', check: (s) => hasArrived(s, 'pebbles') },
+  { id: 'squids', check: (s) => hasArrived(s, 'squids') },
+  { id: 'recipes4', check: (s) => s.discovered.length >= 4 },
+  { id: 'recipes12', check: (s) => s.discovered.length >= 12 },
+  { id: 'recipesAll', check: (s) => s.discovered.length >= SIGNATURES.length },
+  { id: 'inventor', check: (s) => s.myRecipes.length >= 10 },
+  { id: 'star1', check: (s) => s.starsCaught >= 1 },
+  { id: 'star25', check: (s) => s.starsCaught >= 25 },
+  { id: 'critic5', check: (s) => s.criticStars >= 5 },
+  { id: 'critic15', check: (s) => s.criticStars >= 15 },
+  { id: 'gardener', check: (s) => s.garden.rounds >= 1 },
+  { id: 'garden100', check: (s) => s.garden.best >= GARDEN_FULL_POINTS },
+  { id: 'master', check: (s) => Object.values(s.decor).some((d) => (d.stars ?? 0) >= 3) },
+  { id: 'busser', check: (s) => s.cupsGame.rounds >= 1 },
+  { id: 'busser30', check: (s) => s.cupsGame.best >= 30 },
+  { id: 'listener', check: (s) => readTotal(s) >= 6 },
+  { id: 'storyteller', check: (s) => readTotal(s) >= SPECIES.length * STORY_CHAPTERS },
+  { id: 'stylist', check: (s) => JSON.stringify(s.teapot) !== JSON.stringify(DEFAULT_TEAPOT) },
+  { id: 'decorator', check: (s) => JSON.stringify(s.shop) !== JSON.stringify(DEFAULT_SHOP) },
+  { id: 'cozy', check: (s) => ownedDecor(s).size >= 6 },
+  { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
+];
+
+/** Neue Erfolge eintragen; gibt die neu erreichten IDs zurück. */
+export function checkAchievements(s: GameState): string[] {
+  const got: string[] = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!s.achievements.includes(a.id) && a.check(s)) {
+      s.achievements.push(a.id);
+      got.push(a.id);
+    }
+  }
+  return got;
 }
