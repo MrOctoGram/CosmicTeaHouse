@@ -24,6 +24,7 @@
   --warn-bg: #FFE9E4;
   --hover: #FFFFFF;
   --hover-btn: var(--paper);
+  --hover-veil: rgba(59, 42, 47, 0.07);
   color-scheme: light;
 }
 
@@ -43,6 +44,7 @@
     --warn-bg: #3A2522;
     --hover: #352E3C;
     --hover-btn: #352E3C;
+    --hover-veil: rgba(255, 255, 255, 0.12);
     color-scheme: dark;
   }
   .btn.primary, .btn.pink, .btn.danger, .chip.on, .cups-offer, .garden-offer, .scene-pages button.on, .news-tag, .bed, .swatch,
@@ -173,7 +175,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   font-weight: 800;
   font-size: 15px;
 }
-.btn:hover { background: var(--hover-btn); }
+/* Hover legt nur einen leichten Schleier über die Knopffarbe, statt sie zu ersetzen.
+   Sonst werden farbige Knöpfe (Spülen, Garten, Los …) im Dunkelmodus dunkel, die Schrift aber nicht. */
+.btn:hover:not(:disabled), .scene-btn:hover { background-image: linear-gradient(var(--hover-veil), var(--hover-veil)); }
 .btn.pink { background: var(--rose); }
 .btn.primary { background: var(--amber); }
 .btn.ghost { background: transparent; }
@@ -645,7 +649,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 /* ---------- v0.6: Szene-Knöpfe ---------- */
 .scene-actions { position: absolute; right: 10px; bottom: 8px; z-index: 8; display: flex; gap: 6px; }
 .scene-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 8px; min-height: 40px; font-weight: 800; font-size: 13px; }
-.scene-btn:hover { background: var(--hover); }
 .cups-offer { position: absolute; left: 3%; bottom: 13%; z-index: 7; background: var(--ice); border: 3px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 800; font-size: 14px; box-shadow: 3px 3px 0 var(--drop); animation: pulse 1.6s ease-in-out infinite; }
 .cups-offer.resting { background: var(--card); animation: none; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.9; }
 @media (max-width: 1200px) { .scene-btn span { display: none; } .scene-btn { padding: 4px 9px; } }
@@ -1075,6 +1078,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .pirates-mode .btn { color: #1C1A30; background: #EDE7F6; border-color: #0B0B16; box-shadow: 3px 3px 0 #05040A; }
 .pirates-mode .btn:disabled { opacity: 0.45; }
 .pirates-mode .btn.ghost { color: #EDE7F6; border-color: #6E6A9A; background: transparent; box-shadow: none; }
+.pirates-mode .btn.danger:hover:not(:disabled) { background-image: linear-gradient(var(--hover-veil), var(--hover-veil)), linear-gradient(#F06A55, #C7413E); }
 .pirates-mode .btn.danger { background: linear-gradient(#F06A55, #C7413E); color: #FFF6EE; text-transform: uppercase; letter-spacing: 0.05em; }
 .pirates-mode .btn.primary { background: #FFD447; color: #1A1424; }
 .pirates-mode .muted { color: #B8B0D0; }
