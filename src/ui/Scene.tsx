@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue } from '../game/engine';
+import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -113,7 +113,7 @@ export function Scene() {
   return (
     <section class={`scene-wrap card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
     <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
-    <div class={`scene light-${game.shop.light} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''}`}>
+    <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''}`}>
       <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -144,7 +144,7 @@ export function Scene() {
             </g>
           ))}
         </g>
-        <WallDecor has={(id) => decor.has(id)} v={dv} label={L.shop.neonText} />
+        <WallDecor has={(id) => decor.has(id)} v={dv} label={game.shop.neonText?.trim() || L.shop.neonText} />
       </svg>
 
       <Shelves />

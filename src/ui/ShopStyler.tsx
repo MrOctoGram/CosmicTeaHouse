@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { SPECIES } from '../game/data';
 import {
   AWNING_COLORS, COUNTER_COLORS, DEFAULT_SHOP, FACADE_COLORS, MUSIC_TRACKS, MusicTrack, OUTSIDE_DECOR, OutsideDecor,
-  SHOP_LIGHTS, SHOP_LOCKS, SIGN_STYLES, ShopLock, ShopStyle, WALL_COLORS, WALL_PATTERNS, WINDOW_VIEWS,
+  SHOP_LIGHTS, SHOP_LOCKS, effectiveLight, NEON_TEXT_MAX, SIGN_TEXT_MAX, SIGN_STYLES, ShopLock, ShopStyle, WALL_COLORS, WALL_PATTERNS, WINDOW_VIEWS,
   hasArrived, setShop, shopUnlocked, trackUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
@@ -80,7 +80,7 @@ function Choices<T extends string>({ ids, value, names, lockKey, onPick, multi }
 /** Kleine Vorschau des Innenraums. */
 function InsidePreview({ shop }: { shop: ShopStyle }) {
   return (
-    <svg class={`inside-preview light-${shop.light}`} viewBox="0 0 800 420" aria-hidden="true">
+    <svg class={`inside-preview light-${effectiveLight(shop.light)}`} viewBox="0 0 800 420" aria-hidden="true">
       <defs><WallDefs shop={shop} prefix="pv" /><clipPath id="pv-hole"><circle cx="400" cy="150" r="104" /></clipPath></defs>
       <WallFill shop={shop} prefix="pv" />
       <circle cx="400" cy="150" r="126" fill="#C8693F" stroke="#3B2A2F" stroke-width="5" />
@@ -89,8 +89,8 @@ function InsidePreview({ shop }: { shop: ShopStyle }) {
       <rect x="0" y="310" width="800" height="110" fill={COUNTER_COLORS[shop.counter]} stroke="#3B2A2F" stroke-width="5" />
       <rect x="0" y="300" width="800" height="14" fill="#E9A23B" stroke="#3B2A2F" stroke-width="4" />
       <Teapot look={game.teapot} x="300" y="150" width="200" height="200" />
-      {shop.light === 'dusk' && <rect width="800" height="420" fill="#F4A15D" opacity="0.22" />}
-      {shop.light === 'night' && <rect width="800" height="420" fill="#1E2050" opacity="0.32" />}
+      {effectiveLight(shop.light) === 'dusk' && <rect width="800" height="420" fill="#F4A15D" opacity="0.22" />}
+      {effectiveLight(shop.light) === 'night' && <rect width="800" height="420" fill="#1E2050" opacity="0.32" />}
     </svg>
   );
 }
@@ -109,6 +109,8 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
       notify();
     }
   };
+  // Texte ohne Klickgeräusch bei jedem Tastendruck übernehmen.
+  const applyText = (change: Partial<ShopStyle>) => { if (setShop(game, { ...s, ...change })) notify(); };
   const toggleOutside = (id: OutsideDecor) => apply({ outside: s.outside.includes(id) ? s.outside.filter((d) => d !== id) : [...s.outside, id] });
   const pickTrack = (id: MusicTrack) => {
     if (!trackUnlocked(game, id)) return;
@@ -132,7 +134,7 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
       <div class="styler">
         <div class="styler-preview">
           {tab === 'outside'
-            ? <OutsideView shop={s} name={L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} />
+            ? <OutsideView shop={s} name={s.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} />
             : <InsidePreview shop={s} />}
         </div>
         <div class="styler-options">
@@ -142,11 +144,22 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
             <fieldset><legend>{L.shop.counter}</legend><Swatches colors={COUNTER_COLORS} value={s.counter} lockPrefix="counter" label={L.shop.counter} onPick={(counter) => apply({ counter })} /></fieldset>
             <fieldset><legend>{L.shop.view}</legend><Choices ids={WINDOW_VIEWS} value={s.view} names={L.shop.views} onPick={(view) => apply({ view })} /></fieldset>
             <fieldset><legend>{L.shop.light}</legend><Choices ids={SHOP_LIGHTS} value={s.light} names={L.shop.lights} onPick={(light) => apply({ light })} /></fieldset>
+            {game.upgrades.includes('neon') && (
+              <fieldset><legend>{L.shop.neonLabel}</legend>
+                <input class="text-input" type="text" maxLength={NEON_TEXT_MAX} value={s.neonText ?? ''} placeholder={L.shop.neonText}
+                  onInput={(e) => applyText({ neonText: (e.target as HTMLInputElement).value })} />
+              </fieldset>
+            )}
           </>)}
           {tab === 'outside' && (<>
             <fieldset><legend>{L.shop.facade}</legend><Swatches colors={FACADE_COLORS} value={s.facade} label={L.shop.facade} onPick={(facade) => apply({ facade })} /></fieldset>
             <fieldset><legend>{L.shop.awning}</legend><Swatches colors={AWNING_COLORS} value={s.awning} label={L.shop.awning} onPick={(awning) => apply({ awning })} /></fieldset>
-            <fieldset><legend>{L.shop.sign}</legend><Choices ids={SIGN_STYLES} value={s.sign} names={L.shop.signs} lockKey={(id) => (id === 'stars' ? 'sign-stars' : id)} onPick={(sign) => apply({ sign })} /></fieldset>
+            <fieldset><legend>{L.shop.sign}</legend><Choices ids={SIGN_STYLES} value={s.sign} names={L.shop.signs} lockKey={(id) => (id === 'stars' ? 'sign-stars' : id)} onPick={(sign) => apply({ sign })} />
+              <label class="text-label">{L.shop.signLabel}
+                <input class="text-input" type="text" maxLength={SIGN_TEXT_MAX} value={s.signText ?? ''} placeholder={L.meta.title}
+                  onInput={(e) => applyText({ signText: (e.target as HTMLInputElement).value })} />
+              </label>
+            </fieldset>
             <fieldset><legend>{L.shop.outside}</legend><Choices ids={OUTSIDE_DECOR} value={s.outside} names={L.shop.outsideItems} multi onPick={toggleOutside} /></fieldset>
           </>)}
           {tab === 'music' && (<>
@@ -171,7 +184,7 @@ export function OutsideModal() {
     <Modal title={L.shop.outsideTitle} wide>
       <p class="muted">{L.shop.outsideIntro}</p>
       <div class={`outside-frame ${settings.reduceMotion ? 'calm' : ''}`}>
-        <OutsideView shop={game.shop} name={L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} weeds={weedsAvailable(game)} />
+        <OutsideView shop={game.shop} name={game.shop.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} weeds={weedsAvailable(game)} />
       </div>
       <div class="modal-actions">
         {weedsUnlocked(game) && (weedsAvailable(game)

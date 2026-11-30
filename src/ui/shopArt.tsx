@@ -2,7 +2,7 @@
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
-import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage } from '../game/engine';
+import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
 import { GUESTS } from './art';
 import { Spark, starPath } from './stageArt';
 
@@ -150,6 +150,19 @@ export function WindowPortal({ count }: { count: number }) {
   );
 }
 
+/** Zeiger der Wanduhr: zeigen die echte Uhrzeit des Geräts (die Szene zeichnet sich ohnehin laufend neu). */
+function ClockHands() {
+  const now = new Date();
+  const m = now.getMinutes() + now.getSeconds() / 60;
+  const h = (now.getHours() % 12) + m / 60;
+  return (
+    <>
+      <path d="M0 0 v-8" fill="none" stroke-width="3" transform={`rotate(${h * 30})`} />
+      <path d="M0 0 v-12" fill="none" stroke-width="2" transform={`rotate(${m * 6})`} />
+    </>
+  );
+}
+
 // ---------- Einrichtung an der Wand (im Szenen-SVG) ----------
 
 /** Varianten der Einrichtung (rein kosmetisch, im Inventar wählbar). */
@@ -192,11 +205,11 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
       )}
       {has('clock') && (
         <g {...thin} transform="translate(256 54)">
+          <path d="M0 -17 v-6" fill="none" stroke-width="2" />
           <circle r="17" fill={CLOCK_SETS[v('clock')]} />
+          {[0, 90, 180, 270].map((a) => <path key={a} d="M0 -14 v3" fill="none" stroke-width="2" transform={`rotate(${a})`} />)}
+          <ClockHands />
           <circle r="2" fill={INK} />
-          <path class="clock-hand" d="M0 0 v-11" fill="none" />
-          <path d="M0 0 h8" fill="none" />
-          <path d="M-5 17 l-3 7 M5 17 l3 7" fill="none" />
         </g>
       )}
       {has('starmap') && (
@@ -210,7 +223,7 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
       {has('neon') && (
         <g class="neon" transform="translate(606 124) scale(0.9)">
           <rect x="-8" y="-30" width="160" height="44" rx="12" fill="#2E2F5B" stroke={INK} stroke-width="3" />
-          <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill={neon.fill} stroke={neon.glow} stroke-width="1.2">{label}</text>
+          <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size={Math.min(26, 230 / Math.max(1, label.length))} fill={neon.fill} stroke={neon.glow} stroke-width="1.2">{label}</text>
         </g>
       )}
       {has('chandelier') && (
@@ -516,7 +529,7 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: Ou
         {/* Schild */}
         <rect x="260" y="128" width="280" height="54" rx="12" fill={sign.board} />
         {shop.sign === 'wood' && <path d="M270 146 h260 M270 164 h260" fill="none" stroke="#8A5A3C" stroke-width="2" />}
-        <text x="400" y="164" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill={sign.text}
+        <text x="400" y="164" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size={Math.min(30, 440 / Math.max(1, name.length))} fill={sign.text}
           stroke={sign.glow ?? 'none'} stroke-width={sign.glow ? 1.2 : 0}>{name}</text>
         {shop.sign === 'stars' && (<><path d={starPath(276, 140, 8)} fill="#FFE08A" stroke-width="2" /><path d={starPath(524, 170, 7)} fill="#FFE08A" stroke-width="2" /></>)}
         {/* Markise */}
@@ -529,8 +542,8 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: Ou
         <g clip-path="url(#ov-win)">
           <rect x="230" y="296" width="140" height="40" fill={COUNTER_COLORS[shop.counter] ?? COUNTER_COLORS[0]} stroke="none" />
           {teapot && <g transform="translate(262 236) scale(0.4)">{teapot}</g>}
-          {shop.light === 'night' && <rect x="230" y="190" width="140" height="150" fill="#2E2F5B" opacity="0.3" stroke="none" />}
-          {shop.light === 'dusk' && <rect x="230" y="190" width="140" height="150" fill="#F4A15D" opacity="0.25" stroke="none" />}
+          {effectiveLight(shop.light) === 'night' && <rect x="230" y="190" width="140" height="150" fill="#2E2F5B" opacity="0.3" stroke="none" />}
+          {effectiveLight(shop.light) === 'dusk' && <rect x="230" y="190" width="140" height="150" fill="#F4A15D" opacity="0.25" stroke="none" />}
         </g>
         <circle cx="300" cy="262" r="62" fill="none" stroke-width="5" />
         <circle cx="300" cy="262" r="70" fill="none" stroke="#C8693F" stroke-width="8" />
