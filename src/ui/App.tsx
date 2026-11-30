@@ -1,0 +1,216 @@
+import { useEffect } from 'preact/hooks';
+import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
+import {
+  availableUpgrades, buildingCost, buildingUnlocked, hasArrived, menuSlotCount, tps,
+} from '../game/engine';
+import { debugEnabled, game, initialOffline, notify, onGameEvent, saveSettings, settings, startLoop } from '../store';
+import { applyVolumes, play, unlockAudio } from '../audio';
+import { Coin } from './art';
+import { useL, useTick } from './hooks';
+import { Buildings, Upgrades, upgradeText } from './Shop';
+import { Brewing, MenuPanel, RecipeBook } from './Menu';
+import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { Scene } from './Scene';
+import { openModal, toast, ui } from './uistate';
+import { sigText } from './text';
+import { dict } from '../i18n';
+
+function Header() {
+  const { L, f, fill } = useL();
+  const rate = tps(game);
+  return (
+    <header class="top card">
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 16 h22 v8 q0 10 -11 10 q-11 0 -11 -10 z" fill="#9CC08B" /><path d="M30 18 q7 0 6 6 q-1 5 -7 4" fill="none" /><path d="M15 11 q-3 -4 0 -7 M22 11 q-3 -4 0 -7" fill="none" /></g></svg>
+        <h1>{L.meta.title}</h1>
+      </div>
+      <div class="money" aria-live="off">
+        <Coin width="30" height="30" />
+        <span class="coins" title={L.ui.coins}>{f(game.coins)}</span>
+        <span class="coins-label">{L.ui.coins}</span>
+        <span class="rate">{fill(L.ui.perSecond, { n: f(rate) })}</span>
+        {game.buffs.filter((b) => b.until > game.time).map((b) => (
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : L.ui.buffCeremony} · {Math.ceil(b.until - game.time)} s</span>
+        ))}
+      </div>
+      <nav class="top-actions">
+        <button type="button" class="btn pink" onClick={() => openModal({ kind: 'book' })}>{L.ui.recipeBook} {game.discovered.length}/{SIGNATURES.length}</button>
+        <button type="button" class="btn" onClick={() => openModal({ kind: 'stats' })}>{L.ui.stats}</button>
+        <button type="button" class="icon-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
+          onClick={() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); }}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4 z" />
+            {settings.muted ? <path d="M17 9 l5 6 M22 9 l-5 6" /> : <path d="M17 8 q3 4 0 8 M19.5 5.5 q5 6.5 0 13" />}
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" aria-label={L.ui.settings} title={L.ui.settings} onClick={() => openModal({ kind: 'settings' })}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
+        </button>
+      </nav>
+    </header>
+  );
+}
+
+function Goals() {
+  const { L, f, ft, fill } = useL();
+  const rate = tps(game);
+  const goals: { text: string; progress?: number; color: string }[] = [];
+
+  const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
+  if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
+  else if (!game.goalSeen) goals.push({ text: fill(L.ui.goalPrototype, { n: f(PROTOTYPE_GOAL) }), progress: game.totalEarned / PROTOTYPE_GOAL, color: '#E9A23B' });
+
+  let cheapest: { text: string; cost: number } | null = null;
+  BUILDINGS.forEach((b, i) => {
+    if (!buildingUnlocked(game, i)) return;
+    const cost = buildingCost(game, b.id);
+    if (cost > game.coins && (!cheapest || cost < cheapest.cost)) cheapest = { text: L.buildings[b.id].name, cost };
+  });
+  for (const u of availableUpgrades(game)) {
+    if (u.cost > game.coins && (!cheapest || u.cost < cheapest.cost)) cheapest = { text: `upgrade:${upgradeText(u, L, fill).name}`, cost: u.cost };
+  }
+  if (cheapest) {
+    const c = cheapest as { text: string; cost: number };
+    const isUp = c.text.startsWith('upgrade:');
+    const name = isUp ? c.text.slice(8) : c.text;
+    const text = rate > 0
+      ? fill(isUp ? L.ui.goalUpgrade : L.ui.goalBuilding, { name, time: ft((c.cost - game.coins) / rate) })
+      : fill(isUp ? L.ui.goalUpgradeNeed : L.ui.goalNeed, { name, n: f(c.cost - game.coins) });
+    goals.push({ text, progress: game.coins / c.cost, color: '#9CC08B' });
+  }
+
+  if (menuSlotCount(game) > 0) {
+    const sig = SIGNATURES.find((s) => hasArrived(game, s.species) && !game.discovered.includes(s.id));
+    if (sig) goals.push({ text: fill(L.ui.goalRecipe, { hint: sigText(sig.id, L).hint }), color: '#A9D8E0' });
+  }
+
+  return (
+    <section class="goals" aria-label={L.ui.nextGoals}>
+      <h2 class="goals-title">{L.ui.nextGoals}</h2>
+      {goals.map((g, i) => (
+        <div key={i} class="goal card">
+          <span>{g.text}</span>
+          {g.progress !== undefined && (
+            <span class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, g.progress) * 100)}>
+              <span style={{ width: `${Math.min(1, g.progress) * 100}%`, background: g.color }} />
+            </span>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Toasts() {
+  return (
+    <div class="toasts" role="status" aria-live="polite">
+      {ui.toasts.map((t) => <div key={t.id} class={`toast card ${t.tone ?? ''}`}>{t.text}</div>)}
+    </div>
+  );
+}
+
+function Modals() {
+  const m = ui.modal;
+  switch (m.kind) {
+    case 'brewing': return <Brewing slot={m.slot} />;
+    case 'book': return <RecipeBook />;
+    case 'stats': return <Stats />;
+    case 'settings': return <SettingsPanel />;
+    case 'story': return <Story species={m.species} chapter={m.chapter} />;
+    case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} />;
+    case 'goal': return <Goal />;
+    case 'arrival': return <Arrival species={m.species} />;
+    default: return null;
+  }
+}
+
+function Tabs() {
+  const { L } = useL();
+  const tabs: { id: typeof ui.tab; label: string }[] = [
+    { id: 'shop', label: L.ui.tabShop },
+    { id: 'buildings', label: L.ui.tabBuildings },
+    { id: 'upgrades', label: L.ui.tabUpgrades },
+    { id: 'menu', label: L.ui.tabMenu },
+  ];
+  return (
+    <nav class="tabs" aria-label="Navigation">
+      {tabs.map((t) => (
+        <button key={t.id} type="button" class={ui.tab === t.id ? 'on' : ''} aria-pressed={ui.tab === t.id} onClick={() => { ui.tab = t.id; notify(); }}>{t.label}</button>
+      ))}
+    </nav>
+  );
+}
+
+export function App() {
+  useTick();
+  const { L, fill } = useL();
+
+  useEffect(() => {
+    startLoop();
+    if (initialOffline.seconds > 0) openModal({ kind: 'welcome', seconds: initialOffline.seconds, coins: initialOffline.coins });
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return onGameEvent((e) => {
+      const Lx = textsNow();
+      switch (e.type) {
+        case 'arrival':
+          play('arrival');
+          openModal({ kind: 'arrival', species: e.species });
+          break;
+        case 'chapter':
+          toast(fill(Lx.ui.chapterReady, { name: Lx.species[e.species].regular }), 'good');
+          break;
+        case 'goal':
+          play('discover');
+          openModal({ kind: 'goal' });
+          break;
+        case 'starSpawn':
+          play('star');
+          break;
+        case 'criticArrived':
+          play('critic');
+          toast(Lx.ui.criticArrived);
+          break;
+        case 'criticSuccess':
+          play('discover');
+          toast(Lx.ui.criticSuccess, 'good');
+          break;
+        case 'criticGone':
+          toast(Lx.ui.criticGone);
+          break;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = settings.lang;
+    document.title = `${L.meta.title} · ${L.meta.tagline}`;
+  }, [settings.lang]);
+
+  return (
+    <div class={`app ${settings.reduceMotion ? 'calm' : ''}`} data-tab={ui.tab}>
+      {debugEnabled && <DebugBar />}
+      <Header />
+      <Goals />
+      <main class="layout">
+        <div class="col-left">
+          <div class="area-shop"><Scene /></div>
+          <div class="area-menu"><MenuPanel /></div>
+        </div>
+        <div class="col-right">
+          <div class="area-upgrades"><Upgrades /></div>
+          <div class="area-buildings"><Buildings /></div>
+        </div>
+      </main>
+      <Tabs />
+      <Toasts />
+      <Modals />
+    </div>
+  );
+}
+
+/** Texte außerhalb des Render-Zyklus (für Ereignisse). */
+function textsNow() {
+  return dict(settings.lang);
+}

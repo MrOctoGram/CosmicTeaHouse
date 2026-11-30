@@ -1,0 +1,50 @@
+// Zustand der Oberfläche (offene Fenster, Hinweise). Unabhängig vom Spielstand.
+import { notify } from '../store';
+import type { SpeciesId } from '../game/data';
+
+export type ModalState =
+  | { kind: 'none' }
+  | { kind: 'brewing'; slot?: number }
+  | { kind: 'book' }
+  | { kind: 'stats' }
+  | { kind: 'settings' }
+  | { kind: 'story'; species: SpeciesId; chapter: number }
+  | { kind: 'welcome'; seconds: number; coins: number }
+  | { kind: 'goal' }
+  | { kind: 'arrival'; species: SpeciesId };
+
+export interface Toast {
+  id: number;
+  text: string;
+  tone?: 'good' | 'info';
+}
+
+export const ui = {
+  modal: { kind: 'none' } as ModalState,
+  queue: [] as ModalState[],
+  toasts: [] as Toast[],
+  tab: 'shop' as 'shop' | 'buildings' | 'upgrades' | 'menu',
+};
+
+let toastId = 1;
+
+export function openModal(m: ModalState): void {
+  if (ui.modal.kind === 'none') ui.modal = m;
+  else ui.queue.push(m);
+  notify();
+}
+
+export function closeModal(): void {
+  ui.modal = ui.queue.shift() ?? { kind: 'none' };
+  notify();
+}
+
+export function toast(text: string, tone: Toast['tone'] = 'info'): void {
+  const id = toastId++;
+  ui.toasts = [...ui.toasts.slice(-3), { id, text, tone }];
+  notify();
+  setTimeout(() => {
+    ui.toasts = ui.toasts.filter((t) => t.id !== id);
+    notify();
+  }, 4500);
+}

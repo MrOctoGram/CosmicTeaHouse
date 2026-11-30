@@ -1,0 +1,214 @@
+import { useState } from 'preact/hooks';
+import { BUILDINGS, SpeciesId } from '../game/data';
+import {
+  baseProduction, buffClickMult, buffProdMult, buildingProduction, clickValue, criticMultiplier, debugAddProduction,
+  debugNextSpecies, exportCode, favorLevel, importCode, menuMultiplier, newGame, recipeBookMultiplier, spawnCritic,
+  spawnStar, speciesDef, tps,
+} from '../game/engine';
+import { LANGS, Lang } from '../i18n';
+import type { NumberFormat } from '../i18n/numbers';
+import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
+import { applyVolumes, play } from '../audio';
+import { GUESTS } from './art';
+import { Modal } from './Modal';
+import { useL } from './hooks';
+import { closeModal, toast } from './uistate';
+
+export function Stats() {
+  const { L, f, ft, lang } = useL();
+  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
+  return (
+    <Modal title={L.ui.stats}>
+      <table class="stats">
+        <tbody>
+          <tr><th scope="row">{L.ui.statsBuildings}</th><td>{f(baseProduction(game))}/s</td></tr>
+          {BUILDINGS.filter((b) => game.buildings[b.id] > 0).map((b) => (
+            <tr key={b.id} class="sub"><th scope="row">{L.buildings[b.id].name} ({game.buildings[b.id]})</th><td>{f(buildingProduction(game, b.id))}/s</td></tr>
+          ))}
+          <tr><th scope="row">{L.ui.statsMenu}</th><td>{x(menuMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.ui.statsBook}</th><td>{x(recipeBookMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.ui.statsCritic} ({game.criticStars})</th><td>{x(criticMultiplier(game))}</td></tr>
+          <tr><th scope="row">{L.ui.statsBuffs}</th><td>{x(buffProdMult(game))} / {x(buffClickMult(game))}</td></tr>
+          <tr class="total"><th scope="row">{L.ui.statsTotal}</th><td>{f(tps(game))}/s</td></tr>
+          <tr><th scope="row">{L.ui.statsClick}</th><td>{f(clickValue(game))}</td></tr>
+          <tr><th scope="row">{L.ui.statsClicks}</th><td>{f(game.clicks)}</td></tr>
+          <tr><th scope="row">{L.ui.statsEarned}</th><td>{f(game.totalEarned)}</td></tr>
+          <tr><th scope="row">{L.ui.statsStars}</th><td>{game.starsCaught}</td></tr>
+          <tr><th scope="row">{L.ui.statsPlaytime}</th><td>{ft(game.time)}</td></tr>
+        </tbody>
+      </table>
+      <h3>{L.ui.regular}</h3>
+      <ul class="favor-list">
+        {(['crew', 'glorbs', 'vexari', 'lumids'] as SpeciesId[]).filter((id) => game.arrived[id] !== undefined).map((id) => (
+          <li key={id}><strong>{L.species[id].name}</strong> · {L.ui.favor.replace('{n}', String(favorLevel(game, id)))}<br /><span class="muted">{L.species[id].bonus}</span></li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+const FORMATS: { id: NumberFormat; key: 'formatAbbr' | 'formatWords' | 'formatScientific' | 'formatEngineering' }[] = [
+  { id: 'abbr', key: 'formatAbbr' },
+  { id: 'words', key: 'formatWords' },
+  { id: 'scientific', key: 'formatScientific' },
+  { id: 'engineering', key: 'formatEngineering' },
+];
+
+export function SettingsPanel() {
+  const { L, pct } = useL();
+  const [code, setCode] = useState('');
+  const [msg, setMsg] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const set = <K extends keyof typeof settings>(k: K, v: (typeof settings)[K]) => {
+    settings[k] = v;
+    saveSettings();
+    applyVolumes();
+    notify();
+  };
+  return (
+    <Modal title={L.ui.settings}>
+      <div class="form">
+        <label>
+          <span>{L.ui.language}</span>
+          <select value={settings.lang} onChange={(e) => set('lang', (e.target as HTMLSelectElement).value as Lang)}>
+            {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>{L.ui.numberFormat}</span>
+          <select value={settings.numberFormat} onChange={(e) => set('numberFormat', (e.target as HTMLSelectElement).value as NumberFormat)}>
+            {FORMATS.map((fm) => <option key={fm.id} value={fm.id}>{L.ui[fm.key]}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>{L.ui.music} ({pct(settings.music)})</span>
+          <input type="range" min="0" max="1" step="0.05" value={settings.music} onInput={(e) => set('music', Number((e.target as HTMLInputElement).value))} />
+        </label>
+        <label>
+          <span>{L.ui.effects} ({pct(settings.sfx)})</span>
+          <input type="range" min="0" max="1" step="0.05" value={settings.sfx} onInput={(e) => set('sfx', Number((e.target as HTMLInputElement).value))} onChange={() => play('click')} />
+        </label>
+        <label class="check">
+          <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => set('reduceMotion', (e.target as HTMLInputElement).checked)} />
+          <span>{L.ui.reduceMotion}</span>
+        </label>
+      </div>
+
+      <h3>{L.ui.saveSection}</h3>
+      <div class="form">
+        <label>
+          <span class="muted">{L.ui.exportHint} / {L.ui.importHint}</span>
+          <textarea rows={3} value={code} onInput={(e) => setCode((e.target as HTMLTextAreaElement).value)} />
+        </label>
+        <div class="row">
+          <button type="button" class="btn" onClick={() => {
+            const c = exportCode(game);
+            setCode(c);
+            navigator.clipboard?.writeText(c).then(() => setMsg(L.ui.copied), () => setMsg(''));
+          }}>{L.ui.exportSave}</button>
+          <button type="button" class="btn" onClick={() => {
+            try {
+              replaceGame(importCode(code));
+              setMsg(L.ui.importOk);
+            } catch {
+              setMsg(L.ui.importFail);
+            }
+          }}>{L.ui.importSave}</button>
+          <span role="status" class="muted">{msg}</span>
+        </div>
+        <button type="button" class={`btn ${confirmReset ? 'danger' : 'ghost'}`} onClick={() => {
+          if (!confirmReset) {
+            setConfirmReset(true);
+            return;
+          }
+          replaceGame(newGame());
+          setConfirmReset(false);
+          closeModal();
+        }}>{confirmReset ? L.ui.resetConfirm : L.ui.reset}</button>
+      </div>
+      <p class="muted small-text">{L.meta.title} · {L.meta.version}</p>
+    </Modal>
+  );
+}
+
+export function Story({ species, chapter }: { species: SpeciesId; chapter: number }) {
+  const { L, fill } = useL();
+  const story = L.stories[species][chapter];
+  const G = GUESTS[species];
+  if (!story) return null;
+  const done = () => {
+    game.readChapters[species] = Math.max(game.readChapters[species], chapter + 1);
+    notify();
+    closeModal();
+  };
+  return (
+    <Modal title={`${L.species[species].regular} · ${fill(L.ui.chapterOf, { n: chapter + 1 })}`} onClose={done}>
+      <div class="story" style={{ background: speciesDef(species).tint }}>
+        <G class="story-art" />
+        <div>
+          <h3>{story.title}</h3>
+          {story.lines.map((line, i) => <p key={i}>{line}</p>)}
+        </div>
+      </div>
+      <p class="muted small-text">{L.ui.bonus}: {L.species[species].bonus}</p>
+      <button type="button" class="btn primary" onClick={done}>{L.ui.continue}</button>
+    </Modal>
+  );
+}
+
+export function Welcome({ seconds, coins }: { seconds: number; coins: number }) {
+  const { L, f, ft, fill } = useL();
+  return (
+    <Modal title={L.ui.welcomeBack}>
+      <p>{fill(L.ui.awayFor, { time: ft(seconds) })}</p>
+      <p><strong>{fill(L.ui.earnedAway, { n: f(coins) })}</strong></p>
+      <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
+    </Modal>
+  );
+}
+
+export function Arrival({ species }: { species: SpeciesId }) {
+  const { L, fill } = useL();
+  const G = GUESTS[species];
+  const sp = speciesDef(species);
+  return (
+    <Modal title={fill(L.ui.arrival, { name: L.species[species].name })}>
+      <div class="story" style={{ background: sp.tint }}>
+        <G class="story-art" />
+        <div>
+          <p><strong>{fill(L.ui.newIngredients, { list: sp.ingredients.map((i) => L.ingredients[i]).join(', ') })}</strong></p>
+          {species === 'glorbs' && <p>{L.ui.arrivalMenu}</p>}
+          <p class="muted">{L.species[species].bonus}</p>
+        </div>
+      </div>
+      <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
+    </Modal>
+  );
+}
+
+export function Goal() {
+  const { L } = useL();
+  return (
+    <Modal title={L.ui.goalTitle}>
+      <p>{L.ui.goalText}</p>
+      <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
+    </Modal>
+  );
+}
+
+export function DebugBar() {
+  const { L } = useL();
+  return (
+    <div class="debug card" role="region" aria-label={L.ui.debug}>
+      <strong>{L.ui.debugActive}</strong>
+      <span>{L.ui.speed}:</span>
+      {[1, 10, 100].map((s) => (
+        <button key={s} type="button" class={`chip ${debug.speed === s ? 'on' : ''}`} onClick={() => { debug.speed = s; notify(); }}>×{s}</button>
+      ))}
+      <button type="button" class="chip" onClick={() => { debugAddProduction(game, 3600); notify(); }}>{L.ui.debugCoins}</button>
+      <button type="button" class="chip" onClick={() => { spawnStar(game, rng); play('star'); notify(); }}>{L.ui.debugStar}</button>
+      <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
+      <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
+    </div>
+  );
+}

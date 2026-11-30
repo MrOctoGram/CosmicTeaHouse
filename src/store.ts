@@ -1,0 +1,147 @@
+// Spielzustand, Einstellungen, Speichern und Spielschleife.
+import {
+  GameEvent, GameState, applyOffline, deserialize, newGame, serialize, tick,
+} from './game/engine';
+import { Lang, detectLang } from './i18n';
+import type { NumberFormat } from './i18n/numbers';
+
+const SAVE_KEY = 'orbit-oolong-save-v1';
+const SETTINGS_KEY = 'orbit-oolong-settings-v1';
+
+export interface Settings {
+  lang: Lang;
+  numberFormat: NumberFormat;
+  music: number; // 0..1
+  sfx: number; // 0..1
+  muted: boolean;
+  reduceMotion: boolean;
+  buyAmount: 1 | 10 | 100 | 'max';
+}
+
+function defaultSettings(): Settings {
+  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return { lang: detectLang(), numberFormat: 'abbr', music: 0.35, sfx: 0.6, muted: false, reduceMotion: reduce, buyAmount: 1 };
+}
+
+function safeGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Speicher nicht verfügbar (z. B. privates Fenster): Spiel läuft trotzdem. */
+  }
+}
+
+function loadSettings(): Settings {
+  const raw = safeGet(SETTINGS_KEY);
+  if (!raw) return defaultSettings();
+  try {
+    return { ...defaultSettings(), ...JSON.parse(raw) };
+  } catch {
+    return defaultSettings();
+  }
+}
+
+export const settings: Settings = loadSettings();
+
+export function saveSettings(): void {
+  safeSet(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function loadGame(): { state: GameState; offline: { seconds: number; coins: number } } {
+  const raw = safeGet(SAVE_KEY);
+  if (raw) {
+    try {
+      const state = deserialize(raw);
+      const offline = applyOffline(state, Date.now());
+      return { state, offline };
+    } catch {
+      /* defekter Spielstand: neues Spiel */
+    }
+  }
+  return { state: newGame(), offline: { seconds: 0, coins: 0 } };
+}
+
+const loaded = loadGame();
+export let game: GameState = loaded.state;
+export const initialOffline = loaded.offline;
+
+export function replaceGame(next: GameState): void {
+  game = next;
+  saveGame();
+  notify();
+}
+
+export function saveGame(): void {
+  game.lastSaved = Date.now();
+  safeSet(SAVE_KEY, serialize(game));
+}
+
+// ---------- Debug ----------
+
+export const debugEnabled = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+export const debug = { speed: 1 };
+
+// ---------- Abonnenten ----------
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+export function subscribe(fn: Listener): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+export function notify(): void {
+  listeners.forEach((fn) => fn());
+}
+
+type EventListener = (e: GameEvent) => void;
+const eventListeners = new Set<EventListener>();
+export function onGameEvent(fn: EventListener): () => void {
+  eventListeners.add(fn);
+  return () => eventListeners.delete(fn);
+}
+
+export const rng = () => Math.random();
+
+// ---------- Spielschleife ----------
+
+let last = performance.now();
+let sinceSave = 0;
+
+function loop(): void {
+  const now = performance.now();
+  let dt = Math.max(0, (now - last) / 1000);
+  last = now;
+  const visible = typeof document === 'undefined' || document.visibilityState === 'visible';
+  dt *= debug.speed;
+  // Sehr lange Pausen (Tab im Hintergrund) grob nachrechnen.
+  const events = tick(game, Math.min(dt, 3600), rng, visible && dt < 5 * debug.speed);
+  events.forEach((e) => eventListeners.forEach((fn) => fn(e)));
+  sinceSave += dt / debug.speed;
+  if (sinceSave > 30) {
+    sinceSave = 0;
+    saveGame();
+  }
+  notify();
+}
+
+let started = false;
+export function startLoop(): void {
+  if (started) return;
+  started = true;
+  last = performance.now();
+  setInterval(loop, 100);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveGame();
+    });
+    window.addEventListener('beforeunload', () => saveGame());
+  }
+}
