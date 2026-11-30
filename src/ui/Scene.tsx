@@ -375,9 +375,10 @@ function sipVars(seed: number): Record<string, string> {
 
 /** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
 function HeldCup({ cup, recipe }: { cup: CupStyle; recipe: Recipe | null }) {
+  const look = lookForRecipe(recipe, cup, (id) => game.decor[id]);
   return (
-    <span class="held-cup">
-      <CupArt look={lookForRecipe(recipe, cup, (id) => game.decor[id])} />
+    <span class={`held-cup kind-${look.kind}`}>
+      <CupArt look={look} />
     </span>
   );
 }
