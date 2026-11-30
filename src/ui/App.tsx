@@ -1,11 +1,11 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
   ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyVisible, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
-import { Coin } from './art';
+import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
@@ -25,6 +25,53 @@ import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
 
+/** Kleine Strich-Symbole für die Kopfzeile. */
+function TopIcon({ name }: { name: 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      {name === 'book' && <><path d="M4 5 q4 -2 8 1 q4 -3 8 -1 v14 q-4 -2 -8 1 q-4 -3 -8 -1 z" /><path d="M12 6 v14" /></>}
+      {name === 'rocket' && <><path d="M12 3 q6 4 5 12 h-10 q-1 -8 5 -12 z" /><circle cx="12" cy="10" r="2" /><path d="M9 18 l-2 3 M15 18 l2 3 M12 18 v3" /></>}
+      {name === 'trophy' && <><path d="M7 4 h10 v5 q0 5 -5 5 q-5 0 -5 -5 z" /><path d="M7 6 h-3 q0 4 3 4 M17 6 h3 q0 4 -3 4 M12 14 v4 M8 20 h8" /></>}
+      {name === 'more' && <><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></>}
+      {name === 'stats' && <path d="M4 20 V10 M10 20 V4 M16 20 v-7 M3 20 h18" />}
+      {name === 'news' && <><path d="M5 4 h14 v16 h-14 z" /><path d="M8 8 h8 M8 12 h8 M8 16 h5" /></>}
+      {name === 'gear' && <><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>}
+      {name === 'sound' && <><path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4 z" /><path d="M17 8 q3 4 0 8 M19.5 5.5 q5 6.5 0 13" /></>}
+      {name === 'mute' && <><path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4 z" /><path d="M17 9 l5 6 M22 9 l-5 6" /></>}
+    </svg>
+  );
+}
+
+/** „Mehr“-Menü: seltener gebrauchte Knöpfe, damit die Kopfzeile ruhig bleibt. */
+function MoreMenu() {
+  const { L } = useL();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    window.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
+  }, [open]);
+  const pick = (fn: () => void) => () => { setOpen(false); fn(); };
+  return (
+    <div class="more" ref={ref}>
+      <button type="button" class="icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label={L.topbar.more} title={L.topbar.more} onClick={() => setOpen(!open)}>
+        <TopIcon name="more" />
+      </button>
+      {open && (
+        <div class="more-menu card" role="menu">
+          <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
+          <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
+          <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Header() {
   const { L, f, fill, pct } = useL();
   const rate = tps(game);
@@ -35,34 +82,32 @@ function Header() {
         <h1>{L.meta.title}</h1>
       </div>
       <div class="money" aria-live="off">
-        <Coin width="30" height="30" />
-        <span class="coins" title={L.ui.coins}>{f(game.coins)}</span>
-        <span class="coins-label">{L.ui.coins}</span>
-        <span class="rate">{fill(L.ui.perSecond, { n: f(rate) })}</span>
+        <Coin width="34" height="34" />
+        <div class="money-text">
+          <span class="coins" title={L.ui.coins}>{f(game.coins)}</span>
+          <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span></span>
+        </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
           <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
-      <nav class="top-actions">
-        <button type="button" class="btn pink" onClick={() => openModal({ kind: 'book' })}>{L.ui.recipeBook} {game.discovered.length}/{SIGNATURES.length}</button>
+      <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
+        <button type="button" class="btn pink top-btn" onClick={() => openModal({ kind: 'book' })} title={L.ui.recipeBook}>
+          <TopIcon name="book" /><span class="top-label">{L.ui.recipeBook}</span><span class="top-label-short">{L.topbar.recipes}</span><span class="count">{game.discovered.length}/{SIGNATURES.length}</span>
+        </button>
         {journeyVisible(game) && (
-          <button type="button" class={`btn journey-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })}>
-            {L.journey.button}{game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
+          <button type="button" class={`btn journey-btn top-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })} title={L.journey.button}>
+            <TopIcon name="rocket" /><span class="top-label">{L.journey.button}</span><span class="top-label-short">{L.topbar.journey}</span>{game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
           </button>
         )}
-        <button type="button" class="btn" onClick={() => openModal({ kind: 'stats' })}>{L.ui.stats}</button>
-        <button type="button" class="btn" onClick={() => openModal({ kind: 'achievements' })}>{L.ach.button} {game.achievements.length}/{ACHIEVEMENTS.length}</button>
-        <button type="button" class="btn news" onClick={() => openModal({ kind: 'changelog' })}>{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
+        <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'achievements' })} title={L.ach.button} aria-label={`${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
+          <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
+        </button>
         <button type="button" class="icon-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
           onClick={() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); }}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 9 h4 l5 -4 v14 l-5 -4 h-4 z" />
-            {settings.muted ? <path d="M17 9 l5 6 M22 9 l-5 6" /> : <path d="M17 8 q3 4 0 8 M19.5 5.5 q5 6.5 0 13" />}
-          </svg>
+          <TopIcon name={settings.muted ? 'mute' : 'sound'} />
         </button>
-        <button type="button" class="icon-btn" aria-label={L.ui.settings} title={L.ui.settings} onClick={() => openModal({ kind: 'settings' })}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
-        </button>
+        <MoreMenu />
       </nav>
     </header>
   );
@@ -202,6 +247,7 @@ function Tabs() {
 export function App() {
   useTick();
   const { L, fill } = useL();
+  setGuestGear(game.journey.sector);
 
   useEffect(() => {
     startLoop();
@@ -224,10 +270,14 @@ export function App() {
     const offEvents = onGameEvent((e) => {
       const Lx = textsNow();
       switch (e.type) {
-        case 'arrival':
+        case 'arrival': {
           play('arrival');
-          openModal({ kind: 'arrival', species: e.species });
+          // Auf späteren Reisen kennt man die Gäste schon: nur eine kurze Meldung statt der Vorstellung.
+          const known = game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
+          if (known) toast(fill(Lx.journey.welcomeBack, { name: Lx.species[e.species].name }), 'good');
+          else openModal({ kind: 'arrival', species: e.species });
           break;
+        }
         case 'chapter':
           toast(fill(Lx.ui.chapterReady, { name: Lx.species[e.species].regular }), 'good');
           break;

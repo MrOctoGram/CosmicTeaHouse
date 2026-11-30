@@ -5,6 +5,7 @@ import {
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
+import { REGULAR_FROM_LEVEL, favorThreshold } from '../src/game/data';
 import { PROTOTYPE_GOAL, SIGNATURES } from '../src/game/data';
 
 describe('Gebäude', () => {
@@ -377,6 +378,31 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     const again = deserialize(serialize(m));
     expect(again.journey.perks).toContain('headstart');
     expect(embark(newGame(0), 'frost')).toBeNull();
+  });
+  it('Ladengestaltung funktioniert nach einer Reise, Freischaltungen bleiben', () => {
+    const s = newGame(0);
+    s.totalEarned = 4e9; s.upgrades.push('neon'); s.buildings.lounge = 3;
+    expect(setShop(s, { ...s.shop, light: 'night', outside: ['lanterns'] })).toBe(true);
+    const n = embark(s, 'nebula')!;
+    expect(n.shop.light).toBe('night');
+    expect(setShop(n, { ...n.shop, pattern: 'stripes' })).toBe(true);
+    expect(setShop(n, { ...n.shop, light: 'day' })).toBe(true);
+    expect(setShop(n, { ...n.shop, light: 'night' })).toBe(true);
+    expect(setShop(n, { ...n.shop, view: 'twins' })).toBe(false);
+  });
+  it('Gelesene Kapitel melden sich nach einer Reise nicht erneut', () => {
+    const ready = (read: number) => {
+      const g = newGame(0);
+      g.arrived.crew = 0; g.buildings.kettle = 200; g.buildings.lounge = 50; g.readChapters.crew = read;
+      // Knapp unter der Schwelle zum ersten Kapitel: der nächste Takt schaltet es frei.
+      g.cups.crew = favorThreshold(REGULAR_FROM_LEVEL) - 0.01;
+      expect(chaptersUnlocked(g, 'crew')).toBe(0);
+      return g;
+    };
+    const a = ready(0);
+    expect(tick(a, 1, seededRng(1)).some((e) => e.type === 'chapter')).toBe(true);
+    const b = ready(99);
+    expect(tick(b, 1, seededRng(1)).some((e) => e.type === 'chapter')).toBe(false);
   });
   it('Glutstation verdreifacht das Antippen', () => {
     const s = newGame(0);

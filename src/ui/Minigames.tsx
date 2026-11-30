@@ -559,18 +559,26 @@ function PourArt({ level, pouring, tea, cupColor }: { level: number; pouring: bo
   const h = bottom - top;
   const y = bottom - Math.min(level, 1) * h;
   return (
-    <svg class="pour-art" viewBox="0 0 200 150" aria-hidden="true">
+    <svg class="pour-art" viewBox="0 -26 214 176" aria-hidden="true">
       <defs>
         <clipPath id="glass"><path d="M46 40 h88 v58 q0 30 -44 30 q-44 0 -44 -30 z" /></clipPath>
       </defs>
-      <g class={`pour-pot ${pouring ? 'tilt' : ''}`} {...ink}>
-        <path d="M138 14 q-14 2 -20 14" fill="none" stroke-width="6" />
-        <ellipse cx="160" cy="26" rx="26" ry="20" fill="#9CC08B" />
-        <path d="M144 10 q16 -8 32 0" fill="#E9A23B" />
-        <circle cx="160" cy="4" r="4" fill="#F2B5B0" />
-        <path d="M186 18 q12 4 8 16 q-4 8 -12 6" fill="none" />
+      {/* Kanne um ihren Bauch (170|18) drehen; der Strahl beginnt genau an der gekippten Tülle (119|29). */}
+      <g transform="translate(170 18) scale(1.2)">
+        <g class={`pour-pot ${pouring ? 'tilt' : ''}`} {...ink}>
+          <path d="M-28 4 q-12 -2 -17 -15 l6 -3 q4 9 13 10" fill="#9CC08B" />
+          <path d="M14 -6 q14 1 13 15 q-1 11 -14 9" fill="none" stroke-width="4" />
+          <path d="M-24 2 q0 -22 24 -22 q24 0 24 22 q0 19 -24 19 q-24 0 -24 -19 z" fill="#9CC08B" />
+          <path d="M-20 8 q20 8 40 0" fill="none" stroke="#E9A23B" stroke-width="3" />
+          <path d="M-13 -19 q13 -11 26 0 z" fill="#E9A23B" />
+          <circle cx="0" cy="-26" r="4" fill="#F2B5B0" />
+          <circle cx="-7" cy="1" r="2.2" fill={INK} stroke="none" /><circle cx="7" cy="1" r="2.2" fill={INK} stroke="none" />
+          <path d="M-3 5 q3 3 6 0" fill="none" stroke-width="2" />
+          <circle cx="-12" cy="5" r="2.6" fill="#F2B5B0" stroke="none" /><circle cx="12" cy="5" r="2.6" fill="#F2B5B0" stroke="none" />
+          <path d="M-16 -6 q2 -6 8 -8" fill="none" stroke="#FFFFFF" stroke-width="2.4" />
+        </g>
       </g>
-      {pouring && <path d={`M116 30 Q100 ${36 + (y - 36) / 2} 92 ${y}`} fill="none" stroke={tea} stroke-width="6" stroke-linecap="round" />}
+      {pouring && <path class="pour-stream" d={`M119 29 Q116 ${29 + (y - 29) / 2} 115 ${y}`} fill="none" stroke={tea} stroke-width="5" stroke-linecap="round" />}
       <rect x="46" y={y} width="88" height={bottom - y + 4} fill={tea} clip-path="url(#glass)" />
       <path d="M46 40 h88 v58 q0 30 -44 30 q-44 0 -44 -30 z" fill={cupColor} fill-opacity="0.35" {...ink} />
       <path d="M134 56 q20 0 18 18 q-2 14 -18 12" fill="none" {...ink} />

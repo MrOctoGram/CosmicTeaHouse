@@ -38,8 +38,45 @@ export function StagedBuilding({ id, stage, ...props }: { id: BuildingId; stage:
         {id === 'lounge' && <LoungeIcon st={st} />}
         {id === 'asteroid' && <AsteroidIcon st={st} />}
         {id === 'caravan' && <CaravanIcon st={st} />}
+        {id === 'observatory' && <ObservatoryIcon st={st} />}
+        {id === 'portal' && <PortalIcon st={st} />}
       </g>
     </svg>
+  );
+}
+
+/** Sternwarte: Kuppel wird mit den Stufen größer, bekommt Fernrohr, Licht und am Ende einen Stern. */
+function ObservatoryIcon({ st }: { st: number }) {
+  const dome = st >= 5 ? '#A99BD6' : st >= 3 ? '#A9D8E0' : '#C9CED6';
+  return (
+    <>
+      {st >= 6 && <circle cx="24" cy="26" r="21" fill="#FFF3B0" opacity="0.45" stroke="none" />}
+      <path d="M6 42 q2 -10 18 -11 q16 1 18 11 z" fill="#8A7F99" />
+      <rect x="13" y="22" width="22" height="12" fill="#FBF4E6" />
+      <path d="M12 22 q0 -14 12 -14 q12 0 12 14 z" fill={dome} />
+      {st >= 2 && <path d="M25 13 l14 -9" fill="none" stroke-width="5" />}
+      {st >= 2 && <path d="M25 13 l14 -9" fill="none" stroke="#E9A23B" stroke-width="2" />}
+      {st >= 3 ? <rect x="20" y="25" width="8" height="9" fill="#FFE08A" /> : <rect x="20" y="25" width="8" height="9" fill="#9AA3B5" />}
+      {st >= 4 && <circle cx="8" cy="12" r="2.6" fill="#FFE08A" stroke-width="1.6" />}
+      {st >= 6 && <Spark x={41} y={14} r={4} />}
+    </>
+  );
+}
+
+/** Teeportal: der Wirbel bekommt mit den Stufen mehr Farbe und Funkeln. */
+function PortalIcon({ st }: { st: number }) {
+  const ring = st >= 5 ? '#F2B5B0' : '#A99BD6';
+  const swirl = st >= 4 ? '#FFE08A' : '#A9D8E0';
+  return (
+    <>
+      {st >= 6 && <circle cx="24" cy="24" r="22" fill="#FFF3B0" opacity="0.45" stroke="none" />}
+      <circle cx="24" cy="24" r="16" fill="#2E2F5B" stroke={ring} stroke-width="6" />
+      <circle cx="24" cy="24" r="19.5" fill="none" />
+      <path d="M24 13 a11 11 0 0 1 11 11 M24 35 a11 11 0 0 1 -11 -11" fill="none" stroke={swirl} stroke-width="3" />
+      {st >= 3 && <path d="M18 21 a6 6 0 0 1 9 -2" fill="none" stroke="#FFFFFF" stroke-width="2.4" />}
+      {st >= 2 && <circle cx="24" cy="24" r="2.5" fill="#FFF8D6" stroke="none" />}
+      {st >= 6 && <Spark x={40} y={8} r={4} />}
+    </>
   );
 }
 

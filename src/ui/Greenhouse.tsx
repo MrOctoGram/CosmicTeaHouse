@@ -46,7 +46,8 @@ function Bed({ x, w, st, n, seed }: { x: number; w: number; st: number; n: numbe
 /** Die Szene des Gewächshauses (800×420 wie der Laden). */
 export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: number; frame: number; decor: GreenDecor[]; gardens: number; calm?: boolean }) {
   const fc = GREEN_FRAMES[frame] ?? GREEN_FRAMES[0];
-  const has = (d: GreenDecor) => decor.includes(d);
+  // Nur Stücke zeigen, die auf dieser Stufe schon freigeschaltet sind (nach einer Reise kann die Wunschliste weiter sein).
+  const has = (d: GreenDecor) => decor.includes(d) && level >= (GREEN_DECOR.find((x) => x.id === d)?.level ?? 99);
   const st = Math.max(1, buildingStage(gardens));
   const beds = level >= 3 ? 3 : 2;
   const perBed = Math.min(5, 2 + Math.floor(st / 2));

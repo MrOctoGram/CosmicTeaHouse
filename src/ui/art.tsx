@@ -2,7 +2,7 @@
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
 import { DEFAULT_TEAPOT, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
-import type { TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
+import type { SectorId, TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
 import { Spark, starPath } from './stageArt';
 
 const INK = '#3B2A2F';
@@ -352,7 +352,56 @@ export function Ink({ v = 0, ...props }: GuestProps) {
 }
 
 /** Kleine Erkennungsmerkmale für Laufkundschaft: Variante 1 Mütze, 2 Brille, 3 Schleife. */
+/** Ausrüstung der Gäste im aktuellen Sektor (Nebelmaske, Mütze, Hitzebrille, Schlafmütze). Wird vom App-Rahmen gesetzt. */
+let guestGear: SectorId = 'home';
+export function setGuestGear(sector: SectorId) { guestGear = sector; }
+
+function SectorGear({ top, eyeY, eyes }: { top: number; eyeY: number; eyes: [number, number] }) {
+  const [l, r] = eyes;
+  switch (guestGear) {
+    case 'nebula': return (
+      <g {...ink} stroke-width="4">
+        <path d={`M${l - 22} ${eyeY + 6} L${l - 34} ${eyeY - 4} M${r + 22} ${eyeY + 6} L${r + 34} ${eyeY - 4}`} fill="none" stroke-width="3" />
+        <path d={`M${l - 20} ${eyeY + 12} Q100 ${eyeY + 4} ${r + 20} ${eyeY + 12} Q${r + 16} ${eyeY + 44} 100 ${eyeY + 46} Q${l - 16} ${eyeY + 44} ${l - 20} ${eyeY + 12} Z`} fill="#C9E8D2" />
+        <circle cx="100" cy={eyeY + 30} r="8" fill="#9CC08B" />
+        <path d={`M95 ${eyeY + 30} h10 M100 ${eyeY + 25} v10`} fill="none" stroke-width="2.4" />
+      </g>
+    );
+    case 'frost': return (
+      <g {...ink} stroke-width="4">
+        <path d={`M${l - 26} ${top + 10} Q100 ${top - 46} ${r + 26} ${top + 10} Z`} fill="#A9D8E0" />
+        <path d={`M${l - 14} ${top - 14} Q100 ${top - 34} ${r + 14} ${top - 14}`} fill="none" stroke="#FFFFFF" stroke-width="5" />
+        <rect x={l - 30} y={top + 2} width={r - l + 60} height="14" rx="7" fill="#FFFFFF" />
+        <circle cx="100" cy={top - 34} r="10" fill="#FFFFFF" />
+      </g>
+    );
+    case 'ember': return (
+      <g {...ink} stroke-width="4">
+        <path d={`M${l - 30} ${eyeY - 2} H${r + 30}`} fill="none" stroke="#8A3B3B" stroke-width="6" />
+        <circle cx={l} cy={eyeY} r="14" fill="#E86A3A" fill-opacity="0.45" />
+        <circle cx={r} cy={eyeY} r="14" fill="#E86A3A" fill-opacity="0.45" />
+        <path d={`M${l - 6} ${eyeY - 6} l5 -3 M${r - 6} ${eyeY - 6} l5 -3`} fill="none" stroke="#FFFFFF" stroke-width="3" />
+      </g>
+    );
+    case 'quiet': return (
+      <g {...ink} stroke-width="4">
+        <path d={`M${l - 24} ${top + 8} Q${l} ${top - 40} ${r + 34} ${top - 28} Q${r + 52} ${top - 22} ${r + 46} ${top + 4} Q${r + 30} ${top - 10} ${r + 24} ${top + 8} Z`} fill="#5B6FB8" />
+        <rect x={l - 28} y={top + 1} width={r - l + 56} height="13" rx="6.5" fill="#C9D7F2" />
+        <path d={starPath(r + 46, top + 8, 8)} fill="#FFE08A" stroke-width="2.4" />
+      </g>
+    );
+    default: return null;
+  }
+}
+
 function Accessory({ v, top, eyeY, eyes }: { v: number; top: number; eyeY: number; eyes: [number, number] }) {
+  // Mützen der Sektoren ersetzen Hut und Schleife, Brillen weichen der Hitzebrille.
+  const hatGear = guestGear === 'frost' || guestGear === 'quiet';
+  const skip = (hatGear && (v === 1 || v === 3)) || (guestGear === 'ember' && v === 2);
+  return <>{!skip && <BaseAccessory v={v} top={top} eyeY={eyeY} eyes={eyes} />}<SectorGear top={top} eyeY={eyeY} eyes={eyes} /></>;
+}
+
+function BaseAccessory({ v, top, eyeY, eyes }: { v: number; top: number; eyeY: number; eyes: [number, number] }) {
   if (v === 1) {
     return (
       <g {...ink} stroke-width="4">

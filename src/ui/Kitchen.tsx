@@ -42,7 +42,7 @@ function Kettle({ x, y, s = 1, color = '#E9A23B', crystal }: { x: number; y: num
 /** Die Szene der Teeküche (800×420 wie der Laden; Wichtiges in der Mitte, damit es auch im Hochformat zu sehen ist). */
 export function KitchenArt({ level, tiles, decor, calm }: { level: number; tiles: number; decor: KitchenDecor[]; calm?: boolean }) {
   const tc = KITCHEN_TILES[tiles] ?? KITCHEN_TILES[0];
-  const has = (d: KitchenDecor) => decor.includes(d);
+  const has = (d: KitchenDecor) => decor.includes(d) && level >= (KITCHEN_DECOR.find((x) => x.id === d)?.level ?? 99);
   const counterL = level >= 2 ? 20 : 220;
   const counterR = level >= 2 ? 780 : 580;
   return (

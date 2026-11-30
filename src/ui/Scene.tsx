@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -16,6 +16,7 @@ interface Pop {
   text: string;
   x: number;
   y: number;
+  ghost?: boolean;
 }
 
 // Plätze der Stammgäste: bis zu vier breit, ab fünf etwas schmaler, damit alle sechs Platz haben.
@@ -71,6 +72,19 @@ export function Scene() {
     else toast(L.ui.starCeremony, 'good');
   };
 
+  // Kannengeist: tippt sichtbar jede Sekunde auf die Kanne (der Ertrag kommt aus dem Spieltakt).
+  const spirit = hasPerk(game, 'spirit');
+  useEffect(() => {
+    if (!spirit) return;
+    const t = window.setInterval(() => {
+      if (document.hidden || settings.reduceMotion) return;
+      const id = popId++;
+      setPops((p) => [...p.slice(-12), { id, text: `+${f(clickValue(game))}`, x: 36 + (Math.random() - 0.5) * 6, y: 52, ghost: true }]);
+      setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 1000);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [spirit]);
+
   const drones = Math.min(5, game.buildings.drone);
   const decor = visibleDecor(game);
   const dv = (id: AnyDecor) => decorVariant(game, id);
@@ -99,7 +113,7 @@ export function Scene() {
   return (
     <section class={`scene-wrap card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
     <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
-    <div class={`scene light-${game.shop.light} ${regulars.length > 4 ? 'many' : ''}`}>
+    <div class={`scene light-${game.shop.light} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''}`}>
       <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -114,6 +128,7 @@ export function Scene() {
             <circle cx="330" cy="90" r="2.5" /><circle cx="460" cy="80" r="2" /><circle cx="480" cy="170" r="2" /><circle cx="350" cy="200" r="2" /><circle cx="420" cy="110" r="1.6" /><circle cx="310" cy="150" r="1.8" />
           </g>
           <WindowPlanet view={game.shop.view} />
+          <SectorWindow sector={game.journey.sector} />
           {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
             <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
               <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
@@ -166,6 +181,7 @@ export function Scene() {
       </div>
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <div class="light-overlay" aria-hidden="true" />
+      {game.journey.sector !== 'home' && <SectorFx sector={game.journey.sector} />}
 
       <button type="button" class="teapot" aria-label={L.ui.teapotLabel}
         onPointerDown={onDown as unknown as (e: Event) => void}
@@ -174,8 +190,9 @@ export function Scene() {
         onContextMenu={(e) => e.preventDefault()}>
         <Teapot class="teapot-art" look={game.teapot} />
       </button>
+      {spirit && <SpiritGhost />}
 
-      {pops.map((p) => <span key={p.id} class="pop" style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
+      {pops.map((p) => <span key={p.id} class={`pop ${p.ghost ? 'ghost-pop' : ''}`} style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
     </div>
     </div>
 
@@ -218,6 +235,62 @@ export function Scene() {
         : <button type="button" class="cups-offer resting" onClick={() => openModal({ kind: 'cups' })}>{fill(L.cups.rest, { t: clock(cupsCooldownLeft(game)) })}</button>
       )}
     </section>
+  );
+}
+
+/** Was man im Fenster vom aktuellen Sektor sieht (liegt über dem gewählten Fensterblick). */
+function SectorWindow({ sector }: { sector: SectorId }) {
+  if (sector === 'nebula') return (
+    <g opacity="0.75">
+      <ellipse cx="350" cy="190" rx="90" ry="26" fill="#9CC08B" opacity="0.45" />
+      <ellipse cx="460" cy="120" rx="70" ry="20" fill="#C9E8D2" opacity="0.5" />
+      <ellipse cx="400" cy="70" rx="80" ry="16" fill="#3E8E8A" opacity="0.4" />
+    </g>
+  );
+  if (sector === 'frost') return (
+    <g stroke="#3B2A2F" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M300 180 l14 -30 l14 30 z" fill="#E6F7FA" /><path d="M484 70 l10 -20 l10 20 z" fill="#E6F7FA" />
+      <path d="M296 150 h208" stroke="#E6F7FA" stroke-width="3" stroke-dasharray="2 14" fill="none" />
+    </g>
+  );
+  if (sector === 'ember') return (
+    <g>
+      <circle cx="470" cy="80" r="26" fill="#FFB45A" stroke="#3B2A2F" stroke-width="3" />
+      <circle cx="470" cy="80" r="38" fill="none" stroke="#E86A3A" stroke-width="4" opacity="0.6" />
+    </g>
+  );
+  if (sector === 'quiet') return (
+    <g fill="#FFF8D6">
+      {[[312, 70], [340, 180], [436, 60], [470, 150], [500, 110], [380, 200], [450, 210], [330, 120]].map(([x, y], i) => <circle key={i} class="tw" cx={x} cy={y} r={i % 3 ? 1.6 : 2.6} />)}
+    </g>
+  );
+  return null;
+}
+
+/** Stimmung des Sektors über dem ganzen Laden: Nebelschwaden, Schnee, Glut oder Glühwürmchen. */
+function SectorFx({ sector }: { sector: SectorId }) {
+  const n = sector === 'nebula' ? 4 : 14;
+  return (
+    <div class={`sector-fx fx-${sector}`} aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => <span key={i} class="fx" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-(i * 1.7) % 9}s`, '--s': `${0.6 + ((i * 7) % 5) / 5}` } as Record<string, string>} />)}
+    </div>
+  );
+}
+
+/** Kannengeist aus dem Reisetagebuch: ein kleines Dampfgespenst, das neben der Kanne schwebt und antippt. */
+function SpiritGhost() {
+  return (
+    <div class="spirit-ghost" aria-hidden="true">
+      <svg viewBox="0 0 60 70">
+        <g stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M10 60 v-28 q0 -24 20 -24 q20 0 20 24 v28 l-6 -6 l-7 6 l-7 -6 l-7 6 l-7 -6 z" fill="#F4F0FF" />
+          <circle cx="23" cy="32" r="3" fill="#3B2A2F" stroke="none" /><circle cx="37" cy="32" r="3" fill="#3B2A2F" stroke="none" />
+          <path d="M26 40 q4 4 8 0" fill="none" stroke-width="2.4" />
+          <circle cx="18" cy="38" r="3" fill="#F2B5B0" stroke="none" /><circle cx="42" cy="38" r="3" fill="#F2B5B0" stroke="none" />
+          <path class="spirit-arm" d="M48 40 q8 2 10 10" fill="none" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
