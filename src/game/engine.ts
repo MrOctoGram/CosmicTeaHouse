@@ -1,7 +1,7 @@
 // Reine Spiellogik ohne Oberfläche und ohne Texte.
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
 import {
-  ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_UPGRADE_TIERS, BuildingId, CRITIC_STARS_MAX,
+  ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
   OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
   STORY_CHAPTERS, SignatureDef, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
@@ -196,6 +196,14 @@ export interface UpgradeView {
   /** Gebäude-Upgrade: Gebäude-ID und Stufe */
   building?: BuildingId;
   tier?: number;
+}
+
+export function buildingStage(count: number): number {
+  return BUILDING_STAGES.filter((n) => count >= n).length;
+}
+
+export function nextStageAt(count: number): number | null {
+  return BUILDING_STAGES.find((n) => count < n) ?? null;
 }
 
 export function buildingUpgradeId(buildingId: BuildingId, tier: number): string {

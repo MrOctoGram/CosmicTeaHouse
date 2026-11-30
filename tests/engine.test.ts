@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, brew, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, brew, buildingStage, nextStageAt, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -26,6 +26,14 @@ describe('Gebäude', () => {
   it('kein Kauf ohne Geld', () => {
     const s = newGame(0);
     expect(buyBuilding(s, 'kettle', 1)).toBe(false);
+  });
+});
+
+describe('Ausbaustufen', () => {
+  it('Stufen nach Stückzahl', () => {
+    expect([0, 1, 9, 10, 24, 25, 50, 100, 150, 400].map(buildingStage)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6, 6]);
+    expect(nextStageAt(3)).toBe(10);
+    expect(nextStageAt(150)).toBeNull();
   });
 });
 

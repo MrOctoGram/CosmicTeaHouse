@@ -32,6 +32,8 @@ export const BUILDINGS: BuildingDef[] = [
 export const PRICE_GROWTH = 1.17;
 
 /** Stückzahlen, bei denen ein Gebäude-Upgrade (Produktion ×2) erscheint. */
+/** Sichtbare Ausbaustufen eines Gebäudes nach Stückzahl (Stufe 1 ab dem ersten Kauf). */
+export const BUILDING_STAGES = [1, 10, 25, 50, 100, 150];
 export const BUILDING_UPGRADE_TIERS = [10, 25, 50, 100, 150];
 
 export interface SpeciesDef {
