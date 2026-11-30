@@ -1556,3 +1556,29 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .place-tab { padding: 4px 6px; font-size: 13.5px; }
   .goals.one .goal { padding-right: 96px; }
 }
+
+/* ---------- v1.4 Runde 2 ---------- */
+/* Handy: Fenster kommen als Blatt von unten, mit Griff zum Herunterziehen */
+@media (max-width: 900px) {
+  .backdrop:not(.dock):not(.full) { align-items: flex-end; padding: 0; }
+  .backdrop:not(.dock):not(.full) > .modal {
+    width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh;
+    border-radius: 22px 22px 0 0; border-bottom: none; box-shadow: 0 -3px 0 rgba(11, 9, 13, 0.25);
+    animation: sheet-up 0.36s var(--ease-out) both;
+  }
+  .backdrop:not(.dock):not(.full) > .modal .modal-head { position: relative; padding: 18px 14px 10px 18px; touch-action: none; }
+  .backdrop:not(.dock):not(.full) > .modal .modal-head::before {
+    content: ''; position: absolute; top: 7px; left: 50%; width: 44px; height: 5px; translate: -50% 0; border-radius: 99px; background: var(--line); opacity: 0.35;
+  }
+  .backdrop:not(.dock):not(.full) > .modal .modal-body { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .modal-head h2 { font-size: 20px; }
+}
+@keyframes sheet-up { from { transform: translateY(60%); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .backdrop:not(.dock):not(.full) > .modal { animation-duration: 0.01s; } }
+
+/* Aktivitäten: „Los“-Knöpfe stehen in jeder Karte unten auf einer Linie */
+.act-card { grid-template-rows: 1fr auto; align-items: start; }
+.act-card .act-icon { align-self: center; }
+/* Upgrades-Liste: unten weich ausblenden, damit man sieht, dass es weitergeht */
+.col-right .upgrades { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 24px; }
+@media (max-width: 900px) { .col-right .upgrades { -webkit-mask-image: none; mask-image: none; padding-bottom: 2px; } }
