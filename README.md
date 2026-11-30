@@ -2,7 +2,7 @@
 
 Ein gemütliches Idle-Spiel über einen Teeladen am Rand der Galaxie. Du brühst Tee für Gäste von fernen Sternen, entdeckst ihre Lieblingsrezepte und lernst ihre kleinen Geschichten kennen.
 
-**Spielen:** https://mroctogram.github.io/cosmicteahouse/ (nach dem Merge auf `main`)
+**Spielen:** https://mroctogram.github.io/CosmicTeaHouse/ (nach dem Merge auf `main`)
 
 ## Prototyp v0.1
 
@@ -20,7 +20,7 @@ Ein gemütliches Idle-Spiel über einen Teeladen am Rand der Galaxie. Du brühst
 
 ## Debug-Modus
 
-`?debug` an die Adresse hängen, z. B. `…/cosmicteahouse/?debug`. Dann gibt es oben Schalter für Tempo ×10/×100, +1 h Produktion, Sternschnuppe, Kritiker und die nächste Spezies.
+`?debug` an die Adresse hängen, z. B. `…/CosmicTeaHouse/?debug`. Dann gibt es oben Schalter für Tempo ×10/×100, +1 h Produktion, Sternschnuppe, Kritiker und die nächste Spezies.
 
 ## Entwicklung
 
