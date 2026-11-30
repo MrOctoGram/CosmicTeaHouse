@@ -7,7 +7,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v0.7',
+    version: 'Prototyp v0.8',
   },
   ui: {
     coins: 'Sternenmünzen',
@@ -128,7 +128,7 @@ export const de = {
     favor: 'Gunst {n}',
     regular: 'Stammgast',
     goalTitle: 'Ende des Prototyps',
-    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Hier endet diese Testversion. Danke fürs Spielen! Du kannst gerne weiterspielen und Rezepte sammeln.',
+    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Hier endet diese Testversion. Danke fürs Spielen! Du kannst gerne weiterspielen oder mit der Sternenreise in einen neuen Sektor aufbrechen.',
     debug: 'Debug',
     speed: 'Tempo',
     debugCoins: '+1 h Produktion',

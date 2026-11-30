@@ -365,7 +365,72 @@ function Globe({ v }: V) {
   );
 }
 
+// ---------- Souvenirs der Sternenreise ----------
+const NEB_SETS = [['#A99BD6', '#F2B5B0'], ['#5B7DB8', '#A9D8E0'], ['#3E8E8A', '#FFE08A']];
+function NebulaJar({ v }: V) {
+  const [a, b] = NEB_SETS[v];
+  return (
+    <svg viewBox="0 0 40 56" aria-hidden="true">
+      <g {...thin} stroke-width="2.5">
+        <rect x="6" y="12" width="28" height="40" rx="9" fill="#E6F7FA" />
+        <path d="M9 34 q6 -10 12 -2 q6 8 12 -4 v14 q0 7 -8 7 h-8 q-8 0 -8 -7 z" fill={a} stroke-width="1.5" />
+        <circle cx="16" cy="26" r="4" fill={b} stroke-width="1.5" />
+        <path d={starPath(26, 22, 3)} fill="#FFF3B0" stroke-width="1" />
+        <rect x="9" y="5" width="22" height="8" rx="3" fill="#B07A4A" />
+      </g>
+    </svg>
+  );
+}
+const FROST_SETS = ['#A9D8E0', '#C9D7F2', '#E6F7FA'];
+function FrostCrystal({ v }: V) {
+  return (
+    <svg viewBox="0 0 40 60" aria-hidden="true">
+      <g {...thin} stroke-width="2.5">
+        <path d="M20 4 l10 22 l-10 26 l-10 -26 z" fill={FROST_SETS[v]} />
+        <path d="M8 30 l6 -8 l4 18 z M32 30 l-6 -8 l-4 18 z" fill="#FFFFFF" stroke-width="2" />
+        <path d="M20 4 v48" stroke-width="1.2" opacity="0.5" />
+        <path d="M6 56 h28 l-3 -6 h-22 z" fill="#5B7DB8" />
+      </g>
+    </svg>
+  );
+}
+const EMBER_SETS = [{ shell: '#C8693F', glow: '#FFD34D' }, { shell: '#8A3B3B', glow: '#FF9C5A' }, { shell: '#E9A23B', glow: '#FFF3B0' }];
+function EmberLantern({ v }: V) {
+  const c = EMBER_SETS[v];
+  return (
+    <svg viewBox="0 0 40 60" aria-hidden="true">
+      <circle class="moon-glow" cx="20" cy="32" r="18" fill={c.glow} fill-opacity="0.35" />
+      <g {...thin} stroke-width="2.5">
+        <path d="M14 10 q6 -8 12 0" fill="none" />
+        <rect x="10" y="12" width="20" height="6" rx="2" fill={c.shell} />
+        <path d="M11 18 h18 l2 26 h-22 z" fill={c.glow} />
+        <path d="M20 38 q-5 -6 0 -14 q5 8 0 14 z" fill="#E86A3A" stroke-width="1.5" />
+        <rect x="8" y="44" width="24" height="7" rx="2" fill={c.shell} />
+      </g>
+    </svg>
+  );
+}
+const BELL_SETS = ['#F4C542', '#C9CED6', '#E8A0A0'];
+function QuietBell({ v }: V) {
+  return (
+    <svg viewBox="0 0 40 60" aria-hidden="true">
+      <g {...thin} stroke-width="2.5">
+        <path d="M6 10 h28 M20 10 v6" fill="none" />
+        <path d="M10 40 q0 -24 10 -24 q10 0 10 24 z" fill={BELL_SETS[v]} />
+        <path d="M7 40 h26" stroke-width="3" />
+        <circle cx="20" cy="45" r="3.5" fill="#B07A4A" />
+        <path d="M32 22 q4 4 0 8 M35 18 q7 8 0 16" fill="none" stroke-width="1.6" opacity="0.6" />
+        <path d="M10 56 h20 l-2 -6 h-16 z" fill="#B07A4A" />
+      </g>
+    </svg>
+  );
+}
+
 const COUNTER_ITEMS: { id: AnyDecor; el: (p: V) => JSX.Element }[] = [
+  { id: 'nebulaJar', el: NebulaJar },
+  { id: 'frostCrystal', el: FrostCrystal },
+  { id: 'emberLantern', el: EmberLantern },
+  { id: 'quietBell', el: QuietBell },
   { id: 'globe', el: Globe },
   { id: 'cupTower', el: CupTower },
   { id: 'moonLamp', el: MoonLamp },

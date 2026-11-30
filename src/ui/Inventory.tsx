@@ -2,7 +2,7 @@
 // Rein kosmetisch: Die Boni der gekauften Upgrades gelten immer, auch wenn ein Stück versteckt ist.
 import { MISC_UPGRADES } from '../game/data';
 import {
-  AnyDecor, DECOR_VARIANTS, EXTRA_DECOR, ExtraDecor, decorVariant, extraDecorUnlocked, inventoryDecor, setDecorVariant, toggleDecorHidden,
+  AnyDecor, DECOR_VARIANTS, EXTRA_DECOR, ExtraDecor, SOUVENIRS, SectorId, decorVariant, extraDecorUnlocked, inventoryDecor, setDecorVariant, toggleDecorHidden,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play } from '../audio';
@@ -27,13 +27,17 @@ const SWATCHES: Record<AnyDecor, string[]> = {
   cupTower: ['#F2B5B0', '#FFFFFF', '#5B7DB8'],
   moonLamp: ['#FFF0B3', '#E6F7FA', '#FFD1E8'],
   globe: ['#5B7DB8', '#A99BD6', '#2E2F5B'],
+  nebulaJar: ['#A99BD6', '#5B7DB8', '#3E8E8A'],
+  frostCrystal: ['#A9D8E0', '#C9D7F2', '#E6F7FA'],
+  emberLantern: ['#C8693F', '#8A3B3B', '#E9A23B'],
+  quietBell: ['#F4C542', '#C9CED6', '#E8A0A0'],
 };
 
 const DECOR_UPGRADES = MISC_UPGRADES.filter((u) => u.decor);
 
 function DecorRow({ id, owned, hint }: { id: AnyDecor; owned: boolean; hint?: string }) {
   const { L, fill } = useL();
-  const isExtra = EXTRA_DECOR.some((d) => d.id === id);
+  const isExtra = EXTRA_DECOR.some((d) => d.id === id) || Object.values(SOUVENIRS).includes(id as ExtraDecor);
   const name = isExtra ? L.inventory.extras[id as ExtraDecor] : (L.upgrades as Record<string, { name: string }>)[id]?.name ?? id;
   const hidden = game.shopDecor.hidden.includes(id);
   const v = decorVariant(game, id);
@@ -75,6 +79,9 @@ export function Inventory() {
         ))}
         {EXTRA_DECOR.map((d) => (
           <DecorRow key={d.id} id={d.id} owned={extraDecorUnlocked(game, d.id)} hint={fill(L.inventory.lockAch, { n: d.achievements })} />
+        ))}
+        {(Object.entries(SOUVENIRS) as [SectorId, ExtraDecor][]).map(([sector, d]) => (
+          <DecorRow key={d} id={d} owned={extraDecorUnlocked(game, d)} hint={fill(L.inventory.lockSouvenir, { sector: L.journey.sectors[sector].name })} />
         ))}
       </ul>
     </Modal>
