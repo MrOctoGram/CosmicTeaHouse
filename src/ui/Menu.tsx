@@ -211,7 +211,7 @@ export function RecipeBook() {
               const t = sigText(s.id, L);
               return (
                 <li key={s.id} class={`book-item ${known ? 'known' : 'unknown'}`} style={{ background: known ? sp.tint : undefined }}>
-                  {known && <DecorCup decor={game.decor[s.id]} base={s.base} class="book-cup" />}
+                  {known && <DecorCup sigId={s.id} class="book-cup" />}
                   <strong>{known ? t.name : L.ui.unknownRecipe}</strong>
                   {known ? (
                     <>

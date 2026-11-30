@@ -1,0 +1,208 @@
+// Tassen im Tusche-&-Tee-Stil: dieselbe Zeichnung für die Gäste, das Anrichten und das Rezeptbuch.
+// Jede Tasse zeigt den Tee darin (Farbe, Temperatur) und die Deko obendrauf.
+import { useId } from 'preact/hooks';
+import type { JSX } from 'preact';
+import { BaseTea, Recipe, Temp } from '../game/data';
+import { CupDecor, CupKind, CupPattern, FoamArt, INGREDIENT_TOPPING, SideTreat, ToppingKind, signatureFor } from '../game/engine';
+
+const INK = '#3B2A2F';
+const ink = { stroke: INK, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+
+export const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B', '#E9A23B', '#5B7DB8', '#FFFFFF'];
+export const TEA_COLORS: Record<BaseTea, string> = { green: '#B5CF8E', black: '#9A5A34', white: '#F1D9A2' };
+
+interface Surface { cx: number; cy: number; rx: number; ry: number }
+interface Geom { body: string; surface: Surface; handle?: string; extra?: (color: string, w: number) => JSX.Element }
+
+/** Form jeder Tasse im 50×50-Raster; `surface` ist die Teeoberfläche, auf der die Deko liegt. */
+export const CUP_GEOM: Record<CupKind, Geom> = {
+  cup: {
+    body: 'M8 18 h28 v10 q0 14 -14 14 q-14 0 -14 -14 z',
+    handle: 'M35 22 q10 0 9 8 q-1 7 -9 6',
+    surface: { cx: 22, cy: 18, rx: 14, ry: 4.6 },
+  },
+  saucer: {
+    body: 'M12 22 h22 v8 q0 12 -11 12 q-11 0 -11 -12 z',
+    handle: 'M33 26 q8 0 7 6 q-1 5 -7 5',
+    surface: { cx: 23, cy: 22, rx: 11, ry: 3.8 },
+    extra: (_c, w) => <ellipse cx="24" cy="44" rx="20" ry="4" fill="#FBF4E6" stroke={INK} stroke-width={w} />,
+  },
+  mug: {
+    body: 'M10 14 v27 q0 5 5 5 h15 q5 0 5 -5 v-27 z',
+    handle: 'M34 21 q11 0 10 9 q-1 8 -10 7',
+    surface: { cx: 22.5, cy: 14, rx: 12.5, ry: 4.2 },
+  },
+  glass: {
+    body: 'M12 12 h24 l-3 34 h-18 z',
+    surface: { cx: 24, cy: 21, rx: 10.8, ry: 3.2 },
+  },
+  bowl: {
+    body: 'M4 22 h42 q0 22 -21 22 q-21 0 -21 -22 z',
+    surface: { cx: 25, cy: 22, rx: 21, ry: 5.8 },
+    extra: (_c, w) => <path d="M17 46 h16" fill="none" stroke={INK} stroke-width={w} stroke-linecap="round" />,
+  },
+  goblet: {
+    body: 'M11 14 h28 q0 18 -14 18 q-14 0 -14 -18 z',
+    surface: { cx: 25, cy: 14, rx: 14, ry: 4.6 },
+    extra: (_c, w) => <path d="M25 32 v8 M16 44 h18" fill="none" stroke={INK} stroke-width={w} stroke-linecap="round" />,
+  },
+};
+
+/** Ohne eigene Deko zeigt der Tee seine Zutaten als kleine Garnitur. */
+const GARNISH_SPOTS = [[-0.45, -0.05], [0.4, 0.1], [0, -0.35], [-0.1, 0.4]];
+
+export interface CupLook { kind: CupKind; color: string; tea: string; temp: Temp; decor?: CupDecor; garnish?: ToppingKind[] }
+
+/** Was ein Gast mit diesem Rezept in der Hand hält: eigene Deko, sonst Garnitur aus den Zutaten. */
+export function lookForRecipe(r: Recipe | null, fallback: { kind: CupKind; color: string }, decorOf: (id: string) => CupDecor | undefined): CupLook {
+  if (!r) return { ...fallback, tea: TEA_COLORS.black, temp: 'hot' };
+  const sig = signatureFor(r);
+  const decor = sig ? decorOf(sig.id) : undefined;
+  const iced = r.temp === 'iced';
+  const kind = decor?.kind ?? (iced && fallback.kind !== 'goblet' ? 'glass' : fallback.kind);
+  return {
+    kind,
+    color: decor ? CUP_COLORS[decor.cup] ?? fallback.color : fallback.color,
+    tea: TEA_COLORS[r.base],
+    temp: r.temp,
+    decor,
+    garnish: decor ? undefined : [...new Set(r.ingredients.map((i) => INGREDIENT_TOPPING[i]))].slice(0, 3),
+  };
+}
+
+/** Normierte Position (-1..1) auf der Teeoberfläche aus SVG-Koordinaten; null außerhalb. */
+export function surfacePoint(kind: CupKind, x: number, y: number): { x: number; y: number } | null {
+  const s = CUP_GEOM[kind].surface;
+  const nx = (x - s.cx) / (s.rx * 0.8);
+  const ny = (y - s.cy) / (s.ry * 0.8);
+  const d = Math.hypot(nx, ny);
+  // Großzügig: Tipps knapp neben dem Tee landen am Rand der Oberfläche.
+  if (d > 2.2) return null;
+  const k = d > 1 ? 1 / d : 1;
+  return { x: nx * k, y: ny * k };
+}
+
+export function CupArt({ look, large, showSide, ...props }: { look: CupLook; large?: boolean; showSide?: boolean } & JSX.SVGAttributes<SVGSVGElement>) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const g = CUP_GEOM[look.kind];
+  const w = large ? 1.6 : 3;
+  const s = g.surface;
+  const d = look.decor;
+  const pattern: CupPattern = d?.pattern ?? 'plain';
+  const art: FoamArt = d?.art ?? 'none';
+  const side: SideTreat = showSide ? d?.side ?? 'none' : 'none';
+  const hot = look.temp === 'hot' || look.temp === 'boiling';
+  const glass = look.kind === 'glass';
+  const tk = (s.rx / 44) * (large ? 1.25 : 1.6);
+  const toppings = d ? d.toppings : (look.garnish ?? []).map((kind, i) => ({ kind, x: GARNISH_SPOTS[i][0], y: GARNISH_SPOTS[i][1] }));
+  const viewBox = large ? (showSide ? '-1 -4 74 54' : '-1 -4 52 54') : '0 0 50 50';
+  return (
+    <svg viewBox={viewBox} aria-hidden="true" {...props}>
+      <defs><clipPath id={`b${uid}`}><path d={g.body} /></clipPath></defs>
+      {hot && (
+        <g class="cup-steam" fill="none" stroke="#FFFFFF" stroke-width={large ? 2 : 2.5} stroke-linecap="round" opacity="0.85">
+          <path d={`M${s.cx - 4} ${s.cy - 5} q-3 -4 0 -8`} /><path d={`M${s.cx + 4} ${s.cy - 5} q-3 -4 0 -8`} />
+        </g>
+      )}
+      {look.kind === 'goblet' && <circle cx="25" cy="22" r="15" fill="#FFF8D6" opacity="0.55" />}
+      {g.extra?.(look.color, w)}
+      {glass && <path d="M30 2 l-4 20" fill="none" stroke={look.color} stroke-width={large ? 2.4 : 3.5} stroke-linecap="round" />}
+      {g.handle && <path d={g.handle} fill="none" stroke={INK} stroke-width={look.kind === 'mug' ? w * 1.3 : w} stroke-linecap="round" />}
+      <path d={g.body} fill={glass ? '#E6F7FA' : look.color} fill-opacity={glass ? 0.85 : 1} />
+      {glass && <path d="M13.3 21 h21.4 l-2.1 24 h-17.2 z" fill={look.tea} fill-opacity="0.8" />}
+      {!glass && pattern !== 'plain' && (
+        <g clip-path={`url(#b${uid})`} opacity="0.9">
+          {pattern === 'dots' && Array.from({ length: 18 }, (_, i) => (
+            <circle key={i} cx={4 + (i % 6) * 8 + (Math.floor(i / 6) % 2) * 4} cy={s.cy + 7 + Math.floor(i / 6) * 8} r="1.8" fill="#FFFFFF" stroke={INK} stroke-width="0.6" />
+          ))}
+          {pattern === 'stripes' && [0, 1, 2].map((i) => <rect key={i} x="0" y={s.cy + 6 + i * 8} width="50" height="3" fill="#FFFFFF" opacity="0.85" />)}
+          {pattern === 'rim' && <rect x="0" y={s.cy + 2} width="50" height="3.2" fill="#E9A23B" />}
+        </g>
+      )}
+      {look.kind === 'mug' && pattern === 'plain' && <path d="M10 27 h25" fill="none" stroke="#FFFFFF" stroke-width="4" />}
+      <path d={g.body} fill="none" stroke={INK} stroke-width={w} stroke-linejoin="round" />
+      {!glass && <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={look.color} stroke={INK} stroke-width={w} />}
+      <ellipse cx={s.cx} cy={s.cy + (glass ? 0 : 0.4)} rx={s.rx - (glass ? 0 : 1.8)} ry={s.ry - (glass ? 0 : 1.1)} fill={look.tea} stroke={glass ? 'none' : INK} stroke-width={w * 0.4} />
+      {glass && <ellipse cx="24" cy="12" rx="12" ry="2.6" fill="none" stroke={INK} stroke-width={w} />}
+      {art !== 'none' && (
+        <g transform={`translate(${s.cx} ${s.cy + 0.3}) scale(${(s.rx - 2) / 12} ${(s.ry - 1) / 12})`}><Foam art={art} /></g>
+      )}
+      {look.temp === 'iced' && (
+        <g {...ink} stroke-width={w * 0.5}>
+          <rect x={s.cx - s.rx * 0.55} y={s.cy - 3} width="5" height="5" rx="1.2" fill="#FFFFFF" transform={`rotate(-12 ${s.cx} ${s.cy})`} />
+          <rect x={s.cx + s.rx * 0.2} y={s.cy - 2} width="4.5" height="4.5" rx="1.2" fill="#FFFFFF" transform={`rotate(14 ${s.cx} ${s.cy})`} />
+        </g>
+      )}
+      {toppings.map((t, i) => (
+        <g key={i} transform={`translate(${s.cx + t.x * s.rx * 0.8} ${s.cy + t.y * s.ry * 0.8}) scale(${tk})`}><Topping kind={t.kind} /></g>
+      ))}
+      {side !== 'none' && <g transform="translate(62 40)"><Side treat={side} /></g>}
+    </svg>
+  );
+}
+
+function Foam({ art }: { art: FoamArt }) {
+  const c = { fill: '#FFF8EC', stroke: '#B08A5A', 'stroke-width': 1.2 } as const;
+  switch (art) {
+    case 'heart': return <path d="M0 8 q-11 -7 -8 -13 q3 -5 8 0 q5 -5 8 0 q3 6 -8 13 z" {...c} />;
+    case 'leaf': return (
+      <g {...c}>
+        <path d="M0 10 q-10 -8 0 -20 q10 12 0 20 z" />
+        <path d="M0 10 V-8 M0 -2 l-5 -3 M0 2 l5 -3 M0 6 l-6 -3" fill="none" stroke="#B08A5A" stroke-width="1.2" />
+      </g>
+    );
+    case 'spiral': return <path d="M0 0 m-1 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a6 6 0 1 1 12 0 a8.5 8.5 0 1 1 -17 0" fill="none" stroke="#FFF8EC" stroke-width="2.6" stroke-linecap="round" style={{ filter: 'drop-shadow(0 0 0.6px #8A6A40)' }} />;
+    case 'star': return <path d="M0 -10 l3 6.5 7 .8 -5.2 4.8 1.5 7 -6.3 -3.6 -6.3 3.6 1.5 -7 -5.2 -4.8 7 -.8 z" {...c} />;
+    default: return null;
+  }
+}
+
+export function Side({ treat }: { treat: SideTreat }) {
+  const s = { stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+  return (
+    <g {...s}>
+      <ellipse cx="0" cy="5" rx="11" ry="3" fill="#FBF4E6" />
+      {treat === 'cookie' && (<>
+        <circle cx="0" cy="0" r="6.5" fill="#E2B36B" />
+        <circle cx="-2" cy="-2" r="1" fill={INK} stroke="none" /><circle cx="2.5" cy="0" r="1" fill={INK} stroke="none" /><circle cx="-0.5" cy="2.5" r="1" fill={INK} stroke="none" />
+      </>)}
+      {treat === 'macaron' && (<>
+        <path d="M-6 1 q0 -5 6 -5 q6 0 6 5 z" fill="#F2B5B0" />
+        <rect x="-6.5" y="1" width="13" height="2" fill="#FFF8D6" />
+        <path d="M-6 3 q0 4 6 4 q6 0 6 -4 z" fill="#F2B5B0" />
+      </>)}
+      {treat === 'mooncake' && (<>
+        <rect x="-6.5" y="-4" width="13" height="9" rx="2.5" fill="#D99A55" />
+        <path d="M-2 0.5 a2.5 2.5 0 1 0 4 -2 a2 2 0 1 1 -4 2 z" fill="#FFE08A" stroke-width="0.8" />
+      </>)}
+      {treat === 'sugar' && (<>
+        <rect x="-7" y="-3" width="6" height="6" rx="1" fill="#FFFFFF" />
+        <rect x="1" y="-3" width="6" height="6" rx="1" fill="#FFFFFF" />
+        <rect x="-3" y="-8.5" width="6" height="6" rx="1" fill="#FFFFFF" />
+      </>)}
+    </g>
+  );
+}
+
+export function Topping({ kind }: { kind: ToppingKind }) {
+  const s = { stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
+  switch (kind) {
+    case 'leaf': return <path d="M-8 4 q2 -12 14 -10 q0 12 -14 10 z M-8 4 l8 -7" fill="#9CC08B" {...s} />;
+    case 'blossom': return (
+      <g {...s} fill="#F2B5B0">
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-5" rx="3.6" ry="5" transform={`rotate(${a})`} />)}
+        <circle r="2.6" fill="#FFE08A" />
+      </g>
+    );
+    case 'star': return <path d="M0 -8 l2.4 5 5.6 .6 -4.2 3.8 1.2 5.6 -5 -2.9 -5 2.9 1.2 -5.6 -4.2 -3.8 5.6 -.6 z" fill="#FFE08A" {...s} />;
+    case 'lemon': return <g {...s}><circle r="7" fill="#FFF3A6" /><path d="M0 -7 v14 M-7 0 h14 M-5 -5 l10 10 M5 -5 l-10 10" fill="none" stroke-width="1.2" /></g>;
+    case 'heart': return <path d="M0 6 q-9 -6 -7 -11 q2 -4 7 0 q5 -4 7 0 q2 5 -7 11 z" fill="#FFFDF5" {...s} />;
+    case 'ice': return <path d="M0 -7 l6 7 -6 7 -6 -7 z" fill="#E6F7FA" {...s} />;
+    case 'honey': return <path d="M-8 -2 q4 -5 8 0 q4 5 8 0 q-2 6 -6 5 q-1 4 -2 6 q-1 -3 -2 -6 q-4 1 -6 -5 z" fill="#F5BE45" {...s} />;
+    case 'pearl': return <g {...s} fill="#5B4A6E"><circle cx="-4" cy="1" r="3.2" /><circle cx="3" cy="-2" r="3.2" /><circle cx="2" cy="5" r="3" /><circle cx="-3.5" cy="0" r="0.9" fill="#FFFFFF" stroke="none" /></g>;
+    case 'moon': return <path d="M3 -8 a8 8 0 1 0 5 13 a6.5 6.5 0 1 1 -5 -13 z" fill="#FFF0B3" {...s} />;
+    case 'ember': return <g {...s}><path d="M0 -8 q7 6 3 12 q-3 4 -6 0 q-4 -6 3 -12 z" fill="#E86A3A" /><path d="M0 -1 q3 3 1 5 q-2 1 -3 -1 q0 -2 2 -4 z" fill="#FFD34D" stroke-width="1" /></g>;
+    case 'sparkle': return <path d="M0 -9 q1.5 7.5 9 9 q-7.5 1.5 -9 9 q-1.5 -7.5 -9 -9 q7.5 -1.5 9 -9 z" fill="#FFFBE0" {...s} />;
+    case 'spore': return <g {...s}><path d="M-6 0 q0 -7 6 -7 q6 0 6 7 z" fill="#C8693F" /><path d="M-2 0 v5 h4 v-5" fill="#FBF4E6" /><circle cx="-2" cy="-3" r="1" fill="#FBF4E6" stroke="none" /><circle cx="2.5" cy="-4" r="1" fill="#FBF4E6" stroke="none" /></g>;
+  }
+}

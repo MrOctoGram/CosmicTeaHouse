@@ -6,6 +6,7 @@ import {
 import { game, notify, saveSettings, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { BuildingIcon, StageStars } from './art';
+import { StagedBuilding } from './stageArt';
 import { useL } from './hooks';
 import { toast } from './uistate';
 import type { Dict } from '../i18n';
@@ -90,7 +91,7 @@ export function Buildings() {
               <button type="button" class={`building ${can ? 'can' : 'cannot'} ${isBest ? 'best' : ''}`} onClick={(e) => buy(b.id, e as MouseEvent)}
                 aria-disabled={!can} title={L.buildings[b.id].flavor}>
                 <span class={`b-icon-wrap st${buildingStage(game.buildings[b.id])}`}>
-                  <BuildingIcon id={b.id} class="b-icon" />
+                  <StagedBuilding id={b.id} stage={Math.max(1, buildingStage(game.buildings[b.id]))} class="b-icon" />
                   <StageStars stage={buildingStage(game.buildings[b.id])} class="b-stars" />
                 </span>
                 <span class="b-main">

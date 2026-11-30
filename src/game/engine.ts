@@ -37,27 +37,48 @@ export interface UndoInfo {
 
 type PerSpecies<T> = Record<SpeciesId, T>;
 
+export type CupKind = 'cup' | 'mug' | 'glass' | 'bowl' | 'goblet' | 'saucer';
+export const CUP_KINDS: CupKind[] = ['cup', 'saucer', 'mug', 'glass', 'bowl', 'goblet'];
+export type CupPattern = 'plain' | 'dots' | 'stripes' | 'rim';
+export const CUP_PATTERNS: CupPattern[] = ['plain', 'dots', 'stripes', 'rim'];
+export type FoamArt = 'none' | 'heart' | 'leaf' | 'spiral' | 'star';
+export const FOAM_ARTS: FoamArt[] = ['none', 'heart', 'leaf', 'spiral', 'star'];
+export type SideTreat = 'none' | 'cookie' | 'macaron' | 'mooncake' | 'sugar';
+export const SIDE_TREATS: SideTreat[] = ['none', 'cookie', 'macaron', 'mooncake', 'sugar'];
+export const CUP_COLOR_COUNT = 8;
+
 /** Selbst angerichtete Signatur-Tasse aus dem Anricht-Minispiel. */
 export interface CupDecor {
   cup: number;
   pour: number;
   toppings: { kind: ToppingKind; x: number; y: number }[];
+  kind?: CupKind;
+  pattern?: CupPattern;
+  art?: FoamArt;
+  side?: SideTreat;
+  /** Beste Gäste-Wertung (1–3 Sterne). */
+  stars?: number;
 }
 
-export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice';
-export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice'];
+export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice' | 'honey' | 'pearl' | 'moon' | 'ember' | 'sparkle' | 'spore';
+export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice', 'honey', 'pearl', 'moon', 'ember', 'sparkle', 'spore'];
 export const MAX_TOPPINGS = 7;
+/** Welche Deko zu welcher Zutat passt. */
+export const INGREDIENT_TOPPING: Record<IngredientId, ToppingKind> = {
+  honey: 'honey', lemon: 'lemon', mint: 'leaf', comet_ice: 'ice', jelly_pearls: 'pearl', moon_sugar: 'moon',
+  ember_pepper: 'ember', amber_resin: 'honey', roast_spores: 'spore', star_blossom: 'blossom', photon_nectar: 'sparkle', aurora_dew: 'star',
+};
 /** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
 export const GARDEN_BONUS_MAX = 0.5;
 /** So viele Punkte in der besten Runde ergeben den vollen Dauerbonus. */
-export const GARDEN_FULL_POINTS = 40;
+export const GARDEN_FULL_POINTS = 100;
 /** Spielzeit zwischen zwei Gartenrunden (20 Minuten). */
 export const GARDEN_COOLDOWN = 20 * 60;
 /** Frische Kräuter: kurzer Produktions-Boost nach jeder Runde. */
 export const HERB_BOOST_SECONDS = 10 * 60;
 export const HERB_BOOST_MAX = 0.3;
 /** Mondlilien gibt es ab dieser Bestpunktzahl. */
-export const MOONLILY_AT = 15;
+export const MOONLILY_AT = 40;
 
 export type HerbId = 'mint' | 'chamomile' | 'moonlily';
 export interface HerbDef { id: HerbId; stageSeconds: number; waterSeconds: number; points: number; color: string; flower: string }
@@ -536,15 +557,47 @@ export function pourAccuracy(fill: number): number {
   return Math.max(0, Math.min(1, 1 - Math.abs(fill - 0.85) / 0.35));
 }
 
-/** Angerichtete Signatur-Tasse speichern; gibt das Trinkgeld der Gäste zurück. */
+export interface DecorRating { stars: number; pour: number; match: number; care: number }
+
+/** Gäste-Wertung einer angerichteten Tasse: Eingießen, passende Deko zu den Zutaten, Liebe zum Detail. */
+export function decorRating(sigId: string, decor: CupDecor): DecorRating {
+  const sig = SIGNATURES.find((x) => x.id === sigId);
+  const pour = pourAccuracy(decor.pour);
+  const want = [...new Set((sig?.ingredients ?? []).map((i) => INGREDIENT_TOPPING[i]))];
+  const have = new Set(decor.toppings.map((t) => t.kind));
+  const match = want.length ? want.filter((k) => have.has(k)).length / want.length : have.size ? 1 : 0;
+  const touches = have.size + (decor.art && decor.art !== 'none' ? 1 : 0) + (decor.side && decor.side !== 'none' ? 1 : 0)
+    + (decor.pattern && decor.pattern !== 'plain' ? 1 : 0);
+  const care = Math.min(1, touches / 4);
+  const score = 0.4 * pour + 0.35 * match + 0.25 * care;
+  const stars = score >= 0.8 ? 3 : score >= 0.5 ? 2 : 1;
+  return { stars, pour, match, care };
+}
+
+/**
+ * Angerichtete Signatur-Tasse speichern; gibt das Trinkgeld der Gäste zurück.
+ * Volles Trinkgeld beim ersten Mal, danach nur, wenn die Wertung besser wird.
+ */
 export function finishDecor(s: GameState, sigId: string, decor: CupDecor): number {
   if (!s.discovered.includes(sigId)) return 0;
-  const first = !s.decor[sigId];
-  s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS) };
-  if (!first) return 0;
-  const tip = Math.max(25, steadyTps(s) * 60) * (0.5 + pourAccuracy(decor.pour)) * (1 + 0.05 * Math.min(MAX_TOPPINGS, decor.toppings.length));
+  const prev = s.decor[sigId];
+  const { stars } = decorRating(sigId, decor);
+  const prevStars = prev ? (prev.stars ?? 1) : 0;
+  s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS), stars: Math.max(stars, prevStars) };
+  if (stars <= prevStars) return 0;
+  const base = Math.max(25, steadyTps(s) * 60);
+  const tip = prev ? base * 0.5 * (stars - prevStars) : base * (0.5 + stars * 0.5);
   earn(s, tip);
   return tip;
+}
+
+/** Was ein Gast gerade trinkt: das bestpassende Rezept der Tageskarte (oder Hausmischung). */
+export function guestRecipe(s: GameState, id: SpeciesId, pick?: number): Recipe | null {
+  const filled = s.menu.filter((r): r is Recipe => !!r);
+  if (!filled.length) return null;
+  if (pick !== undefined) return filled[Math.abs(Math.floor(pick)) % filled.length];
+  const m = bestMatch(s, id);
+  return m.slot >= 0 ? s.menu[m.slot] ?? filled[0] : filled[0];
 }
 
 export function buildingProduction(s: GameState, id: BuildingId): number {

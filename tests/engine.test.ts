@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -44,7 +44,7 @@ describe('Minispiele', () => {
     s.buildings.garden = 2;
     expect(gardenAvailable(s)).toBe(true);
     const before = buildingProduction(s, 'garden');
-    const r1 = finishGarden(s, 20);
+    const r1 = finishGarden(s, GARDEN_FULL_POINTS / 2);
     expect(r1.newBest).toBe(true);
     expect(buildingProduction(s, 'garden')).toBeCloseTo(before * (1 + GARDEN_BONUS_MAX * 0.5));
     expect(gardenAvailable(s)).toBe(false);
@@ -55,7 +55,7 @@ describe('Minispiele', () => {
     expect(gardenAvailable(s)).toBe(true);
     const r2 = finishGarden(s, 5);
     expect(r2.newBest).toBe(false);
-    expect(s.garden.best).toBe(20);
+    expect(s.garden.best).toBe(GARDEN_FULL_POINTS / 2);
     expect(s.garden.last).toBe(5);
     expect(s.garden.rounds).toBe(2);
     expect(finishGarden(s, 999).score).toBe(1);
@@ -89,16 +89,36 @@ describe('Minispiele', () => {
     expect(pourAccuracy(0.6)).toBeGreaterThan(0);
     expect(pourAccuracy(0.6)).toBeLessThan(0.5);
   });
-  it('Anrichten: nur für entdeckte Rezepte, Trinkgeld nur beim ersten Mal', () => {
+  it('Anrichten: nur für entdeckte Rezepte, Trinkgeld nur beim ersten Mal oder für mehr Sterne', () => {
     const s = newGame(0);
-    const decor = { cup: 1, pour: 0.85, toppings: [{ kind: 'leaf' as const, x: 0, y: 0 }] };
-    expect(finishDecor(s, 'honey_white', decor)).toBe(0);
+    const plain = { cup: 1, pour: 0.6, toppings: [{ kind: 'heart' as const, x: 0, y: 0 }] };
+    expect(finishDecor(s, 'honey_white', plain)).toBe(0);
     s.discovered.push('honey_white');
-    expect(finishDecor(s, 'honey_white', decor)).toBeGreaterThan(0);
+    expect(finishDecor(s, 'honey_white', plain)).toBeGreaterThan(0);
     expect(s.decor.honey_white.cup).toBe(1);
-    expect(finishDecor(s, 'honey_white', decor)).toBe(0);
+    expect(finishDecor(s, 'honey_white', plain)).toBe(0);
+    const sig = SIGNATURES.find((x) => x.id === 'honey_white')!;
+    const fancy = {
+      cup: 2, pour: 0.85, kind: 'goblet' as const, pattern: 'rim' as const, art: 'heart' as const, side: 'cookie' as const,
+      toppings: sig.ingredients.map((i) => ({ kind: INGREDIENT_TOPPING[i], x: 0, y: 0 })),
+    };
+    expect(decorRating('honey_white', fancy).stars).toBe(3);
+    expect(decorRating('honey_white', plain).stars).toBeLessThan(3);
+    expect(finishDecor(s, 'honey_white', fancy)).toBeGreaterThan(0);
+    expect(s.decor.honey_white.stars).toBe(3);
     const back = deserialize(serialize(s));
-    expect(back.decor.honey_white.toppings).toHaveLength(1);
+    expect(back.decor.honey_white.kind).toBe('goblet');
+    expect(back.decor.honey_white.toppings.length).toBeGreaterThan(0);
+  });
+  it('Gäste trinken, was auf der Tageskarte steht', () => {
+    const s = newGame(0);
+    expect(guestRecipe(s, 'crew')).toBeNull();
+    s.totalEarned = 1000;
+    tick(s, 1, seededRng(1));
+    const crewSig = SIGNATURES.find((x) => x.species === 'crew')!;
+    setMenuSlot(s, 0, brew(s, crewSig).recipe);
+    expect(guestRecipe(s, 'crew')?.base).toBe(crewSig.base);
+    expect(guestRecipe(s, 'glorbs', 5)).not.toBeNull();
   });
   it('alte Spielstände ohne Minispiel-Felder laden', () => {
     const raw = JSON.parse(serialize(newGame(0)));
