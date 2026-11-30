@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { AnyDecor, CupKind, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -16,6 +16,7 @@ interface Pop {
   text: string;
   x: number;
   y: number;
+  ghost?: boolean;
 }
 
 // Plätze der Stammgäste: bis zu vier breit, ab fünf etwas schmaler, damit alle sechs Platz haben.
@@ -70,6 +71,19 @@ export function Scene() {
     else if (r.kind === 'rush') toast(L.ui.starRush, 'good');
     else toast(L.ui.starCeremony, 'good');
   };
+
+  // Kannengeist: tippt sichtbar jede Sekunde auf die Kanne (der Ertrag kommt aus dem Spieltakt).
+  const spirit = hasPerk(game, 'spirit');
+  useEffect(() => {
+    if (!spirit) return;
+    const t = window.setInterval(() => {
+      if (document.hidden || settings.reduceMotion) return;
+      const id = popId++;
+      setPops((p) => [...p.slice(-12), { id, text: `+${f(clickValue(game))}`, x: 36 + (Math.random() - 0.5) * 6, y: 52, ghost: true }]);
+      setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 1000);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [spirit]);
 
   const drones = Math.min(5, game.buildings.drone);
   const decor = visibleDecor(game);
@@ -174,8 +188,9 @@ export function Scene() {
         onContextMenu={(e) => e.preventDefault()}>
         <Teapot class="teapot-art" look={game.teapot} />
       </button>
+      {spirit && <SpiritGhost />}
 
-      {pops.map((p) => <span key={p.id} class="pop" style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
+      {pops.map((p) => <span key={p.id} class={`pop ${p.ghost ? 'ghost-pop' : ''}`} style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
     </div>
     </div>
 
@@ -218,6 +233,23 @@ export function Scene() {
         : <button type="button" class="cups-offer resting" onClick={() => openModal({ kind: 'cups' })}>{fill(L.cups.rest, { t: clock(cupsCooldownLeft(game)) })}</button>
       )}
     </section>
+  );
+}
+
+/** Kannengeist aus dem Reisetagebuch: ein kleines Dampfgespenst, das neben der Kanne schwebt und antippt. */
+function SpiritGhost() {
+  return (
+    <div class="spirit-ghost" aria-hidden="true">
+      <svg viewBox="0 0 60 70">
+        <g stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M10 60 v-28 q0 -24 20 -24 q20 0 20 24 v28 l-6 -6 l-7 6 l-7 -6 l-7 6 l-7 -6 z" fill="#F4F0FF" />
+          <circle cx="23" cy="32" r="3" fill="#3B2A2F" stroke="none" /><circle cx="37" cy="32" r="3" fill="#3B2A2F" stroke="none" />
+          <path d="M26 40 q4 4 8 0" fill="none" stroke-width="2.4" />
+          <circle cx="18" cy="38" r="3" fill="#F2B5B0" stroke="none" /><circle cx="42" cy="38" r="3" fill="#F2B5B0" stroke="none" />
+          <path class="spirit-arm" d="M48 40 q8 2 10 10" fill="none" />
+        </g>
+      </svg>
+    </div>
   );
 }
 

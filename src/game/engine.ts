@@ -130,6 +130,7 @@ export const TEAPOT_LOCKS: Partial<Record<TeapotPattern | TeapotFace | TeapotHat
 export function teapotUnlocked(s: GameState, id: TeapotPattern | TeapotFace | TeapotHat): boolean {
   const lock = TEAPOT_LOCKS[id];
   if (!lock) return true;
+  if (s.journey?.unlocked?.includes(`pot-${id}`)) return true;
   if (lock === 'stars5') return s.starsCaught >= 5;
   if (lock === 'garden') return s.garden.played;
   if (lock === 'lumids') return hasArrived(s, 'lumids');
@@ -137,7 +138,8 @@ export function teapotUnlocked(s: GameState, id: TeapotPattern | TeapotFace | Te
 }
 
 export function setTeapot(s: GameState, style: TeapotStyle): boolean {
-  if (![style.pattern, style.face, style.hat].every((id) => teapotUnlocked(s, id))) return false;
+  const cur = s.teapot;
+  if (![style.pattern, style.face, style.hat].every((id) => id === cur.pattern || id === cur.face || id === cur.hat || teapotUnlocked(s, id))) return false;
   if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid]) return false;
   s.teapot = { ...style };
   return true;
@@ -577,8 +579,8 @@ export function greenDecorUnlocked(s: GameState, id: GreenDecor): boolean {
 }
 
 export function toggleGreenDecor(s: GameState, id: GreenDecor): boolean {
-  if (!greenDecorUnlocked(s, id)) return false;
   const has = s.greenhouse.decor.includes(id);
+  if (!has && !greenDecorUnlocked(s, id)) return false;
   s.greenhouse = { ...s.greenhouse, decor: has ? s.greenhouse.decor.filter((d) => d !== id) : [...s.greenhouse.decor, id] };
   return true;
 }
@@ -1062,6 +1064,11 @@ export function deserialize(json: string): GameState {
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
     version: 1,
   };
+  if (s.journey.count > 0 && !raw.journey?.unlocked) {
+    const sh = s.shop;
+    s.journey.unlocked = [`wall-${sh.wall}`, `counter-${sh.counter}`, sh.pattern, sh.view, sh.light, sh.sign === 'stars' ? 'sign-stars' : sh.sign, ...sh.outside,
+      `pot-${s.teapot.pattern}`, `pot-${s.teapot.face}`, `pot-${s.teapot.hat}`];
+  }
   repairUpgradeChain(s);
   syncMenuSlots(s);
   return s;
@@ -1184,21 +1191,32 @@ export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
   return true;
 }
 
+/** Kosmetik, die einmal freigeschaltet war, bleibt es auch nach einer Sternenreise. */
 export function shopUnlocked(s: GameState, key: string): boolean {
-  return shopLockMet(s, SHOP_LOCKS[key]);
+  return shopLockMet(s, SHOP_LOCKS[key]) || !!s.journey?.unlocked?.includes(key);
+}
+
+/** Alle gerade freigeschalteten Kosmetik-Schlüssel (Laden, Musik, Kanne), für die Reise gemerkt. */
+export function cosmeticUnlocks(s: GameState): string[] {
+  const shop = Object.keys(SHOP_LOCKS).filter((k) => shopUnlocked(s, k));
+  const pot = (Object.keys(TEAPOT_LOCKS) as (keyof typeof TEAPOT_LOCKS)[]).filter((k) => teapotUnlocked(s, k)).map((k) => `pot-${k}`);
+  return [...new Set([...(s.journey?.unlocked ?? []), ...shop, ...pot])];
 }
 
 /** Gestaltung übernehmen, gesperrte oder unbekannte Teile werden abgelehnt. */
 export function setShop(s: GameState, style: ShopStyle): boolean {
-  const ok = style.wall >= 0 && style.wall < WALL_COLORS.length && shopUnlocked(s, `wall-${style.wall}`)
-    && style.counter >= 0 && style.counter < COUNTER_COLORS.length && shopUnlocked(s, `counter-${style.counter}`)
+  // Was schon eingestellt ist, bleibt erlaubt (z. B. nach einer Reise übernommene Gestaltung).
+  const cur = s.shop;
+  const u = (key: string, same: boolean) => same || shopUnlocked(s, key);
+  const ok = style.wall >= 0 && style.wall < WALL_COLORS.length && u(`wall-${style.wall}`, style.wall === cur.wall)
+    && style.counter >= 0 && style.counter < COUNTER_COLORS.length && u(`counter-${style.counter}`, style.counter === cur.counter)
     && style.facade >= 0 && style.facade < FACADE_COLORS.length
     && style.awning >= 0 && style.awning < AWNING_COLORS.length
-    && WALL_PATTERNS.includes(style.pattern) && shopUnlocked(s, style.pattern)
-    && WINDOW_VIEWS.includes(style.view) && shopUnlocked(s, style.view)
-    && SHOP_LIGHTS.includes(style.light) && shopUnlocked(s, style.light)
-    && SIGN_STYLES.includes(style.sign) && shopUnlocked(s, style.sign === 'stars' ? 'sign-stars' : style.sign)
-    && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && shopUnlocked(s, d));
+    && WALL_PATTERNS.includes(style.pattern) && u(style.pattern, style.pattern === cur.pattern)
+    && WINDOW_VIEWS.includes(style.view) && u(style.view, style.view === cur.view)
+    && SHOP_LIGHTS.includes(style.light) && u(style.light, style.light === cur.light)
+    && SIGN_STYLES.includes(style.sign) && u(style.sign === 'stars' ? 'sign-stars' : style.sign, style.sign === cur.sign)
+    && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && u(d, cur.outside.includes(d)));
   if (!ok) return false;
   s.shop = { ...style, outside: [...new Set(style.outside)] };
   return true;
@@ -1295,8 +1313,8 @@ export function kitchenDecorUnlocked(s: GameState, id: KitchenDecor): boolean {
 }
 
 export function toggleKitchenDecor(s: GameState, id: KitchenDecor): boolean {
-  if (!kitchenDecorUnlocked(s, id)) return false;
   const has = s.kitchen.decor.includes(id);
+  if (!has && !kitchenDecorUnlocked(s, id)) return false;
   s.kitchen = { ...s.kitchen, decor: has ? s.kitchen.decor.filter((d) => d !== id) : [...s.kitchen.decor, id] };
   return true;
 }
@@ -1356,12 +1374,14 @@ export interface JourneyState {
   visited: SectorId[];
   keep: JourneyKeep;
   lifetimeEarned: number;
+  /** Kosmetik, die in früheren Durchläufen freigeschaltet wurde (bleibt dauerhaft). */
+  unlocked: string[];
 }
 /** Ab so vielen verdienten Sternenmünzen in einem Durchlauf kann man aufbrechen. */
 export const JOURNEY_UNLOCK = 1_000_000_000;
 
 export function newJourney(): JourneyState {
-  return { count: 0, marks: 0, perks: [], sector: 'home', visited: ['home'], keep: { inventory: true, recipeDecor: true, shop: true, teapot: true, places: true }, lifetimeEarned: 0 };
+  return { count: 0, marks: 0, perks: [], sector: 'home', visited: ['home'], keep: { inventory: true, recipeDecor: true, shop: true, teapot: true, places: true }, lifetimeEarned: 0, unlocked: [] };
 }
 
 export function hasPerk(s: GameState, id: PerkId): boolean {
@@ -1440,6 +1460,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
     sector,
     visited: s.journey.visited.includes(sector) ? s.journey.visited : [...s.journey.visited, sector],
     lifetimeEarned: s.journey.lifetimeEarned + s.totalEarned,
+    unlocked: cosmeticUnlocks(s),
   };
   // Immer: Erfolge, gelesene Geschichten und Antworten, Statistik der Sternschnuppen.
   n.achievements = [...s.achievements];

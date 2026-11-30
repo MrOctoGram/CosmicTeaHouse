@@ -259,5 +259,11 @@ export function Topping({ kind }: { kind: ToppingKind }) {
     case 'ember': return <g {...s}><path d="M0 -8 q7 6 3 12 q-3 4 -6 0 q-4 -6 3 -12 z" fill="#E86A3A" /><path d="M0 -1 q3 3 1 5 q-2 1 -3 -1 q0 -2 2 -4 z" fill="#FFD34D" stroke-width="1" /></g>;
     case 'sparkle': return <path d="M0 -9 q1.5 7.5 9 9 q-7.5 1.5 -9 9 q-1.5 -7.5 -9 -9 q7.5 -1.5 9 -9 z" fill="#FFFBE0" {...s} />;
     case 'spore': return <g {...s}><path d="M-6 0 q0 -7 6 -7 q6 0 6 7 z" fill="#C8693F" /><path d="M-2 0 v5 h4 v-5" fill="#FBF4E6" /><circle cx="-2" cy="-3" r="1" fill="#FBF4E6" stroke="none" /><circle cx="2.5" cy="-4" r="1" fill="#FBF4E6" stroke="none" /></g>;
+    case 'crystal': return <g {...s}><path d="M-5 6 l-2 -8 l4 -6 l3 3 l3 -4 l4 7 l-2 8 z" fill="#C9D7F2" /><path d="M-3 -8 l1 14 M3 -9 l0 15" fill="none" stroke-width="1.2" /></g>;
+    case 'moss': return <g {...s} fill="#7FA05A"><circle cx="-4" cy="2" r="4.5" /><circle cx="3" cy="-1" r="5" /><circle cx="4" cy="5" r="3.5" /><circle cx="-1" cy="-2" r="1" fill="#C9E8A2" stroke="none" /><circle cx="4" cy="2" r="1" fill="#C9E8A2" stroke="none" /></g>;
+    case 'berry': return <g {...s}><circle cx="-3" cy="2" r="4.5" fill="#B5446E" /><circle cx="4" cy="3" r="4" fill="#B5446E" /><path d="M0 -2 q-1 -5 3 -7 M0 -2 q3 -4 6 -3" fill="none" stroke="#6B8F4E" stroke-width="1.8" /><circle cx="-4.5" cy="0.5" r="1" fill="#FFFFFF" stroke="none" /></g>;
+    case 'cloud': return <path d="M-8 4 q-3 -5 2 -7 q1 -5 6 -4 q4 -4 8 1 q4 1 2 6 q1 4 -3 4 h-12 q-4 0 -3 0 z" fill="#FFFFFF" {...s} />;
+    case 'wave': return <g {...s}><path d="M-9 1 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#5B7DB8" stroke-width="2.6" /><path d="M-9 1 q3 -6 6 0 t6 0 t6 0" fill="none" stroke="#A9D8E0" stroke-width="1" /><path d="M-6 6 q3 -4 6 0 t6 0" fill="none" stroke="#5B7DB8" stroke-width="2" /></g>;
+    default: return null;
   }
 }

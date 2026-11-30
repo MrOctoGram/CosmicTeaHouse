@@ -378,6 +378,17 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     expect(again.journey.perks).toContain('headstart');
     expect(embark(newGame(0), 'frost')).toBeNull();
   });
+  it('Ladengestaltung funktioniert nach einer Reise, Freischaltungen bleiben', () => {
+    const s = newGame(0);
+    s.totalEarned = 4e9; s.upgrades.push('neon'); s.buildings.lounge = 3;
+    expect(setShop(s, { ...s.shop, light: 'night', outside: ['lanterns'] })).toBe(true);
+    const n = embark(s, 'nebula')!;
+    expect(n.shop.light).toBe('night');
+    expect(setShop(n, { ...n.shop, pattern: 'stripes' })).toBe(true);
+    expect(setShop(n, { ...n.shop, light: 'day' })).toBe(true);
+    expect(setShop(n, { ...n.shop, light: 'night' })).toBe(true);
+    expect(setShop(n, { ...n.shop, view: 'twins' })).toBe(false);
+  });
   it('Glutstation verdreifacht das Antippen', () => {
     const s = newGame(0);
     const base = click(s);
