@@ -11,7 +11,8 @@
     "sim": "vite-node scripts/sim.ts"
   },
   "dependencies": {
-    "preact": "10.26.9"
+    "preact": "10.26.9",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.1",

@@ -29,6 +29,8 @@ import { PiratesGame } from './Pirates';
 import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
+import { CloudModal, CloudOverlay } from './Cloud';
+import { cloudAvailable, startCloud, takeSyncLink } from '../cloud';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
@@ -244,6 +246,7 @@ function Modals() {
     case 'quest': return <QuestModal key={m.species} species={m.species} />;
     case 'chat': return <ChatModal key={m.species} species={m.species} />;
     case 'storybook': return <StoryBook />;
+    case 'cloud': return <CloudModal link={m.link} />;
     case 'orders': return <OrdersModal />;
     case 'album': return <AlbumModal tab={m.tab} />;
     default: return null;
@@ -298,6 +301,11 @@ export function App() {
 
   useEffect(() => {
     startLoop();
+    if (cloudAvailable()) {
+      const link = takeSyncLink();
+      if (link) openModal({ kind: 'cloud', link });
+      startCloud();
+    }
     if (initialOffline.seconds > 0) openModal({ kind: 'welcome', ...initialOffline });
     const offOffline = onOffline((r) => { if (r.seconds >= 300 && ui.modal.kind !== 'welcome') openModal({ kind: 'welcome', ...r }); });
     // Neue Version: Wer schon gespielt hat, bekommt einmal die Neuigkeiten gezeigt.
@@ -427,6 +435,7 @@ export function App() {
       )}
       <Toasts />
       <Modals />
+      <CloudOverlay />
     </div>
   );
 }

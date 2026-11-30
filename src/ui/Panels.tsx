@@ -15,6 +15,8 @@ import { canPromptInstall, isStandalone, platform, promptInstall } from '../inst
 import { Modal } from './Modal';
 import { DEFAULT_FPS, FPS_STEPS, measureRefresh } from './frames';
 import { useL } from './hooks';
+import { CloudBox } from './Cloud';
+import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
 
 export function Stats() {
@@ -156,6 +158,9 @@ export function SettingsPanel() {
 
       <h3>{L.install.title}</h3>
       <InstallBox />
+
+      {cloudAvailable() && <h3>{L.cloud.section}</h3>}
+      {cloudAvailable() && <CloudBox />}
 
       <h3>{L.ui.saveSection}</h3>
       <div class="form">

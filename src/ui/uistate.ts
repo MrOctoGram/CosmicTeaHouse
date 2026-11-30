@@ -34,6 +34,7 @@ export type ModalState =
   | { kind: 'quest'; species: SpeciesId }
   | { kind: 'chat'; species: SpeciesId }
   | { kind: 'storybook' }
+  | { kind: 'cloud'; link?: string }
   | { kind: 'album'; tab?: 'guests' | 'fish' | 'cookies' | 'ach' };
 
 export interface Toast {

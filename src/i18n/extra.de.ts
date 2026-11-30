@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.2.0',
+        date: '30.11.2026',
+        title: 'Cloud-Speicher',
+        items: [
+          'Neu und ganz freiwillig: In den Einstellungen kannst du deinen Spielstand in der Cloud sichern und auf Handy, Tablet und PC weiterspielen.',
+          'Anmelden geht per Passkey (Fingerabdruck, Face ID oder Geräte-PIN). Am PC ohne Passkey scannst du einfach einen QR-Code mit dem Handy.',
+          'Für den Notfall gibt es Name und Passwort sowie einen Wiederherstellungscode. Wir speichern keine E-Mail und keine persönlichen Daten.',
+          'Lieber anonym? Dann bekommst du einen geheimen Schlüssel samt Link und QR-Code für deine anderen Geräte.',
+          'Dein bisheriger Spielstand wird übernommen. Gibt es zwei verschiedene Stände, zeigt das Spiel beide und du entscheidest.',
+        ],
+      },
+      {
         version: '1.1.2',
         date: '30.11.2026',
         title: 'Knöpfe im Dunkelmodus',
