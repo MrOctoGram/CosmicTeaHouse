@@ -16,6 +16,9 @@ function ensure(): AudioContext | null {
   if (ctx) return ctx;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
+  // iPhone: ohne „playback“ schaltet der Lautlos-Schalter Web Audio stumm (Safari 16.4+).
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) { try { session.type = 'playback'; } catch { /* ältere Geräte */ } }
   ctx = new AC();
   master = ctx.createGain();
   master.connect(ctx.destination);
@@ -40,9 +43,25 @@ export function applyVolumes(): void {
 export function unlockAudio(): void {
   const c = ensure();
   if (!c) return;
-  if (c.state === 'suspended') void c.resume();
+  // iPhone: nach dem Wechsel in den Hintergrund steht der Kontext auf „interrupted“, nicht nur „suspended“.
+  if (c.state !== 'running') {
+    void c.resume().catch(() => undefined);
+    // Ein stiller, sehr kurzer Ton innerhalb der Nutzeraktion entsperrt Safari zuverlässig.
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.connect(c.destination);
+      src.start(0);
+    } catch { /* egal */ }
+  }
   applyVolumes();
   startAmbience();
+}
+
+/** Bei jeder Berührung: entsperrt den Ton erneut, falls iOS ihn angehalten hat (z. B. nach App-Wechsel). */
+export function wakeAudio(): void {
+  if (!ctx || ctx.state !== 'running') unlockAudio();
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType, vol: number, dest: AudioNode, glideTo?: number): void {
