@@ -77,17 +77,18 @@ function PotFace({ kind }: { kind: TeapotFace }) {
   }
   if (kind === 'cat') {
     return (<>
-      <circle cx="122" cy="210" r="6" fill={INK} stroke="none" />
-      <circle cx="178" cy="210" r="6" fill={INK} stroke="none" />
+      <g class="eyes pot-eyes"><circle cx="122" cy="210" r="6" fill={INK} stroke="none" /><circle cx="178" cy="210" r="6" fill={INK} stroke="none" /></g>
       <path d="M140 222 q5 6 10 0 q5 6 10 0" fill="none" stroke-width="4" />
       <path d="M96 214 h-22 M98 222 l-20 6 M204 214 h22 M202 222 l20 6" fill="none" stroke-width="3" />
     </>);
   }
   return (<>
-    <circle cx="122" cy="210" r="7" fill={INK} stroke="none" />
-    <circle cx="178" cy="210" r="7" fill={INK} stroke="none" />
-    <circle cx="125" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
-    <circle cx="181" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+    <g class="eyes pot-eyes">
+      <circle cx="122" cy="210" r="7" fill={INK} stroke="none" />
+      <circle cx="178" cy="210" r="7" fill={INK} stroke="none" />
+      <circle cx="125" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+      <circle cx="181" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+    </g>
     <path d="M138 224 Q150 234 162 224" fill="none" stroke-width="4" />
   </>);
 }
@@ -142,8 +143,10 @@ export function Ada({ v = 0, ...props }: GuestProps) {
         <path d="M76 102 Q84 98 92 102" fill="none" stroke-width="4" />
         <path d="M108 102 Q116 98 124 102" fill="none" stroke-width="4" />
         <g class="face-rest">
+          <g class="eyes">
           <circle cx="84" cy="110" r="5" fill={INK} stroke="none" />
           <circle cx="116" cy="110" r="5" fill={INK} stroke="none" />
+          </g>
           <path d="M92 126 Q100 133 108 126" fill="none" stroke-width="4" />
         </g>
         <g class="face-sip">
@@ -171,12 +174,14 @@ export function Blubb({ v = 0, ...props }: GuestProps) {
         <circle cx="128" cy="202" r="5" fill="#C9F0E2" stroke-width="3" />
         <path d="M54 170 Q54 136 78 118" fill="none" stroke="#FFFFFF" />
         <g class="face-rest">
+          <g class="eyes">
           <circle cx="80" cy="146" r="16" fill="#FFFFFF" />
           <circle cx="120" cy="146" r="16" fill="#FFFFFF" />
           <circle cx="83" cy="149" r="7" fill={INK} stroke="none" />
           <circle cx="123" cy="149" r="7" fill={INK} stroke="none" />
           <circle cx="86" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
           <circle cx="126" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+          </g>
           <path d="M92 174 Q100 182 108 174" fill="none" stroke-width="4" />
         </g>
         <g class="face-sip">
@@ -217,12 +222,14 @@ export function Zix({ v = 0, ...props }: GuestProps) {
         <path d="M52 228 L66 156 Q100 140 134 156 L148 228 Z" fill={c.robe} />
         <ellipse cx="100" cy="108" rx="40" ry="44" fill={c.skin} />
         <g class="face-rest">
+          <g class="eyes">
           <ellipse cx="82" cy="104" rx="14" ry="17" fill="#E9A23B" />
           <ellipse cx="118" cy="104" rx="14" ry="17" fill="#E9A23B" />
           <ellipse cx="85" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
           <ellipse cx="121" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
           <ellipse cx="78" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
           <ellipse cx="114" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
+          </g>
           <path d="M88 134 Q100 141 112 134" fill="none" stroke-width="4" />
         </g>
         <g class="face-sip">
@@ -283,10 +290,12 @@ export function Gneis({ v = 0, ...props }: GuestProps) {
         <path d="M60 186 l10 -6 M140 196 l-8 -8 M118 210 l4 -8" fill="none" stroke-width="3" opacity="0.5" />
         <path d="M70 116 q12 -8 24 0 M106 116 q12 -8 24 0" fill="none" stroke-width="6" />
         <g class="face-rest">
+          <g class="eyes">
           <circle cx="82" cy="130" r="6" fill={INK} stroke="none" />
           <circle cx="118" cy="130" r="6" fill={INK} stroke="none" />
           <circle cx="84" cy="128" r="2" fill="#FFFFFF" stroke="none" />
           <circle cx="120" cy="128" r="2" fill="#FFFFFF" stroke="none" />
+          </g>
           <path d="M88 152 Q100 160 112 152" fill="none" stroke-width="4" />
         </g>
         <g class="face-sip">
@@ -330,12 +339,14 @@ export function Ink({ v = 0, ...props }: GuestProps) {
         <circle cx="128" cy="58" r="6" fill={c.spot} stroke="none" />
         <circle cx="138" cy="86" r="5" fill={c.spot} stroke="none" />
         <g class="face-rest">
+          <g class="eyes">
           <ellipse cx="80" cy="118" rx="14" ry="16" fill="#FFFFFF" />
           <ellipse cx="120" cy="118" rx="14" ry="16" fill="#FFFFFF" />
           <circle cx="82" cy="122" r="7" fill={INK} stroke="none" />
           <circle cx="122" cy="122" r="7" fill={INK} stroke="none" />
           <circle cx="85" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
           <circle cx="125" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
+          </g>
           <path d="M92 146 Q100 152 108 146" fill="none" stroke-width="4" />
         </g>
         <g class="face-sip">

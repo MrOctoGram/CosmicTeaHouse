@@ -41,7 +41,7 @@ export type ModalState =
 export interface Toast {
   id: number;
   text: string;
-  tone?: 'good' | 'info' | 'alert';
+  tone?: 'good' | 'info' | 'alert' | 'ach';
   key?: string;
 }
 

@@ -10,6 +10,19 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.4.0',
+        date: '30.11.2026',
+        title: 'Feinschliff',
+        items: [
+          'Auf dem Handy passt jetzt der ganze Laden samt Leiste auf den Bildschirm: kompakte Kopfzeile mit Symbolen, schmalere Ziele und Orte. Den Ton findest du dort unter „Mehr“.',
+          'Hinweise kommen als kleine Postkarten mit Klebestreifen, Erfolge mit eigener Briefmarke. Es liegen höchstens drei gleichzeitig herum.',
+          'Was im Laden aufgeschrieben ist, steht jetzt in Handschrift: Tagestafel, Sprechblasen der Gäste und die Notizen im Rezeptbuch.',
+          'Farbige Knöpfe sind kleine Aufkleber, die beim Drücken in die Seite sinken.',
+          'Die Teekanne und deine Gäste blinzeln ab und zu, jede Figur in ihrem eigenen Takt.',
+          'Viele kleine Korrekturen an Abständen, Größen und Lesbarkeit.',
+        ],
+      },
+      {
         version: '1.3.0',
         date: '30.11.2026',
         title: 'Lebendiger Laden',
@@ -555,7 +568,7 @@ export const extraDe = {
     pinHelp: 'Tippe einen Hinweis an, dann bleibt er beim Brühen oben stehen.',
     unpin: 'Hinweis lösen',
   },
-  topbar: { more: 'Mehr', menu: 'Menü', perSecondShort: '{n} pro Sekunde', recipes: 'Rezepte', journey: 'Reise' },
+  topbar: { more: 'Mehr', menu: 'Menü', perSecondShort: '{n} pro Sekunde', perSecondTiny: '{n}/s', recipes: 'Rezepte', journey: 'Reise' },
   pages: { label: 'Im Laden umschauen', left: 'Regal', center: 'Theke', right: 'Garten' },
   festival: {
     button: 'Zum Sternenfest',
