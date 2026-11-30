@@ -75,6 +75,7 @@ function MoreMenu() {
       </button>
       {open && (
         <div class="more-menu card" role="menu">
+          <button type="button" role="menuitem" class="more-sound" onClick={pick(() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); })}><TopIcon name={settings.muted ? 'mute' : 'sound'} />{settings.muted ? L.ui.soundOn : L.ui.soundOff}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
@@ -114,7 +115,7 @@ function Header() {
         <Coin width="34" height="34" />
         <div class="money-text">
           <LiveCoins title={L.ui.coins} />
-          <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span></span>
+          <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
           <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
@@ -132,7 +133,7 @@ function Header() {
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
         </button>
-        <button type="button" class="icon-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
+        <button type="button" class="icon-btn sound-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
           onClick={() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); }}>
           <TopIcon name={settings.muted ? 'mute' : 'sound'} />
         </button>
@@ -210,8 +211,19 @@ function Toasts() {
   if (FULLSCREEN.has(ui.modal.kind)) return null;
   return (
     <div class="toasts" role="status" aria-live="polite">
-      {ui.toasts.map((t) => <div key={t.id} class={`toast card ${t.tone ?? ''}`}>{t.text}</div>)}
+      {ui.toasts.map((t) => <div key={t.id} class={`toast ${t.tone ?? ''}`}>{t.tone === 'ach' && <AchStamp />}<span>{t.text}</span></div>)}
     </div>
+  );
+}
+
+/** Kleine Briefmarke mit Stern für Erfolge auf den Postkarten-Hinweisen. */
+function AchStamp() {
+  return (
+    <svg class="toast-stamp" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M4 6 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 v28 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 q-2 2 -4 0 z" fill="#FBF4E6" stroke="#3B2A2F" stroke-width="2" stroke-linejoin="round" />
+      <rect x="9" y="10" width="22" height="20" rx="2" fill="#A99BD6" stroke="#3B2A2F" stroke-width="2" />
+      <path d="M20 13 l2.3 4.7 5.2 .8 -3.8 3.6 .9 5.1 -4.6 -2.4 -4.6 2.4 .9 -5.1 -3.8 -3.6 5.2 -.8 z" fill="#FFD447" stroke="#3B2A2F" stroke-width="1.6" stroke-linejoin="round" />
+    </svg>
   );
 }
 
@@ -393,7 +405,7 @@ export function App() {
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
-          toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'good');
+          toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'ach');
           break;
         }
       }

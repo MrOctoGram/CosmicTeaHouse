@@ -11,6 +11,19 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.4.0',
+        date: '30.11.2026',
+        title: 'Polish',
+        items: [
+          'On phones the whole shop and its bar now fit on screen: a compact header with icons, slimmer goals and places. Sound lives under “More” there.',
+          'Notices arrive as little postcards with tape, achievements with their own stamp. At most three lie around at once.',
+          'Everything written down in the shop is now handwritten: the day board, guests’ speech bubbles and the notes in the recipe book.',
+          'Coloured buttons are little stickers that sink into the page when pressed.',
+          'The teapot and your guests blink now and then, each at their own pace.',
+          'Lots of small fixes to spacing, sizes and readability.',
+        ],
+      },
+      {
         version: '1.3.0',
         date: '30.11.2026',
         title: 'A living shop',
@@ -556,7 +569,7 @@ export const extraEn: typeof extraDe = {
     pinHelp: 'Tap a hint and it stays at the top while you brew.',
     unpin: 'Unpin hint',
   },
-  topbar: { more: 'More', menu: 'Menu', perSecondShort: '{n} per second', recipes: 'Recipes', journey: 'Journey' },
+  topbar: { more: 'More', menu: 'Menu', perSecondShort: '{n} per second', perSecondTiny: '{n}/s', recipes: 'Recipes', journey: 'Journey' },
   pages: { label: 'Look around the shop', left: 'Shelf', center: 'Counter', right: 'Garden' },
   festival: {
     button: 'To the Star Festival',
