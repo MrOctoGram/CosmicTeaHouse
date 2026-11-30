@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '0.9.1',
+        date: '30.11.2026',
+        title: "Echte Zeit im Laden",
+        items: [
+          "Im Nebelhafen tragen die Gäste jetzt runde Glas-Blasenhelme mit kleinen Nebelwölkchen statt Masken.",
+          "Die Wanduhr hängt jetzt an der Wand und zeigt die echte Uhrzeit deines Geräts.",
+          "Neue Beleuchtung „Echte Tageszeit“: Der Laden ist tagsüber hell, morgens und abends im Abendrot und nachts in Nachtstimmung, passend zur Uhr deines Geräts.",
+          "Eigene Schilder: Den Text auf dem Neonschild im Laden und auf dem Ladenschild draußen kannst du getrennt selbst festlegen (unter „Laden gestalten“).",
+          "Im Dunkelmodus leuchten Knöpfe beim Draufzeigen nicht mehr grell auf.",
+        ],
+      },
+      {
         version: '0.9',
         date: '30.11.2026',
         title: "Sektoren mit Gesicht",
@@ -215,7 +227,7 @@ export const extraDe = {
     view: 'Fensterblick',
     views: { ringed: 'Ringplanet', moon: 'Mondsichel', blue: 'Blauer Planet', nebula: 'Nebel', twins: 'Zwillingssonnen' },
     light: 'Licht',
-    lights: { day: 'Tag', dusk: 'Abendrot', night: 'Nachtschicht' },
+    lights: { day: 'Tag', dusk: 'Abendrot', night: 'Nachtschicht', auto: 'Echte Tageszeit' },
     facade: 'Fassade',
     awning: 'Markise',
     sign: 'Ladenschild',
@@ -238,6 +250,8 @@ export const extraDe = {
     outsideIntro: 'So sieht dein Teeladen im Stationsring aus. Gäste, Lichter und Deko kommen im Lauf des Spiels dazu.',
     decorate: 'Dekorieren',
     neonText: 'TEE',
+    neonLabel: 'Text auf dem Neonschild',
+    signLabel: 'Text auf dem Ladenschild',
   },
   cups: {
     title: 'Tassen einsammeln',

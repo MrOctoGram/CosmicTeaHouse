@@ -6,6 +6,7 @@ import {
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
 import { REGULAR_FROM_LEVEL, favorThreshold } from '../src/game/data';
+import { effectiveLight } from '../src/game/engine';
 import { PROTOTYPE_GOAL, SIGNATURES } from '../src/game/data';
 
 describe('Gebäude', () => {
@@ -403,6 +404,21 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     expect(tick(a, 1, seededRng(1)).some((e) => e.type === 'chapter')).toBe(true);
     const b = ready(99);
     expect(tick(b, 1, seededRng(1)).some((e) => e.type === 'chapter')).toBe(false);
+  });
+  it('Echte Tageszeit wählt das Licht nach der Uhrzeit', () => {
+    expect(effectiveLight('auto', 12)).toBe('day');
+    expect(effectiveLight('auto', 18)).toBe('dusk');
+    expect(effectiveLight('auto', 23)).toBe('night');
+    expect(effectiveLight('night', 12)).toBe('night');
+    const s = newGame(0);
+    expect(setShop(s, { ...s.shop, light: 'auto' })).toBe(true);
+  });
+  it('Schildtexte werden gesäubert und gekürzt', () => {
+    const s = newGame(0);
+    expect(setShop(s, { ...s.shop, neonText: '  Oolong   Bar\u0007 und noch mehr', signText: 'Toms Teestube' })).toBe(true);
+    expect(s.shop.neonText).toBe('Oolong Bar u');
+    expect(s.shop.signText).toBe('Toms Teestube');
+    expect(deserialize(serialize(s)).shop.signText).toBe('Toms Teestube');
   });
   it('Glutstation verdreifacht das Antippen', () => {
     const s = newGame(0);

@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '0.9.1',
+        date: '30 Nov 2026',
+        title: "Real time in the shop",
+        items: [
+          "In Nebula Harbour, guests now wear round glass bubble helmets with little mist clouds instead of masks.",
+          "The wall clock now hangs on the wall and shows the real time of your device.",
+          "New lighting “Real time of day”: the shop is bright during the day, in sunset colours in the morning and evening, and in night mode at night, following your device clock.",
+          "Your own signs: you can set the text on the neon sign inside and on the shop sign outside separately (under “Style the shop”).",
+          "In dark mode, buttons no longer flash brightly when you hover over them.",
+        ],
+      },
+      {
         version: '0.9',
         date: '30 Nov 2026',
         title: "Sectors with character",
@@ -216,7 +228,7 @@ export const extraEn: typeof extraDe = {
     view: 'Window view',
     views: { ringed: 'Ringed planet', moon: 'Crescent moon', blue: 'Blue planet', nebula: 'Nebula', twins: 'Twin suns' },
     light: 'Lighting',
-    lights: { day: 'Day', dusk: 'Sunset', night: 'Night shift' },
+    lights: { day: 'Day', dusk: 'Sunset', night: 'Night shift', auto: 'Real time of day' },
     facade: 'Façade',
     awning: 'Awning',
     sign: 'Shop sign',
@@ -239,6 +251,8 @@ export const extraEn: typeof extraDe = {
     outsideIntro: 'This is how your tea shop looks on the station ring. Guests, lights and decorations appear as you play.',
     decorate: 'Decorate',
     neonText: 'TEA',
+    neonLabel: 'Neon sign text',
+    signLabel: 'Shop sign text',
   },
   cups: {
     title: 'Clear the Cups',

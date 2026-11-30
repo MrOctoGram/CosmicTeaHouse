@@ -359,14 +359,25 @@ export function setGuestGear(sector: SectorId) { guestGear = sector; }
 function SectorGear({ top, eyeY, eyes }: { top: number; eyeY: number; eyes: [number, number] }) {
   const [l, r] = eyes;
   switch (guestGear) {
-    case 'nebula': return (
-      <g {...ink} stroke-width="4">
-        <path d={`M${l - 22} ${eyeY + 6} L${l - 34} ${eyeY - 4} M${r + 22} ${eyeY + 6} L${r + 34} ${eyeY - 4}`} fill="none" stroke-width="3" />
-        <path d={`M${l - 20} ${eyeY + 12} Q100 ${eyeY + 4} ${r + 20} ${eyeY + 12} Q${r + 16} ${eyeY + 44} 100 ${eyeY + 46} Q${l - 16} ${eyeY + 44} ${l - 20} ${eyeY + 12} Z`} fill="#C9E8D2" />
-        <circle cx="100" cy={eyeY + 30} r="8" fill="#9CC08B" />
-        <path d={`M95 ${eyeY + 30} h10 M100 ${eyeY + 25} v10`} fill="none" stroke-width="2.4" />
-      </g>
-    );
+    case 'nebula': {
+      // Nebelhelm: eine runde Glasblase um den Kopf, unten zieht ein bisschen Nebel hinein.
+      const cx = (l + r) / 2;
+      const rx = (r - l) / 2 + 44;
+      const cy = eyeY - 4;
+      const ry = Math.min(64, eyeY - top + 40);
+      return (
+        <g {...ink} stroke-width="3.5">
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#E6F7FA" fill-opacity="0.22" />
+          <path d={`M${cx - rx * 0.62} ${cy - ry * 0.55} q${rx * 0.25} ${-ry * 0.38} ${rx * 0.62} ${-ry * 0.4}`} fill="none" stroke="#FFFFFF" stroke-width="5" />
+          <circle cx={cx + rx * 0.62} cy={cy - ry * 0.5} r="3.5" fill="#FFFFFF" stroke="none" />
+          <g fill="#F4FBF6" stroke-width="3">
+            <circle cx={cx - rx * 0.55} cy={cy + ry * 0.78} r="9" /><circle cx={cx - rx * 0.3} cy={cy + ry * 0.9} r="10" />
+            <circle cx={cx + rx * 0.35} cy={cy + ry * 0.88} r="9" /><circle cx={cx + rx * 0.58} cy={cy + ry * 0.74} r="7" />
+          </g>
+          <rect x={cx - rx * 0.7} y={cy + ry * 0.92} width={rx * 1.4} height="10" rx="5" fill="#9CC08B" />
+        </g>
+      );
+    }
     case 'frost': return (
       <g {...ink} stroke-width="4">
         <path d={`M${l - 26} ${top + 10} Q100 ${top - 46} ${r + 26} ${top + 10} Z`} fill="#A9D8E0" />

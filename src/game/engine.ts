@@ -1134,8 +1134,16 @@ export type WallPattern = 'dots' | 'plain' | 'stripes' | 'stars' | 'tiles';
 export const WALL_PATTERNS: WallPattern[] = ['dots', 'plain', 'stripes', 'stars', 'tiles'];
 export type WindowView = 'ringed' | 'moon' | 'blue' | 'nebula' | 'twins';
 export const WINDOW_VIEWS: WindowView[] = ['ringed', 'moon', 'blue', 'nebula', 'twins'];
-export type ShopLight = 'day' | 'dusk' | 'night';
-export const SHOP_LIGHTS: ShopLight[] = ['day', 'dusk', 'night'];
+export type ShopLight = 'day' | 'dusk' | 'night' | 'auto';
+export const SHOP_LIGHTS: ShopLight[] = ['day', 'dusk', 'night', 'auto'];
+
+/** „Echte Tageszeit“: Licht nach der Uhr des Geräts (7–17 Uhr Tag, morgens und abends Abendrot, sonst Nacht). */
+export function effectiveLight(light: ShopLight, hour: number = new Date().getHours()): Exclude<ShopLight, 'auto'> {
+  if (light !== 'auto') return light;
+  if (hour >= 7 && hour < 17) return 'day';
+  if ((hour >= 17 && hour < 21) || (hour >= 5 && hour < 7)) return 'dusk';
+  return 'night';
+}
 export type SignStyle = 'wood' | 'chalk' | 'neon' | 'stars';
 export const SIGN_STYLES: SignStyle[] = ['wood', 'chalk', 'neon', 'stars'];
 export type OutsideDecor = 'plants' | 'bench' | 'lanterns' | 'banner' | 'telescope' | 'robot' | 'fountain' | 'snow';
@@ -1152,6 +1160,9 @@ export interface ShopStyle {
   facade: number;
   awning: number;
   sign: SignStyle;
+  /** Eigene Texte für das Neonschild innen und das Ladenschild außen (leer = Standardtext). */
+  neonText?: string;
+  signText?: string;
   outside: OutsideDecor[];
 }
 
@@ -1219,8 +1230,15 @@ export function setShop(s: GameState, style: ShopStyle): boolean {
     && SIGN_STYLES.includes(style.sign) && u(style.sign === 'stars' ? 'sign-stars' : style.sign, style.sign === cur.sign)
     && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && u(d, cur.outside.includes(d)));
   if (!ok) return false;
-  s.shop = { ...style, outside: [...new Set(style.outside)] };
+  s.shop = { ...style, outside: [...new Set(style.outside)], neonText: cleanSignText(style.neonText, NEON_TEXT_MAX), signText: cleanSignText(style.signText, SIGN_TEXT_MAX) };
   return true;
+}
+
+export const NEON_TEXT_MAX = 12;
+export const SIGN_TEXT_MAX = 18;
+/** Schildtext säubern: Leerraum zusammenfassen, Steuerzeichen raus, Länge begrenzen. */
+export function cleanSignText(text: string | undefined, max: number): string {
+  return (text ?? '').replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trimStart().slice(0, max);
 }
 
 export function trackUnlocked(s: GameState, id: MusicTrack): boolean {

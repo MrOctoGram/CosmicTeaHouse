@@ -8,7 +8,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v0.9',
+    version: 'Prototype v0.9.1',
   },
   ui: {
     coins: 'Star Coins',

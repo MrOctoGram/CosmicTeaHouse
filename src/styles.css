@@ -661,7 +661,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .fairy .bulb.b1 { animation-delay: -0.8s; } .fairy .bulb.b2 { animation-delay: -1.6s; }
 .neon text { animation: neon 4s ease-in-out infinite; }
 @keyframes neon { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 94% { opacity: 0.4; } 96% { opacity: 1; } }
-.clock-hand { transform-origin: 0 0; transform-box: view-box; animation: tick 60s steps(60) infinite; }
 .portal-spin { animation: spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes tick { to { transform: rotate(360deg); } }
@@ -930,3 +929,6 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .postcard > div { display: flex; flex-direction: column; }
 .postcard.unseen { opacity: 0.6; }
 .postcard.here { border-width: 3px; background: var(--hi); }
+.text-input { width: 100%; max-width: 320px; margin-top: 6px; padding: 8px 12px; min-height: 44px; border: 3px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 16px; }
+.text-input:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+.text-label { display: block; margin-top: 10px; font-weight: 800; font-size: 14px; }
