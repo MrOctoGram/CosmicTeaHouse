@@ -969,14 +969,14 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .more-upgrades { display: block; margin: 6px auto 0; font-weight: 800; }
 
 /* Ladenleiste: Aktivitäten + Gestalten */
-.act-btn { position: relative; }
+.act-btn, .tasks-btn { position: relative; }
 .act-btn.has-ready { background: var(--hi); }
 .act-btn.alarm { background: #B23A3A; color: #FFF6EE; animation: alarm-pulse 0.9s ease-in-out infinite; }
 .act-badge { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; border-radius: 999px; background: var(--matcha); border: 2px solid var(--line); font-size: 12px; font-weight: 900; display: grid; place-items: center; padding: 0 4px; color: var(--on-color); }
 .act-btn.alarm .act-badge { background: #FFD447; }
 @keyframes alarm-pulse { 50% { box-shadow: 0 0 0 4px rgba(178, 58, 58, 0.35); } }
 .more.design .more-menu.up { top: auto; bottom: calc(100% + 8px); right: 0; }
-@media (max-width: 1200px) { .scene-btn .act-label { display: inline; } .scene-btn { padding: 4px 10px 4px 8px; } }
+@media (max-width: 1200px) { .scene-btn .act-label { display: inline; } .scene-btn .act-badge { display: grid; } .scene-btn { padding: 4px 10px 4px 8px; } }
 @media (max-width: 420px) { .scene-btn .act-label { font-size: 12px; } }
 
 .act-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
@@ -1256,7 +1256,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .bubble.cue-chat { animation: cue-bob 2.4s ease-in-out infinite; }
 .bubble.cue-quest-ready { animation: pulse 0.9s ease-in-out infinite; }
 @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.story-btn.has-ready { background: #FFD447; color: #3B2A2F; }
+.tasks-btn.has-ready { background: #FFD447; color: #3B2A2F; }
 .book-sec { border-top: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); padding-top: 10px; margin-top: 10px; }
 .book-sec h3 { margin: 0 0 8px; }
 .book-head { display: flex; align-items: center; gap: 10px; }
@@ -1388,3 +1388,13 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .cloud-side .btn { margin-top: auto; }
 .cloud-badge { align-self: flex-start; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--amber); color: var(--on-color, #3B2A2F); }
 @media (max-width: 480px) { .cloud-compare { grid-template-columns: 1fr; } .cloud-key { font-size: 15px; letter-spacing: 0; } }
+
+/* ---------- Aufgabenbuch ---------- */
+.task-head { margin: 14px 0 6px; font-size: 15px; }
+.task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.task { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 14px; }
+.task.now { background: var(--good-bg); }
+.task-face { width: 44px; height: 44px; flex: none; }
+.task-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.task-main strong { font-size: 15px; line-height: 1.25; }
+.task .btn { flex: none; }

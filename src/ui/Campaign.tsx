@@ -215,7 +215,7 @@ export function QuestModal({ species }: { species: SpeciesId }) {
   );
 }
 
-function QuestBar({ n, total }: { n: number; total: number }) {
+export function QuestBar({ n, total }: { n: number; total: number }) {
   const { L, fill } = useL();
   return (
     <div class="quest-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n}>
@@ -281,27 +281,6 @@ export function CueBubble({ cue }: { cue: NonNullable<GuestCue> }) {
 }
 
 /** Wie viele Dinge im Geschichtenbuch gerade auf dich warten (neues Kapitel, abzugebende Bitten). */
-export function storyWaiting(): number {
-  return (mainReady(game) ? 1 : 0) + SPECIES.filter((sp) => questFor(game, sp.id)?.st === 'ready').length;
-}
-
-export function StoryButton() {
-  const { L } = useL();
-  const n = storyWaiting();
-  const ready = mainReady(game);
-  return (
-    <button type="button" class={`scene-btn story-btn ${n ? 'has-ready' : ''}`}
-      onClick={() => openModal(ready ? { kind: 'campaign', chapter: game.story.main } : { kind: 'storybook' })}
-      aria-label={ready ? L.story.ui.chapterReady : L.story.ui.bookTitle} title={ready ? L.story.ui.chapterReady : L.story.ui.bookTitle}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 5 q4 -2 8 1 v14 q-4 -3 -8 -1 z" /><path d="M20 5 q-4 -2 -8 1 v14 q4 -3 8 -1 z" />
-      </svg>
-      <span class="act-label">{L.story.ui.bookOpen}</span>
-      {n > 0 && <span class="act-badge">{n}</span>}
-    </button>
-  );
-}
-
 export function StoryBook() {
   const { L, fill } = useL();
   const T = L.story;
