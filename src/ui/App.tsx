@@ -5,7 +5,7 @@ import {
 } from '../game/engine';
 import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
-import { Coin } from './art';
+import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
@@ -202,6 +202,7 @@ function Tabs() {
 export function App() {
   useTick();
   const { L, fill } = useL();
+  setGuestGear(game.journey.sector);
 
   useEffect(() => {
     startLoop();
