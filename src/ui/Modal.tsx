@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'preact/hooks';
 import { closeModal } from './uistate';
 import { useL } from './hooks';
 
-export function Modal({ title, children, wide, full, onClose }: { title: string; children: ComponentChildren; wide?: boolean; full?: boolean; onClose?: () => void }) {
+/** `dock`: Seitenleiste (Handy: untere Hälfte) ohne Abdunkeln, damit man den Laden dahinter live sieht. */
+export function Modal({ title, children, wide, full, dock, onClose }: { title: string; children: ComponentChildren; wide?: boolean; full?: boolean; dock?: boolean; onClose?: () => void }) {
   const { L } = useL();
   const ref = useRef<HTMLDivElement>(null);
   const close = onClose ?? closeModal;
@@ -20,8 +21,8 @@ export function Modal({ title, children, wide, full, onClose }: { title: string;
     };
   }, []);
   return (
-    <div class={`backdrop ${full ? 'full' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div class={`modal card ${wide ? 'wide' : ''} ${full ? 'full' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+    <div class={`backdrop ${full ? 'full' : ''} ${dock ? 'dock' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div class={`modal card ${wide ? 'wide' : ''} ${full ? 'full' : ''} ${dock ? 'dock' : ''}`} role="dialog" aria-modal={dock ? 'false' : 'true'} aria-label={title} ref={ref}>
         <div class="modal-head">
           <h2>{title}</h2>
           <button type="button" class="icon-btn" aria-label={L.ui.close} onClick={close}>

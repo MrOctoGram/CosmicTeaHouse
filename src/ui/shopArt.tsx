@@ -118,7 +118,7 @@ export function WindowObservatory({ count }: { count: number }) {
   const st = buildingStage(count);
   const dome = st >= 5 ? '#A99BD6' : st >= 3 ? '#A9D8E0' : '#C9CED6';
   return (
-    <g class="window-observatory" {...thin} transform="translate(318 212)">
+    <g class="window-observatory" {...thin} transform="translate(330 178) scale(0.8)">
       <path d="M-34 30 q4 -22 34 -24 q32 2 36 24 z" fill="#8A7F99" />
       <rect x="-16" y="-6" width="32" height="16" fill="#FBF4E6" />
       <path d="M-18 -6 q0 -22 18 -22 q18 0 18 22 z" fill={dome} />
@@ -138,7 +138,7 @@ export function WindowPortal({ count }: { count: number }) {
   const c1 = st >= 5 ? '#F2B5B0' : '#A99BD6';
   const c2 = st >= 4 ? '#FFE08A' : '#A9D8E0';
   return (
-    <g transform="translate(456 196)">
+    <g transform="translate(466 146) scale(0.8)">
       <g class="portal-spin">
         <circle r="26" fill={SKY.ringed} stroke={c1} stroke-width="7" />
         <path d="M0 -18 a18 18 0 0 1 18 18 M0 18 a18 18 0 0 1 -18 -18" fill="none" stroke={c2} stroke-width="4" stroke-linecap="round" />
@@ -200,7 +200,7 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
         </g>
       )}
       {has('starmap') && (
-        <g {...thin} transform="translate(42 132)">
+        <g {...thin} transform="translate(30 102)">
           <rect width="92" height="62" rx="4" fill={map.bg} />
           <rect x="5" y="5" width="82" height="52" rx="2" fill="none" stroke={map.line} />
           <path d="M18 44 L34 22 L52 32 L72 14" fill="none" stroke="#FFF8D6" stroke-width="1.5" stroke-dasharray="3 3" />
@@ -208,14 +208,14 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
         </g>
       )}
       {has('neon') && (
-        <g class="neon" transform="translate(588 200)">
+        <g class="neon" transform="translate(606 124) scale(0.9)">
           <rect x="-8" y="-30" width="160" height="44" rx="12" fill="#2E2F5B" stroke={INK} stroke-width="3" />
           <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill={neon.fill} stroke={neon.glow} stroke-width="1.2">{label}</text>
         </g>
       )}
       {has('chandelier') && (
-        <g class="chandelier" {...thin} transform="translate(400 0)">
-          <path d="M0 0 v14" fill="none" />
+        <g class="chandelier" {...thin} transform="translate(400 22) scale(1.25)">
+          <path d="M0 -18 v32" fill="none" />
           <path d="M-38 22 q38 18 76 0" fill="none" stroke={ch.metal} stroke-width="4" />
           <path d="M-20 16 h40 l-6 10 h-28 z" fill={ch.metal} />
           {[-38, -14, 14, 38].map((x) => <g key={x}><path d={`M${x} ${x === -38 || x === 38 ? 22 : 30} v6`} fill="none" /><path d={starPath(x, x === -38 || x === 38 ? 34 : 42, 6)} fill={ch.light} stroke-width="1.6" /></g>)}

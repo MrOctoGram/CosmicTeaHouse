@@ -21,6 +21,8 @@ export const extraEn: typeof extraDe = {
           'Souvenirs: every new sector gives you a piece of furniture for your inventory. There are postcards in the journey window too.',
           'You decide what comes along: decor inventory, cup decor for your recipes, shop style, teapot look, and the kitchen and greenhouse style. All of it is optional.',
           '3 new achievements.',
+          'Live inventory preview: the inventory now opens as a side panel (the lower half on phones), so the shop stays visible. You see every change right away, and on phones the shop pans to the matching piece.',
+          'Missing art added: the observatory and the tea portal have their own icons, and every upgrade shows its piece instead of a placeholder. The observatory, tea portal, star map, neon sign and chandelier are no longer hidden in the shop.',
         ],
       },
       {
@@ -334,7 +336,7 @@ export const extraEn: typeof extraDe = {
   inventory: {
     title: 'Inventory',
     open: 'Inventory',
-    intro: 'Show or hide each piece of furniture and pick a variant. Purely cosmetic: bonuses always stay active, even when something is hidden.',
+    intro: 'Show or hide each piece of furniture and pick a variant. Purely cosmetic: bonuses always stay active, even when something is hidden. The shop behind shows every change right away.',
     shown: 'Shown',
     hidden: 'Hidden',
     variant: 'Variant {n}',

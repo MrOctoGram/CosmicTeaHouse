@@ -20,6 +20,8 @@ export const extraDe = {
           'Souvenirs: Aus jedem neuen Sektor bringst du ein Einrichtungsstück fürs Inventar mit. Dazu gibt es Postkarten im Reisefenster.',
           'Du entscheidest selbst, was mitreist: Deko-Inventar, Tassen-Deko deiner Rezepte, Laden-Gestaltung, Kannen-Look und die Gestaltung von Küche und Gewächshaus. Alles ist freiwillig.',
           '3 neue Erfolge.',
+          'Inventar mit Live-Vorschau: Das Inventar öffnet sich jetzt als Seitenleiste (am Handy als untere Hälfte), und der Laden bleibt sichtbar. Jede Änderung siehst du sofort, am Handy schwenkt der Laden zum passenden Stück.',
+          'Fehlende Grafiken ergänzt: Sternwarte und Teeportal haben eigene Symbole, alle Upgrades zeigen ihr Stück statt eines Platzhalters. Sternwarte, Teeportal, Sternenkarte, Neonschild und Kronleuchter sind im Laden nicht mehr verdeckt.',
         ],
       },
       {
@@ -333,7 +335,7 @@ export const extraDe = {
   inventory: {
     title: 'Inventar',
     open: 'Inventar',
-    intro: 'Hier kannst du jedes Einrichtungsstück ein- und ausblenden und eine Variante wählen. Rein kosmetisch: Die Boni bleiben immer aktiv, auch wenn etwas versteckt ist.',
+    intro: 'Hier kannst du jedes Einrichtungsstück ein- und ausblenden und eine Variante wählen. Rein kosmetisch: Die Boni bleiben immer aktiv, auch wenn etwas versteckt ist. Der Laden im Hintergrund zeigt jede Änderung sofort.',
     shown: 'Sichtbar',
     hidden: 'Versteckt',
     variant: 'Variante {n}',

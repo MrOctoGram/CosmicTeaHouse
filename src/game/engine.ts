@@ -333,6 +333,9 @@ export interface UpgradeView {
   /** Gebäude-Upgrade: Gebäude-ID und Stufe */
   building?: BuildingId;
   tier?: number;
+  /** Sonstige Upgrades: Art und ggf. sichtbare Einrichtung (für das Symbol). */
+  kind?: string;
+  decor?: DecorId;
 }
 
 export function buildingStage(count: number): number {
@@ -374,7 +377,7 @@ export function availableUpgrades(s: GameState): UpgradeView[] {
     if (u.req.totalEarned !== undefined && s.totalEarned < u.req.totalEarned) continue;
     if (u.req.species !== undefined && !hasArrived(s, u.req.species)) continue;
     if (u.req.after !== undefined && !s.upgrades.includes(u.req.after)) continue;
-    list.push({ id: u.id, cost: u.cost });
+    list.push({ id: u.id, cost: u.cost, kind: u.kind, decor: u.decor });
   }
   return list.sort((a, b) => a.cost - b.cost);
 }
