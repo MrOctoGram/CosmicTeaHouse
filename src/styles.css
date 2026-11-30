@@ -493,9 +493,19 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .held-cup svg { width: 100%; height: auto; display: block; }
 .visitor .held-cup { width: 54%; left: 50%; bottom: 11%; }
 .cup-steam { animation: steam 2.4s ease-in-out infinite; }
+/* Schluck: Die Tasse wandert zum Mund der jeweiligen Figur (Werte aus den Mundpositionen der Zeichnungen),
+   ein Glas mit Strohhalm wird nicht gekippt, sondern so gehalten, dass der Strohhalm am Mund ist. */
+.held-cup { --sx: -6%; --sy: -25%; --sr: -20deg; }
+.sp-glorbs .held-cup { --sx: -8%; --sy: 6%; --sr: -12deg; }
+.sp-vexari .held-cup { --sx: -6%; --sy: -15%; --sr: -18deg; }
+.sp-lumids .held-cup { --sx: -6%; --sy: 8%; --sr: -14deg; }
+.held-cup.kind-glass { --sx: -68%; --sy: 15%; --sr: 0deg; }
+.sp-glorbs .held-cup.kind-glass { --sy: 60%; }
+.sp-vexari .held-cup.kind-glass { --sy: 25%; }
+.sp-lumids .held-cup.kind-glass { --sy: 48%; }
 @keyframes sip {
   0%, 84%, 100% { transform: none; }
-  88%, 94% { transform: translate(-48%, -62%) rotate(-28deg); }
+  88%, 94% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); }
 }
 .calm .held-cup { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .held-cup, .cup-steam { animation: none !important; } }
@@ -504,13 +514,8 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .face-sip { opacity: 0; }
 .has-cup .face-rest { animation: face-rest var(--sip-dur, 11s) linear var(--sip-delay, 0s) infinite; }
 .has-cup .face-sip { animation: face-sip var(--sip-dur, 11s) linear var(--sip-delay, 0s) infinite; }
-.sp-glorbs .held-cup, .sp-lumids .held-cup { animation-name: sip-soft; }
 @keyframes face-rest { 0%, 85.5%, 96.5%, 100% { opacity: 1; } 87%, 95% { opacity: 0; } }
 @keyframes face-sip { 0%, 85.5%, 96.5%, 100% { opacity: 0; } 87%, 95% { opacity: 1; } }
-@keyframes sip-soft {
-  0%, 84%, 100% { transform: none; }
-  88%, 94% { transform: translate(-30%, -18%) rotate(-14deg); }
-}
 .calm .face-rest, .calm .face-sip { animation: none !important; }
 .calm .face-sip { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .face-rest, .face-sip { animation: none !important; } }
