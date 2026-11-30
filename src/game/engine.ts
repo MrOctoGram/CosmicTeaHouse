@@ -200,6 +200,8 @@ export interface GameState {
   shower: number;
   /** v1.5: Höchste erreichte Zehnerpotenz der Produktion pro Sekunde (für Rekord-Hinweise). */
   bestTpsExp: number;
+  /** v1.6: Sekunden seit dem letzten automatischen Kauf. */
+  autoBuyAt?: number;
 }
 
 export type GameEvent =
@@ -223,7 +225,10 @@ export type GameEvent =
   | { type: 'mainReady'; chapter: number }
   | { type: 'questReady'; species: SpeciesId }
   | { type: 'chat'; species: SpeciesId }
-  | { type: 'record'; exp: number };
+  | { type: 'record'; exp: number }
+  | { type: 'autoStar'; reward: StarReward }
+  | { type: 'autoOrder'; species: SpeciesId; coins: number }
+  | { type: 'finale' };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -775,7 +780,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -799,7 +804,7 @@ export function pebbleMultiplier(s: GameState): number {
 
 /** Tintlinge: Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel. */
 export function minigameMultiplier(s: GameState): number {
-  return 1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids');
+  return (1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids')) * (hasPerk(s, 'rested') ? 2 : 1);
 }
 
 // ---------- Einrichtung: Inventar (rein kosmetisch) ----------
@@ -957,11 +962,11 @@ export const SHOWER_CHANCE = 0.06;
 
 /** Wie lange Sternschnuppen-Buffs halten (Sternenstaub verlängert sie). */
 export function buffDuration(s: GameState): number {
-  return 1 + upgradeSum(s, 'buffTime');
+  return 1 + upgradeSum(s, 'buffTime') + (hasPerk(s, 'longnights') ? 0.25 : 0);
 }
 
 export function starLuck(s: GameState): number {
-  return 1 + upgradeSum(s, 'starLuck');
+  return 1 + upgradeSum(s, 'starLuck') + (hasPerk(s, 'comet') ? 0.5 : 0);
 }
 
 function addBuff(s: GameState, b: Buff): void {
@@ -1036,7 +1041,7 @@ export function spawnCritic(s: GameState, rng: Rng): boolean {
 
 function cupsRate(s: GameState): number {
   const buildings = Object.values(s.buildings).reduce((a, b) => a + b, 0);
-  return (0.5 + 0.02 * buildings) * (1 + upgradeSum(s, 'cupsPct')) * cookieFavorMult(s);
+  return (0.5 + 0.02 * buildings) * (1 + upgradeSum(s, 'cupsPct')) * cookieFavorMult(s) * (hasPerk(s, 'favor') ? 1.5 : 1);
 }
 
 /**
@@ -1053,7 +1058,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     earn(s, tps(s) * step);
     // Kannengeist (Reisetagebuch): tippt jede Sekunde einmal für dich auf die Kanne.
     if (hasPerk(s, 'spirit')) {
-      const v = clickValue(s) * step;
+      const v = clickValue(s) * step * (hasPerk(s, 'spirit2') ? 3 : 1);
       earn(s, v);
       s.clickEarned += v;
     }
@@ -1132,6 +1137,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
       events.push({ type: 'criticArrived' });
     }
   }
+  tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
@@ -1144,17 +1150,48 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   return events;
 }
 
+/** v1.6: Automatik aus dem Reisetagebuch und das Große Teehaus. */
+function tickAuto(s: GameState, dt: number, rng: Rng, events: GameEvent[]): void {
+  const auto = s.journey.auto ?? { buy: true, stars: true, orders: true };
+  if (hasPerk(s, 'autobuy') && auto.buy) {
+    s.autoBuyAt = (s.autoBuyAt ?? 0) + dt;
+    if (s.autoBuyAt >= 5) {
+      s.autoBuyAt = 0;
+      const b = bestBuilding(s);
+      if (b && buildingCost(s, b) <= s.coins) {
+        buyBuilding(s, b);
+        s.undo = null;
+      }
+    }
+  }
+  // Sternennetz: ein normaler Stern fängt sich nach drei Sekunden selbst.
+  if (hasPerk(s, 'starnet') && auto.stars && s.star && !s.star.mini && s.star.until - s.time <= 10) {
+    events.push({ type: 'autoStar', reward: catchStar(s, rng) });
+  }
+  if (hasPerk(s, 'butler') && auto.orders) {
+    for (const o of [...s.orders.list]) {
+      if (!orderSatisfied(s, o)) continue;
+      const coins = serveOrder(s, o.id);
+      if (coins !== null) events.push({ type: 'autoOrder', species: o.species, coins });
+    }
+  }
+  if (!s.journey.finale && marksForLifetime(lifetimeTotal(s), s) >= GRAND_GOAL_MARKS) {
+    s.journey = { ...s.journey, finale: true };
+    events.push({ type: 'finale' });
+  }
+}
+
 // ---------- Offline-Fortschritt ----------
 
 export function offlineEfficiency(s: GameState): number {
   const dream = MISC_UPGRADES.filter((u) => u.kind === 'offlinePct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const quiet = s.journey?.sector === 'quiet' ? 2 : 1;
-  return Math.min(1, OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream) * quiet);
+  return Math.min(1, OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream + (hasPerk(s, 'dreams') ? 0.25 : 0)) * quiet);
 }
 
 /** Wie viele Stunden der Laden ohne dich weiterläuft (Grundzeit plus Nachtschicht-Upgrades). */
 export function offlineCapHours(s: GameState): number {
-  return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0) + (s.journey?.sector === 'quiet' ? 6 : 0);
+  return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0) + (s.journey?.sector === 'quiet' ? 6 : 0) + (hasPerk(s, 'dreams') ? 4 : 0);
 }
 
 export function applyOffline(s: GameState, now: number): { seconds: number; coins: number; away: number; capped: boolean } {
@@ -1201,7 +1238,7 @@ export function deserialize(json: string): GameState {
     greenhouse: { level: 1, frame: 0, decor: ['path'], ...(raw.greenhouse ?? {}) },
     kitchen: { level: 1, tiles: 0, decor: ['tins'], ...(raw.kitchen ?? {}) },
     shopDecor: { hidden: [...(raw.shopDecor?.hidden ?? [])], variant: { ...(raw.shopDecor?.variant ?? {}) } },
-    journey: { ...newJourney(), ...(raw.journey ?? {}), keep: { ...newJourney().keep, ...(raw.journey?.keep ?? {}) } },
+    journey: { ...newJourney(), ...(raw.journey ?? {}), keep: { ...newJourney().keep, ...(raw.journey?.keep ?? {}) }, auto: { ...newJourney().auto, ...(raw.journey?.auto ?? {}) } },
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
     fishing: { ...newFishing(), ...(raw.fishing ?? {}), caught: { ...(raw.fishing?.caught ?? {}) } },
     bakery: { ...newBakery(), ...(raw.bakery ?? {}), baked: [...(raw.bakery?.baked ?? [])] },
@@ -1216,9 +1253,20 @@ export function deserialize(json: string): GameState {
     s.journey.unlocked = [`wall-${sh.wall}`, `counter-${sh.counter}`, sh.pattern, sh.view, sh.light, sh.sign === 'stars' ? 'sign-stars' : sh.sign, ...sh.outside,
       `pot-${s.teapot.pattern}`, `pot-${s.teapot.face}`, `pot-${s.teapot.hat}`];
   }
+  migrateMarks(s, raw.journey);
   repairUpgradeChain(s);
   syncMenuSlots(s);
   return s;
+}
+
+/** v1.6: Reisemarken nach der neuen Formel. Niemand verliert etwas: es gilt das Höhere aus alter und neuer Rechnung. */
+function migrateMarks(s: GameState, raw: Partial<JourneyState> | undefined): void {
+  if (!raw || raw.marksTotal !== undefined) return;
+  const spent = s.journey.perks.reduce((a, id) => a + (PERKS.find((p) => p.id === id)?.cost ?? 0), 0);
+  const old = s.journey.marks + spent;
+  const now = marksForLifetime(s.journey.lifetimeEarned);
+  const total = Math.max(old, now);
+  s.journey = { ...s.journey, marks: s.journey.marks + (total - old), marksTotal: total };
 }
 
 /** Alte Spielstände kannten nur {played, score}: daraus wird eine Bestpunktzahl. */
@@ -1524,11 +1572,46 @@ export function finishWeeds(s: GameState, pulled: number, flowers: number): numb
 export type SectorId = 'home' | 'nebula' | 'frost' | 'ember' | 'quiet';
 export const SECTORS: SectorId[] = ['home', 'nebula', 'frost', 'ember', 'quiet'];
 /** Vorteile aus dem Reisetagebuch, mit Reisemarken freigeschaltet. Fast alle verändern das Spiel, nicht nur Zahlen. */
-export type PerkId = 'headstart' | 'recipes' | 'regulars' | 'menu' | 'places' | 'quick' | 'compass' | 'spirit';
-export const PERKS: { id: PerkId; cost: number }[] = [
-  { id: 'headstart', cost: 2 }, { id: 'menu', cost: 2 }, { id: 'quick', cost: 2 }, { id: 'compass', cost: 2 },
-  { id: 'places', cost: 3 }, { id: 'regulars', cost: 3 }, { id: 'recipes', cost: 4 }, { id: 'spirit', cost: 5 },
+export type PerkId =
+  | 'headstart' | 'recipes' | 'regulars' | 'menu' | 'places' | 'quick' | 'compass' | 'spirit'
+  // v1.6: der Sternenbaum
+  | 'leaves1' | 'leaves2' | 'leaves3' | 'luggage' | 'tools' | 'autobuy'
+  | 'comet' | 'longnights' | 'starnet' | 'spirit2'
+  | 'favor' | 'butler' | 'critics' | 'generous'
+  | 'dreams' | 'souvenirs' | 'rested' | 'nose' | 'post';
+export type PerkBranch = 'shop' | 'stars' | 'guests' | 'travel';
+export interface PerkDef { id: PerkId; cost: number; branch: PerkBranch; req?: PerkId }
+/** Das Reisetagebuch als Sternenbaum: vier Äste, jeder Eintrag braucht seinen Vorgänger. */
+export const PERKS: PerkDef[] = [
+  { id: 'headstart', cost: 2, branch: 'shop' },
+  { id: 'leaves1', cost: 3, branch: 'shop', req: 'headstart' },
+  { id: 'places', cost: 3, branch: 'shop', req: 'headstart' },
+  { id: 'luggage', cost: 8, branch: 'shop', req: 'places' },
+  { id: 'leaves2', cost: 8, branch: 'shop', req: 'leaves1' },
+  { id: 'autobuy', cost: 12, branch: 'shop', req: 'luggage' },
+  { id: 'tools', cost: 15, branch: 'shop', req: 'luggage' },
+  { id: 'leaves3', cost: 18, branch: 'shop', req: 'leaves2' },
+  { id: 'compass', cost: 2, branch: 'stars' },
+  { id: 'spirit', cost: 5, branch: 'stars', req: 'compass' },
+  { id: 'comet', cost: 6, branch: 'stars', req: 'compass' },
+  { id: 'longnights', cost: 8, branch: 'stars', req: 'comet' },
+  { id: 'spirit2', cost: 12, branch: 'stars', req: 'spirit' },
+  { id: 'starnet', cost: 15, branch: 'stars', req: 'longnights' },
+  { id: 'menu', cost: 2, branch: 'guests' },
+  { id: 'regulars', cost: 3, branch: 'guests', req: 'menu' },
+  { id: 'recipes', cost: 4, branch: 'guests', req: 'menu' },
+  { id: 'favor', cost: 5, branch: 'guests', req: 'regulars' },
+  { id: 'generous', cost: 8, branch: 'guests', req: 'recipes' },
+  { id: 'butler', cost: 10, branch: 'guests', req: 'generous' },
+  { id: 'critics', cost: 12, branch: 'guests', req: 'favor' },
+  { id: 'quick', cost: 2, branch: 'travel' },
+  { id: 'dreams', cost: 5, branch: 'travel', req: 'quick' },
+  { id: 'souvenirs', cost: 6, branch: 'travel', req: 'quick' },
+  { id: 'rested', cost: 10, branch: 'travel', req: 'dreams' },
+  { id: 'nose', cost: 14, branch: 'travel', req: 'souvenirs' },
+  { id: 'post', cost: 16, branch: 'travel', req: 'rested' },
 ];
+export const PERK_BRANCHES: PerkBranch[] = ['shop', 'stars', 'guests', 'travel'];
 /** Was der Spieler beim Aufbruch freiwillig mitnimmt (rein kosmetisch). */
 export interface JourneyKeep { inventory: boolean; recipeDecor: boolean; shop: boolean; teapot: boolean; places: boolean }
 export interface JourneyState {
@@ -1541,21 +1624,60 @@ export interface JourneyState {
   lifetimeEarned: number;
   /** Kosmetik, die in früheren Durchläufen freigeschaltet wurde (bleibt dauerhaft). */
   unlocked: string[];
+  /** v1.6: alle jemals erhaltenen Reisemarken (auch ausgegebene). Jede gibt dauerhaft +2 % Produktion. */
+  marksTotal: number;
+  /** v1.6: Automatik aus dem Reisetagebuch, einzeln abschaltbar. */
+  auto: { buy: boolean; stars: boolean; orders: boolean };
+  /** v1.6: Das Große Teehaus wurde schon gefeiert. */
+  finale: boolean;
+  /** v1.6: Stufen des Teeschatzes (beliebig oft kaufbar, wird immer teurer). */
+  treasure: number;
 }
 /** Ab so vielen verdienten Sternenmünzen in einem Durchlauf kann man aufbrechen. */
 export const JOURNEY_UNLOCK = 1_000_000_000;
 
 export function newJourney(): JourneyState {
-  return { count: 0, marks: 0, perks: [], sector: 'home', visited: ['home'], keep: { inventory: true, recipeDecor: true, shop: true, teapot: true, places: true }, lifetimeEarned: 0, unlocked: [] };
+  return { count: 0, marks: 0, perks: [], sector: 'home', visited: ['home'], keep: { inventory: true, recipeDecor: true, shop: true, teapot: true, places: true }, lifetimeEarned: 0, unlocked: [], marksTotal: 0, auto: { buy: true, stars: true, orders: true }, finale: false, treasure: 0 };
+}
+
+/** Bonus je gesammelter Reisemarke. */
+export const MARK_BONUS = 0.01;
+/** Ende des Spiels: das Große Teehaus der Galaxis. */
+export const GRAND_GOAL_MARKS = 2000;
+
+/** Exponent der Markenformel: je kleiner, desto stärker flacht der Zuwachs ab. */
+export const MARK_EXP = 0.25;
+
+/** Wie viele Reisemarken ein Lebensverdienst insgesamt wert ist: wächst mit der vierten Wurzel (1 Mrd. = 5, 1 Bio. ≈ 28, 1 Brd. ≈ 158). */
+export function marksForLifetime(lifetime: number, s?: GameState): number {
+  const post = s && hasPerk(s, 'post') ? 1.1 : 1;
+  return Math.floor(5 * Math.pow(Math.max(0, lifetime) / 1e9, MARK_EXP) * post);
+}
+
+/** Lebensverdienst, ab dem es insgesamt m Marken gibt (Umkehrung von marksForLifetime). */
+export function lifetimeForMarks(m: number, s?: GameState): number {
+  const post = s && hasPerk(s, 'post') ? 1.1 : 1;
+  return 1e9 * Math.pow(m / (5 * post), 1 / MARK_EXP);
+}
+
+export function lifetimeTotal(s: GameState): number {
+  return s.journey.lifetimeEarned + s.totalEarned;
+}
+
+/** Nächste Reisemarke: wie viel noch fehlt. */
+export function nextMarkIn(s: GameState): number {
+  const have = marksForLifetime(lifetimeTotal(s), s);
+  return Math.max(0, lifetimeForMarks(have + 1, s) - lifetimeTotal(s));
 }
 
 export function hasPerk(s: GameState, id: PerkId): boolean {
   return !!s.journey?.perks.includes(id);
 }
 
-/** Reisemarken für den Aufbruch jetzt: wächst mit der Wurzel des Verdienten (10 Mrd. = 10 Marken). */
+/** Neue Reisemarken, wenn man jetzt aufbricht: was der ganze Lebensverdienst wert ist, minus was man schon hat. */
 export function journeyMarks(s: GameState): number {
-  return s.totalEarned >= JOURNEY_UNLOCK ? Math.floor(Math.sqrt(s.totalEarned / 1e8)) : 0;
+  if (s.totalEarned < JOURNEY_UNLOCK) return 0;
+  return Math.max(0, marksForLifetime(lifetimeTotal(s), s) - s.journey.marksTotal);
 }
 
 export function journeyAvailable(s: GameState): boolean {
@@ -1567,9 +1689,52 @@ export function journeyVisible(s: GameState): boolean {
   return s.journey.count > 0 || s.totalEarned >= JOURNEY_UNLOCK / 10;
 }
 
-/** Jede abgeschlossene Reise: +5 % auf alles. Der eigentliche Wert liegt in Tagebuch, Sektoren und Souvenirs. */
+/** v1.6: Jede gesammelte Reisemarke gibt dauerhaft +2 % auf alles, dazu Teeblatt-Vorräte und Souvenirs aus dem Tagebuch. */
 export function journeyMultiplier(s: GameState): number {
-  return 1 + 0.05 * (s.journey?.count ?? 0);
+  const j = s.journey;
+  if (!j) return 1;
+  let m = 1 + MARK_BONUS * (j.marksTotal ?? 0);
+  if (hasPerk(s, 'leaves1')) m *= 1.25;
+  if (hasPerk(s, 'leaves2')) m *= 1.5;
+  if (hasPerk(s, 'leaves3')) m *= 2;
+  if (hasPerk(s, 'souvenirs')) m *= 1 + 0.1 * Math.max(0, j.visited.length - 1);
+  m *= Math.pow(1 + TREASURE_BONUS, j.treasure ?? 0);
+  return m;
+}
+
+/** Teeschatz: ist das Tagebuch voll, wandern übrige Marken hierhin. Jede Stufe +5 % Produktion, jede kostet mehr. */
+export const TREASURE_BONUS = 0.05;
+export function treasureCost(level: number): number {
+  return Math.ceil(25 * Math.pow(1.35, level));
+}
+export function buyTreasure(s: GameState): boolean {
+  const c = treasureCost(s.journey.treasure ?? 0);
+  if (s.journey.marks < c) return false;
+  s.journey = { ...s.journey, marks: s.journey.marks - c, treasure: (s.journey.treasure ?? 0) + 1 };
+  return true;
+}
+
+/** Kann dieser Eintrag gerade ins Tagebuch (Vorgänger da, noch nicht eingetragen)? */
+export function perkOpen(s: GameState, id: PerkId): boolean {
+  const p = PERKS.find((x) => x.id === id);
+  return !!p && !hasPerk(s, id) && (!p.req || hasPerk(s, p.req));
+}
+
+export function setJourneyAuto(s: GameState, auto: Partial<JourneyState['auto']>): void {
+  s.journey = { ...s.journey, auto: { ...s.journey.auto, ...auto } };
+}
+
+// ---------- v1.6: Teeduft ----------
+
+/** Teeduft: alles, was man über alle Reisen hinweg gesammelt hat. Duftkerzen machen daraus Produktion. */
+export function teeduftPoints(s: GameState): number {
+  const chapters = Object.values(s.readChapters).reduce((a, b) => a + b, 0);
+  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main;
+}
+
+export function scentMultiplier(s: GameState): number {
+  const pts = teeduftPoints(s) * (hasPerk(s, 'nose') ? 1.5 : 1);
+  return MISC_UPGRADES.filter((u) => u.kind === 'scent' && s.upgrades.includes(u.id)).reduce((m, u) => m * (1 + u.value * pts), 1);
 }
 
 export function sectorBuildingMult(s: GameState, id: BuildingId): number {
@@ -1595,7 +1760,7 @@ export function minigameCooldownMult(s: GameState): number {
 
 export function buyPerk(s: GameState, id: PerkId): boolean {
   const p = PERKS.find((x) => x.id === id);
-  if (!p || hasPerk(s, id) || s.journey.marks < p.cost) return false;
+  if (!p || !perkOpen(s, id) || s.journey.marks < p.cost) return false;
   s.journey = { ...s.journey, marks: s.journey.marks - p.cost, perks: [...s.journey.perks, id] };
   return true;
 }
@@ -1622,6 +1787,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
     ...s.journey,
     count: s.journey.count + 1,
     marks: s.journey.marks + marks,
+    marksTotal: s.journey.marksTotal + marks,
     sector,
     visited: s.journey.visited.includes(sector) ? s.journey.visited : [...s.journey.visited, sector],
     lifetimeEarned: s.journey.lifetimeEarned + s.totalEarned,
@@ -1657,6 +1823,13 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
     for (const sp of SPECIES) if (hasArrived(s, sp.id)) n.arrived[sp.id] = s.time - ARRIVAL_RAMP_SECONDS;
   }
   if (perks.includes('places')) { n.greenhouse.level = 2; n.kitchen.level = 2; }
+  if (perks.includes('luggage')) {
+    Object.assign(n.buildings, { kettle: 25, drone: 20, garden: 15, lounge: 10 });
+    n.coins = Math.max(n.coins, 1e6);
+    n.totalEarned = Math.max(n.totalEarned, 1e6);
+  }
+  if (perks.includes('tools')) n.upgrades = s.upgrades.filter((u) => u.startsWith('bx:'));
+  if (perks.includes('critics')) n.criticStars = s.criticStars;
   syncMenuSlots(n);
   if (perks.includes('menu')) {
     n.menu = n.menu.map((_, i) => (s.menu[i] ? JSON.parse(JSON.stringify(s.menu[i])) : null));
@@ -1968,7 +2141,7 @@ export function orderSatisfied(s: GameState, o: Order): boolean {
 
 export function orderReward(s: GameState, o: Order): number {
   const k = o.want.kind === 'sig' ? 1.5 : o.want.kind === 'cookie' ? 1.25 : 1;
-  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s);
+  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1);
 }
 
 /** Bestellung servieren: Trinkgeld und ein ordentlicher Schub Freundschaft. */
@@ -2175,7 +2348,7 @@ export function completeQuest(s: GameState, id: string): number {
   s.story.quests[id] = { ...s.story.quests[id], st: 'done' };
   const lvl = favorLevel(s, q.species);
   s.cups[q.species] += Math.max(10, (favorThreshold(lvl + 1) - favorThreshold(Math.max(1, lvl))) * 0.25);
-  const r = storyReward(s, 300);
+  const r = storyReward(s, 300) * (hasPerk(s, 'generous') ? 2 : 1);
   earn(s, r);
   return r;
 }

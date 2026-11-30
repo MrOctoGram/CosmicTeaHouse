@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   embark, journeyMarks, buyPerk, journeyAvailable, setJourneyKeep, upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
+  marksForLifetime, lifetimeForMarks, nextMarkIn, journeyMultiplier, buyTreasure, treasureCost, teeduftPoints, scentMultiplier, GRAND_GOAL_MARKS,
   buildingExtraId, buildingGain, catchStar, buffProdMult, SHOWER_STARS,
   offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
@@ -360,12 +361,13 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     s.teapot = { ...s.teapot, body: 3 } as typeof s.teapot;
     s.shopDecor = { hidden: ['bunting'], variant: { bunting: 2 } };
     expect(journeyAvailable(s)).toBe(true);
-    expect(journeyMarks(s)).toBe(6);
+    expect(journeyMarks(s)).toBe(7);
     setJourneyKeep(s, { teapot: false });
     const n = embark(s, 'nebula')!;
     expect(n.coins).toBe(0);
     expect(n.buildings.kettle).toBe(0);
-    expect(n.journey.marks).toBe(6);
+    expect(n.journey.marks).toBe(7);
+    expect(n.journey.marksTotal).toBe(7);
     expect(n.journey.sector).toBe('nebula');
     expect(n.journey.visited).toContain('nebula');
     expect(n.achievements).toContain('first');
@@ -792,5 +794,81 @@ describe('v1.5: Noch eine Tasse', () => {
     expect(s.bestTpsExp).toBeGreaterThan(3);
     s.buildings.portal = 50;
     expect(tick(s, 1, () => 0.5).some((e) => e.type === 'record')).toBe(true);
+  });
+});
+
+describe('v1.6: Große Reise', () => {
+  it('Marken wachsen mit der vierten Wurzel des Lebensverdiensts und geben +1 % je Marke', () => {
+    expect(marksForLifetime(1e9)).toBe(5);
+    expect(marksForLifetime(1e13)).toBe(50);
+    const s = newGame(0);
+    s.journey.marksTotal = 50;
+    expect(journeyMultiplier(s)).toBeCloseTo(1.5);
+  });
+  it('neue Marken = Wert des ganzen Lebensverdiensts minus bisher erhaltene', () => {
+    const s = newGame(0);
+    s.journey.lifetimeEarned = 1e13;
+    s.journey.marksTotal = 40;
+    s.totalEarned = 2e9;
+    expect(journeyMarks(s)).toBe(10);
+    expect(nextMarkIn(s)).toBeGreaterThan(0);
+  });
+  it('alte Spielstände bekommen fehlende Marken gutgeschrieben, niemand verliert etwas', () => {
+    const s = newGame(0);
+    const raw = JSON.parse(serialize(s));
+    raw.journey = { ...raw.journey, marks: 1, perks: ['headstart', 'compass'], lifetimeEarned: 1e13, count: 3 };
+    delete raw.journey.marksTotal;
+    const back = deserialize(JSON.stringify(raw));
+    expect(back.journey.marksTotal).toBe(50);
+    expect(back.journey.marks).toBe(1 + (50 - 5));
+    const rich = JSON.parse(serialize(s));
+    rich.journey = { ...rich.journey, marks: 30, perks: [], lifetimeEarned: 1e9 };
+    delete rich.journey.marksTotal;
+    expect(deserialize(JSON.stringify(rich)).journey.marksTotal).toBe(30);
+  });
+  it('Tagebuch-Einträge brauchen ihren Vorgänger', () => {
+    const s = newGame(0);
+    s.journey.marks = 100;
+    expect(buyPerk(s, 'leaves2')).toBe(false);
+    expect(buyPerk(s, 'headstart')).toBe(true);
+    expect(buyPerk(s, 'leaves1')).toBe(true);
+    expect(buyPerk(s, 'leaves2')).toBe(true);
+    expect(journeyMultiplier(s)).toBeCloseTo(1.25 * 1.5);
+  });
+  it('Teeschatz wird immer teurer und wirkt dauerhaft', () => {
+    const s = newGame(0);
+    s.journey.marks = 1000;
+    expect(buyTreasure(s)).toBe(true);
+    expect(buyTreasure(s)).toBe(true);
+    expect(s.journey.marks).toBe(1000 - treasureCost(0) - treasureCost(1));
+    expect(treasureCost(1)).toBeGreaterThan(treasureCost(0));
+    expect(journeyMultiplier(s)).toBeCloseTo(1.05 * 1.05);
+  });
+  it('Duftkerzen machen aus Teeduft Produktion', () => {
+    const s = newGame(0);
+    s.achievements = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+    expect(teeduftPoints(s)).toBe(10);
+    s.upgrades.push('candle1');
+    expect(scentMultiplier(s)).toBeCloseTo(1.1);
+  });
+  it('Fleißige Drohnen kaufen, Sternennetz fängt, Werkzeug reist mit', () => {
+    const s = newGame(0);
+    s.journey.perks = ['autobuy', 'starnet', 'tools'];
+    s.coins = 1000;
+    tick(s, 5, () => 0.5);
+    expect(Object.values(s.buildings).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+    s.star = { x: 0.5, y: 0.5, until: s.time + 10 };
+    const ev = tick(s, 1, () => 0.5);
+    expect(ev.some((e) => e.type === 'autoStar')).toBe(true);
+    s.upgrades.push('bx:kettle:0', 'spoon1');
+    s.totalEarned = 2e9;
+    const n = embark(s, 'home')!;
+    expect(n.upgrades).toEqual(['bx:kettle:0']);
+  });
+  it('das Große Teehaus wird einmal gefeiert', () => {
+    const s = newGame(0);
+    s.journey.lifetimeEarned = lifetimeForMarks(GRAND_GOAL_MARKS) * 1.01;
+    expect(tick(s, 1, () => 0.5).some((e) => e.type === 'finale')).toBe(true);
+    expect(tick(s, 1, () => 0.5).some((e) => e.type === 'finale')).toBe(false);
   });
 });

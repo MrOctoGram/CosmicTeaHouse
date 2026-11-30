@@ -5,6 +5,7 @@ import { storyDe } from './story.de';
 import { cloudDe } from './cloud.de';
 import { lifeDe } from './life.de';
 import { sogDe } from './sog.de';
+import { reiseDe } from './reise.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -14,10 +15,11 @@ export const de = {
   cloud: cloudDe,
   life: lifeDe,
   sog: sogDe,
+  reise: reiseDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.5.0',
+    version: 'Prototyp v1.6.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -29,7 +31,7 @@ export const de = {
     goalBuilding: '{name}: bezahlbar in {time}',
     goalUpgrade: 'Upgrade „{name}“: bezahlbar in {time}',
     goalRecipe: 'Rezept-Hinweis: {hint}',
-    goalPrototype: 'Ende des Prototyps bei {n} verdienten Münzen',
+    goalPrototype: 'Sternenfest bei {n} verdienten Münzen',
     tabShop: 'Laden',
     tabBuildings: 'Gebäude',
     tabUpgrades: 'Upgrades',
@@ -139,8 +141,8 @@ export const de = {
     listen: 'Zuhören',
     favor: 'Gunst {n}',
     regular: 'Stammgast',
-    goalTitle: 'Ende des Prototyps',
-    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Hier endet diese Testversion. Danke fürs Spielen! Du kannst gerne weiterspielen oder mit der Sternenreise in einen neuen Sektor aufbrechen.',
+    goalTitle: 'Das Sternenfest',
+    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Das Sternenfest ist geschafft, danke fürs Spielen! Dein nächstes großes Ziel: das Große Teehaus der Galaxis. Brich mit der Sternenreise in neue Sektoren auf und sammle 2.000 Reisemarken.',
     debug: 'Debug',
     speed: 'Tempo',
     debugCoins: '+1 h Produktion',
@@ -331,6 +333,11 @@ export const de = {
     stardust2: { name: 'Sternenstaub im Tee', desc: 'Sternschnuppen-Effekte halten weitere 20 % länger.' },
     wishbone: { name: 'Glückskeks mit Kometenschweif', desc: 'Goldene Kometen und Sternenregen kommen 50 % öfter.' },
     wishbone2: { name: 'Glücksklee aus dem Tintenmeer', desc: 'Goldene Kometen und Sternenregen kommen noch einmal 50 % öfter.' },
+    candle1: { name: 'Duftkerze Bergamotte', desc: 'Produktion +1 % je Punkt Teeduft.' },
+    candle2: { name: 'Duftkerze Jasmin', desc: 'Noch einmal +1 % je Punkt Teeduft, multipliziert mit der ersten Kerze.' },
+    candle3: { name: 'Duftkerze Rauchtee', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
+    candle4: { name: 'Duftkerze Kometenblüte', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
+    candle5: { name: 'Duftkerze Sternennacht', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
   },
   species: {
     crew: { name: 'Stationscrew', regular: 'Kapitänin Ada', bonus: '+2 % Klickwert je Gunst-Stufe, +5 % je Kapitel' },

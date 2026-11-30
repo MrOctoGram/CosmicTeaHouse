@@ -11,6 +11,7 @@ export type ModalState =
   | { kind: 'story'; species: SpeciesId; chapter: number }
   | { kind: 'welcome'; seconds: number; coins: number; away?: number; capped?: boolean }
   | { kind: 'goal' }
+  | { kind: 'finale' }
   | { kind: 'arrival'; species: SpeciesId }
   | { kind: 'garden' }
   | { kind: 'decorate'; sig: string }

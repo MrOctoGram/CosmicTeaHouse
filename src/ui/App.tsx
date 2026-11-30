@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyVisible, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
@@ -11,7 +11,7 @@ import { formatNumber } from '../i18n/numbers';
 import { useFrame } from './frames';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
-import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { Arrival, DebugBar, Goal, GrandFinale, SettingsPanel, Stats, Story, Welcome } from './Panels';
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
@@ -128,7 +128,7 @@ function Header() {
         </button>
         {journeyVisible(game) && (
           <button type="button" class={`btn journey-btn top-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })} title={L.journey.button}>
-            <TopIcon name="rocket" /><span class="top-label">{L.journey.button}</span><span class="top-label-short">{L.topbar.journey}</span>{game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
+            <TopIcon name="rocket" /><span class="top-label">{L.journey.button}</span><span class="top-label-short">{L.topbar.journey}</span>{journeyMarks(game) > 0 ? <span class="news-tag pending-tag">{fill(L.reise.pendingShort, { n: journeyMarks(game) })}</span> : game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
           </button>
         )}
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
@@ -152,6 +152,10 @@ function Goals() {
   const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
   if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
   else if (!game.goalSeen) goals.push({ text: fill(L.ui.goalPrototype, { n: f(PROTOTYPE_GOAL) }), progress: game.totalEarned / PROTOTYPE_GOAL, color: '#E9A23B' });
+  else if (!game.journey.finale) {
+    const reach = marksForLifetime(lifetimeTotal(game), game);
+    goals.push({ text: fill(L.reise.goal, { n: reach, goal: GRAND_GOAL_MARKS }), progress: reach / GRAND_GOAL_MARKS, color: '#A99BD6' });
+  }
 
   let cheapest: { text: string; cost: number } | null = null;
   BUILDINGS.forEach((b, i) => {
@@ -238,6 +242,7 @@ function Modals() {
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
     case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} away={m.away} capped={m.capped} />;
     case 'goal': return <Goal />;
+    case 'finale': return <GrandFinale />;
     case 'arrival': return <Arrival species={m.species} />;
     case 'garden': return <GardenGame />;
     case 'teapot': return <TeapotStyler />;
@@ -402,6 +407,23 @@ export function App() {
           break;
         case 'chat':
           toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
+          break;
+        case 'autoStar': {
+          const r = e.reward;
+          const what = r.kind === 'tip' ? fill(Lx.reise.autoWhat.tip, { n: formatNumber(r.amount, settings.numberFormat, settings.lang, Lx) })
+            : r.kind === 'showerTip' ? fill(Lx.reise.autoWhat.tip, { n: formatNumber(r.amount, settings.numberFormat, settings.lang, Lx) })
+            : Lx.reise.autoWhat[r.kind];
+          play('catch');
+          toast(fill(Lx.reise.autoStar, { what }), 'good', 'auto-star');
+          break;
+        }
+        case 'autoOrder':
+          play('order');
+          toast(fill(Lx.reise.autoOrder, { name: Lx.species[e.species].regular, n: formatNumber(e.coins, settings.numberFormat, settings.lang, Lx) }), 'good', 'auto-order');
+          break;
+        case 'finale':
+          play('discover');
+          openModal({ kind: 'finale' });
           break;
         case 'record':
           play('discover');

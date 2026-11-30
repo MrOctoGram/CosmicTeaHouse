@@ -152,7 +152,7 @@ export const REGULAR_FROM_LEVEL = 2;
 export interface MiscUpgradeDef {
   id: string;
   cost: number;
-  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct' | 'offlineHours' | 'offlinePct' | 'synergy' | 'buffTime' | 'starLuck';
+  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct' | 'offlineHours' | 'offlinePct' | 'synergy' | 'buffTime' | 'starLuck' | 'scent';
   value: number;
   /** Synergie: Gebäude a bekommt +pa je Gebäude b, Gebäude b +pb je Gebäude a. */
   syn?: { a: BuildingId; b: BuildingId; pa: number; pb: number };
@@ -212,6 +212,12 @@ export const MISC_UPGRADES: MiscUpgradeDef[] = [
   { id: 'wishbone', cost: 3_000_000, kind: 'starLuck', value: 0.5, req: { stars: 12 } },
   { id: 'stardust2', cost: 400_000_000, kind: 'buffTime', value: 0.2, req: { stars: 25, after: 'stardust1' } },
   { id: 'wishbone2', cost: 20_000_000_000, kind: 'starLuck', value: 0.5, req: { stars: 40, after: 'wishbone' } },
+  // v1.6: Duftkerzen machen aus Teeduft (Erfolge, Sammlungen, Geschichten) Produktion. Jede Kerze multipliziert.
+  { id: 'candle1', cost: 300_000_000, kind: 'scent', value: 0.01, req: { totalEarned: 100_000_000 } },
+  { id: 'candle2', cost: 30_000_000_000, kind: 'scent', value: 0.01, req: { totalEarned: 10_000_000_000, after: 'candle1' } },
+  { id: 'candle3', cost: 3_000_000_000_000, kind: 'scent', value: 0.01, req: { totalEarned: 1_000_000_000_000, after: 'candle2' } },
+  { id: 'candle4', cost: 300_000_000_000_000, kind: 'scent', value: 0.01, req: { totalEarned: 100_000_000_000_000, after: 'candle3' } },
+  { id: 'candle5', cost: 3e16, kind: 'scent', value: 0.01, req: { totalEarned: 1e16, after: 'candle4' } },
   { id: 'chandelier', cost: 15_000_000_000, kind: 'prodPct', value: 0.15, decor: 'chandelier', req: { species: 'squids' } },
 ];
 

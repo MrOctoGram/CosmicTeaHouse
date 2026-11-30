@@ -5,7 +5,7 @@ import {
   baseProduction, buffClickMult, buffProdMult, buildingProduction, clickValue, criticMultiplier, debugAddProduction,
   debugNextSpecies, exportCode, favorLevel, importCode, menuMultiplier, newGame, recipeBookMultiplier, spawnCritic,
   spawnStar, speciesDef, tps, offlineCapHours, offlineEfficiency, achievementMultiplier, decorMultiplier, greenhouseMultiplier,
-  synergyMult, journeyMultiplier, pebbleMultiplier, cookieProdMult, globalMultiplier,
+  synergyMult, journeyMultiplier, pebbleMultiplier, cookieProdMult, globalMultiplier, teeduftPoints, scentMultiplier,
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
@@ -40,6 +40,7 @@ export function Stats() {
           {journeyMultiplier(game) > 1 && <tr><th scope="row">{L.sog.stats.journey} ({game.journey.count})</th><td>{x(journeyMultiplier(game))}</td></tr>}
           {pebbleMultiplier(game) > 1 && <tr><th scope="row">{L.sog.stats.regulars}</th><td>{x(pebbleMultiplier(game))}</td></tr>}
           {cookieProdMult(game) > 1 && <tr><th scope="row">{L.sog.stats.cookies}</th><td>{x(cookieProdMult(game))}</td></tr>}
+          <tr><th scope="row" title={L.reise.scent.hint}>{L.reise.scent.stat.replace('{n}', String(teeduftPoints(game)))}</th><td>{x(scentMultiplier(game))}</td></tr>
           <tr class="total"><th scope="row">{L.sog.stats.combo}</th><td>{x(globalMultiplier(game) * buffProdMult(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsBuffs}</th><td>{x(buffProdMult(game))} / {x(buffClickMult(game))}</td></tr>
           <tr class="total"><th scope="row">{L.ui.statsTotal}</th><td>{f(tps(game))}/s</td></tr>
@@ -326,6 +327,24 @@ export function Goal() {
         <p><strong>{fin.outro}</strong></p>
       </div>
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
+    </Modal>
+  );
+}
+
+/** v1.6: Das Große Teehaus, das Ende der Reise. */
+export function GrandFinale() {
+  const { L } = useL();
+  const fin = L.reise.finale;
+  return (
+    <Modal title={fin.title} wide>
+      <div class="finale">
+        <div class="finale-guests" aria-hidden="true">
+          {SPECIES.map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
+        </div>
+        {fin.text.map((t, i) => <p key={i}>{t}</p>)}
+        <p><strong>{fin.thanks}</strong></p>
+      </div>
+      <button type="button" class="btn primary" onClick={closeModal}>{fin.button}</button>
     </Modal>
   );
 }

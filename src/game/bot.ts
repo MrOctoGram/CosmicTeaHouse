@@ -3,7 +3,7 @@ import { BUILDINGS, Recipe, BASE_IDS, TEMP_IDS, IngredientId, BuildingId } from 
 import {
   GameState, availableUpgrades, buildingCost, buildingGain, buildingUnlocked, buyBuilding,
   buyUpgrade, click, catchStar, ingredientSlotCount, menuMultiplier, menuSlotCount, setMenuSlot, tick,
-  unlockedIngredients, brew, Rng, steadyTps,
+  unlockedIngredients, brew, Rng, steadyTps, PERKS, perkOpen, buyPerk, journeyMarks, journeyAvailable, SECTORS, embark, buyTreasure,
 } from './engine';
 
 export interface BotProfile {
@@ -98,4 +98,22 @@ export function seededRng(seed = 42): Rng {
     x = (x * 1664525 + 1013904223) >>> 0;
     return x / 4294967296;
   };
+}
+
+// ---------- v1.6: Reisen im Bot ----------
+
+/** Kauft Tagebuch-Einträge (günstigste zuerst) und entscheidet, ob es Zeit zum Aufbrechen ist. */
+export function journeyBotStep(s: GameState, runSeconds: number): GameState | null {
+  for (let guard = 0; guard < 40; guard++) {
+    const open = PERKS.filter((p) => perkOpen(s, p.id) && p.cost <= s.journey.marks).sort((a, b) => a.cost - b.cost);
+    if (!open.length || !buyPerk(s, open[0].id)) break;
+  }
+  if (PERKS.every((p) => s.journey.perks.includes(p.id))) while (buyTreasure(s)) { /* übrige Marken in den Teeschatz */ }
+  const pending = journeyMarks(s);
+  const total = s.journey.marksTotal;
+  // Faustregel vieler Spieler: aufbrechen, wenn die Marken um gut ein Drittel wachsen würden, spätestens nach 2 Stunden.
+  const worth = pending >= Math.max(5, Math.ceil(total * 0.35)) || (runSeconds > 2 * 3600 && pending >= 1);
+  if (!journeyAvailable(s) || !worth) return null;
+  const sector = SECTORS.find((x) => !s.journey.visited.includes(x)) ?? SECTORS[(s.journey.count + 1) % SECTORS.length];
+  return embark(s, sector);
 }
