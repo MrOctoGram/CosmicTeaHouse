@@ -12,36 +12,43 @@ export const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B'
 export const TEA_COLORS: Record<BaseTea, string> = { green: '#B5CF8E', black: '#9A5A34', white: '#F1D9A2' };
 
 interface Surface { cx: number; cy: number; rx: number; ry: number }
-interface Geom { body: string; surface: Surface; handle?: string; extra?: (color: string, w: number) => JSX.Element }
+/** `wall`: Unterkante der geraden Wand, `bottom`: tiefster Punkt der Rundung (für Muster, die der Form folgen). */
+interface Geom { body: string; surface: Surface; wall: number; bottom: number; handle?: string; extra?: (color: string, w: number) => JSX.Element }
 
 /** Form jeder Tasse im 50×50-Raster; `surface` ist die Teeoberfläche, auf der die Deko liegt. */
 export const CUP_GEOM: Record<CupKind, Geom> = {
   cup: {
+    wall: 28, bottom: 42,
     body: 'M8 18 h28 v10 q0 14 -14 14 q-14 0 -14 -14 z',
     handle: 'M35 22 q10 0 9 8 q-1 7 -9 6',
     surface: { cx: 22, cy: 18, rx: 14, ry: 4.6 },
   },
   saucer: {
+    wall: 30, bottom: 42,
     body: 'M12 22 h22 v8 q0 12 -11 12 q-11 0 -11 -12 z',
     handle: 'M33 26 q8 0 7 6 q-1 5 -7 5',
     surface: { cx: 23, cy: 22, rx: 11, ry: 3.8 },
     extra: (_c, w) => <ellipse cx="24" cy="44" rx="20" ry="4" fill="#FBF4E6" stroke={INK} stroke-width={w} />,
   },
   mug: {
+    wall: 41, bottom: 46,
     body: 'M10 14 v27 q0 5 5 5 h15 q5 0 5 -5 v-27 z',
     handle: 'M34 21 q11 0 10 9 q-1 8 -10 7',
     surface: { cx: 22.5, cy: 14, rx: 12.5, ry: 4.2 },
   },
   glass: {
+    wall: 12, bottom: 46,
     body: 'M12 12 h24 l-3 34 h-18 z',
     surface: { cx: 24, cy: 21, rx: 10.8, ry: 3.2 },
   },
   bowl: {
+    wall: 22, bottom: 44,
     body: 'M4 22 h42 q0 22 -21 22 q-21 0 -21 -22 z',
     surface: { cx: 25, cy: 22, rx: 21, ry: 5.8 },
     extra: (_c, w) => <path d="M17 46 h16" fill="none" stroke={INK} stroke-width={w} stroke-linecap="round" />,
   },
   goblet: {
+    wall: 14, bottom: 32,
     body: 'M11 14 h28 q0 18 -14 18 q-14 0 -14 -18 z',
     surface: { cx: 25, cy: 14, rx: 14, ry: 4.6 },
     extra: (_c, w) => <path d="M25 32 v8 M16 44 h18" fill="none" stroke={INK} stroke-width={w} stroke-linecap="round" />,
@@ -82,17 +89,31 @@ export function surfacePoint(kind: CupKind, x: number, y: number): { x: number; 
   return { x: nx * k, y: ny * k };
 }
 
-/** Muster folgen der Rundung der Tasse: eine Linie parallel zur Vorderkante des Rands, `o` Einheiten tiefer. */
-function rimArc(s: Surface, o: number): string {
-  const ext = 8;
-  const k = ((s.rx + ext) / s.rx) ** 2; // Kontrollpunkt so, dass die Kurve an der Tassenmitte genau ry tiefer liegt
-  return `M${s.cx - s.rx - ext} ${s.cy + o - s.ry * (k - 1)} Q${s.cx} ${s.cy + o + s.ry * (k + 1)} ${s.cx + s.rx + ext} ${s.cy + o - s.ry * (k - 1)}`;
+/** Halbe Breite des Tassenkörpers auf Höhe y: gerade Wand, darunter die Rundung (quadratische Kurve wie im Pfad). */
+function halfWidth(g: Geom, y: number): number {
+  const rx = g.surface.rx;
+  if (y <= g.wall) return rx;
+  if (y >= g.bottom) return 0;
+  const u = Math.sqrt((g.bottom - y) / (g.bottom - g.wall)); // = 1 - t der Kurve
+  const t = 1 - u;
+  return rx * (1 - t * t);
 }
 
-/** Wie weit die Rundung an Stelle x nach unten reicht (vorne Mitte = ry, an den Rändern 0). */
-function bulge(s: Surface, x: number): number {
-  const t = Math.max(-1, Math.min(1, (x - s.cx) / s.rx));
-  return s.ry * Math.sqrt(1 - t * t);
+/** Ein Ring um die Tasse auf Höhe y (Seitenhöhe): Halbellipse von Wand zu Wand, so flach wie der Rand
+ *  im selben Blickwinkel. So folgen Streifen und Goldrand der Rundung und enden genau an der Kontur. */
+function ringPath(g: Geom, y: number): string {
+  const s = g.surface;
+  const hw = halfWidth(g, y);
+  if (hw < 1) return '';
+  const ry = s.ry * (hw / s.rx);
+  return `M${s.cx - hw - 0.6} ${y} A${hw + 0.6} ${ry} 0 0 0 ${s.cx + hw + 0.6} ${y}`;
+}
+
+/** Helle Tassen bekommen farbige statt weiße Streifen, sonst sieht man sie nicht. */
+function isLight(hex: string): boolean {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, gr = (n >> 8) & 255, b = n & 255;
+  return 0.299 * r + 0.587 * gr + 0.114 * b > 215;
 }
 
 export function CupArt({ look, large, showSide, ...props }: { look: CupLook; large?: boolean; showSide?: boolean } & JSX.SVGAttributes<SVGSVGElement>) {
@@ -108,6 +129,7 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
   const glass = look.kind === 'glass';
   const tk = (s.rx / 44) * (large ? 1.25 : 1.6);
   const toppings = d ? d.toppings : (look.garnish ?? []).map((kind, i) => ({ kind, x: GARNISH_SPOTS[i][0], y: GARNISH_SPOTS[i][1] }));
+  const stripe = isLight(look.color) ? '#A99BD6' : '#FFFFFF';
   const viewBox = large ? (showSide ? '-1 -4 74 54' : '-1 -4 52 54') : '0 0 50 50';
   return (
     <svg viewBox={viewBox} aria-hidden="true" {...props}>
@@ -125,12 +147,19 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
       {glass && <path d="M13.3 21 h21.4 l-2.1 24 h-17.2 z" fill={look.tea} fill-opacity="0.8" />}
       {!glass && pattern !== 'plain' && (
         <g clip-path={`url(#b${uid})`} opacity="0.9">
-          {pattern === 'dots' && Array.from({ length: 18 }, (_, i) => {
-            const x = 4 + (i % 6) * 8 + (Math.floor(i / 6) % 2) * 4;
-            return <circle key={i} cx={x} cy={s.cy + 7 + Math.floor(i / 6) * 8 + bulge(s, x)} r="1.8" fill="#FFFFFF" stroke={INK} stroke-width="0.6" />;
+          {pattern === 'dots' && [0, 1, 2].flatMap((row) => {
+            const y = s.cy + 5 + row * 7;
+            const hw = halfWidth(g, y);
+            const ry = s.ry * (hw / s.rx);
+            return [-75, -45, -15, 15, 45, 75].map((deg) => {
+              const a = ((deg + (row % 2 ? 15 : 0)) * Math.PI) / 180;
+              if (Math.abs(a) > 1.4 || hw < 3) return null;
+              return <ellipse key={`${row}-${deg}`} cx={s.cx + hw * Math.sin(a)} cy={y + ry * Math.cos(a)} rx={1.8 * Math.max(0.4, Math.cos(a))} ry="1.8"
+                fill={stripe} stroke={INK} stroke-width="0.6" />;
+            });
           })}
-          {pattern === 'stripes' && [0, 1, 2].map((i) => <path key={i} d={rimArc(s, 6 + i * 8)} fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.85" />)}
-          {pattern === 'rim' && <path d={rimArc(s, 3.6)} fill="none" stroke="#E9A23B" stroke-width="3.2" />}
+          {pattern === 'stripes' && [0, 1, 2].map((i) => <path key={i} d={ringPath(g, s.cy + 6 + i * 7)} fill="none" stroke={stripe} stroke-width="3" />)}
+          {pattern === 'rim' && <path d={ringPath(g, s.cy + 3)} fill="none" stroke="#E9A23B" stroke-width="3.2" />}
         </g>
       )}
       {look.kind === 'mug' && pattern === 'plain' && <path d="M10 27 h25" fill="none" stroke="#FFFFFF" stroke-width="4" />}

@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '0.6.2',
+        date: '30 Nov 2026',
+        title: 'Look around the shop',
+        items: [
+          'On phones the shop is now bigger and split into three areas: shelf, counter and garden. Swipe left or right to look around, or tap an area below. On a computer you see all three at once.',
+          'Fast tapping on iPhone no longer zooms in, and the page no longer slides sideways.',
+          'Progress bars sit neatly inside their frames.',
+          'Cup decor: stripes, dots and the gold rim follow the shape of the cup. On light cups the stripes are now coloured so you can see them.',
+        ],
+      },
+      {
         version: '0.6.1',
         date: '30 Nov 2026',
         title: 'Polish for phones and graphics',
@@ -253,6 +264,7 @@ export const extraEn: typeof extraDe = {
     pinHelp: 'Tap a hint and it stays at the top while you brew.',
     unpin: 'Unpin hint',
   },
+  pages: { label: 'Look around the shop', left: 'Shelf', center: 'Counter', right: 'Garden' },
   festival: {
     button: 'To the Star Festival',
     stories: 'Stories',

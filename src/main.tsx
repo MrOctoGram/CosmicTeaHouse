@@ -4,6 +4,13 @@ import './styles.css';
 
 render(<App />, document.getElementById('app')!);
 
+// iPhone: schnelles Tippen soll nicht zoomen. Den Doppeltipp-Zoom verhindert touch-action im CSS;
+// Safari ignoriert user-scalable=no, daher Pinch-Gesten hier abfangen (Scrollen bleibt erlaubt).
+const stop = (e: Event) => e.preventDefault();
+document.addEventListener('gesturestart', stop, { passive: false });
+document.addEventListener('gesturechange', stop, { passive: false });
+document.addEventListener('dblclick', stop, { passive: false });
+
 // Offline-Start und Installation als App (nur in der veröffentlichten Fassung).
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
