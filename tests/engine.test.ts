@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -73,6 +73,20 @@ describe('Minispiele', () => {
     const s = deserialize(JSON.stringify(raw));
     expect(s.garden.played).toBe(false);
     expect(s.decor).toEqual({});
+  });
+});
+
+describe('Teekanne gestalten', () => {
+  it('freie Teile sofort, besondere erst nach Bedingung', () => {
+    const s = newGame(0);
+    expect(setTeapot(s, { body: 2, lid: 1, pattern: 'hearts', face: 'happy', hat: 'bow' })).toBe(true);
+    expect(s.teapot.body).toBe(2);
+    expect(teapotUnlocked(s, 'stars')).toBe(false);
+    expect(setTeapot(s, { ...s.teapot, pattern: 'stars' })).toBe(false);
+    s.starsCaught = 5;
+    expect(setTeapot(s, { ...s.teapot, pattern: 'stars' })).toBe(true);
+    expect(setTeapot(s, { ...s.teapot, body: 99 })).toBe(false);
+    expect(deserialize(serialize(s)).teapot.pattern).toBe('stars');
   });
 });
 

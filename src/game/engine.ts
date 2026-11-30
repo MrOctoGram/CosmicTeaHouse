@@ -52,6 +52,46 @@ export const GARDEN_BONUS_MAX = 0.5;
 /** So viele Ernten ergeben die volle Punktzahl im Garten-Minispiel. */
 export const GARDEN_FULL_HARVEST = 12;
 
+// ---------- Teekanne gestalten (rein kosmetisch) ----------
+
+export const TEAPOT_BODIES = ['#9CC08B', '#A9D8E0', '#F2B5B0', '#A99BD6', '#FFE08A', '#5B7DB8', '#FBF4E6'];
+export const TEAPOT_LIDS = ['#E9A23B', '#C8693F', '#F2B5B0', '#A99BD6', '#9CC08B', '#FFFFFF'];
+export type TeapotPattern = 'plain' | 'dots' | 'stripes' | 'hearts' | 'stars';
+export type TeapotFace = 'smile' | 'happy' | 'sleepy' | 'cat';
+export type TeapotHat = 'none' | 'bow' | 'beanie' | 'flower' | 'crown';
+export const TEAPOT_PATTERNS: TeapotPattern[] = ['plain', 'dots', 'stripes', 'hearts', 'stars'];
+export const TEAPOT_FACES: TeapotFace[] = ['smile', 'happy', 'sleepy', 'cat'];
+export const TEAPOT_HATS: TeapotHat[] = ['none', 'bow', 'beanie', 'flower', 'crown'];
+
+export interface TeapotStyle { body: number; lid: number; pattern: TeapotPattern; face: TeapotFace; hat: TeapotHat }
+
+export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', face: 'smile', hat: 'none' };
+
+/** Freischalt-Bedingungen für besondere Kannen-Teile; alles andere ist von Anfang an frei. */
+export type TeapotLock = 'stars5' | 'garden' | 'lumids' | 'goal';
+export const TEAPOT_LOCKS: Partial<Record<TeapotPattern | TeapotFace | TeapotHat, TeapotLock>> = {
+  stars: 'stars5',
+  flower: 'garden',
+  cat: 'lumids',
+  crown: 'goal',
+};
+
+export function teapotUnlocked(s: GameState, id: TeapotPattern | TeapotFace | TeapotHat): boolean {
+  const lock = TEAPOT_LOCKS[id];
+  if (!lock) return true;
+  if (lock === 'stars5') return s.starsCaught >= 5;
+  if (lock === 'garden') return s.garden.played;
+  if (lock === 'lumids') return hasArrived(s, 'lumids');
+  return s.goalSeen || s.totalEarned >= PROTOTYPE_GOAL;
+}
+
+export function setTeapot(s: GameState, style: TeapotStyle): boolean {
+  if (![style.pattern, style.face, style.hat].every((id) => teapotUnlocked(s, id))) return false;
+  if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid]) return false;
+  s.teapot = { ...style };
+  return true;
+}
+
 export interface GameState {
   version: 1;
   coins: number;
@@ -80,6 +120,7 @@ export interface GameState {
   goalSeen: boolean;
   garden: { played: boolean; score: number };
   decor: Record<string, CupDecor>;
+  teapot: TeapotStyle;
 }
 
 export type GameEvent =
@@ -123,6 +164,7 @@ export function newGame(now = Date.now()): GameState {
     goalSeen: false,
     garden: { played: false, score: 0 },
     decor: {},
+    teapot: { ...DEFAULT_TEAPOT },
   };
 }
 
@@ -699,6 +741,7 @@ export function deserialize(json: string): GameState {
     arrived: { ...base.arrived, ...(raw.arrived ?? {}) },
     garden: { ...base.garden, ...(raw.garden ?? {}) },
     decor: { ...(raw.decor ?? {}) },
+    teapot: { ...DEFAULT_TEAPOT, ...(raw.teapot ?? {}) },
     version: 1,
   };
   repairUpgradeChain(s);

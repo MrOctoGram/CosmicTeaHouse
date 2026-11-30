@@ -1,39 +1,120 @@
 // SVG-Grafiken im Stil „Tusche & Tee“: dicke runde Tuschelinie, flache Farben.
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
+import { DEFAULT_TEAPOT, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
+import type { TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
 
 const INK = '#3B2A2F';
 const ink = { stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
 
 type SvgProps = JSX.SVGAttributes<SVGSVGElement>;
 
-export function Teapot(props: SvgProps) {
+const BODY_PATH = 'M50 140 Q50 80 150 80 Q250 80 250 140 L250 200 Q250 245 150 245 Q50 245 50 200 Z';
+
+export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
+  const t = look ?? DEFAULT_TEAPOT;
+  const body = TEAPOT_BODIES[t.body] ?? TEAPOT_BODIES[0];
+  const lid = TEAPOT_LIDS[t.lid] ?? TEAPOT_LIDS[0];
+  const clip = `pot-${t.body}-${t.pattern}`;
   return (
-    <svg viewBox="-20 0 320 250" aria-hidden="true" {...props}>
+    <svg viewBox="-20 -30 320 280" aria-hidden="true" {...props}>
+      <defs><clipPath id={clip}><path d={BODY_PATH} /></clipPath></defs>
       <g {...ink}>
         <path d="M70 60 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s1" />
         <path d="M100 52 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s2" />
         <path d="M130 60 q-10 -14 0 -26 q10 -12 0 -24" fill="none" class="steam s3" />
-        <path d="M195 120 Q285 110 272 192 Q260 248 195 234 L195 212 Q242 216 248 188 Q256 140 195 144 Z" fill="#E9A23B" />
-        <path d="M56 168 Q24 168 6 122 L-10 130 Q4 200 56 220 Z" fill="#9CC08B" />
-        <path d="M50 140 Q50 80 150 80 Q250 80 250 140 L250 200 Q250 245 150 245 Q50 245 50 200 Z" fill="#9CC08B" />
+        <path d="M195 120 Q285 110 272 192 Q260 248 195 234 L195 212 Q242 216 248 188 Q256 140 195 144 Z" fill={lid} />
+        <path d="M56 168 Q24 168 6 122 L-10 130 Q4 200 56 220 Z" fill={body} />
+        <path d={BODY_PATH} fill={body} />
+      </g>
+      <g clip-path={`url(#${clip})`}><PotPattern kind={t.pattern} /></g>
+      <g {...ink}>
+        <path d={BODY_PATH} fill="none" />
         <path d="M51 166 Q150 190 249 166" fill="none" />
-        <circle cx="90" cy="182" r="4" fill="#FFF8D6" stroke="none" />
-        <circle cx="150" cy="190" r="4" fill="#FFF8D6" stroke="none" />
-        <circle cx="210" cy="182" r="4" fill="#FFF8D6" stroke="none" />
-        <path d="M90 80 Q95 45 150 45 Q205 45 210 80 Z" fill="#E9A23B" />
+        <path d="M90 80 Q95 45 150 45 Q205 45 210 80 Z" fill={lid} />
         <circle cx="150" cy="34" r="12" fill="#F2B5B0" />
         <path d="M72 132 Q78 106 102 96" fill="none" stroke="#FFFFFF" />
-        <circle cx="122" cy="210" r="7" fill={INK} stroke="none" />
-        <circle cx="178" cy="210" r="7" fill={INK} stroke="none" />
-        <circle cx="125" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
-        <circle cx="181" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
         <ellipse cx="102" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="198" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
-        <path d="M138 224 Q150 234 162 224" fill="none" stroke-width="4" />
+        <PotFace kind={t.face} />
+        <PotHat kind={t.hat} />
       </g>
     </svg>
   );
+}
+
+function PotPattern({ kind }: { kind: TeapotPattern }) {
+  const c = '#FFF8D6';
+  if (kind === 'dots') {
+    return <g fill={c}>{[[90, 182], [150, 190], [210, 182], [80, 120], [120, 104], [180, 104], [220, 120], [150, 130]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i < 3 ? 4 : 6} opacity={i < 3 ? 1 : 0.55} />)}</g>;
+  }
+  if (kind === 'stripes') {
+    return <g fill={c} opacity="0.6">{[96, 124, 196, 222].map((y) => <rect key={y} x="40" y={y} width="220" height="9" />)}</g>;
+  }
+  if (kind === 'hearts') {
+    return <g fill="#F2B5B0" stroke={INK} stroke-width="2.5">{[[88, 118], [150, 108], [212, 118], [74, 198], [226, 198]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y})`} d="M0 8 q-12 -8 -9 -15 q3 -5 9 0 q6 -5 9 0 q3 7 -9 15 z" />)}</g>;
+  }
+  if (kind === 'stars') {
+    return <g fill="#FFE08A" stroke={INK} stroke-width="2.5" stroke-linejoin="round">{[[86, 118], [150, 104], [214, 118], [74, 200], [226, 200]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y}) scale(1.2)`} d="M0 -9 l2.6 5.6 6.2 .7 -4.6 4.2 1.3 6.1 -5.5 -3.2 -5.5 3.2 1.3 -6.1 -4.6 -4.2 6.2 -.7 z" />)}</g>;
+  }
+  return null;
+}
+
+function PotFace({ kind }: { kind: TeapotFace }) {
+  if (kind === 'happy') {
+    return (<>
+      <path d="M112 212 q10 -12 20 0 M168 212 q10 -12 20 0" fill="none" stroke-width="5" />
+      <path d="M136 222 q14 18 28 0 z" fill="#C8693F" stroke-width="4" />
+    </>);
+  }
+  if (kind === 'sleepy') {
+    return (<>
+      <path d="M112 210 q10 7 20 0 M168 210 q10 7 20 0" fill="none" stroke-width="5" />
+      <path d="M144 228 q6 4 12 0" fill="none" stroke-width="4" />
+      <path d="M226 150 h12 l-12 12 h12" fill="none" stroke-width="3" />
+    </>);
+  }
+  if (kind === 'cat') {
+    return (<>
+      <circle cx="122" cy="210" r="6" fill={INK} stroke="none" />
+      <circle cx="178" cy="210" r="6" fill={INK} stroke="none" />
+      <path d="M140 222 q5 6 10 0 q5 6 10 0" fill="none" stroke-width="4" />
+      <path d="M96 214 h-22 M98 222 l-20 6 M204 214 h22 M202 222 l20 6" fill="none" stroke-width="3" />
+    </>);
+  }
+  return (<>
+    <circle cx="122" cy="210" r="7" fill={INK} stroke="none" />
+    <circle cx="178" cy="210" r="7" fill={INK} stroke="none" />
+    <circle cx="125" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+    <circle cx="181" cy="207" r="2.2" fill="#FFFFFF" stroke="none" />
+    <path d="M138 224 Q150 234 162 224" fill="none" stroke-width="4" />
+  </>);
+}
+
+function PotHat({ kind }: { kind: TeapotHat }) {
+  if (kind === 'bow') {
+    return (<g fill="#F2B5B0">
+      <path d="M150 50 l-30 -16 v32 z M150 50 l30 -16 v32 z" />
+      <circle cx="150" cy="50" r="8" />
+    </g>);
+  }
+  if (kind === 'beanie') {
+    return (<g>
+      <path d="M112 50 q38 -60 76 0 z" fill="#5B7DB8" />
+      <rect x="108" y="44" width="84" height="14" rx="6" fill="#A9D8E0" />
+      <circle cx="150" cy="8" r="10" fill="#FFF8D6" />
+    </g>);
+  }
+  if (kind === 'flower') {
+    return (<g transform="translate(186 50)">
+      {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-11" rx="8" ry="11" transform={`rotate(${a})`} fill="#FFE08A" />)}
+      <circle r="7" fill="#C8693F" />
+    </g>);
+  }
+  if (kind === 'crown') {
+    return <path d="M118 46 l-6 -34 l20 16 l18 -26 l18 26 l20 -16 l-6 34 z" fill="#FFE08A" />;
+  }
+  return null;
 }
 
 type GuestProps = SvgProps & { v?: number };
@@ -59,11 +140,17 @@ export function Ada({ v = 0, ...props }: GuestProps) {
         {v === 0 && <path d="M118 62 Q132 68 138 84" fill="none" stroke="#E8E1D9" stroke-width="4" />}
         <path d="M76 102 Q84 98 92 102" fill="none" stroke-width="4" />
         <path d="M108 102 Q116 98 124 102" fill="none" stroke-width="4" />
-        <circle cx="84" cy="110" r="5" fill={INK} stroke="none" />
-        <circle cx="116" cy="110" r="5" fill={INK} stroke="none" />
+        <g class="face-rest">
+          <circle cx="84" cy="110" r="5" fill={INK} stroke="none" />
+          <circle cx="116" cy="110" r="5" fill={INK} stroke="none" />
+          <path d="M92 126 Q100 133 108 126" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M77 110 q7 6 14 0 M109 110 q7 6 14 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="129" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
         <ellipse cx="73" cy="122" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="127" cy="122" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
-        <path d="M92 126 Q100 133 108 126" fill="none" stroke-width="4" />
       </g>
       <Accessory v={v} top={58} eyeY={110} eyes={[84, 116]} />
     </svg>
@@ -82,15 +169,21 @@ export function Blubb({ v = 0, ...props }: GuestProps) {
         <circle cx="70" cy="194" r="8" fill="#C9F0E2" stroke-width="3" />
         <circle cx="128" cy="202" r="5" fill="#C9F0E2" stroke-width="3" />
         <path d="M54 170 Q54 136 78 118" fill="none" stroke="#FFFFFF" />
-        <circle cx="80" cy="146" r="16" fill="#FFFFFF" />
-        <circle cx="120" cy="146" r="16" fill="#FFFFFF" />
-        <circle cx="83" cy="149" r="7" fill={INK} stroke="none" />
-        <circle cx="123" cy="149" r="7" fill={INK} stroke="none" />
-        <circle cx="86" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
-        <circle cx="126" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+        <g class="face-rest">
+          <circle cx="80" cy="146" r="16" fill="#FFFFFF" />
+          <circle cx="120" cy="146" r="16" fill="#FFFFFF" />
+          <circle cx="83" cy="149" r="7" fill={INK} stroke="none" />
+          <circle cx="123" cy="149" r="7" fill={INK} stroke="none" />
+          <circle cx="86" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+          <circle cx="126" cy="145" r="2.5" fill="#FFFFFF" stroke="none" />
+          <path d="M92 174 Q100 182 108 174" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M68 148 q12 10 24 0 M108 148 q12 10 24 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="177" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
         <ellipse cx="66" cy="170" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="134" cy="170" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
-        <path d="M92 174 Q100 182 108 174" fill="none" stroke-width="4" />
       </g>
       <Accessory v={v} top={100} eyeY={148} eyes={[80, 120]} />
     </svg>
@@ -122,13 +215,19 @@ export function Zix({ v = 0, ...props }: GuestProps) {
         <circle cx="160" cy="146" r="8" fill={c.skin} />
         <path d="M52 228 L66 156 Q100 140 134 156 L148 228 Z" fill={c.robe} />
         <ellipse cx="100" cy="108" rx="40" ry="44" fill={c.skin} />
-        <ellipse cx="82" cy="104" rx="14" ry="17" fill="#E9A23B" />
-        <ellipse cx="118" cy="104" rx="14" ry="17" fill="#E9A23B" />
-        <ellipse cx="85" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
-        <ellipse cx="121" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
-        <ellipse cx="78" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
-        <ellipse cx="114" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
-        <path d="M88 134 Q100 141 112 134" fill="none" stroke-width="4" />
+        <g class="face-rest">
+          <ellipse cx="82" cy="104" rx="14" ry="17" fill="#E9A23B" />
+          <ellipse cx="118" cy="104" rx="14" ry="17" fill="#E9A23B" />
+          <ellipse cx="85" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
+          <ellipse cx="121" cy="108" rx="5" ry="7" fill={INK} stroke="none" />
+          <ellipse cx="78" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
+          <ellipse cx="114" cy="97" rx="3.5" ry="4.5" fill="#FFFFFF" stroke="none" />
+          <path d="M88 134 Q100 141 112 134" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M70 106 q12 9 24 0 M106 106 q12 9 24 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="137" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
       </g>
       <Accessory v={v} top={64} eyeY={106} eyes={[82, 118]} />
     </svg>
@@ -151,7 +250,8 @@ export function Lumid({ v = 0, ...props }: GuestProps) {
         <path d="M108 142 Q115 148 122 142" fill="none" stroke-width="4" />
         <ellipse cx="75" cy="156" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="125" cy="156" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
-        <path d="M94 162 Q100 167 106 162" fill="none" stroke-width="4" />
+        <path class="face-rest" d="M94 162 Q100 167 106 162" fill="none" stroke-width="4" />
+        <ellipse class="face-sip" cx="100" cy="164" rx="3.5" ry="4.5" fill={INK} stroke="none" />
         <path d="M70 100 Q74 86 84 78" fill="none" stroke="#FFFFFF" />
       </g>
       <Accessory v={v} top={86} eyeY={144} eyes={[85, 115]} />

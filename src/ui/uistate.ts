@@ -13,7 +13,8 @@ export type ModalState =
   | { kind: 'goal' }
   | { kind: 'arrival'; species: SpeciesId }
   | { kind: 'garden' }
-  | { kind: 'decorate'; sig: string };
+  | { kind: 'decorate'; sig: string }
+  | { kind: 'teapot' };
 
 export interface Toast {
   id: number;

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { BASE_IDS, BaseTea, IngredientId, Recipe, SIGNATURES, SPECIES, TEMP_IDS, Temp } from '../game/data';
 import {
   bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
-  recipeKey, setMenuSlot, speciesShares, unlockedIngredients,
+  recipeKey, setMenuSlot, signatureFor, speciesShares, unlockedIngredients,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -67,7 +67,14 @@ export function MenuPanel() {
                   </span>
                   {critic && criticSatisfiedBy(critic, r) && <span class="good-text">★ {L.ui.critic}</span>}
                 </button>
-                <button type="button" class="link-btn" onClick={() => { setMenuSlot(game, i, null); notify(); }}>{L.ui.remove}</button>
+                <span class="slot-links">
+                  {(() => {
+                    const sig = signatureFor(r);
+                    if (!sig || !game.discovered.includes(sig.id)) return null;
+                    return <button type="button" class="link-btn" onClick={() => openModal({ kind: 'decorate', sig: sig.id })}>{game.decor[sig.id] ? L.mini.redecorate : L.mini.decorate}</button>;
+                  })()}
+                  <button type="button" class="link-btn" onClick={() => { setMenuSlot(game, i, null); notify(); }}>{L.ui.remove}</button>
+                </span>
               </>
             ) : (
               <button type="button" class="slot-main" onClick={() => openModal({ kind: 'brewing', slot: i })}>
@@ -168,6 +175,11 @@ export function Brewing({ slot }: { slot?: number }) {
               <button key={i} type="button" class={`btn ${slot === i ? 'primary' : ''}`} onClick={() => commit(i)}>{fill(L.ui.putOnSlot, { n: i + 1 })}</button>
             ))}
             <button type="button" class="btn ghost" onClick={() => commit()}>{L.ui.saveRecipe}</button>
+            {(() => {
+              const sig = signatureFor(recipe);
+              if (!sig || !game.discovered.includes(sig.id)) return null;
+              return <button type="button" class="btn pink" onClick={() => { closeModal(); openModal({ kind: 'decorate', sig: sig.id }); }}>{game.decor[sig.id] ? L.mini.redecorate : L.mini.decorate}</button>;
+            })()}
           </div>
         </div>
       </div>
@@ -205,7 +217,7 @@ export function RecipeBook() {
                     <>
                       <span class="muted">{recipeTags(s, L)}</span>
                       <span>{t.blurb}</span>
-                      {!game.decor[s.id] && <button type="button" class="btn small" onClick={() => { closeModal(); openModal({ kind: 'decorate', sig: s.id }); }}>{L.mini.serve}</button>}
+                      <button type="button" class={`btn small ${game.decor[s.id] ? 'ghost' : 'primary'}`} onClick={() => { closeModal(); openModal({ kind: 'decorate', sig: s.id }); }}>{game.decor[s.id] ? L.mini.redecorate : L.mini.decorate}</button>
                     </>
                   ) : hasArrived(game, sp.id) ? (
                     <span><em>{L.ui.hintLabel}:</em> {t.hint}</span>

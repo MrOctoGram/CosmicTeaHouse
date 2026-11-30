@@ -12,7 +12,7 @@ import { applyVolumes, play } from '../audio';
 import { GUESTS } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
-import { closeModal, toast } from './uistate';
+import { closeModal, openModal, toast } from './uistate';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -93,6 +93,8 @@ export function SettingsPanel() {
           <span>{L.ui.reduceMotion}</span>
         </label>
       </div>
+
+      <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
 
       <h3>{L.ui.saveSection}</h3>
       <div class="form">

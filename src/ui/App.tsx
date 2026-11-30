@@ -12,6 +12,7 @@ import { Brewing, MenuPanel, RecipeBook } from './Menu';
 import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame } from './Minigames';
+import { TeapotStyler } from './TeapotStyler';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
@@ -122,6 +123,7 @@ function Modals() {
     case 'goal': return <Goal />;
     case 'arrival': return <Arrival species={m.species} />;
     case 'garden': return <GardenGame />;
+    case 'teapot': return <TeapotStyler />;
     case 'decorate': return <DecorateGame key={m.sig} sig={m.sig} />;
     default: return null;
   }
@@ -151,6 +153,11 @@ export function App() {
   useEffect(() => {
     startLoop();
     if (initialOffline.seconds > 0) openModal({ kind: 'welcome', seconds: initialOffline.seconds, coins: initialOffline.coins });
+    if (!settings.decorHintShown && game.discovered.some((id) => !game.decor[id])) {
+      settings.decorHintShown = true;
+      saveSettings();
+      setTimeout(() => toast(textsNow().mini.decorHintToast, 'good'), 1500);
+    }
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
