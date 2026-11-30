@@ -11,14 +11,14 @@ import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
 import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
 import { Scene } from './Scene';
-import { DecorateGame, GardenGame } from './Minigames';
+import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
 
 function Header() {
-  const { L, f, fill } = useL();
+  const { L, f, fill, pct } = useL();
   const rate = tps(game);
   return (
     <header class="top card">
@@ -32,7 +32,7 @@ function Header() {
         <span class="coins-label">{L.ui.coins}</span>
         <span class="rate">{fill(L.ui.perSecond, { n: f(rate) })}</span>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : L.ui.buffCeremony} · {Math.ceil(b.until - game.time)} s</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class="top-actions">
@@ -188,6 +188,9 @@ export function App() {
           break;
         case 'criticGone':
           toast(Lx.ui.criticGone);
+          break;
+        case 'gardenReady':
+          toast(Lx.mini.gardenReadyToast, 'good', 'garden-ready');
           break;
       }
     });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -38,16 +38,50 @@ describe('Ausbaustufen', () => {
 });
 
 describe('Minispiele', () => {
-  it('Garten: einmalig, Bonus nach Ernte, gedeckelt', () => {
+  it('Garten: wiederspielbar mit Abklingzeit, Bestwert zählt dauerhaft', () => {
     const s = newGame(0);
     expect(gardenAvailable(s)).toBe(false);
     s.buildings.garden = 2;
     expect(gardenAvailable(s)).toBe(true);
     const before = buildingProduction(s, 'garden');
-    expect(finishGarden(s, 6)).toBeCloseTo(0.5);
-    expect(buildingProduction(s, 'garden')).toBeCloseTo(before * 1.25);
-    expect(finishGarden(s, 99)).toBeCloseTo(0.5);
+    const r1 = finishGarden(s, 20);
+    expect(r1.newBest).toBe(true);
+    expect(buildingProduction(s, 'garden')).toBeCloseTo(before * (1 + GARDEN_BONUS_MAX * 0.5));
     expect(gardenAvailable(s)).toBe(false);
+    expect(gardenCooldownLeft(s)).toBe(GARDEN_COOLDOWN);
+    expect(s.buffs.some((b) => b.id === 'herbs')).toBe(true);
+    const ev = tick(s, GARDEN_COOLDOWN, seededRng(1));
+    expect(ev.some((e) => e.type === 'gardenReady')).toBe(true);
+    expect(gardenAvailable(s)).toBe(true);
+    const r2 = finishGarden(s, 5);
+    expect(r2.newBest).toBe(false);
+    expect(s.garden.best).toBe(20);
+    expect(s.garden.last).toBe(5);
+    expect(s.garden.rounds).toBe(2);
+    expect(finishGarden(s, 999).score).toBe(1);
+  });
+  it('Garten: Kräuter, Combo, Gold, Beete, Mondlilie', () => {
+    const s = newGame(0);
+    expect(harvestPoints('mint', false, 1)).toBe(1);
+    expect(harvestPoints('chamomile', true, 1)).toBe(6);
+    expect(harvestPoints('moonlily', false, 3)).toBe(5);
+    s.buildings.garden = 1;
+    expect(gardenBeds(s)).toBe(6);
+    s.buildings.garden = 10;
+    expect(gardenBeds(s)).toBe(9);
+    expect(herbUnlocked(s, 'moonlily')).toBe(false);
+    finishGarden(s, MOONLILY_AT);
+    expect(herbUnlocked(s, 'moonlily')).toBe(true);
+  });
+  it('Garten erholt sich offline', () => {
+    const s = newGame(0);
+    s.buildings.garden = 1;
+    finishGarden(s, 10);
+    s.lastSaved = 0;
+    applyOffline(s, 15 * 60 * 1000);
+    expect(gardenCooldownLeft(s)).toBe(5 * 60);
+    applyOffline(s, 60 * 60 * 1000);
+    expect(gardenAvailable(s)).toBe(true);
   });
   it('Eingießen: Linie trifft, Überlauf zählt nicht', () => {
     expect(pourAccuracy(0.85)).toBe(1);
@@ -73,6 +107,14 @@ describe('Minispiele', () => {
     const s = deserialize(JSON.stringify(raw));
     expect(s.garden.played).toBe(false);
     expect(s.decor).toEqual({});
+  });
+  it('alter einmaliger Garten wird zum Bestwert', () => {
+    const raw = JSON.parse(serialize(newGame(0)));
+    raw.garden = { played: true, score: 0.5 };
+    const s = deserialize(JSON.stringify(raw));
+    expect(s.garden.best).toBe(GARDEN_FULL_POINTS / 2);
+    expect(s.garden.score).toBeCloseTo(0.5);
+    expect(s.garden.readyAt).toBe(0);
   });
 });
 

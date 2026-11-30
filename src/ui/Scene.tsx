@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, SPECIES, SpeciesId } from '../game/data';
-import { buildingStage, catchStar, gardenAvailable, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { buildingStage, catchStar, gardenAvailable, gardenCooldownLeft, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { BuildingIcon, GUESTS, Jar, Lantern, MiniDrone, ShootingStar, StageStars, Teapot, TeaCup, CupKind } from './art';
 import { useL } from './hooks';
+import { clock } from './Minigames';
 import { openModal, toast } from './uistate';
 
 interface Pop {
@@ -188,7 +189,7 @@ function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone
 }
 
 function Shelves() {
-  const { L } = useL();
+  const { L, fill } = useL();
   const lounges = Math.min(LANTERNS.length, game.buildings.lounge);
   const prev = useRef<Record<string, number> | null>(null);
   const [bursts, setBursts] = useState<{ id: number; zone: string; text: string; big: boolean }[]>([]);
@@ -224,8 +225,9 @@ function Shelves() {
       )}
       <Shelf side="left" size={6} zones={[{ id: 'kettle', cap: 6 }]} />
       <Shelf side="right" size={6} zones={[{ id: 'garden', cap: 4 }, { id: 'icewell', cap: 2 }]} />
-      {gardenAvailable(game) && (
-        <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
+      {game.buildings.garden > 0 && (gardenAvailable(game)
+        ? <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
+        : <button type="button" class="garden-offer resting" onClick={() => openModal({ kind: 'garden' })}>{fill(L.mini.gardenRest, { t: clock(gardenCooldownLeft(game)) })}</button>
       )}
       {bursts.map((b) => <span key={b.id} class={`buy-burst z-${b.zone} ${b.big ? 'big' : ''}`} aria-hidden="true">{b.text}</span>)}
     </>

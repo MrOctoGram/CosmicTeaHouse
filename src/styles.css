@@ -409,6 +409,26 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 
 /* ---------- Minispiele ---------- */
 .garden-offer { position: absolute; right: 3%; top: 27%; z-index: 7; background: var(--matcha); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 800; font-size: 14px; box-shadow: 3px 3px 0 var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+.garden-offer.resting { background: var(--card); animation: none; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.9; }
+.garden-stats { font-weight: 700; }
+.garden-wait { color: var(--copper); font-weight: 700; }
+.garden-unlock { background: #EEE9FA; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.mini-progress { position: relative; }
+.best-mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+.seed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.seed-label { font-weight: 800; }
+.seed-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; }
+.seed-chip small { font-weight: 600; opacity: 0.75; font-size: 12px; }
+.combo { margin-left: auto; font-family: Fredoka, sans-serif; font-size: 18px; color: var(--copper); animation: pop-in 0.35s ease-out; }
+.bed { position: relative; }
+.bed.golden { background: #FFF3C4; box-shadow: 0 0 0 4px #E9A23B; animation: gold-glow 0.8s ease-in-out infinite; }
+.pop { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); font-family: Fredoka, sans-serif; font-weight: 800; font-size: 22px; color: var(--ink); pointer-events: none; animation: float-up 0.9s ease-out forwards; text-shadow: 0 0 4px #fff; }
+.pop.gold { color: #C27A10; font-size: 28px; }
+.gold-bloom { animation: bloom-bob 1s ease-in-out infinite; }
+@keyframes gold-glow { 0%, 100% { box-shadow: 0 0 0 4px #E9A23B; } 50% { box-shadow: 0 0 0 4px #E9A23B, 0 0 18px 6px #FFD34D; } }
+@keyframes bloom-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes float-up { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -36px); } }
+@keyframes pop-in { from { transform: scale(0.4); } to { transform: scale(1); } }
 .mini-intro { display: flex; gap: 18px; align-items: center; }
 .mini-intro p { line-height: 1.5; }
 .mini-art { width: 140px; flex-shrink: 0; }
@@ -442,6 +462,9 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .pour, .mini-intro { grid-template-columns: minmax(0, 1fr); display: grid; }
   .mini-art { width: 100px; margin: 0 auto; }
   .beds { gap: 8px; }
+  .beds-9 .bed { aspect-ratio: 10 / 8; padding: 3px; }
+  .seed-chip small { display: none; }
+  .seed-bar { gap: 6px; }
   .app[data-tab='shop'] .garden-offer { top: 22%; }
 }
 
