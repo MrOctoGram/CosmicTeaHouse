@@ -116,7 +116,7 @@ function Header() {
 function Goals() {
   const { L, f, ft, fill } = useL();
   const rate = tps(game);
-  const goals: { text: string; progress?: number; color: string }[] = [];
+  const goals: { text: string; progress?: number; color: string; placeholder?: boolean }[] = [];
 
   const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
   if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
@@ -139,6 +139,9 @@ function Goals() {
       ? fill(isUp ? L.ui.goalUpgrade : L.ui.goalBuilding, { name, time: ft((c.cost - game.coins) / rate) })
       : fill(isUp ? L.ui.goalUpgradeNeed : L.ui.goalNeed, { name, n: f(c.cost - game.coins) });
     goals.push({ text, progress: game.coins / c.cost, color: '#9CC08B' });
+  } else if (goals.length) {
+    // Platz freihalten, damit die Ziele darunter nicht hoch- und runterspringen, wenn gerade alles bezahlbar ist.
+    goals.push({ text: '', color: '', placeholder: true });
   }
 
   if (menuSlotCount(game) > 0) {
@@ -150,8 +153,8 @@ function Goals() {
     <section class="goals" aria-label={L.ui.nextGoals}>
       <h2 class="goals-title">{L.ui.nextGoals}</h2>
       {goals.map((g, i) => (
-        <div key={i} class="goal card">
-          <span>{g.text}</span>
+        <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}>
+          <span class="goal-text">{g.text}</span>
           {g.progress !== undefined && (
             <span class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, g.progress) * 100)}>
               <span style={{ width: `${Math.min(1, g.progress) * 100}%`, background: g.color }} />
@@ -325,7 +328,7 @@ export function App() {
   }, [settings.lang]);
 
   return (
-    <div class={`app ${settings.reduceMotion ? 'calm' : ''}`} data-tab={ui.tab}>
+    <div class={`app ${settings.reduceMotion ? 'calm' : ''} ${game.undo && game.undo.until > game.time ? 'has-undo' : ''}`} data-tab={ui.tab}>
       {debugEnabled && <DebugBar />}
       <Header />
       <Goals />
