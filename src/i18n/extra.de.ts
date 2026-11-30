@@ -10,6 +10,20 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.7.0',
+        date: '30.11.2026',
+        title: 'Werkzeugkiste',
+        items: [
+          'Kräutergarten, Tassen einsammeln und Unkraut jäten haben eine Werkzeugkiste: Jede Runde bringt Meisterschaftspunkte, auch eine schwache. Jede der fünf Stufen schenkt ein Werkzeug und +5 % Belohnung in diesem Spiel.',
+          'Garten: Schneckenzaun (halb so viele Weltraumschnecken), Regentonne, Goldsamen, Schattenschirm und Langer Nachmittag.',
+          'Tassen: Großes Tablett, Geduldige Gäste, Goldrand, Sanfte Hände (volle Tassen bleiben heil) und Spülhilfe.',
+          'Unkraut: Gartenhandschuhe, Mulch, Glücksklee, Blumenzaun (Blumen bleiben stehen) und Rechen.',
+          'Neue Spielleiste mit Zeitbalken, eine Serie beim Tassen-Einsammeln (alle 10 Tassen ohne Scherbe gibt es 2 Bonustassen) und eine Übersicht der Werkzeuge im Startbildschirm.',
+          'Alle drei Spiele sehen liebevoller aus: Beete in Holzkästen auf der Wiese, ein Holztresen mit Teeregal und Sternenfenster, weichere Pflastersteine und buschigeres Weltraum-Unkraut.',
+          'Drei neue Erfolge für volle Meisterschaft. Bisher gespielte Runden werden grob angerechnet.',
+        ],
+      },
+      {
         version: '1.6.0',
         date: '30.11.2026',
         title: 'Große Reise',
@@ -366,6 +380,9 @@ export const extraDe = {
       kitchenMax: { name: 'Meisterküche', desc: 'Baue die Teeküche voll aus.' },
       weeder: { name: 'Grüne Hände', desc: 'Jäte zum ersten Mal den Vorgarten.' },
       weeder40: { name: 'Unkraut-Schreck', desc: 'Jäte 40 Unkräuter in einer Runde.' },
+      gardenMaster: { name: 'Kräuterflüsterin', desc: 'Erreiche die volle Meisterschaft im Kräutergarten.' },
+      cupsMaster: { name: 'Tablett-Legende', desc: 'Erreiche die volle Meisterschaft beim Tassen-Einsammeln.' },
+      weedsMaster: { name: 'Fugenhüterin', desc: 'Erreiche die volle Meisterschaft beim Unkraut-Jäten.' },
       journey1: { name: 'Fernweh', desc: 'Brich zu deiner ersten Sternenreise auf.' },
       journey3: { name: 'Weitgereist', desc: 'Schließe drei Sternenreisen ab.' },
       allSectors: { name: 'Postkartensammlung', desc: 'Besuche jeden Sektor einmal.' },

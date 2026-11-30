@@ -11,6 +11,20 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.7.0',
+        date: '30.11.2026',
+        title: 'Toolbox',
+        items: [
+          'The herb garden, cup clearing and weeding now have a toolbox: every round earns mastery points, even a weak one. Each of the five levels gives you a tool and +5% rewards in that game.',
+          'Garden: snail fence (half as many space snails), rain barrel, golden seeds, sunshade and long afternoon.',
+          'Cups: big tray, patient guests, golden rim, gentle hands (full cups stay safe) and sink helper.',
+          'Weeds: garden gloves, mulch, lucky clover, flower fence (flowers stay put) and rake.',
+          'A new game bar with a time meter, a streak when clearing cups (2 bonus cups for every 10 without a break), and an overview of your tools on the start screen.',
+          'All three games look cosier: planter boxes on a meadow, a wooden counter with a tea shelf and a star window, softer paving stones and bushier space weeds.',
+          'Three new achievements for full mastery. Rounds you have already played count roughly towards it.',
+        ],
+      },
+      {
         version: '1.6.0',
         date: '30.11.2026',
         title: 'Grand Journey',
@@ -367,6 +381,9 @@ export const extraEn: typeof extraDe = {
       kitchenMax: { name: 'Master Kitchen', desc: 'Fully upgrade the tea kitchen.' },
       weeder: { name: 'Green Hands', desc: 'Weed the front garden for the first time.' },
       weeder40: { name: 'Weed Terror', desc: 'Pull 40 weeds in a single round.' },
+      gardenMaster: { name: 'Herb Whisperer', desc: 'Reach full mastery in the herb garden.' },
+      cupsMaster: { name: 'Tray Legend', desc: 'Reach full mastery at clearing cups.' },
+      weedsMaster: { name: 'Keeper of the Cracks', desc: 'Reach full mastery at weeding.' },
       journey1: { name: 'Wanderlust', desc: 'Set off on your first star journey.' },
       journey3: { name: 'Well Travelled', desc: 'Complete three star journeys.' },
       allSectors: { name: 'Postcard Collection', desc: 'Visit every sector once.' },

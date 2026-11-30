@@ -6,7 +6,7 @@ import { useL } from './hooks';
 import { closeModal } from './uistate';
 
 /** Aktuelle Version des Prototyps; ändert sich diese, öffnen sich die Neuigkeiten automatisch. */
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 
 export function Changelog() {
   const { L, fill } = useL();

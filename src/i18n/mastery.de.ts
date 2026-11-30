@@ -1,0 +1,38 @@
+// Texte für v1.7 „Werkzeugkiste“: Meisterschaft und Werkzeuge der ersten Minispiele.
+
+export const masteryDe = {
+  title: 'Werkzeugkiste',
+  level: 'Meisterschaft {n}/{max}',
+  progress: 'Noch {n} Punkte bis zum nächsten Werkzeug',
+  maxed: 'Volle Meisterschaft! Alle Werkzeuge gehören dir.',
+  howto: 'Jede Runde bringt Meisterschaftspunkte, auch eine schwache. Jede Stufe schenkt dir ein Werkzeug und +5 % Belohnung in diesem Spiel.',
+  gained: '+{n} Meisterschaftspunkte',
+  newTool: 'Neues Werkzeug: {name}!',
+  locked: 'ab Stufe {n}',
+  rewardBonus: 'Belohnung +{pct} durch Meisterschaft',
+  tools: {
+    snailFence: { name: 'Schneckenzaun', desc: 'Weltraumschnecken kommen nur noch halb so oft.' },
+    rainBarrel: { name: 'Regentonne', desc: 'Ein Guss hält 50 % länger.' },
+    goldSeeds: { name: 'Goldsamen', desc: 'Goldene Blüten sind häufiger.' },
+    patience: { name: 'Schattenschirm', desc: 'Reife Blüten warten 3 Sekunden länger, bevor sie welken.' },
+    longAfternoon: { name: 'Langer Nachmittag', desc: 'Jede Gartenrunde dauert 10 Sekunden länger.' },
+    bigTray: { name: 'Großes Tablett', desc: 'Auf das Tablett passen 8 statt 6 Tassen.' },
+    patientGuests: { name: 'Geduldige Gäste', desc: 'Leere Tassen bleiben gut eine Sekunde länger stehen.' },
+    goldRim: { name: 'Goldrand', desc: 'Goldene Tassen tauchen häufiger auf.' },
+    gentleHands: { name: 'Sanfte Hände', desc: 'Tippst du eine volle Tasse an, bleibt sie heil stehen.' },
+    sinkHelper: { name: 'Spülhilfe', desc: 'Ein volles Tablett wandert von selbst zur Spüle, und die Runde dauert 5 Sekunden länger.' },
+    gloves: { name: 'Gartenhandschuhe', desc: 'Große Büschel kommen mit einem Zupfer heraus.' },
+    mulch: { name: 'Mulch', desc: 'Unkraut sät sich deutlich langsamer aus.' },
+    cloverLuck: { name: 'Glücksklee', desc: 'Goldene Pusteblumen sind häufiger.' },
+    flowerFence: { name: 'Blumenzaun', desc: 'Tippst du eine Blume an, bleibt sie stehen.' },
+    rake: { name: 'Rechen', desc: 'Ein großes Büschel nimmt kleine Nachbar-Sprösslinge mit, und die Runde dauert 5 Sekunden länger.' },
+  },
+  hud: {
+    score: 'Punkte',
+    misses: 'Patzer',
+    time: 'Zeit',
+    streak: 'Serie ×{n}',
+    notYet: 'Noch nicht!',
+    spared: 'Verschont!',
+  },
+};

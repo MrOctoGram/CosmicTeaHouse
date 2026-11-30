@@ -1,7 +1,7 @@
 // Minispiel „Unkraut jäten“: vor dem Laden sprießt Weltraum-Unkraut aus den Pflasterfugen.
 // Kleines Unkraut: einmal tippen. Große Büschel: zweimal. Blumen stehen lassen, goldene Pusteblumen schnell pflücken.
 import { useRef, useState } from 'preact/hooks';
-import { WEEDS_SECONDS, finishWeeds, minigameMultiplier, steadyTps, weedsAvailable, weedsCooldownLeft } from '../game/engine';
+import { addMastery, finishWeeds, masteryRewardMult, minigameMultiplier, steadyTps, weedsAvailable, weedsCooldownLeft, weedsRules } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
 import { Modal } from './Modal';
@@ -9,6 +9,7 @@ import { useFrame } from './frames';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
+import { HudIcons, MasteryPanel, MasteryResult, MiniHud } from './Mastery';
 
 const INK = '#3B2A2F';
 const SLOTS = 12;
@@ -27,13 +28,21 @@ function stageOf(s: Sprout): number {
   return s.kind !== 'weed' ? 1 : s.age >= GROW * 2 ? 3 : s.age >= GROW ? 2 : 1;
 }
 
+const STONE_SHAPES = [
+  'M10 7 Q32 3 54 8 Q59 30 55 54 Q32 59 9 55 Q5 30 10 7 Z',
+  'M8 10 Q30 5 56 7 Q58 32 54 56 Q30 58 7 54 Q5 34 8 10 Z',
+  'M11 8 Q34 5 55 10 Q57 34 53 55 Q28 57 10 56 Q6 28 11 8 Z',
+];
+
 /** Pflasterstein mit Fuge (Hintergrund jedes Feldes). */
 function Stone({ i }: { i: number }) {
   return (
     <svg class="weed-stone" viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="3" y="3" width="58" height="58" rx="12" fill={i % 3 === 0 ? '#D9CDB8' : i % 3 === 1 ? '#CFC3AE' : '#E2D7C3'} stroke={INK} stroke-width="3" />
-      <path d={i % 2 ? 'M14 48 q10 -6 18 2 q8 6 18 -4' : 'M12 40 q12 4 20 -4 q10 -6 20 2'} fill="none" stroke="#9C8E78" stroke-width="2.5" stroke-linecap="round" />
-      <circle cx={i % 2 ? 46 : 18} cy="18" r="2.5" fill="#B9AC95" />
+      <path d={STONE_SHAPES[i % STONE_SHAPES.length]} fill={i % 3 === 0 ? '#E3D6BF' : i % 3 === 1 ? '#D8CAB1' : '#EADFCB'} stroke={INK} stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      <path d={i % 2 ? 'M16 46 q8 -4 14 1' : 'M38 18 q6 3 10 -1'} fill="none" stroke="#B5A68C" stroke-width="1.8" stroke-linecap="round" />
+      <path d={i % 2 ? 'M10 14 q6 -2 10 2' : 'M42 50 q5 -3 10 1'} fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+      {i % 4 === 1 && <path d="M3 62 q2 -7 4 0 q2 -6 4 0 q2 -7 4 0" fill="#6F9E55" />}
+      {i % 5 === 3 && <g stroke={INK} stroke-width="1.5" vector-effect="non-scaling-stroke"><circle cx="56" cy="8" r="3" fill="#9CC08B" /><circle cx="60" cy="11" r="3" fill="#9CC08B" /><circle cx="56" cy="13" r="3" fill="#9CC08B" /></g>}
     </svg>
   );
 }
@@ -66,14 +75,21 @@ export function SproutArt({ kind, stage, color }: { kind: Kind; stage: number; c
   }
   // Weltraum-Unkraut: lila-grüne Blätter mit kleinen Augen-Punkten, wird mit jeder Stufe buschiger.
   const leaves = stage === 1 ? 2 : stage === 2 ? 4 : 6;
-  const h = stage === 1 ? 14 : stage === 2 ? 22 : 30;
+  const h = stage === 1 ? 16 : stage === 2 ? 24 : 32;
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true"><g {...s} stroke-width="2.5">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g {...s} stroke-width="2">
       {Array.from({ length: leaves }, (_, i) => {
+        // Breite, gebogene Blätter, die mit jeder Stufe weiter aufgefächert sind.
         const side = i % 2 ? 1 : -1;
-        const tilt = (Math.floor(i / 2) + 1) * 8 * side;
-        return <path key={i} d={`M32 56 q${tilt} ${-h * 0.6} ${tilt * 1.7} ${-h} q${-tilt * 0.4} ${h * 0.55} ${-tilt * 1.7} ${h}`} fill={i % 3 === 2 ? '#7FA66A' : '#8DB86F'} />;
+        const spread = (Math.floor(i / 2) + 1) * 0.36 * side;
+        const len = h * (1 - Math.floor(i / 2) * 0.12);
+        const tx = 32 + Math.sin(spread) * len, ty = 57 - Math.cos(spread) * len;
+        const mx = (32 + tx) / 2, my = (57 + ty) / 2;
+        const nx = -(ty - 57) / len, ny = (tx - 32) / len;
+        const w = 4 + stage;
+        return <path key={i} d={`M32 57 Q${mx + nx * w} ${my + ny * w} ${tx} ${ty} Q${mx - nx * w * 0.6} ${my - ny * w * 0.6} 32 57 Z`} fill={i % 3 === 2 ? '#7FA66A' : '#9CCB7A'} />;
       })}
+      {stage >= 2 && <path d={`M32 57 Q30 ${57 - h * 0.5} 32 ${56 - h}`} fill="none" stroke="#5E8A45" stroke-width="2.5" />}
       {stage >= 2 && <circle cx="32" cy={56 - h - 2} r={stage === 3 ? 6 : 4} fill="#A99BD6" />}
       {stage === 3 && (<>
         <circle cx="30" cy={56 - h - 3} r="1.4" fill={INK} stroke="none" /><circle cx="35" cy={56 - h - 3} r="1.4" fill={INK} stroke="none" />
@@ -99,9 +115,11 @@ export function WeedsGame() {
   const [sprouts, setSprouts] = useState<Sprout[]>([]);
   const [pulled, setPulled] = useState(0);
   const [flowers, setFlowers] = useState(0);
-  const [left, setLeft] = useState(WEEDS_SECONDS);
+  const [left, setLeft] = useState(weedsRules(game).seconds);
   const [fx, setFx] = useState<Fx[]>([]);
-  const [result, setResult] = useState<{ n: number; f: number; coins: number } | null>(null);
+  const [result, setResult] = useState<{ n: number; f: number; coins: number; xp: number; levels: number[] } | null>(null);
+  const rules = useRef(weedsRules(game));
+  const R = rules.current;
   const st = useRef({ sprouts: [] as Sprout[], pulled: 0, flowers: 0, t: 0, nextSpawn: 0, id: 1 });
 
   const addFx = (slot: number, text: string, bad = false) => {
@@ -122,7 +140,7 @@ export function WeedsGame() {
         if (sp.kind === 'gold' && age >= GOLD_LIFE) { used.delete(sp.slot); continue; }
         let next = { ...sp, age };
         // Ausgewachsenes Unkraut sät sich in eine freie Nachbarfuge aus.
-        if (sp.kind === 'weed' && age >= GROW * 2 + SPREAD) {
+        if (sp.kind === 'weed' && age >= GROW * 2 + SPREAD * R.spreadMult) {
           const free = neighbours(sp.slot).filter((n) => !used.has(n));
           if (free.length) {
             const slot = free[Math.floor(Math.random() * free.length)];
@@ -131,7 +149,7 @@ export function WeedsGame() {
           }
           next = { ...next, age: GROW * 2 };
         }
-        if (next.kind === 'weed' && stageOf(next) === 3 && next.grown < 3) next = { ...next, grown: 3, hp: 2 };
+        if (next.kind === 'weed' && stageOf(next) === 3 && next.grown < 3) next = { ...next, grown: 3, hp: R.bigHp };
         keep.push(next);
       }
       s.sprouts = [...keep, ...born];
@@ -140,16 +158,17 @@ export function WeedsGame() {
         if (free.length) {
           const slot = free[Math.floor(Math.random() * free.length)];
           const r = Math.random();
-          const kind: Kind = r < 0.07 ? 'gold' : r < 0.27 ? 'flower' : 'weed';
+          const kind: Kind = r < R.goldChance ? 'gold' : r < R.goldChance + 0.2 ? 'flower' : 'weed';
           s.sprouts = [...s.sprouts, { id: s.id++, slot, kind, age: 0, hp: 1, color: FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)], grown: 0 }];
         }
         const pace = Math.max(0.45, 1.2 - s.t * 0.016);
         s.nextSpawn = s.t + pace * (0.7 + Math.random() * 0.6);
       }
-      const remaining = WEEDS_SECONDS - s.t;
+      const remaining = R.seconds - s.t;
       if (remaining <= 0) {
         const coins = finishWeeds(game, s.pulled, s.flowers);
-        setResult({ n: s.pulled, f: s.flowers, coins });
+        const m = addMastery(game, 'weeds', s.pulled);
+        setResult({ n: s.pulled, f: s.flowers, coins, xp: m.xp, levels: m.levels });
         setPhase('done');
         play(coins > 0 ? 'discover' : 'page');
         notify();
@@ -161,8 +180,9 @@ export function WeedsGame() {
 
   const start = () => {
     unlockAudio();
+    rules.current = weedsRules(game);
     st.current = { sprouts: [], pulled: 0, flowers: 0, t: 0, nextSpawn: 0.3, id: 1 };
-    setSprouts([]); setPulled(0); setFlowers(0); setLeft(WEEDS_SECONDS);
+    setSprouts([]); setPulled(0); setFlowers(0); setLeft(rules.current.seconds);
     setPhase('play');
   };
 
@@ -170,7 +190,11 @@ export function WeedsGame() {
     const s = st.current;
     const sp = s.sprouts.find((x) => x.id === id);
     if (!sp) return;
-    if (sp.kind === 'flower') {
+    if (sp.kind === 'flower' && R.flowerSafe) {
+      addFx(sp.slot, L.mastery.hud.spared);
+      play('click');
+      return;
+    } else if (sp.kind === 'flower') {
       s.flowers++;
       s.sprouts = s.sprouts.filter((x) => x.id !== id);
       addFx(sp.slot, L.weeds.oops, true);
@@ -189,6 +213,16 @@ export function WeedsGame() {
       s.pulled += big ? 2 : 1;
       s.sprouts = s.sprouts.filter((x) => x.id !== id);
       addFx(sp.slot, big ? '+2' : '+1');
+      if (big && R.rake) {
+        // Rechen: kleine Sprösslinge in den Nachbarfugen gehen gleich mit.
+        const near = new Set(neighbours(sp.slot));
+        const raked = s.sprouts.filter((x) => near.has(x.slot) && x.kind === 'weed' && stageOf(x) === 1);
+        if (raked.length) {
+          s.pulled += raked.length;
+          s.sprouts = s.sprouts.filter((x) => !raked.includes(x));
+          raked.forEach((x) => addFx(x.slot, '+1'));
+        }
+      }
       play('click');
     }
     setSprouts(s.sprouts); setPulled(s.pulled); setFlowers(s.flowers);
@@ -196,7 +230,7 @@ export function WeedsGame() {
 
   const wait = weedsCooldownLeft(game);
   const g = game.weedGame;
-  const perWeed = Math.max(15, steadyTps(game) * 2) * minigameMultiplier(game);
+  const perWeed = Math.max(15, steadyTps(game) * 2) * minigameMultiplier(game) * masteryRewardMult(game, 'weeds');
 
   return (
     <Modal title={L.weeds.title} wide full>
@@ -213,18 +247,27 @@ export function WeedsGame() {
               <button type="button" class="btn primary" disabled={!weedsAvailable(game)} onClick={start}>{L.weeds.start}</button>
               <button type="button" class="btn ghost" onClick={closeModal}>{L.weeds.later}</button>
             </div>
+            <MasteryPanel g="weeds" />
           </div>
         </div>
       )}
       {phase === 'play' && (
         <>
-          <div class="mini-bar">
-            <strong>{fill(L.weeds.pulled, { n: pulled })}</strong>
-            <span class={flowers ? 'bad' : ''}>{fill(L.weeds.flowers, { n: flowers })}</span>
-            <strong class={left < 8 ? 'hurry' : ''}>{fill(L.weeds.time, { s: Math.ceil(left) })}</strong>
-          </div>
+          <MiniHud
+            items={[
+              { icon: HudIcons.weed, label: L.mastery.hud.score, value: pulled },
+              { icon: HudIcons.flower, label: L.mastery.hud.misses, value: flowers, bad: flowers > 0 },
+            ]}
+            left={left} total={R.seconds} timeLabel={fill(L.weeds.time, { s: Math.ceil(left) })} />
           <div class="weed-front" aria-hidden="true">
-            <svg viewBox="0 0 400 40" preserveAspectRatio="none"><rect width="400" height="40" fill="#C8693F" /><path d="M0 40 V30 H400 V40" fill="#E9A23B" stroke={INK} stroke-width="3" /><rect x="180" y="4" width="40" height="28" rx="6" fill="#5B4A6E" stroke={INK} stroke-width="3" /></svg>
+            <svg viewBox="0 0 800 40" preserveAspectRatio="xMidYMax slice">
+              <rect width="800" height="40" fill="#C8693F" />
+              {Array.from({ length: 40 }, (_, i) => <path key={i} d={`M${i * 20} 0 v22 q10 8 20 0 v-22 z`} fill={i % 2 ? '#FBF4E6' : '#F2B5B0'} stroke={INK} stroke-width="1.5" />)}
+              <path d="M0 34 H800 V40 H0 z" fill="#E9A23B" stroke={INK} stroke-width="2" />
+              <rect x="386" y="12" width="28" height="22" rx="4" fill="#5B4A6E" stroke={INK} stroke-width="2" />
+              <circle cx="408" cy="24" r="1.6" fill="#FFE08A" />
+              <g stroke={INK} stroke-width="1.5"><path d="M160 34 v-8 h14 v8" fill="#C8693F" /><circle cx="164" cy="24" r="4" fill="#F2B5B0" /><circle cx="171" cy="23" r="4" fill="#A99BD6" /><path d="M626 34 v-8 h14 v8" fill="#C8693F" /><circle cx="630" cy="24" r="4" fill="#FFE08A" /><circle cx="637" cy="23" r="4" fill="#A9D8E0" /></g>
+            </svg>
           </div>
           <div class="weed-yard">
             {Array.from({ length: SLOTS }, (_, i) => {
@@ -255,6 +298,7 @@ export function WeedsGame() {
             <h3>{L.weeds.done}</h3>
             <p><strong>{fill(L.weeds.result, { n: result.n, f: result.f })}</strong></p>
             <p>{result.coins > 0 ? fill(L.weeds.tip, { n: f(result.coins) }) : L.weeds.noTip}</p>
+            <MasteryResult g="weeds" xp={result.xp} levels={result.levels} />
             <p class="muted">{fill(L.weeds.again, { t: clock(weedsCooldownLeft(game)) })}</p>
             <button type="button" class="btn primary" onClick={closeModal}>{L.weeds.finish}</button>
           </div>

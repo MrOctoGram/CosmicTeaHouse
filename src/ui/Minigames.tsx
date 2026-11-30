@@ -4,7 +4,7 @@ import type { JSX } from 'preact';
 import { SIGNATURES } from '../game/data';
 import {
   CUP_KINDS, CUP_PATTERNS, CupDecor, CupKind, CupPattern, DecorRating, FOAM_ARTS, FoamArt, INGREDIENT_TOPPING, SIDE_TREATS, SideTreat, decorRating, GARDEN_BONUS_MAX, GARDEN_FULL_POINTS, GardenResult, HERBS, HerbId, MAX_TOPPINGS, MOONLILY_AT, TOPPINGS, ToppingKind,
-  finishDecor, finishGarden, herbBoostMax, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, pourAccuracy,
+  addMastery, gardenRules, masteryRewardMult, finishDecor, finishGarden, herbBoostMax, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, pourAccuracy,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -14,6 +14,7 @@ import { closeModal, toast } from './uistate';
 import { sigText } from './text';
 import { GUESTS } from './art';
 import { CUP_COLORS, CupArt, Side, TEA_COLORS, Topping, lookForRecipe, surfacePoint } from './cups';
+import { HudIcons, MasteryPanel, MasteryResult, MiniHud } from './Mastery';
 
 const INK = '#3B2A2F';
 const ink = { stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -23,13 +24,9 @@ const ink = { stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', 'strok
 interface Bed { herb: HerbId; stage: number; water: number; growth: number; thirst: number; snail: boolean; golden: number; ripe: number }
 interface Pop { id: number; bed: number; text: string; gold: boolean }
 
-const GARDEN_SECONDS = 60;
 const WILT_SECONDS = 5;
-/** So lange wartet eine Blüte, bevor sie welkt. */
-const RIPE_SECONDS = 7;
 /** So lange glänzt eine goldene Blüte. */
 const GOLD_SECONDS = 4;
-const GOLD_CHANCE = 0.12;
 const COMBO_WINDOW = 1.6;
 const herbDef = (id: HerbId) => HERBS.find((h) => h.id === id)!;
 const emptyBed = (): Bed => ({ herb: 'chamomile', stage: 0, water: 0, growth: 0, thirst: 0, snail: false, golden: 0, ripe: 0 });
@@ -44,7 +41,10 @@ export function GardenGame() {
   const [phase, setPhase] = useState<'intro' | 'play' | 'done'>('intro');
   const [beds, setBeds] = useState<Bed[]>(() => Array.from({ length: gardenBeds(game) }, emptyBed));
   const [seed, setSeed] = useState<HerbId>('chamomile');
-  const [left, setLeft] = useState(GARDEN_SECONDS);
+  const rules = useRef(gardenRules(game));
+  const R = rules.current;
+  const [left, setLeft] = useState(R.seconds);
+  const [mastery, setMastery] = useState<{ xp: number; levels: number[] }>({ xp: 0, levels: [] });
   const [points, setPoints] = useState(0);
   const [combo, setCombo] = useState(0);
   const [pops, setPops] = useState<Pop[]>([]);
@@ -70,6 +70,7 @@ export function GardenGame() {
         const next = l - dt;
         if (next <= 0) {
           setResult(finishGarden(game, pointsRef.current));
+          setMastery(addMastery(game, 'garden', pointsRef.current));
           notify();
           play('discover');
           setPhase('done');
@@ -83,7 +84,7 @@ export function GardenGame() {
         if (n.stage === 4) {
           n.golden = Math.max(0, n.golden - dt);
           n.ripe += dt;
-          if (n.ripe > RIPE_SECONDS) Object.assign(n, { stage: 3, ripe: 0, golden: 0, water: 0, growth: 0.5, thirst: 0 });
+          if (n.ripe > R.ripeSeconds) Object.assign(n, { stage: 3, ripe: 0, golden: 0, water: 0, growth: 0.5, thirst: 0 });
           return n;
         }
         if (n.snail) return n;
@@ -97,7 +98,7 @@ export function GardenGame() {
             n.growth = 0;
             if (n.stage === 4) {
               n.ripe = 0;
-              n.golden = Math.random() < GOLD_CHANCE ? GOLD_SECONDS : 0;
+              n.golden = Math.random() < R.goldChance ? GOLD_SECONDS : 0;
             }
           }
         } else {
@@ -107,7 +108,7 @@ export function GardenGame() {
             n.thirst = 0;
           }
         }
-        if (n.stage >= 2 && n.stage <= 3 && Math.random() < dt * 0.06) n.snail = true;
+        if (n.stage >= 2 && n.stage <= 3 && Math.random() < dt * R.snailRate) n.snail = true;
         return n;
       }));
       setPops((ps) => (ps.length ? ps.filter((p) => p.id > popId.current - 6) : ps));
@@ -146,7 +147,7 @@ export function GardenGame() {
       next = emptyBed();
     } else if (b.water <= 0) {
       play('click');
-      next = { ...b, water: herbDef(b.herb).waterSeconds };
+      next = { ...b, water: herbDef(b.herb).waterSeconds * R.waterMult };
     }
     if (next !== b) setBeds((bs) => bs.map((x, j) => (j === i ? next : x)));
   };
@@ -158,6 +159,12 @@ export function GardenGame() {
   const bonusNow = `+${pct(GARDEN_BONUS_MAX * g.score)}`;
   const start = () => {
     unlockAudio();
+    rules.current = gardenRules(game);
+    pointsRef.current = 0;
+    clockRef.current = 0;
+    comboRef.current = { n: 0, at: -99 };
+    setPoints(0); setCombo(0);
+    setLeft(rules.current.seconds);
     setBeds(Array.from({ length: gardenBeds(game) }, emptyBed));
     if (!herbUnlocked(game, seed)) setSeed('chamomile');
     setPhase('play');
@@ -171,26 +178,28 @@ export function GardenGame() {
           <div>
             <p>{L.mini.gardenIntro}</p>
             <p>{L.mini.gardenTips}</p>
-            <p class="muted">{fill(L.mini.gardenReward, { n: `+${pct(GARDEN_BONUS_MAX)}`, boost: `+${pct(herbBoostMax(game))}` })}</p>
+            <p class="muted">{fill(L.mini.gardenReward, { n: `+${pct(GARDEN_BONUS_MAX)}`, boost: `+${pct(herbBoostMax(game) * masteryRewardMult(game, 'garden'))}` })}</p>
             <p class="garden-stats">{g.rounds ? fill(L.mini.gardenStats, { best: g.best, last: g.last, pct: bonusNow }) : L.mini.gardenFirst}</p>
             {wait > 0 && <p class="garden-wait" role="status">{fill(L.mini.gardenReadyIn, { t: clock(wait) })}</p>}
             <div class="row">
               <button type="button" class="btn primary" disabled={!gardenAvailable(game)} onClick={start}>{L.mini.gardenStart}</button>
               <button type="button" class="btn ghost" onClick={closeModal}>{L.mini.gardenLater}</button>
             </div>
+            <MasteryPanel g="garden" />
           </div>
         </div>
       )}
       {phase === 'play' && (
         <>
-          <div class="mini-bar">
-            <strong>{fill(L.mini.gardenPoints, { n: points })}</strong>
-            <span class="progress mini-progress" title={fill(L.mini.gardenBestMark, { n: g.best })}>
-              <span style={{ width: `${Math.min(1, points / GARDEN_FULL_POINTS) * 100}%`, background: '#9CC08B' }} />
-              {g.best > 0 && <i class="best-mark" style={{ left: `${Math.min(1, g.best / GARDEN_FULL_POINTS) * 100}%` }} />}
-            </span>
-            <strong class={left < 10 ? 'hurry' : ''}>{fill(L.mini.gardenTime, { s: Math.ceil(left) })}</strong>
-          </div>
+          <MiniHud
+            items={[{ icon: HudIcons.leaf, label: L.mastery.hud.score, value: points }]}
+            extra={(
+              <span class="progress mini-progress" title={fill(L.mini.gardenBestMark, { n: g.best })}>
+                <span style={{ width: `${Math.min(1, points / GARDEN_FULL_POINTS) * 100}%`, background: '#9CC08B' }} />
+                {g.best > 0 && <i class="best-mark" style={{ left: `${Math.min(1, g.best / GARDEN_FULL_POINTS) * 100}%` }} />}
+              </span>
+            )}
+            left={left} total={R.seconds} timeLabel={fill(L.mini.gardenTime, { s: Math.ceil(left) })} />
           <div class="seed-bar" role="radiogroup" aria-label={L.mini.seedLabel}>
             <span class="seed-label">{L.mini.seedLabel}</span>
             {HERBS.map((h) => {
@@ -207,10 +216,10 @@ export function GardenGame() {
             })}
             {combo >= 2 && <strong class="combo" key={combo}>{fill(L.mini.gardenCombo, { n: combo })}</strong>}
           </div>
-          <div class={`beds beds-${beds.length}`}>
+          <div class={`beds garden-field beds-${beds.length}`}>
             {beds.map((b, i) => (
               <button key={i} type="button" class={`bed ${b.stage === 4 ? 'ripe' : ''} ${b.golden > 0 ? 'golden' : ''} ${b.stage > 0 && b.stage < 4 && b.water <= 0 ? 'thirsty' : ''}`} aria-label={bedLabel(b)} onClick={() => tap(i)}>
-                <BedArt bed={b} />
+                <BedArt bed={b} ripeSeconds={R.ripeSeconds} />
                 {pops.filter((p) => p.bed === i).map((p) => <span key={p.id} class={`pop ${p.gold ? 'gold' : ''}`}>{p.text}</span>)}
               </button>
             ))}
@@ -228,6 +237,7 @@ export function GardenGame() {
               : fill(L.mini.gardenKeepBest, { best: result.best, pct: `+${pct(GARDEN_BONUS_MAX * result.score)}` })}</p>
             {result.boost > 0 && <p>{fill(L.mini.gardenBoost, { pct: `+${pct(result.boost)}` })}</p>}
             {result.prevBest < MOONLILY_AT && result.best >= MOONLILY_AT && <p class="garden-unlock">{L.mini.moonlilyUnlocked}</p>}
+            <MasteryResult g="garden" xp={mastery.xp} levels={mastery.levels} />
             <p class="muted">{fill(L.mini.gardenAgain, { t: clock(gardenCooldownLeft(game)) })}</p>
             <button type="button" class="btn primary" onClick={closeModal}>{L.mini.gardenFinish}</button>
           </div>
@@ -237,7 +247,7 @@ export function GardenGame() {
   );
 }
 
-function BedArt({ bed }: { bed: Bed }) {
+function BedArt({ bed, ripeSeconds }: { bed: Bed; ripeSeconds: number }) {
   const def = herbDef(bed.herb);
   const green = def.color;
   const h = [0, 14, 26, 38, 42][bed.stage];
@@ -245,13 +255,16 @@ function BedArt({ bed }: { bed: Bed }) {
   return (
     <svg viewBox="0 0 100 90" aria-hidden="true">
       <g {...ink}>
-        <path d="M8 66 q42 -14 84 0 v12 q-42 10 -84 0 z" fill="#8A5A3C" />
-        <path d="M8 66 q42 -14 84 0" fill="none" />
+        <path d="M10 66 q40 -12 80 0 z" fill="#8A5A3C" />
+        <path d="M30 62 l3 -1 M58 60 l3 1 M72 63 l2 -1" fill="none" stroke="#5E3B26" stroke-width="2" />
         {bed.stage >= 1 && <path d={`M50 68 V${68 - h}`} fill="none" stroke-width="4" />}
         {bed.stage >= 1 && <path d={`M50 ${66 - h * 0.4} q-14 -4 -16 -14 q12 0 16 14 z`} fill={green} />}
         {bed.stage >= 2 && <path d={`M50 ${64 - h * 0.6} q14 -6 18 -16 q-14 2 -18 16 z`} fill={green} />}
         {bed.stage >= 3 && <path d={`M50 ${66 - h * 0.85} q-16 -2 -20 -14 q14 -2 20 14 z`} fill={green} />}
         {bed.stage === 4 && <Bloom herb={bed.herb} y={fy} golden={bed.golden > 0} />}
+        <path d="M6 66 h88 l-5 15 h-78 z" fill={bed.water > 0 && bed.stage > 0 && bed.stage < 4 ? '#B85E36' : '#C8693F'} />
+        <path d="M9 73.5 h82" fill="none" stroke-width="2" />
+        <path d="M30 66 v15 M70 66 v15" fill="none" stroke="#A4512C" stroke-width="2" />
         {bed.stage > 0 && bed.stage < 4 && bed.water <= 0 && !bed.snail && (
           <path class="drop" d="M78 10 q8 12 0 18 q-8 -6 0 -18 z" fill="#A9D8E0" stroke-width="3" />
         )}
@@ -268,7 +281,7 @@ function BedArt({ bed }: { bed: Bed }) {
         <rect x="20" y="84" width={60 * bed.growth} height="4" rx="2" fill="#9CC08B" />
       )}
       {bed.stage === 4 && (
-        <rect x="20" y="84" width={60 * Math.max(0, 1 - bed.ripe / RIPE_SECONDS)} height="4" rx="2" fill={bed.golden > 0 ? '#E9A23B' : '#F2B5B0'} />
+        <rect x="20" y="84" width={60 * Math.max(0, 1 - bed.ripe / ripeSeconds)} height="4" rx="2" fill={bed.golden > 0 ? '#E9A23B' : '#F2B5B0'} />
       )}
     </svg>
   );
