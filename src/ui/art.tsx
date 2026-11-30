@@ -467,6 +467,116 @@ export function BuildingIcon({ id, ...props }: { id: BuildingId } & SvgProps) {
           <path d="M14 24 q10 -18 20 0 z" fill="#A9D8E0" />
           <path d="M24 10 v-6 M20 7 l8 0" fill="none" />
         </>)}
+        {id === 'observatory' && (<>
+          <path d="M6 42 q2 -10 18 -11 q16 1 18 11 z" fill="#8A7F99" />
+          <rect x="13" y="22" width="22" height="12" fill="#FBF4E6" />
+          <path d="M12 22 q0 -14 12 -14 q12 0 12 14 z" fill="#A9D8E0" />
+          <path d="M25 13 l14 -9" fill="none" stroke-width="5" />
+          <path d="M25 13 l14 -9" fill="none" stroke="#E9A23B" stroke-width="2" />
+          <rect x="20" y="25" width="8" height="9" fill="#FFE08A" />
+        </>)}
+        {id === 'portal' && (<>
+          <circle cx="24" cy="24" r="17" fill="#2E2F5B" stroke="#A99BD6" stroke-width="6" />
+          <circle cx="24" cy="24" r="20" fill="none" />
+          <path d="M24 13 a11 11 0 0 1 11 11 M24 35 a11 11 0 0 1 -11 -11" fill="none" stroke="#A9D8E0" stroke-width="3" />
+          <path d="M18 21 a6 6 0 0 1 9 -2" fill="none" stroke="#FFFFFF" stroke-width="2.4" />
+          <path d={starPath(39, 8, 5)} fill="#FFE08A" stroke-width="1.6" />
+        </>)}
+      </g>
+    </svg>
+  );
+}
+
+/** Symbol für Upgrades ohne Gebäude: Einrichtung zeigt ihr Stück, sonst Löffel, Tafel, Kreide oder Mond. */
+export function UpgradeIcon({ kind, decor, ...props }: { kind: string; decor?: string } & SvgProps) {
+  const k = decor ?? kind;
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" {...props}>
+      <circle cx="24" cy="24" r="22" fill="#FBF4E6" stroke={INK} stroke-width="2.5" />
+      <g {...iconInk} stroke-width="2.5">
+        {(k === 'click' || k === 'clickPct') && (<>
+          <ellipse cx="19" cy="17" rx="7" ry="9" fill="#C9CED6" transform="rotate(-35 19 17)" />
+          <path d="M23 22 l13 15" fill="none" stroke-width="4" />
+          <path d="M23 22 l13 15" fill="none" stroke="#C9CED6" stroke-width="1.6" />
+        </>)}
+        {k === 'menuSlot' && (<>
+          <rect x="9" y="12" width="30" height="21" rx="2" fill="#3F4A44" />
+          <path d="M14 19 h14 M14 25 h18" fill="none" stroke="#FFF8EC" stroke-width="2" />
+          <path d="M16 33 l-3 7 M32 33 l3 7" fill="none" />
+        </>)}
+        {k === 'menuStrength' && (<>
+          <rect x="13" y="20" width="24" height="8" rx="3" fill="#FFF8EC" transform="rotate(-30 25 24)" />
+          <path d="M10 36 q6 -4 10 0 q5 4 10 0" fill="none" stroke="#F2B5B0" stroke-width="2.4" />
+        </>)}
+        {k === 'offlineHours' && <path d="M30 10 a14 14 0 1 0 8 22 a11 11 0 1 1 -8 -22 z" fill="#FFE08A" />}
+        {k === 'offlinePct' && (<>
+          <path d="M10 32 q-2 -8 6 -9 q2 -8 10 -6 q8 -3 11 5 q7 1 5 10 z" fill="#C9D7F2" />
+          <path d="M28 8 h6 l-6 6 h6" fill="none" stroke-width="2" />
+        </>)}
+        {k === 'bunting' && (<>
+          <path d="M6 14 q18 8 36 0" fill="none" stroke-width="2" />
+          <path d="M9 15 l5 12 l5 -10 z" fill="#F2B5B0" /><path d="M20 18 l4 12 l5 -12 z" fill="#A9D8E0" /><path d="M30 17 l5 10 l4 -12 z" fill="#FFE08A" />
+        </>)}
+        {k === 'tipjar' && (<>
+          <path d="M14 16 h20 v18 q0 6 -10 6 q-10 0 -10 -6 z" fill="#E6F7FA" />
+          <rect x="15" y="10" width="18" height="6" rx="2" fill="#C8693F" />
+          <circle cx="20" cy="31" r="3.5" fill="#F4C542" /><circle cx="27" cy="29" r="3.5" fill="#F4C542" />
+        </>)}
+        {k === 'plants' && (<>
+          <path d="M15 28 h18 l-3 12 h-12 z" fill="#C8693F" />
+          <path d="M24 28 q-9 -6 -7 -16 q8 4 7 16 M24 28 q4 -12 12 -12 q0 10 -12 12" fill="#6B8F4E" />
+        </>)}
+        {k === 'fairy' && (<>
+          <path d="M6 16 q18 14 36 0" fill="none" stroke-width="2" />
+          {[[12, 21, '#FFE08A'], [20, 25, '#F2B5B0'], [28, 25, '#A9D8E0'], [36, 21, '#9CC08B']].map(([x, y, c]) => <circle key={x as number} cx={x as number} cy={(y as number) + 4} r="3.6" fill={c as string} />)}
+        </>)}
+        {k === 'clock' && (<>
+          <circle cx="24" cy="23" r="13" fill="#FBF4E6" />
+          <path d="M24 23 v-8 M24 23 h6" fill="none" />
+          <path d="M17 35 l-2 5 M31 35 l2 5" fill="none" />
+        </>)}
+        {k === 'neon' && (<>
+          <rect x="7" y="15" width="34" height="18" rx="6" fill="#2E2F5B" />
+          <path d="M13 21 h6 M16 21 v7 M22 21 v7 h4 M22 21 h4 M22 24.5 h3 M30 21 v7 h4 M30 21 h4 M30 24.5 h3" fill="none" stroke="#FF6FB5" stroke-width="1.8" />
+        </>)}
+        {k === 'cakestand' && (<>
+          <path d="M24 10 v26 M14 40 h20" fill="none" />
+          <ellipse cx="24" cy="30" rx="14" ry="3.5" fill="#F2B5B0" />
+          <ellipse cx="24" cy="19" rx="9" ry="3" fill="#F2B5B0" />
+          <circle cx="19" cy="26" r="3" fill="#FFF8EC" /><circle cx="28" cy="26" r="3" fill="#9CC08B" /><circle cx="24" cy="15" r="2.6" fill="#FFE08A" />
+        </>)}
+        {k === 'starmap' && (<>
+          <rect x="8" y="12" width="32" height="24" rx="2" fill="#2E2F5B" />
+          <path d="M13 31 L20 20 L28 25 L35 16" fill="none" stroke="#FFF8D6" stroke-width="1.4" stroke-dasharray="2 2" />
+          <path d={starPath(20, 20, 3.4)} fill="#FFE08A" stroke-width="1" /><path d={starPath(35, 16, 3.4)} fill="#FFE08A" stroke-width="1" />
+        </>)}
+        {k === 'jukebox' && (<>
+          <path d="M13 40 v-20 q0 -12 11 -12 q11 0 11 12 v20 z" fill="#C8693F" />
+          <path d="M17 22 q0 -8 7 -8 q7 0 7 8 v4 h-14 z" fill="#FFE08A" />
+          <path d="M17 31 h14 M17 35 h14" fill="none" stroke-width="2" />
+        </>)}
+        {k === 'aquarium' && (<>
+          <rect x="8" y="14" width="32" height="22" rx="2" fill="#A9D8E0" />
+          <path d="M20 25 q5 -5 10 0 q-5 5 -10 0 z M20 25 l-4 -3 v6 z" fill="#E9A23B" stroke-width="1.8" />
+          <path d="M8 32 h32" fill="none" stroke="#E9C46A" stroke-width="3" />
+        </>)}
+        {k === 'robocat' && (<>
+          <path d="M13 22 l2 -10 l6 6 h6 l6 -6 l2 10 v10 q0 6 -11 6 q-11 0 -11 -6 z" fill="#C9CED6" />
+          <circle cx="19" cy="26" r="2.4" fill="#5BE1E6" /><circle cx="29" cy="26" r="2.4" fill="#5BE1E6" />
+          <path d="M22 31 h4" fill="none" stroke-width="2" />
+        </>)}
+        {k === 'mosaic' && (<>
+          <path d="M24 8 l14 16 l-14 16 l-14 -16 z" fill="#E9A23B" />
+          <path d="M24 8 v32 M10 24 h28" fill="none" stroke-width="2" />
+          <path d="M24 16 l7 8 l-7 8 l-7 -8 z" fill="#F1D9A2" stroke-width="2" />
+        </>)}
+        {k === 'chandelier' && (<>
+          <path d="M24 6 v8" fill="none" />
+          <path d="M10 22 q14 8 28 0" fill="none" stroke="#E9A23B" stroke-width="3" />
+          <path d="M16 14 h16 l-3 6 h-10 z" fill="#E9A23B" />
+          <path d={starPath(10, 30, 4)} fill="#FFE08A" stroke-width="1.4" /><path d={starPath(24, 34, 4)} fill="#FFE08A" stroke-width="1.4" /><path d={starPath(38, 30, 4)} fill="#FFE08A" stroke-width="1.4" />
+        </>)}
+        {(k === 'prodPct' || k === 'cupsPct' || k === 'starPct') && <path d={starPath(24, 24, 12)} fill="#FFE08A" />}
       </g>
     </svg>
   );

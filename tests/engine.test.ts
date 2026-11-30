@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
+  embark, journeyMarks, buyPerk, journeyAvailable, setJourneyKeep, upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
   offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
@@ -350,6 +350,39 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     expect(setDecorVariant(s, 'chandelier', 1)).toBe(false);
     const again = deserialize(serialize(s));
     expect(again.shopDecor.hidden).toContain('bunting');
+  });
+  it('Sternenreise: Neustart mit Marken, Erfolge bleiben, Kosmetik optional', () => {
+    const s = newGame(0);
+    s.totalEarned = 4e9; s.coins = 1e9; s.buildings.kettle = 50; s.achievements = ['first'];
+    s.teapot = { ...s.teapot, body: 3 } as typeof s.teapot;
+    s.shopDecor = { hidden: ['bunting'], variant: { bunting: 2 } };
+    expect(journeyAvailable(s)).toBe(true);
+    expect(journeyMarks(s)).toBe(6);
+    setJourneyKeep(s, { teapot: false });
+    const n = embark(s, 'nebula')!;
+    expect(n.coins).toBe(0);
+    expect(n.buildings.kettle).toBe(0);
+    expect(n.journey.marks).toBe(6);
+    expect(n.journey.sector).toBe('nebula');
+    expect(n.journey.visited).toContain('nebula');
+    expect(n.achievements).toContain('first');
+    expect(n.shopDecor.hidden).toContain('bunting');
+    expect(n.teapot).toEqual(newGame(0).teapot);
+    expect(buyPerk(n, 'headstart')).toBe(true);
+    expect(buyPerk(n, 'spirit')).toBe(false);
+    n.totalEarned = 1e9;
+    const m = embark(n, 'ember')!;
+    expect(m.buildings.kettle).toBe(10);
+    expect(m.journey.count).toBe(2);
+    const again = deserialize(serialize(m));
+    expect(again.journey.perks).toContain('headstart');
+    expect(embark(newGame(0), 'frost')).toBeNull();
+  });
+  it('Glutstation verdreifacht das Antippen', () => {
+    const s = newGame(0);
+    const base = click(s);
+    s.journey.sector = 'ember';
+    expect(click(s)).toBeCloseTo(base * 3);
   });
   it('Ladengestaltung lehnt gesperrte Teile ab', () => {
     const s = newGame(0);

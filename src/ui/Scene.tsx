@@ -221,7 +221,7 @@ export function Scene() {
   );
 }
 
-const ASTEROIDS = [{ x: 460, y: 200, s: 1 }, { x: 330, y: 214, s: 0.6 }, { x: 492, y: 120, s: 0.45 }];
+const ASTEROIDS = [{ x: 462, y: 82, s: 0.42 }, { x: 314, y: 120, s: 0.34 }, { x: 488, y: 112, s: 0.3 }];
 const SHIPS = [120, 92, 160];
 const JARS = ['#A9D8E0', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6', '#E9A23B'];
 const LANTERNS = ['#E9A23B', '#F2B5B0', '#A9D8E0', '#9CC08B', '#A99BD6', '#FFE08A', '#C8693F'];

@@ -8,7 +8,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v0.7',
+    version: 'Prototype v0.8',
   },
   ui: {
     coins: 'Star Coins',
@@ -129,7 +129,7 @@ export const en: Dict = {
     favor: 'Favour {n}',
     regular: 'Regular',
     goalTitle: 'End of the prototype',
-    goalText: 'The first Krr’Tak appear on the horizon … This is where the test version ends. Thank you for playing! Feel free to keep going and collect recipes.',
+    goalText: 'The first Krr’Tak appear on the horizon … This is where the test version ends. Thank you for playing! Feel free to keep going, or set off on a star journey to a new sector.',
     debug: 'Debug',
     speed: 'Speed',
     debugCoins: '+1 h of production',

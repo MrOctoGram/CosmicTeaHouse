@@ -23,7 +23,8 @@ export type ModalState =
   | { kind: 'greenDecor' }
   | { kind: 'kitchenDecor' }
   | { kind: 'weeds' }
-  | { kind: 'inventory' };
+  | { kind: 'inventory' }
+  | { kind: 'journey' };
 
 export interface Toast {
   id: number;

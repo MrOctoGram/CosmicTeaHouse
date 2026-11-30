@@ -181,6 +181,8 @@ export interface GameState {
   kitchen: KitchenState;
   /** Rein kosmetisch: ausgeblendete Einrichtung, gewählte Varianten. Boni gelten unabhängig davon. */
   shopDecor: ShopDecorState;
+  /** Sternenreise (Prestige): bleibt über alle Reisen erhalten. */
+  journey: JourneyState;
   weedGame: { readyAt: number; best: number; rounds: number };
 }
 
@@ -237,6 +239,7 @@ export function newGame(now = Date.now()): GameState {
     greenhouse: { level: 1, frame: 0, decor: ['path'] },
     kitchen: { level: 1, tiles: 0, decor: ['tins'] },
     shopDecor: { hidden: [], variant: {} },
+    journey: newJourney(),
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
   };
 }
@@ -283,7 +286,7 @@ export function buildingDiscount(s: GameState): number {
 }
 
 export function starFrequency(s: GameState): number {
-  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct'));
+  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct')) * (hasPerk(s, 'compass') ? 1.4 : 1);
 }
 
 // ---------- Gebäude ----------
@@ -330,6 +333,9 @@ export interface UpgradeView {
   /** Gebäude-Upgrade: Gebäude-ID und Stufe */
   building?: BuildingId;
   tier?: number;
+  /** Sonstige Upgrades: Art und ggf. sichtbare Einrichtung (für das Symbol). */
+  kind?: string;
+  decor?: DecorId;
 }
 
 export function buildingStage(count: number): number {
@@ -371,7 +377,7 @@ export function availableUpgrades(s: GameState): UpgradeView[] {
     if (u.req.totalEarned !== undefined && s.totalEarned < u.req.totalEarned) continue;
     if (u.req.species !== undefined && !hasArrived(s, u.req.species)) continue;
     if (u.req.after !== undefined && !s.upgrades.includes(u.req.after)) continue;
-    list.push({ id: u.id, cost: u.cost });
+    list.push({ id: u.id, cost: u.cost, kind: u.kind, decor: u.decor });
   }
   return list.sort((a, b) => a.cost - b.cost);
 }
@@ -585,7 +591,7 @@ export function setGreenFrame(s: GameState, frame: number): boolean {
 
 /** Abklingzeit der Gartenrunde: je Stufe 8 % kürzer. */
 export function gardenCooldown(s: GameState): number {
-  return GARDEN_COOLDOWN * (1 - 0.08 * Math.max(0, s.greenhouse.level - 1));
+  return GARDEN_COOLDOWN * (1 - 0.08 * Math.max(0, s.greenhouse.level - 1)) * minigameCooldownMult(s);
 }
 
 /** Höchster Kräuter-Boost: je Stufe +10 %. */
@@ -688,7 +694,7 @@ export function buildingProduction(s: GameState, id: BuildingId): number {
   const def = buildingDef(id);
   const n = s.buildings[id] ?? 0;
   const place = id === 'garden' ? gardenMultiplier(s) : id === 'kettle' ? kitchenMultiplier(s) : 1;
-  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * place;
+  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * place * sectorBuildingMult(s, id);
 }
 
 export function baseProduction(s: GameState): number {
@@ -705,7 +711,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -735,7 +741,7 @@ export function minigameMultiplier(s: GameState): number {
 // ---------- Einrichtung: Inventar (rein kosmetisch) ----------
 
 /** Zusätzliche Einrichtung ohne Bonus, freigeschaltet über Erfolge. */
-export type ExtraDecor = 'cupTower' | 'moonLamp' | 'globe';
+export type ExtraDecor = 'cupTower' | 'moonLamp' | 'globe' | 'nebulaJar' | 'frostCrystal' | 'emberLantern' | 'quietBell';
 export type AnyDecor = DecorId | ExtraDecor;
 export const EXTRA_DECOR: { id: ExtraDecor; achievements: number }[] = [
   { id: 'cupTower', achievements: 8 }, { id: 'moonLamp', achievements: 16 }, { id: 'globe', achievements: 24 },
@@ -743,18 +749,22 @@ export const EXTRA_DECOR: { id: ExtraDecor; achievements: number }[] = [
 /** Anzahl der Varianten je Einrichtungsgegenstand (Farb- und Formvarianten). */
 export const DECOR_VARIANTS: Record<AnyDecor, number> = {
   bunting: 3, tipjar: 3, plants: 3, fairy: 3, clock: 3, neon: 3, cakestand: 3, starmap: 3, jukebox: 3, aquarium: 3, robocat: 3, mosaic: 3, chandelier: 3,
-  cupTower: 3, moonLamp: 3, globe: 3,
+  cupTower: 3, moonLamp: 3, globe: 3, nebulaJar: 3, frostCrystal: 3, emberLantern: 3, quietBell: 3,
 };
+/** Souvenirs: eines je besuchtem Sektor, landen im Inventar. */
+export const SOUVENIRS: Record<Exclude<SectorId, 'home'>, ExtraDecor> = { nebula: 'nebulaJar', frost: 'frostCrystal', ember: 'emberLantern', quiet: 'quietBell' };
 export interface ShopDecorState { hidden: AnyDecor[]; variant: Partial<Record<AnyDecor, number>> }
 
 export function extraDecorUnlocked(s: GameState, id: ExtraDecor): boolean {
+  const souvenir = (Object.entries(SOUVENIRS) as [SectorId, ExtraDecor][]).find(([, d]) => d === id);
+  if (souvenir) return !!s.journey?.visited.includes(souvenir[0]);
   const d = EXTRA_DECOR.find((x) => x.id === id);
   return !!d && s.achievements.length >= d.achievements;
 }
 
 /** Alles, was im Inventar liegt: gekaufte Einrichtung plus freigeschaltete Extras. */
 export function inventoryDecor(s: GameState): AnyDecor[] {
-  return [...ownedDecor(s), ...EXTRA_DECOR.filter((d) => extraDecorUnlocked(s, d.id)).map((d) => d.id)];
+  return [...ownedDecor(s), ...EXTRA_DECOR.filter((d) => extraDecorUnlocked(s, d.id)).map((d) => d.id), ...Object.values(SOUVENIRS).filter((d) => extraDecorUnlocked(s, d))];
 }
 
 /** Was im Laden tatsächlich zu sehen ist. */
@@ -799,7 +809,7 @@ export function clickValue(s: GameState): number {
   const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
   const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
-  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * buffClickMult(s);
+  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s);
 }
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
@@ -926,6 +936,12 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     remaining -= step;
     const chaptersBefore = SPECIES.map((sp) => chaptersUnlocked(s, sp.id));
     earn(s, tps(s) * step);
+    // Kannengeist (Reisetagebuch): tippt jede Sekunde einmal für dich auf die Kanne.
+    if (hasPerk(s, 'spirit')) {
+      const v = clickValue(s) * step;
+      earn(s, v);
+      s.clickEarned += v;
+    }
     const gardenWaiting = s.time < s.garden.readyAt;
     const cupsWaiting = s.time < s.cupsGame.readyAt;
     const weedsWaiting = s.time < s.weedGame.readyAt;
@@ -992,12 +1008,13 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
 
 export function offlineEfficiency(s: GameState): number {
   const dream = MISC_UPGRADES.filter((u) => u.kind === 'offlinePct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
-  return OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream);
+  const quiet = s.journey?.sector === 'quiet' ? 2 : 1;
+  return Math.min(1, OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream) * quiet);
 }
 
 /** Wie viele Stunden der Laden ohne dich weiterläuft (Grundzeit plus Nachtschicht-Upgrades). */
 export function offlineCapHours(s: GameState): number {
-  return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
+  return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0) + (s.journey?.sector === 'quiet' ? 6 : 0);
 }
 
 export function applyOffline(s: GameState, now: number): { seconds: number; coins: number; away: number; capped: boolean } {
@@ -1041,6 +1058,7 @@ export function deserialize(json: string): GameState {
     greenhouse: { level: 1, frame: 0, decor: ['path'], ...(raw.greenhouse ?? {}) },
     kitchen: { level: 1, tiles: 0, decor: ['tins'], ...(raw.kitchen ?? {}) },
     shopDecor: { hidden: [...(raw.shopDecor?.hidden ?? [])], variant: { ...(raw.shopDecor?.variant ?? {}) } },
+    journey: { ...newJourney(), ...(raw.journey ?? {}), keep: { ...newJourney().keep, ...(raw.journey?.keep ?? {}) } },
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
     version: 1,
   };
@@ -1256,7 +1274,7 @@ export function kitchenTipMultiplier(s: GameState): number {
 
 /** Abklingzeit „Tassen einsammeln“: je Küchenstufe 8 % kürzer. */
 export function cupsCooldown(s: GameState): number {
-  return CUPS_COOLDOWN * (1 - 0.08 * kitchenSteps(s));
+  return CUPS_COOLDOWN * (1 - 0.08 * kitchenSteps(s)) * minigameCooldownMult(s);
 }
 
 export function kitchenNextCost(s: GameState): number | null {
@@ -1312,9 +1330,144 @@ export function finishWeeds(s: GameState, pulled: number, flowers: number): numb
   const p = Math.max(0, Math.floor(pulled));
   const net = Math.max(0, p - 3 * Math.max(0, Math.floor(flowers)));
   const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s);
-  s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN, best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
+  s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN * minigameCooldownMult(s), best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
   if (coins > 0) earn(s, coins);
   return coins;
+}
+
+// ---------- Sternenreise (Prestige) ----------
+
+/** Sektoren: jede Reise führt in einen Sektor mit eigener Eigenheit, die anders spielen lässt. */
+export type SectorId = 'home' | 'nebula' | 'frost' | 'ember' | 'quiet';
+export const SECTORS: SectorId[] = ['home', 'nebula', 'frost', 'ember', 'quiet'];
+/** Vorteile aus dem Reisetagebuch, mit Reisemarken freigeschaltet. Fast alle verändern das Spiel, nicht nur Zahlen. */
+export type PerkId = 'headstart' | 'recipes' | 'regulars' | 'menu' | 'places' | 'quick' | 'compass' | 'spirit';
+export const PERKS: { id: PerkId; cost: number }[] = [
+  { id: 'headstart', cost: 2 }, { id: 'menu', cost: 2 }, { id: 'quick', cost: 2 }, { id: 'compass', cost: 2 },
+  { id: 'places', cost: 3 }, { id: 'regulars', cost: 3 }, { id: 'recipes', cost: 4 }, { id: 'spirit', cost: 5 },
+];
+/** Was der Spieler beim Aufbruch freiwillig mitnimmt (rein kosmetisch). */
+export interface JourneyKeep { inventory: boolean; recipeDecor: boolean; shop: boolean; teapot: boolean; places: boolean }
+export interface JourneyState {
+  count: number;
+  marks: number;
+  perks: PerkId[];
+  sector: SectorId;
+  visited: SectorId[];
+  keep: JourneyKeep;
+  lifetimeEarned: number;
+}
+/** Ab so vielen verdienten Sternenmünzen in einem Durchlauf kann man aufbrechen. */
+export const JOURNEY_UNLOCK = 1_000_000_000;
+
+export function newJourney(): JourneyState {
+  return { count: 0, marks: 0, perks: [], sector: 'home', visited: ['home'], keep: { inventory: true, recipeDecor: true, shop: true, teapot: true, places: true }, lifetimeEarned: 0 };
+}
+
+export function hasPerk(s: GameState, id: PerkId): boolean {
+  return !!s.journey?.perks.includes(id);
+}
+
+/** Reisemarken für den Aufbruch jetzt: wächst mit der Wurzel des Verdienten (10 Mrd. = 10 Marken). */
+export function journeyMarks(s: GameState): number {
+  return s.totalEarned >= JOURNEY_UNLOCK ? Math.floor(Math.sqrt(s.totalEarned / 1e8)) : 0;
+}
+
+export function journeyAvailable(s: GameState): boolean {
+  return s.totalEarned >= JOURNEY_UNLOCK;
+}
+
+/** Sichtbar, sobald man in die Nähe kommt oder schon einmal gereist ist. */
+export function journeyVisible(s: GameState): boolean {
+  return s.journey.count > 0 || s.totalEarned >= JOURNEY_UNLOCK / 10;
+}
+
+/** Jede abgeschlossene Reise: +5 % auf alles. Der eigentliche Wert liegt in Tagebuch, Sektoren und Souvenirs. */
+export function journeyMultiplier(s: GameState): number {
+  return 1 + 0.05 * (s.journey?.count ?? 0);
+}
+
+export function sectorBuildingMult(s: GameState, id: BuildingId): number {
+  switch (s.journey?.sector) {
+    case 'nebula': return id === 'garden' ? 2.5 : id === 'kettle' ? 0.5 : 1;
+    case 'frost': return id === 'icewell' ? 3 : id === 'drone' ? 0.7 : 1;
+    case 'ember': return 0.85;
+    default: return 1;
+  }
+}
+
+export function sectorClickMult(s: GameState): number {
+  switch (s.journey?.sector) {
+    case 'ember': return 3;
+    case 'quiet': return 0.5;
+    default: return 1;
+  }
+}
+
+export function minigameCooldownMult(s: GameState): number {
+  return hasPerk(s, 'quick') ? 0.75 : 1;
+}
+
+export function buyPerk(s: GameState, id: PerkId): boolean {
+  const p = PERKS.find((x) => x.id === id);
+  if (!p || hasPerk(s, id) || s.journey.marks < p.cost) return false;
+  s.journey = { ...s.journey, marks: s.journey.marks - p.cost, perks: [...s.journey.perks, id] };
+  return true;
+}
+
+export function setJourneyKeep(s: GameState, keep: Partial<JourneyKeep>): void {
+  s.journey = { ...s.journey, keep: { ...s.journey.keep, ...keep } };
+}
+
+/**
+ * Aufbrechen: Der Laden reist in einen neuen Sektor. Münzen, Gebäude, Upgrades und Fortschritt des Durchlaufs
+ * beginnen neu; Erfolge, Geschichten, Tagebuch und Souvenirs bleiben. Kosmetik nur, wenn der Spieler es möchte.
+ */
+export function embark(s: GameState, sector: SectorId): GameState | null {
+  if (!journeyAvailable(s) || !SECTORS.includes(sector)) return null;
+  const marks = journeyMarks(s);
+  const keep = s.journey.keep;
+  const perks = s.journey.perks;
+  const n = newGame(s.lastSaved);
+  n.time = s.time;
+  n.nextStarAt = s.time + 150;
+  n.lastStarAt = s.time;
+  n.nextCriticAt = s.time + 900;
+  n.journey = {
+    ...s.journey,
+    count: s.journey.count + 1,
+    marks: s.journey.marks + marks,
+    sector,
+    visited: s.journey.visited.includes(sector) ? s.journey.visited : [...s.journey.visited, sector],
+    lifetimeEarned: s.journey.lifetimeEarned + s.totalEarned,
+  };
+  // Immer: Erfolge, gelesene Geschichten und Antworten, Statistik der Sternschnuppen.
+  n.achievements = [...s.achievements];
+  n.readChapters = { ...s.readChapters };
+  n.storyChoices = { ...s.storyChoices };
+  n.starsCaught = s.starsCaught;
+  n.goalSeen = s.goalSeen;
+  // Freiwillig (Kosmetik).
+  if (keep.inventory) n.shopDecor = { hidden: [...s.shopDecor.hidden], variant: { ...s.shopDecor.variant } };
+  if (keep.recipeDecor) n.decor = JSON.parse(JSON.stringify(s.decor));
+  if (keep.shop) n.shop = { ...s.shop, outside: [...s.shop.outside] };
+  if (keep.teapot) n.teapot = { ...s.teapot };
+  if (keep.places) {
+    n.greenhouse = { ...n.greenhouse, frame: s.greenhouse.frame, decor: [...s.greenhouse.decor] };
+    n.kitchen = { ...n.kitchen, tiles: s.kitchen.tiles, decor: [...s.kitchen.decor] };
+  }
+  // Vorteile aus dem Reisetagebuch.
+  if (perks.includes('headstart')) { n.buildings.kettle = 10; n.buildings.drone = 3; n.coins = 500; n.totalEarned = 500; }
+  if (perks.includes('recipes')) { n.discovered = [...s.discovered]; n.myRecipes = JSON.parse(JSON.stringify(s.myRecipes)); }
+  if (perks.includes('regulars')) {
+    for (const sp of SPECIES) if (hasArrived(s, sp.id)) n.arrived[sp.id] = s.time - ARRIVAL_RAMP_SECONDS;
+  }
+  if (perks.includes('places')) { n.greenhouse.level = 2; n.kitchen.level = 2; }
+  syncMenuSlots(n);
+  if (perks.includes('menu')) {
+    n.menu = n.menu.map((_, i) => (s.menu[i] ? JSON.parse(JSON.stringify(s.menu[i])) : null));
+  }
+  return n;
 }
 
 // ---------- Geschichten mit Antworten ----------
@@ -1380,6 +1533,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'kitchenMax', check: (s) => s.kitchen.level >= KITCHEN_MAX },
   { id: 'weeder', check: (s) => s.weedGame.rounds >= 1 },
   { id: 'weeder40', check: (s) => s.weedGame.best >= 40 },
+  { id: 'journey1', check: (s) => s.journey.count >= 1 },
+  { id: 'journey3', check: (s) => s.journey.count >= 3 },
+  { id: 'allSectors', check: (s) => SECTORS.every((x) => s.journey.visited.includes(x)) },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

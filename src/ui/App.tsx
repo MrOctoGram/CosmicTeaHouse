@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyVisible, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
@@ -19,6 +19,7 @@ import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
+import { JourneyModal } from './Journey';
 import { APP_VERSION, Achievements, Changelog } from './Extras';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
@@ -44,6 +45,11 @@ function Header() {
       </div>
       <nav class="top-actions">
         <button type="button" class="btn pink" onClick={() => openModal({ kind: 'book' })}>{L.ui.recipeBook} {game.discovered.length}/{SIGNATURES.length}</button>
+        {journeyVisible(game) && (
+          <button type="button" class={`btn journey-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })}>
+            {L.journey.button}{game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
+          </button>
+        )}
         <button type="button" class="btn" onClick={() => openModal({ kind: 'stats' })}>{L.ui.stats}</button>
         <button type="button" class="btn" onClick={() => openModal({ kind: 'achievements' })}>{L.ach.button} {game.achievements.length}/{ACHIEVEMENTS.length}</button>
         <button type="button" class="btn news" onClick={() => openModal({ kind: 'changelog' })}>{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
@@ -147,6 +153,7 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
+    case 'journey': return <JourneyModal />;
     default: return null;
   }
 }

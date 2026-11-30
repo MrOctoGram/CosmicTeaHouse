@@ -5,7 +5,7 @@ import {
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { BuildingIcon, StageStars } from './art';
+import { BuildingIcon, StageStars, UpgradeIcon } from './art';
 import { StagedBuilding } from './stageArt';
 import { useL } from './hooks';
 import { toast } from './uistate';
@@ -136,7 +136,7 @@ export function Upgrades() {
                     notify();
                   }
                 }}>
-                {u.building ? <BuildingIcon id={u.building} class="u-icon" /> : <span class="u-icon spoon" aria-hidden="true">✦</span>}
+                {u.building ? <BuildingIcon id={u.building} class="u-icon" /> : <UpgradeIcon kind={u.kind ?? ''} decor={u.decor} class="u-icon" />}
                 <span class="u-main"><span class="u-name">{t.name}</span><span class="u-desc">{t.desc}</span></span>
                 <span class={`u-cost ${can ? 'ok' : ''}`}>{f(u.cost)}</span>
               </button>
