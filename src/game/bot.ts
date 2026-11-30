@@ -1,9 +1,9 @@
 // Ein einfacher Spieler-Bot für Simulation und Tests.
 import { BUILDINGS, Recipe, BASE_IDS, TEMP_IDS, IngredientId, BuildingId } from './data';
 import {
-  GameState, availableUpgrades, buildingCost, buildingGain, buildingProduction, buildingUnlocked, buyBuilding,
+  GameState, availableUpgrades, buildingCost, buildingGain, buildingUnlocked, buyBuilding,
   buyUpgrade, click, catchStar, ingredientSlotCount, menuMultiplier, menuSlotCount, setMenuSlot, tick,
-  unlockedIngredients, brew, Rng, steadyTps, globalMultiplier,
+  unlockedIngredients, brew, Rng, steadyTps,
 } from './engine';
 
 export interface BotProfile {
@@ -58,9 +58,11 @@ function bestPurchase(s: GameState): { kind: 'b' | 'u'; id: string; cost: number
   });
   const tpsNow = steadyTps(s) || 1;
   for (const u of availableUpgrades(s)) {
-    let gain: number;
-    if (u.building) gain = buildingProduction(s, u.building) * globalMultiplier(s);
-    else gain = tpsNow * 0.25; // grobe Schätzung für Klick-/Kartenupgrades
+    // Probehalber kaufen und schauen, wie viel mehr Produktion es bringt.
+    s.upgrades.push(u.id);
+    let gain = steadyTps(s) - tpsNow;
+    s.upgrades.pop();
+    if (gain <= tpsNow * 1e-6) gain = tpsNow * 0.25; // grobe Schätzung für Klick-/Karten-/Sternupgrades
     const pb = u.cost / Math.max(gain, 1e-9);
     if (!best || pb < best.pb) best = { kind: 'u', id: u.id, cost: u.cost, pb };
   }

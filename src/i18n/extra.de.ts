@@ -10,6 +10,21 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.5.0',
+        date: '30.11.2026',
+        title: 'Noch eine Tasse',
+        items: [
+          'Zwischen den großen Verbesserungen gibt es jetzt vier weitere pro Gebäude (bei 5, 15, 35 und 75 Stück), jede mit Produktion ×1,5. Es gibt also viel öfter etwas zu kaufen.',
+          'Neu: acht Synergien zwischen benachbarten Gebäuden, etwa „Kräuter per Luftpost“. Je mehr du vom Partnergebäude hast, desto stärker werden beide.',
+          'Die Einrichtung wirkt spürbarer: Wimpel, Pflanzen, Lichterkette und Co. geben jetzt +5 bis +15 % statt +3 bis +8 %.',
+          'Seltene Sternschnuppen: Der Goldene Komet verstärkt die Produktion 10 Sekunden lang ×77, und ein Sternenregen schickt acht kleine Sterne nacheinander. Effekte stapeln sich, ein Komet während eines Ansturms ergibt ×539.',
+          'Vier neue Upgrades für Sternschnuppen: länger anhaltende Effekte und mehr Kometen.',
+          'Das nächste Gebäude zeigt sich schon als Umriss, mit einem Balken, wie nah du dran bist.',
+          'Bei jeder neuen Zehnerstufe deiner Produktion (1.000, 10.000, 100.000 … pro Sekunde) gibt es einen kleinen Rekord-Hinweis.',
+          'Die Statistik zeigt jetzt alle Multiplikatoren, auch Synergien, Reisen, Stammgäste und Keksdose.',
+        ],
+      },
+      {
         version: '1.4.0',
         date: '30.11.2026',
         title: 'Feinschliff',

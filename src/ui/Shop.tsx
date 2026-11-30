@@ -17,6 +17,9 @@ const AMOUNTS: Settings['buyAmount'][] = [1, 10, 100, 'max'];
 type Settings = typeof settings;
 
 export function upgradeText(u: UpgradeView, L: Dict, fill: (t: string, p: Record<string, string | number>) => string) {
+  if (u.building !== undefined && u.tier !== undefined && u.extra) {
+    return { name: L.sog.extraUpgrades[u.building][u.tier], desc: fill(L.sog.extraDesc, { name: L.buildings[u.building].name }) };
+  }
   if (u.building !== undefined && u.tier !== undefined) {
     return { name: L.buildingUpgrades[u.building][u.tier], desc: fill(L.ui.buildingUpgradeDesc, { name: L.buildings[u.building].name }) };
   }
@@ -74,10 +77,17 @@ export function Buildings() {
         {BUILDINGS.map((b, i) => {
           if (!buildingUnlocked(game, i)) {
             if (i > 0 && !buildingUnlocked(game, i - 1)) return null;
+            // Ausblick: Umriss des nächsten Gebäudes und wie nah man dran ist.
+            const need = b.baseCost * 0.5;
+            const near = Math.min(1, game.totalEarned / need);
             return (
               <li key={b.id} class="building locked">
-                <span class="b-icon unknown" aria-hidden="true">?</span>
-                <span class="b-main"><span class="b-name">{L.ui.lockedBuilding}</span><span class="b-sub">{f(b.baseCost)}</span></span>
+                <span class="b-icon-wrap silhouette" aria-hidden="true"><StagedBuilding id={b.id} stage={1} class="b-icon" /></span>
+                <span class="b-main">
+                  <span class="b-name">{L.sog.lockedTeaser}</span>
+                  <span class="b-sub">{fill(L.sog.lockedProgress, { n: f(need) })}</span>
+                  <span class="b-stage"><span class="stage-bar"><span style={{ width: `${near * 100}%` }} /></span></span>
+                </span>
               </li>
             );
           }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, piratesAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
+import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -42,6 +42,7 @@ export function Scene() {
   const [pops, setPops] = useState<Pop[]>([]);
   const holdTimer = useRef<number | undefined>();
   const holdCount = useRef(0);
+  const showerSum = useRef(0);
 
   const doClick = (x = 50, y = 40) => {
     unlockAudio();
@@ -74,9 +75,19 @@ export function Scene() {
     unlockAudio();
     const r = catchStar(game, rng);
     play('catch');
+    const secs = (base: number) => Math.round(base * buffDuration(game));
     if (r.kind === 'tip') toast(fill(L.ui.starTip, { n: f(r.amount) }), 'good');
-    else if (r.kind === 'rush') toast(L.ui.starRush, 'good');
-    else toast(L.ui.starCeremony, 'good');
+    else if (r.kind === 'rush') toast(fill(L.ui.starRush, { s: secs(77) }), 'good');
+    else if (r.kind === 'ceremony') toast(fill(L.ui.starCeremony, { s: secs(12) }), 'good');
+    else if (r.kind === 'comet') { play('discover'); toast(fill(L.sog.starComet, { s: secs(10) }), 'good', 'comet'); }
+    else if (r.kind === 'shower') { showerSum.current = 0; toast(fill(L.sog.starShower, { n: r.count }), 'good', 'shower'); }
+    else {
+      showerSum.current += r.amount;
+      const id = popId++;
+      setPops((p) => [...p.slice(-12), { id, text: `+${f(r.amount)}`, x: (game.star?.x ?? 0.5) * 100, y: 30 }]);
+      setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 1000);
+      if (r.left === 0) toast(fill(L.sog.starShowerEnd, { n: f(showerSum.current) }), 'good', 'shower');
+    }
   };
 
   // Kannengeist: tippt sichtbar jede Sekunde auf die Kanne (der Ertrag kommt aus dem Spieltakt).
@@ -234,8 +245,8 @@ export function Scene() {
     </div>
 
       {game.star && (
-        <button type="button" class="star" style={{ left: `${game.star.x * 100}%`, top: `${game.star.y * 100}%` }} onClick={onStar} aria-label={L.ui.starLabel} title={L.ui.starLabel}>
-          <ShootingStar width="96" height="64" />
+        <button key={`${game.star.x}-${game.star.y}`} type="button" class={`star ${game.star.mini ? 'mini' : ''}`} style={{ left: `${game.star.x * 100}%`, top: `${game.star.y * 100}%` }} onClick={onStar} aria-label={L.ui.starLabel} title={L.ui.starLabel}>
+          <ShootingStar width={game.star.mini ? 64 : 96} height={game.star.mini ? 42 : 64} />
         </button>
       )}
 

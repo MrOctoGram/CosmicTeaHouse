@@ -3,6 +3,7 @@ import { v1En } from './v1.en';
 import { storyEn } from './story.en';
 import { cloudEn } from './cloud.en';
 import { lifeEn } from './life.en';
+import { sogEn } from './sog.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -13,10 +14,11 @@ export const en: Dict = {
   story: storyEn,
   cloud: cloudEn,
   life: lifeEn,
+  sog: sogEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.4.0',
+    version: 'Prototype v1.5.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -119,8 +121,8 @@ export const en: Dict = {
     arrivalMenu: 'Your menu is now open. Head to the brewing table and make a tea they will love.',
     starLabel: 'Catch the shooting-star guest',
     starTip: 'A tip: +{n}!',
-    starRush: 'Rush hour! Production ×7 for 77 seconds.',
-    starCeremony: 'Tea ceremony! Clicks ×40 for 12 seconds.',
+    starRush: 'Rush hour! Production ×7 for {s} seconds.',
+    starCeremony: 'Tea ceremony! Clicks ×40 for {s} seconds.',
     buffRush: 'Rush hour ×7',
     buffCeremony: 'Tea ceremony ×40',
     buffHerbs: 'Fresh Herbs {pct}',
@@ -305,19 +307,31 @@ export const en: Dict = {
     night5: { name: 'Endless Tea Time', desc: 'Your shop runs offline 6 hours longer (24 hours in total).' },
     dream1: { name: 'Dream Brew', desc: 'Offline earnings +25 %.' },
     dream2: { name: 'Stardust Sleep Blend', desc: 'Offline earnings another +25 %.' },
-    bunting: { name: 'Bunting', desc: 'Colourful flags above the counter. Production +3 %.' },
+    bunting: { name: 'Bunting', desc: 'Colourful flags above the counter. Production +5 %.' },
     tipjar: { name: 'Tip Jar', desc: 'A jar on the counter. Every click earns an extra 0.5 % of your production.' },
-    plants: { name: 'House Plants', desc: 'Big leaves in the corners. Production +4 %.' },
-    fairy: { name: 'Fairy Lights', desc: 'Warm lights under the ceiling. Production +5 %.' },
+    plants: { name: 'House Plants', desc: 'Big leaves in the corners. Production +6 %.' },
+    fairy: { name: 'Fairy Lights', desc: 'Warm lights under the ceiling. Production +8 %.' },
     clock: { name: 'Wall Clock', desc: 'So nobody misses tea time. Cups per second +10 % (more favour).' },
-    neon: { name: 'Neon Sign', desc: 'Lights the way for guests. Production +5 %.' },
+    neon: { name: 'Neon Sign', desc: 'Lights the way for guests. Production +8 %.' },
     cakestand: { name: 'Cake Stand', desc: 'Little cakes on the counter. Cups per second +10 %.' },
     starmap: { name: 'Star Map', desc: 'A map of the sky on the wall. Shooting stars 10 % more often.' },
-    jukebox: { name: 'Jukebox', desc: 'Plays Cosmic Jazz. Production +6 %.' },
-    aquarium: { name: 'Starfish Aquarium', desc: 'Glowing fish bubble away. Production +6 %.' },
+    jukebox: { name: 'Jukebox', desc: 'Plays Cosmic Jazz. Production +10 %.' },
+    aquarium: { name: 'Starfish Aquarium', desc: 'Glowing fish bubble away. Production +10 %.' },
     robocat: { name: 'Robo-Cat', desc: 'Purrs on the counter. Every click earns another 1 % of your production.' },
-    mosaic: { name: 'Star Mosaic', desc: 'Sparkling tiles on the counter. Production +7 %.' },
-    chandelier: { name: 'Crystal Chandelier', desc: 'A gift from Grandpa Gneiss’ caves. Production +8 %.' },
+    mosaic: { name: 'Star Mosaic', desc: 'Sparkling tiles on the counter. Production +12 %.' },
+    chandelier: { name: 'Crystal Chandelier', desc: 'A gift from Grandpa Gneiss’ caves. Production +15 %.' },
+    syn_kettle_drone: { name: 'Drones Fetch Hot Water', desc: 'Kettles +1 % per Brewing Drone, Brewing Drones +0.2 % per Kettle.' },
+    syn_drone_garden: { name: 'Herbs by Airmail', desc: 'Brewing Drones +1 % per Herb Garden, Herb Gardens +0.2 % per Drone.' },
+    syn_garden_lounge: { name: 'Fresh Mint at Every Table', desc: 'Herb Gardens +1 % per Tea Lounge Module, Lounges +0.2 % per Herb Garden.' },
+    syn_lounge_asteroid: { name: 'A View of the Tea Forest', desc: 'Tea Lounge Modules +1 % per Greenhouse Asteroid, Asteroids +0.2 % per Lounge.' },
+    syn_asteroid_caravan: { name: 'Harvest Time at the Cargo Port', desc: 'Greenhouse Asteroids +1 % per Tea Caravan, Caravans +0.2 % per Asteroid.' },
+    syn_caravan_icewell: { name: 'Ice Blocks as Ballast', desc: 'Tea Caravans +1 % per Comet Ice Well, Ice Wells +0.2 % per Caravan.' },
+    syn_icewell_observatory: { name: 'Water as Clear as Starlight', desc: 'Comet Ice Wells +1 % per Observatory, Observatories +0.2 % per Ice Well.' },
+    syn_observatory_portal: { name: 'A Timetable Set by the Stars', desc: 'Observatories +1 % per Tea Portal, Tea Portals +0.2 % per Observatory.' },
+    stardust1: { name: 'Stardust in the Sugar', desc: 'Rush hour, tea ceremony and Golden Comet last 20 % longer.' },
+    stardust2: { name: 'Stardust in the Tea', desc: 'Shooting star effects last another 20 % longer.' },
+    wishbone: { name: 'Fortune Cookie with a Comet Tail', desc: 'Golden Comets and star showers come 50 % more often.' },
+    wishbone2: { name: 'Lucky Clover from the Ink Sea', desc: 'Golden Comets and star showers come another 50 % more often.' },
   },
   species: {
     crew: { name: 'Station Crew', regular: 'Captain Ada', bonus: '+2% click value per favour level, +5% per chapter' },

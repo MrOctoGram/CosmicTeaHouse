@@ -1,7 +1,7 @@
 // Reine Spiellogik ohne Oberfläche und ohne Texte.
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
 import {
-  ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BuildingId, CRITIC_STARS_MAX,
+  ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
   OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
   STORY_CHAPTERS, SignatureDef, DecorId, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
@@ -10,7 +10,7 @@ import {
 export type Rng = () => number;
 
 export interface Buff {
-  id: 'rush' | 'ceremony' | 'herbs';
+  id: 'rush' | 'ceremony' | 'herbs' | 'comet';
   prodMult: number;
   clickMult: number;
   until: number;
@@ -20,6 +20,8 @@ export interface Star {
   x: number; // 0..1 relativ zur Szene
   y: number;
   until: number;
+  /** v1.5: kleiner Stern aus einem Sternenregen. */
+  mini?: boolean;
 }
 
 export interface Critic {
@@ -194,6 +196,10 @@ export interface GameState {
   album: { gear: string[] };
   /** v1.1: Hauptgeschichte (Opa Oolongs Rezeptbuch), Bitten der Gäste, Plaudereien am Tresen. */
   story: StoryState;
+  /** v1.5: Wie viele Sterne eines Sternenregens noch kommen. */
+  shower: number;
+  /** v1.5: Höchste erreichte Zehnerpotenz der Produktion pro Sekunde (für Rekord-Hinweise). */
+  bestTpsExp: number;
 }
 
 export type GameEvent =
@@ -216,7 +222,8 @@ export type GameEvent =
   | { type: 'achievement'; id: string }
   | { type: 'mainReady'; chapter: number }
   | { type: 'questReady'; species: SpeciesId }
-  | { type: 'chat'; species: SpeciesId };
+  | { type: 'chat'; species: SpeciesId }
+  | { type: 'record'; exp: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -265,6 +272,8 @@ export function newGame(now = Date.now()): GameState {
     orders: newOrders(),
     story: newStory(),
     album: { gear: [] },
+    shower: 0,
+    bestTpsExp: 0,
   };
 }
 
@@ -357,6 +366,8 @@ export interface UpgradeView {
   /** Gebäude-Upgrade: Gebäude-ID und Stufe */
   building?: BuildingId;
   tier?: number;
+  /** v1.5: Zwischen-Verbesserung (Stufe = Index in BUILDING_EXTRA_TIERS). */
+  extra?: boolean;
   /** Sonstige Upgrades: Art und ggf. sichtbare Einrichtung (für das Symbol). */
   kind?: string;
   decor?: DecorId;
@@ -378,11 +389,34 @@ export function buildingUpgradeCost(buildingId: BuildingId, tier: number): numbe
   return buildingDef(buildingId).baseCost * 50 * Math.pow(15, tier);
 }
 
+export function buildingExtraId(buildingId: BuildingId, tier: number): string {
+  return `bx:${buildingId}:${tier}`;
+}
+
+/** Zwischen-Verbesserung: kostet ein Vielfaches des Gebäudepreises bei der Stückzahl, ab der sie erscheint. */
+export function buildingExtraCost(buildingId: BuildingId, tier: number): number {
+  return Math.ceil(buildingDef(buildingId).baseCost * Math.pow(PRICE_GROWTH, BUILDING_EXTRA_TIERS[tier]) * BUILDING_EXTRA_PRICE);
+}
+
 export function buildingUpgradeMult(s: GameState, buildingId: BuildingId): number {
   let m = 1;
   BUILDING_UPGRADE_TIERS.forEach((_, t) => {
     if (s.upgrades.includes(buildingUpgradeId(buildingId, t))) m *= 2;
   });
+  BUILDING_EXTRA_TIERS.forEach((_, t) => {
+    if (s.upgrades.includes(buildingExtraId(buildingId, t))) m *= BUILDING_EXTRA_MULT;
+  });
+  return m;
+}
+
+/** v1.5: Synergien. Ein Gebäude wird stärker, je mehr man vom Partnergebäude besitzt. */
+export function synergyMult(s: GameState, id: BuildingId): number {
+  let m = 1;
+  for (const u of MISC_UPGRADES) {
+    if (!u.syn || !s.upgrades.includes(u.id)) continue;
+    if (u.syn.a === id) m += u.syn.pa * (s.buildings[u.syn.b] ?? 0);
+    if (u.syn.b === id) m += u.syn.pb * (s.buildings[u.syn.a] ?? 0);
+  }
   return m;
 }
 
@@ -394,6 +428,10 @@ export function availableUpgrades(s: GameState): UpgradeView[] {
       const id = buildingUpgradeId(b.id, t);
       if (owned >= need && !s.upgrades.includes(id)) list.push({ id, cost: buildingUpgradeCost(b.id, t), building: b.id, tier: t });
     });
+    BUILDING_EXTRA_TIERS.forEach((need, t) => {
+      const id = buildingExtraId(b.id, t);
+      if (owned >= need && !s.upgrades.includes(id)) list.push({ id, cost: buildingExtraCost(b.id, t), building: b.id, tier: t, extra: true });
+    });
   }
   for (const u of MISC_UPGRADES) {
     if (s.upgrades.includes(u.id)) continue;
@@ -401,6 +439,8 @@ export function availableUpgrades(s: GameState): UpgradeView[] {
     if (u.req.totalEarned !== undefined && s.totalEarned < u.req.totalEarned) continue;
     if (u.req.species !== undefined && !hasArrived(s, u.req.species)) continue;
     if (u.req.after !== undefined && !s.upgrades.includes(u.req.after)) continue;
+    if (u.req.stars !== undefined && s.starsCaught < u.req.stars) continue;
+    if (u.req.buildings && Object.entries(u.req.buildings).some(([b, n]) => (s.buildings[b as BuildingId] ?? 0) < (n ?? 0))) continue;
     list.push({ id: u.id, cost: u.cost, kind: u.kind, decor: u.decor });
   }
   return list.sort((a, b) => a.cost - b.cost);
@@ -718,7 +758,7 @@ export function buildingProduction(s: GameState, id: BuildingId): number {
   const def = buildingDef(id);
   const n = s.buildings[id] ?? 0;
   const place = id === 'garden' ? gardenMultiplier(s) : id === 'kettle' ? kitchenMultiplier(s) : 1;
-  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * place * sectorBuildingMult(s, id);
+  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * place * sectorBuildingMult(s, id) * synergyMult(s, id);
 }
 
 export function baseProduction(s: GameState): number {
@@ -838,11 +878,11 @@ export function clickValue(s: GameState): number {
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
 export function buildingGain(s: GameState, id: BuildingId): number {
-  const def = buildingDef(id);
-  const n = s.buildings[id] ?? 0;
-  const mult = buildingUpgradeMult(s, id);
-  const before = def.baseProd * n * mult * (1 + 0.1 * Math.floor(n / 50));
-  const after = def.baseProd * (n + 1) * mult * (1 + 0.1 * Math.floor((n + 1) / 50));
+  // Einmal kurz „probehalber“ kaufen: so zählen Synergien, Orte und Sektoren mit.
+  const before = baseProduction(s);
+  s.buildings[id] = (s.buildings[id] ?? 0) + 1;
+  const after = baseProduction(s);
+  s.buildings[id] -= 1;
   return (after - before) * globalMultiplier(s);
 }
 
@@ -901,25 +941,70 @@ export function undoPurchase(s: GameState): boolean {
   return true;
 }
 
-export type StarReward = { kind: 'tip'; amount: number } | { kind: 'rush' } | { kind: 'ceremony' };
+export type StarReward =
+  | { kind: 'tip'; amount: number }
+  | { kind: 'rush' }
+  | { kind: 'ceremony' }
+  | { kind: 'comet' }
+  | { kind: 'shower'; count: number }
+  | { kind: 'showerTip'; amount: number; left: number };
+
+/** Sterne eines Sternenregens. */
+export const SHOWER_STARS = 8;
+/** Grundchancen der seltenen Sternschnuppen (Wunschknochen erhöhen sie). */
+export const COMET_CHANCE = 0.04;
+export const SHOWER_CHANCE = 0.06;
+
+/** Wie lange Sternschnuppen-Buffs halten (Sternenstaub verlängert sie). */
+export function buffDuration(s: GameState): number {
+  return 1 + upgradeSum(s, 'buffTime');
+}
+
+export function starLuck(s: GameState): number {
+  return 1 + upgradeSum(s, 'starLuck');
+}
+
+function addBuff(s: GameState, b: Buff): void {
+  s.buffs = s.buffs.filter((x) => x.id !== b.id);
+  s.buffs.push(b);
+}
 
 export function catchStar(s: GameState, rng: Rng): StarReward {
+  const wasShower = s.star?.mini === true;
   s.star = null;
   s.starsCaught++;
+  const t = steadyTps(s);
+  if (wasShower) {
+    // Sternenregen: viele kleine Trinkgelder, der nächste Stern folgt sofort.
+    const amount = Math.max(t * 45, 25);
+    earn(s, amount);
+    s.shower = Math.max(0, s.shower - 1);
+    if (s.shower > 0) spawnMiniStar(s, rng);
+    return { kind: 'showerTip', amount, left: s.shower };
+  }
+  const luck = starLuck(s);
+  const dur = buffDuration(s);
   const roll = rng();
-  if (roll < 0.5) {
-    const t = steadyTps(s);
+  if (roll < COMET_CHANCE * luck) {
+    addBuff(s, { id: 'comet', prodMult: 77, clickMult: 1, until: s.time + 10 * dur });
+    return { kind: 'comet' };
+  }
+  if (roll < (COMET_CHANCE + SHOWER_CHANCE) * luck) {
+    s.shower = SHOWER_STARS;
+    spawnMiniStar(s, rng);
+    return { kind: 'shower', count: SHOWER_STARS };
+  }
+  const r2 = rng();
+  if (r2 < 0.5) {
     const amount = Math.max(Math.min(t * 900, s.coins * 0.15), t * 60 + 25);
     earn(s, amount);
     return { kind: 'tip', amount };
   }
-  if (roll < 0.8) {
-    s.buffs = s.buffs.filter((b) => b.id !== 'rush');
-    s.buffs.push({ id: 'rush', prodMult: 7, clickMult: 1, until: s.time + 77 });
+  if (r2 < 0.8) {
+    addBuff(s, { id: 'rush', prodMult: 7, clickMult: 1, until: s.time + 77 * dur });
     return { kind: 'rush' };
   }
-  s.buffs = s.buffs.filter((b) => b.id !== 'ceremony');
-  s.buffs.push({ id: 'ceremony', prodMult: 1, clickMult: 40, until: s.time + 12 });
+  addBuff(s, { id: 'ceremony', prodMult: 1, clickMult: 40, until: s.time + 12 * dur });
   return { kind: 'ceremony' };
 }
 
@@ -927,6 +1012,12 @@ export function spawnStar(s: GameState, rng: Rng): void {
   s.star = { x: 0.1 + rng() * 0.65, y: 0.08 + rng() * 0.45, until: s.time + 13 };
   s.lastStarAt = s.time;
   s.nextStarAt = s.time + (180 + rng() * 300) / starFrequency(s);
+}
+
+/** Ein kleiner Stern des Sternenregens: kurz sichtbar, irgendwo in der Szene. */
+function spawnMiniStar(s: GameState, rng: Rng): void {
+  s.star = { x: 0.08 + rng() * 0.75, y: 0.06 + rng() * 0.55, until: s.time + 4, mini: true };
+  s.lastStarAt = s.time;
 }
 
 export function spawnCritic(s: GameState, rng: Rng): boolean {
@@ -1010,8 +1101,15 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     if (s.undo && s.undo.until < s.time) s.undo = null;
 
     if (s.star && s.star.until <= s.time) {
-      s.star = null;
-      events.push({ type: 'starGone' });
+      // Ein verpasster Stern im Sternenregen: der Regen zieht weiter, solange noch Sterne übrig sind.
+      if (s.star.mini && s.shower > 1) {
+        s.shower--;
+        spawnMiniStar(s, rng);
+      } else {
+        if (s.star.mini) s.shower = 0;
+        s.star = null;
+        events.push({ type: 'starGone' });
+      }
     }
     if (visible && !s.star && (s.time >= s.nextStarAt || s.time - s.lastStarAt >= 600)) {
       spawnStar(s, rng);
@@ -1036,6 +1134,13 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   tickStory(s, rng, visible, events);
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
+  // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
+  const st = steadyTps(s);
+  const exp = st >= 1000 ? Math.floor(Math.log10(st) + 1e-9) : 0;
+  if (exp > s.bestTpsExp) {
+    if (s.bestTpsExp > 0 || exp === 3) events.push({ type: 'record', exp });
+    s.bestTpsExp = exp;
+  }
   return events;
 }
 
