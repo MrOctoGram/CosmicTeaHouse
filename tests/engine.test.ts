@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyOffline, brew, buildingStage, nextStageAt, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  applyOffline, availableUpgrades, brew, buyUpgrade, buildingStage, nextStageAt, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -34,6 +34,31 @@ describe('Ausbaustufen', () => {
     expect([0, 1, 9, 10, 24, 25, 50, 100, 150, 400].map(buildingStage)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6, 6]);
     expect(nextStageAt(3)).toBe(10);
     expect(nextStageAt(150)).toBeNull();
+  });
+});
+
+describe('Tafel-Upgrades', () => {
+  it('dritte Tafel erst nach der zweiten, dann drei Plätze', () => {
+    const s = newGame(0);
+    s.arrived.glorbs = 1;
+    s.arrived.vexari = 2;
+    s.coins = 1e9;
+    expect(availableUpgrades(s).some((u) => u.id === 'board3')).toBe(false);
+    expect(buyUpgrade(s, 'board2')).toBe(true);
+    expect(availableUpgrades(s).some((u) => u.id === 'board3')).toBe(true);
+    expect(buyUpgrade(s, 'board3')).toBe(true);
+    expect(menuSlotCount(s)).toBe(3);
+    expect(s.menu).toHaveLength(3);
+  });
+  it('alte Spielstände mit dritter ohne zweite Tafel werden repariert', () => {
+    const s = newGame(0);
+    s.arrived.glorbs = 1;
+    s.arrived.vexari = 2;
+    s.upgrades.push('board3');
+    const back = deserialize(serialize(s));
+    expect(back.upgrades).toContain('board2');
+    expect(menuSlotCount(back)).toBe(3);
+    expect(back.menu).toHaveLength(3);
   });
 });
 
