@@ -18,6 +18,7 @@ export const extraDe = {
           'Neues Minispiel: Unkraut jäten. Vor dem Laden sprießt Weltraum-Unkraut. Rupf es aus, bevor es sich aussät, lass die Blumen stehen und schnapp dir die goldenen Pusteblumen. Du startest es über die Außenansicht.',
           'Inventar: Jedes Einrichtungsstück lässt sich ein- und ausblenden und hat drei Varianten. Rein kosmetisch, die Boni bleiben immer aktiv. Neu dabei: Tassenturm, Mondlampe und Sternenglobus als Belohnung für Erfolge.',
           'Die Deko in den Tassen schwimmt jetzt flach auf dem Tee.',
+          'Die Münzleiste am PC springt nicht mehr hin und her.',
           '4 neue Erfolge.',
         ],
       },

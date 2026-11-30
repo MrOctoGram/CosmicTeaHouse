@@ -19,6 +19,7 @@ export const extraEn: typeof extraDe = {
           'New minigame: weeding. Space weeds are sprouting outside the shop. Pull them before they spread, leave the flowers alone and grab the golden dandelions. Start it from the outside view.',
           'Inventory: show or hide every piece of furniture and pick one of three variants. Purely cosmetic, bonuses always stay active. New: a cup tower, a moon lamp and a star globe as achievement rewards.',
           'Cup decorations now float flat on the tea.',
+          'The coin bar on computers no longer jumps around.',
           '4 new achievements.',
         ],
       },

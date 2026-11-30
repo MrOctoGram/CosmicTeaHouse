@@ -799,3 +799,16 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .inv-name { display: flex; flex-direction: column; flex: 1 1 180px; }
 .inv-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
 .inv-controls .chips { gap: 6px; }
+
+/* Kopfzeile am PC: feste Spalten statt Umbruch je nach Zahlenbreite, damit nichts springt. */
+@media (min-width: 901px) {
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .money { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+  .money .coins, .money .coins-label, .money .rate, .money .buff { white-space: nowrap; }
+  .money .coins { min-width: 6.2ch; }
+  .top-actions { margin-left: 0; flex-wrap: nowrap; justify-content: flex-end; }
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  .top { grid-template-columns: auto minmax(0, 1fr); }
+  .top-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+}
