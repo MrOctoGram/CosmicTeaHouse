@@ -11,6 +11,10 @@ const stop = (e: Event) => e.preventDefault();
 document.addEventListener('gesturestart', stop, { passive: false });
 document.addEventListener('gesturechange', stop, { passive: false });
 document.addEventListener('dblclick', stop, { passive: false });
+// Kein Markieren beim schnellen Tippen (Eingabefelder ausgenommen), sonst zeigt iOS „Kopieren“ an.
+const editable = (t: EventTarget | null) => t instanceof Element && !!t.closest('input, textarea, select, [contenteditable], .selectable');
+document.addEventListener('selectstart', (e) => { if (!editable(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', (e) => { if (!editable(e.target)) e.preventDefault(); });
 
 // Neue Versionen erkennen (siehe update.ts).
 let swReg: ServiceWorkerRegistration | undefined;

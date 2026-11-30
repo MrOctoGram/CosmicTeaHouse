@@ -17,6 +17,7 @@ export const extraEn: typeof extraDe = {
         items: [
           'When a new version is released, the game now shows “A new version is available” at the bottom with a button to reload. This also works if the app was only paused in the background on your phone.',
           'The start page is no longer cached by the browser, so a new version arrives right away instead of after a few minutes.',
+          'On iPhone, tapping quickly several times no longer brings up the “Copy” bubble.',
         ],
       },
       {
