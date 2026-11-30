@@ -9,17 +9,11 @@ import { Teapot } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 
-export function TeapotStyler() {
+// Eigene Komponente außerhalb von TeapotStyler: als innere Funktion würde sie bei jedem
+// Spiel-Tick neu erzeugt, die Knöpfe würden ständig neu eingehängt und Klicks gingen verloren.
+function Options<K extends 'pattern' | 'face' | 'hat'>({ t, apply, field, ids, names }: { t: TeapotStyle; apply: (c: Partial<TeapotStyle>) => void; field: K; ids: TeapotStyle[K][]; names: Record<string, string> }) {
   const { L, fill } = useL();
-  const t = game.teapot;
-  const apply = (change: Partial<TeapotStyle>) => {
-    if (setTeapot(game, { ...t, ...change })) {
-      play('page');
-      notify();
-    }
-  };
-
-  const Options = <K extends 'pattern' | 'face' | 'hat'>({ field, ids, names }: { field: K; ids: TeapotStyle[K][]; names: Record<string, string> }) => (
+  return (
     <div class="chips">
       {ids.map((id) => {
         const open = teapotUnlocked(game, id);
@@ -34,7 +28,18 @@ export function TeapotStyler() {
         );
       })}
     </div>
-  );
+    );
+}
+
+export function TeapotStyler() {
+  const { L, fill } = useL();
+  const t = game.teapot;
+  const apply = (change: Partial<TeapotStyle>) => {
+    if (setTeapot(game, { ...t, ...change })) {
+      play('page');
+      notify();
+    }
+  };
 
   const lockedHints = [...TEAPOT_PATTERNS, ...TEAPOT_FACES, ...TEAPOT_HATS].filter((id) => !teapotUnlocked(game, id) && TEAPOT_LOCKS[id]);
 
@@ -60,9 +65,9 @@ export function TeapotStyler() {
               ))}
             </div>
           </fieldset>
-          <fieldset><legend>{L.pot.pattern}</legend><Options field="pattern" ids={TEAPOT_PATTERNS} names={L.pot.patterns} /></fieldset>
-          <fieldset><legend>{L.pot.face}</legend><Options field="face" ids={TEAPOT_FACES} names={L.pot.faces} /></fieldset>
-          <fieldset><legend>{L.pot.hat}</legend><Options field="hat" ids={TEAPOT_HATS} names={L.pot.hats} /></fieldset>
+          <fieldset><legend>{L.pot.pattern}</legend><Options t={t} apply={apply} field="pattern" ids={TEAPOT_PATTERNS} names={L.pot.patterns} /></fieldset>
+          <fieldset><legend>{L.pot.face}</legend><Options t={t} apply={apply} field="face" ids={TEAPOT_FACES} names={L.pot.faces} /></fieldset>
+          <fieldset><legend>{L.pot.hat}</legend><Options t={t} apply={apply} field="hat" ids={TEAPOT_HATS} names={L.pot.hats} /></fieldset>
           {lockedHints.length > 0 && (
             <ul class="lock-list small-text muted">
               {lockedHints.map((id) => <li key={id}>{fill(L.pot.locked, { how: L.pot.locks[TEAPOT_LOCKS[id]!] })}</li>)}
