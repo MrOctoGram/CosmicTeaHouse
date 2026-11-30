@@ -4,6 +4,7 @@ import { v1De } from './v1.de';
 import { storyDe } from './story.de';
 import { cloudDe } from './cloud.de';
 import { lifeDe } from './life.de';
+import { sogDe } from './sog.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -12,10 +13,11 @@ export const de = {
   story: storyDe,
   cloud: cloudDe,
   life: lifeDe,
+  sog: sogDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.4.0',
+    version: 'Prototyp v1.5.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -118,8 +120,8 @@ export const de = {
     arrivalMenu: 'Die Tageskarte ist jetzt offen. Stell am Brühtisch einen Tee zusammen, der ihnen schmeckt.',
     starLabel: 'Sternschnuppen-Gast fangen',
     starTip: 'Trinkgeld: +{n}!',
-    starRush: 'Ansturm! Produktion ×7 für 77 Sekunden.',
-    starCeremony: 'Teezeremonie! Klicks ×40 für 12 Sekunden.',
+    starRush: 'Ansturm! Produktion ×7 für {s} Sekunden.',
+    starCeremony: 'Teezeremonie! Klicks ×40 für {s} Sekunden.',
     buffRush: 'Ansturm ×7',
     buffCeremony: 'Teezeremonie ×40',
     buffHerbs: 'Frische Kräuter {pct}',
@@ -304,19 +306,31 @@ export const de = {
     night5: { name: 'Ewige Teestunde', desc: 'Der Laden läuft offline 6 Stunden länger (insgesamt 24 Stunden).' },
     dream1: { name: 'Traumaufguss', desc: 'Offline-Ertrag +25 %.' },
     dream2: { name: 'Sternenschlaf-Mischung', desc: 'Offline-Ertrag weitere +25 %.' },
-    bunting: { name: 'Wimpelkette', desc: 'Bunte Wimpel über der Theke. Produktion +3 %.' },
+    bunting: { name: 'Wimpelkette', desc: 'Bunte Wimpel über der Theke. Produktion +5 %.' },
     tipjar: { name: 'Trinkgeldglas', desc: 'Ein Glas auf dem Tresen. Jeder Klick bringt zusätzlich 0,5 % deiner Produktion.' },
-    plants: { name: 'Zimmerpflanzen', desc: 'Große Blätter in den Ecken. Produktion +4 %.' },
-    fairy: { name: 'Lichterkette', desc: 'Warme Lichter unter der Decke. Produktion +5 %.' },
+    plants: { name: 'Zimmerpflanzen', desc: 'Große Blätter in den Ecken. Produktion +6 %.' },
+    fairy: { name: 'Lichterkette', desc: 'Warme Lichter unter der Decke. Produktion +8 %.' },
     clock: { name: 'Wanduhr', desc: 'Damit niemand die Teezeit verpasst. Tassen pro Sekunde +10 % (mehr Gunst).' },
-    neon: { name: 'Neonschild', desc: 'Leuchtet den Gästen den Weg. Produktion +5 %.' },
+    neon: { name: 'Neonschild', desc: 'Leuchtet den Gästen den Weg. Produktion +8 %.' },
     cakestand: { name: 'Etagere', desc: 'Törtchen auf dem Tresen. Tassen pro Sekunde +10 %.' },
     starmap: { name: 'Sternenkarte', desc: 'Eine Karte des Himmels an der Wand. Sternschnuppen 10 % häufiger.' },
-    jukebox: { name: 'Jukebox', desc: 'Spielt Kosmischen Jazz. Produktion +6 %.' },
-    aquarium: { name: 'Sternfisch-Aquarium', desc: 'Leuchtende Fische blubbern vor sich hin. Produktion +6 %.' },
+    jukebox: { name: 'Jukebox', desc: 'Spielt Kosmischen Jazz. Produktion +10 %.' },
+    aquarium: { name: 'Sternfisch-Aquarium', desc: 'Leuchtende Fische blubbern vor sich hin. Produktion +10 %.' },
     robocat: { name: 'Robo-Katze', desc: 'Schnurrt auf dem Tresen. Jeder Klick bringt weitere 1 % deiner Produktion.' },
-    mosaic: { name: 'Sternenmosaik', desc: 'Funkelnde Kacheln an der Theke. Produktion +7 %.' },
-    chandelier: { name: 'Kristallkronleuchter', desc: 'Ein Geschenk aus Opa Gneis’ Höhlen. Produktion +8 %.' },
+    mosaic: { name: 'Sternenmosaik', desc: 'Funkelnde Kacheln an der Theke. Produktion +12 %.' },
+    chandelier: { name: 'Kristallkronleuchter', desc: 'Ein Geschenk aus Opa Gneis’ Höhlen. Produktion +15 %.' },
+    syn_kettle_drone: { name: 'Drohnen holen heißes Wasser', desc: 'Wasserkocher +1 % je Aufgussdrohne, Aufgussdrohnen +0,2 % je Wasserkocher.' },
+    syn_drone_garden: { name: 'Kräuter per Luftpost', desc: 'Aufgussdrohnen +1 % je Kräutergarten, Kräutergärten +0,2 % je Drohne.' },
+    syn_garden_lounge: { name: 'Frische Minze an jedem Tisch', desc: 'Kräutergärten +1 % je Teestube-Modul, Teestuben +0,2 % je Kräutergarten.' },
+    syn_lounge_asteroid: { name: 'Ausblick auf den Teewald', desc: 'Teestube-Module +1 % je Gewächshaus-Asteroid, Asteroiden +0,2 % je Teestube.' },
+    syn_asteroid_caravan: { name: 'Erntezeit am Frachthafen', desc: 'Gewächshaus-Asteroiden +1 % je Teekarawane, Karawanen +0,2 % je Asteroid.' },
+    syn_caravan_icewell: { name: 'Eisblöcke als Ballast', desc: 'Teekarawanen +1 % je Kometen-Eisbrunnen, Eisbrunnen +0,2 % je Karawane.' },
+    syn_icewell_observatory: { name: 'Sternenklares Wasser', desc: 'Kometen-Eisbrunnen +1 % je Sternwarte, Sternwarten +0,2 % je Eisbrunnen.' },
+    syn_observatory_portal: { name: 'Fahrplan nach den Sternen', desc: 'Sternwarten +1 % je Teeportal, Teeportale +0,2 % je Sternwarte.' },
+    stardust1: { name: 'Sternenstaub im Zucker', desc: 'Ansturm, Teezeremonie und Goldener Komet halten 20 % länger.' },
+    stardust2: { name: 'Sternenstaub im Tee', desc: 'Sternschnuppen-Effekte halten weitere 20 % länger.' },
+    wishbone: { name: 'Glückskeks mit Kometenschweif', desc: 'Goldene Kometen und Sternenregen kommen 50 % öfter.' },
+    wishbone2: { name: 'Glücksklee aus dem Tintenmeer', desc: 'Goldene Kometen und Sternenregen kommen noch einmal 50 % öfter.' },
   },
   species: {
     crew: { name: 'Stationscrew', regular: 'Kapitänin Ada', bonus: '+2 % Klickwert je Gunst-Stufe, +5 % je Kapitel' },

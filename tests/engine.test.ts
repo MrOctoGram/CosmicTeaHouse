@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   embark, journeyMarks, buyPerk, journeyAvailable, setJourneyKeep, upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
+  buildingExtraId, buildingGain, catchStar, buffProdMult, SHOWER_STARS,
   offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
@@ -274,7 +275,7 @@ describe('Speichern', () => {
 });
 
 describe('Balancing per Bot', () => {
-  it('aktiver Bot erreicht das Prototyp-Ziel in 90–150 Minuten', () => {
+  it('aktiver Bot erreicht das Prototyp-Ziel in 75–150 Minuten', () => {
     const s = newGame(0);
     const rng = seededRng(7);
     const since = { t: 0 };
@@ -283,7 +284,7 @@ describe('Balancing per Bot', () => {
       botStep(s, ACTIVE, 1, rng, since);
       if (s.totalEarned >= PROTOTYPE_GOAL) at = s.time;
     }
-    expect(at).toBeGreaterThan(90 * 60);
+    expect(at).toBeGreaterThan(75 * 60);
     expect(at).toBeLessThan(150 * 60);
   });
   it('gelegentlicher Bot trifft die Kieselinge in unter 3 Stunden', () => {
@@ -722,5 +723,74 @@ describe('v1.1 Geschichte', () => {
     const back = deserialize(serialize(s));
     expect(back.story.main).toBe(3);
     expect(back.story.quests.crew1.st).toBe('done');
+  });
+});
+
+describe('v1.5: Noch eine Tasse', () => {
+  it('Zwischen-Verbesserungen erscheinen bei 5 Stück und wirken ×1,5', () => {
+    const s = newGame(0);
+    s.buildings.drone = 5;
+    const up = availableUpgrades(s).find((u) => u.id === buildingExtraId('drone', 0));
+    expect(up?.extra).toBe(true);
+    const before = buildingProduction(s, 'drone');
+    s.coins = up!.cost;
+    expect(buyUpgrade(s, up!.id)).toBe(true);
+    expect(buildingProduction(s, 'drone')).toBeCloseTo(before * 1.5);
+  });
+  it('Synergien stärken beide Gebäude und zählen beim Gewinn eines Kaufs mit', () => {
+    const s = newGame(0);
+    s.buildings.kettle = 20;
+    s.buildings.drone = 10;
+    const k = buildingProduction(s, 'kettle');
+    const d = buildingProduction(s, 'drone');
+    const gainBefore = buildingGain(s, 'drone');
+    s.coins = 1e9;
+    expect(buyUpgrade(s, 'syn_kettle_drone')).toBe(true);
+    expect(buildingProduction(s, 'kettle')).toBeCloseTo(k * 1.1);
+    expect(buildingProduction(s, 'drone')).toBeCloseTo(d * 1.04);
+    expect(buildingGain(s, 'drone')).toBeGreaterThan(gainBefore);
+  });
+  it('Goldener Komet stapelt sich mit dem Ansturm', () => {
+    const s = newGame(0);
+    s.buildings.kettle = 10;
+    s.star = { x: 0.5, y: 0.5, until: 10 };
+    expect(catchStar(s, () => 0.6).kind).toBe('rush'); // kein seltener Stern, dann Ansturm
+    s.star = { x: 0.5, y: 0.5, until: 10 };
+    expect(catchStar(s, () => 0).kind).toBe('comet');
+    expect(buffProdMult(s)).toBe(7 * 77);
+  });
+  it('Sternenregen schickt acht kleine Sterne, auch verpasste ziehen weiter', () => {
+    const s = newGame(0);
+    s.buildings.kettle = 10;
+    s.star = { x: 0.5, y: 0.5, until: 10 };
+    const seq = [0.05, 0.5];
+    let i = 0;
+    const r = catchStar(s, () => seq[i++ % seq.length]);
+    expect(r.kind).toBe('shower');
+    expect(s.star?.mini).toBe(true);
+    let tips = 0;
+    for (let n = 0; n < 3; n++) { if (catchStar(s, () => 0.5).kind === 'showerTip') tips++; }
+    expect(tips).toBe(3);
+    expect(s.shower).toBe(SHOWER_STARS - 3);
+    tick(s, 5, () => 0.5); // einen verpassen
+    expect(s.star?.mini).toBe(true);
+    expect(s.shower).toBe(SHOWER_STARS - 4);
+  });
+  it('Sternenstaub verlängert Effekte', () => {
+    const s = newGame(0);
+    s.upgrades.push('stardust1');
+    s.star = { x: 0.5, y: 0.5, until: 10 };
+    catchStar(s, () => 0.6);
+    const rush = s.buffs.find((b) => b.id === 'rush')!;
+    expect(rush.until - s.time).toBeCloseTo(77 * 1.2);
+  });
+  it('Rekorde melden jede neue Zehnerstufe, aber nicht rückwirkend nach dem Laden', () => {
+    const s = newGame(0);
+    s.buildings.portal = 1;
+    const ev = tick(s, 1, () => 0.5);
+    expect(ev.some((e) => e.type === 'record')).toBe(false);
+    expect(s.bestTpsExp).toBeGreaterThan(3);
+    s.buildings.portal = 50;
+    expect(tick(s, 1, () => 0.5).some((e) => e.type === 'record')).toBe(true);
   });
 });

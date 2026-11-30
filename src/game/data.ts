@@ -39,6 +39,12 @@ export const PRICE_GROWTH = 1.17;
 /** Sichtbare Ausbaustufen eines Gebäudes nach Stückzahl (Stufe 1 ab dem ersten Kauf). */
 export const BUILDING_STAGES = [1, 10, 25, 50, 100, 150];
 export const BUILDING_UPGRADE_TIERS = [10, 25, 50, 100, 150];
+/** v1.5: zusätzliche Verbesserungen dazwischen, damit es öfter etwas zu kaufen gibt (eigene IDs, alte Spielstände bleiben gültig). */
+export const BUILDING_EXTRA_TIERS = [5, 15, 35, 75];
+/** Wirkung einer Zwischen-Verbesserung auf die Produktion des Gebäudes. */
+export const BUILDING_EXTRA_MULT = 1.5;
+/** Preis einer Zwischen-Verbesserung: so viele Gebäude-Preise zu dem Zeitpunkt, an dem sie erscheint. */
+export const BUILDING_EXTRA_PRICE = 60;
 
 export interface SpeciesDef {
   id: SpeciesId;
@@ -146,12 +152,14 @@ export const REGULAR_FROM_LEVEL = 2;
 export interface MiscUpgradeDef {
   id: string;
   cost: number;
-  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct' | 'offlineHours' | 'offlinePct';
+  kind: 'click' | 'clickPct' | 'menuSlot' | 'menuStrength' | 'prodPct' | 'cupsPct' | 'starPct' | 'offlineHours' | 'offlinePct' | 'synergy' | 'buffTime' | 'starLuck';
   value: number;
+  /** Synergie: Gebäude a bekommt +pa je Gebäude b, Gebäude b +pb je Gebäude a. */
+  syn?: { a: BuildingId; b: BuildingId; pa: number; pb: number };
   /** Sichtbare Einrichtung im Laden, die dieses Upgrade mitbringt. */
   decor?: DecorId;
   /** `after`: dieses Upgrade muss vorher gekauft sein (z. B. zweite vor dritter Tafel). */
-  req: { clicks?: number; totalEarned?: number; species?: SpeciesId; after?: string };
+  req: { clicks?: number; totalEarned?: number; species?: SpeciesId; after?: string; buildings?: Partial<Record<BuildingId, number>>; stars?: number };
 }
 
 export const MISC_UPGRADES: MiscUpgradeDef[] = [
@@ -178,19 +186,33 @@ export const MISC_UPGRADES: MiscUpgradeDef[] = [
   { id: 'night5', cost: 9_000_000_000, kind: 'offlineHours', value: 6, req: { after: 'night4', totalEarned: 5_000_000_000 } },
   { id: 'dream1', cost: 400_000, kind: 'offlinePct', value: 0.25, req: { after: 'night1', totalEarned: 200_000 } },
   { id: 'dream2', cost: 2_000_000_000, kind: 'offlinePct', value: 0.25, req: { after: 'dream1', totalEarned: 1_000_000_000 } },
-  { id: 'bunting', cost: 600, kind: 'prodPct', value: 0.03, decor: 'bunting', req: { totalEarned: 300 } },
+  { id: 'bunting', cost: 600, kind: 'prodPct', value: 0.05, decor: 'bunting', req: { totalEarned: 300 } },
   { id: 'tipjar', cost: 4_000, kind: 'clickPct', value: 0.005, decor: 'tipjar', req: { clicks: 60 } },
-  { id: 'plants', cost: 18_000, kind: 'prodPct', value: 0.04, decor: 'plants', req: { totalEarned: 10_000 } },
-  { id: 'fairy', cost: 75_000, kind: 'prodPct', value: 0.05, decor: 'fairy', req: { totalEarned: 40_000 } },
+  { id: 'plants', cost: 18_000, kind: 'prodPct', value: 0.06, decor: 'plants', req: { totalEarned: 10_000 } },
+  { id: 'fairy', cost: 75_000, kind: 'prodPct', value: 0.08, decor: 'fairy', req: { totalEarned: 40_000 } },
   { id: 'clock', cost: 300_000, kind: 'cupsPct', value: 0.1, decor: 'clock', req: { species: 'vexari' } },
-  { id: 'neon', cost: 1_200_000, kind: 'prodPct', value: 0.05, decor: 'neon', req: { totalEarned: 700_000 } },
+  { id: 'neon', cost: 1_200_000, kind: 'prodPct', value: 0.08, decor: 'neon', req: { totalEarned: 700_000 } },
   { id: 'cakestand', cost: 5_000_000, kind: 'cupsPct', value: 0.1, decor: 'cakestand', req: { totalEarned: 3_000_000 } },
   { id: 'starmap', cost: 20_000_000, kind: 'starPct', value: 0.1, decor: 'starmap', req: { species: 'lumids' } },
-  { id: 'jukebox', cost: 60_000_000, kind: 'prodPct', value: 0.06, decor: 'jukebox', req: { totalEarned: 40_000_000 } },
-  { id: 'aquarium', cost: 250_000_000, kind: 'prodPct', value: 0.06, decor: 'aquarium', req: { totalEarned: 150_000_000 } },
+  { id: 'jukebox', cost: 60_000_000, kind: 'prodPct', value: 0.1, decor: 'jukebox', req: { totalEarned: 40_000_000 } },
+  { id: 'aquarium', cost: 250_000_000, kind: 'prodPct', value: 0.1, decor: 'aquarium', req: { totalEarned: 150_000_000 } },
   { id: 'robocat', cost: 1_000_000_000, kind: 'clickPct', value: 0.01, decor: 'robocat', req: { species: 'pebbles' } },
-  { id: 'mosaic', cost: 4_000_000_000, kind: 'prodPct', value: 0.07, decor: 'mosaic', req: { totalEarned: 2_500_000_000 } },
-  { id: 'chandelier', cost: 15_000_000_000, kind: 'prodPct', value: 0.08, decor: 'chandelier', req: { species: 'squids' } },
+  { id: 'mosaic', cost: 4_000_000_000, kind: 'prodPct', value: 0.12, decor: 'mosaic', req: { totalEarned: 2_500_000_000 } },
+  // v1.5: Synergien zwischen benachbarten Gebäuden. Das kleinere profitiert stark vom größeren, das größere ein wenig vom kleineren.
+  { id: 'syn_kettle_drone', cost: 6_000, kind: 'synergy', value: 0, syn: { a: 'kettle', b: 'drone', pa: 0.01, pb: 0.002 }, req: { buildings: { kettle: 15, drone: 10 } } },
+  { id: 'syn_drone_garden', cost: 60_000, kind: 'synergy', value: 0, syn: { a: 'drone', b: 'garden', pa: 0.01, pb: 0.002 }, req: { buildings: { drone: 15, garden: 10 } } },
+  { id: 'syn_garden_lounge', cost: 650_000, kind: 'synergy', value: 0, syn: { a: 'garden', b: 'lounge', pa: 0.01, pb: 0.002 }, req: { buildings: { garden: 15, lounge: 10 } } },
+  { id: 'syn_lounge_asteroid', cost: 7_000_000, kind: 'synergy', value: 0, syn: { a: 'lounge', b: 'asteroid', pa: 0.01, pb: 0.002 }, req: { buildings: { lounge: 15, asteroid: 10 } } },
+  { id: 'syn_asteroid_caravan', cost: 80_000_000, kind: 'synergy', value: 0, syn: { a: 'asteroid', b: 'caravan', pa: 0.01, pb: 0.002 }, req: { buildings: { asteroid: 15, caravan: 10 } } },
+  { id: 'syn_caravan_icewell', cost: 900_000_000, kind: 'synergy', value: 0, syn: { a: 'caravan', b: 'icewell', pa: 0.01, pb: 0.002 }, req: { buildings: { caravan: 15, icewell: 10 } } },
+  { id: 'syn_icewell_observatory', cost: 15_000_000_000, kind: 'synergy', value: 0, syn: { a: 'icewell', b: 'observatory', pa: 0.01, pb: 0.002 }, req: { buildings: { icewell: 15, observatory: 10 } } },
+  { id: 'syn_observatory_portal', cost: 250_000_000_000, kind: 'synergy', value: 0, syn: { a: 'observatory', b: 'portal', pa: 0.01, pb: 0.002 }, req: { buildings: { observatory: 15, portal: 10 } } },
+  // v1.5: Sternschnuppen-Glück.
+  { id: 'stardust1', cost: 50_000, kind: 'buffTime', value: 0.2, req: { stars: 5 } },
+  { id: 'wishbone', cost: 3_000_000, kind: 'starLuck', value: 0.5, req: { stars: 12 } },
+  { id: 'stardust2', cost: 400_000_000, kind: 'buffTime', value: 0.2, req: { stars: 25, after: 'stardust1' } },
+  { id: 'wishbone2', cost: 20_000_000_000, kind: 'starLuck', value: 0.5, req: { stars: 40, after: 'wishbone' } },
+  { id: 'chandelier', cost: 15_000_000_000, kind: 'prodPct', value: 0.15, decor: 'chandelier', req: { species: 'squids' } },
 ];
 
 export type DecorId = 'bunting' | 'tipjar' | 'plants' | 'fairy' | 'clock' | 'neon' | 'cakestand' | 'starmap' | 'jukebox' | 'aquarium' | 'robocat' | 'mosaic' | 'chandelier';

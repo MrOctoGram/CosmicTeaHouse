@@ -579,6 +579,16 @@ export function UpgradeIcon({ kind, decor, ...props }: { kind: string; decor?: s
           <rect x="13" y="20" width="24" height="8" rx="3" fill="#FFF8EC" transform="rotate(-30 25 24)" />
           <path d="M10 36 q6 -4 10 0 q5 4 10 0" fill="none" stroke="#F2B5B0" stroke-width="2.4" />
         </>)}
+        {k === 'synergy' && (<>
+          <circle cx="17" cy="24" r="8" fill="#A9D8E0" />
+          <circle cx="31" cy="24" r="8" fill="#9CC08B" fill-opacity="0.85" />
+          <path d="M21 20 q3 -4 6 0 M21 28 q3 4 6 0" fill="none" stroke-width="2" />
+        </>)}
+        {(k === 'buffTime' || k === 'starLuck') && (<>
+          <path d="M24 9 l4 9 l10 1 l-7.5 6.5 l2.5 10 l-9 -5.5 l-9 5.5 l2.5 -10 l-7.5 -6.5 l10 -1 z" fill={k === 'starLuck' ? '#9CC08B' : '#FFE08A'} />
+          {k === 'buffTime' && <path d="M24 20 v5 l3 2" fill="none" stroke-width="2" />}
+          {k === 'starLuck' && <path d="M21 24 q3 -4 6 0 q-3 4 -6 0" fill="#FFF8EC" stroke-width="1.6" />}
+        </>)}
         {k === 'offlineHours' && <path d="M30 10 a14 14 0 1 0 8 22 a11 11 0 1 1 -8 -22 z" fill="#FFE08A" />}
         {k === 'offlinePct' && (<>
           <path d="M10 32 q-2 -8 6 -9 q2 -8 10 -6 q8 -3 11 5 q7 1 5 10 z" fill="#C9D7F2" />

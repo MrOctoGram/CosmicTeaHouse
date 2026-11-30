@@ -7,6 +7,7 @@ import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEv
 import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
 import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
+import { formatNumber } from '../i18n/numbers';
 import { useFrame } from './frames';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
@@ -118,7 +119,7 @@ function Header() {
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
@@ -401,6 +402,10 @@ export function App() {
           break;
         case 'chat':
           toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
+          break;
+        case 'record':
+          play('discover');
+          toast(fill(Lx.sog.record, { n: formatNumber(Math.pow(10, e.exp), settings.numberFormat, settings.lang, Lx) }), 'good', 'record');
           break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];

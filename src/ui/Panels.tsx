@@ -5,6 +5,7 @@ import {
   baseProduction, buffClickMult, buffProdMult, buildingProduction, clickValue, criticMultiplier, debugAddProduction,
   debugNextSpecies, exportCode, favorLevel, importCode, menuMultiplier, newGame, recipeBookMultiplier, spawnCritic,
   spawnStar, speciesDef, tps, offlineCapHours, offlineEfficiency, achievementMultiplier, decorMultiplier, greenhouseMultiplier,
+  synergyMult, journeyMultiplier, pebbleMultiplier, cookieProdMult, globalMultiplier,
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
@@ -28,7 +29,7 @@ export function Stats() {
         <tbody>
           <tr><th scope="row">{L.ui.statsBuildings}</th><td>{f(baseProduction(game))}/s</td></tr>
           {BUILDINGS.filter((b) => game.buildings[b.id] > 0).map((b) => (
-            <tr key={b.id} class="sub"><th scope="row">{L.buildings[b.id].name} ({game.buildings[b.id]})</th><td>{f(buildingProduction(game, b.id))}/s</td></tr>
+            <tr key={b.id} class="sub"><th scope="row">{L.buildings[b.id].name} ({game.buildings[b.id]}){synergyMult(game, b.id) > 1.001 && <span class="muted"> · {L.sog.stats.synergy} {x(synergyMult(game, b.id))}</span>}</th><td>{f(buildingProduction(game, b.id))}/s</td></tr>
           ))}
           <tr><th scope="row">{L.ui.statsMenu}</th><td>{x(menuMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsBook}</th><td>{x(recipeBookMultiplier(game))}</td></tr>
@@ -36,6 +37,10 @@ export function Stats() {
           <tr><th scope="row">{L.ach.title} ({game.achievements.length})</th><td>{x(achievementMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.shop.title}</th><td>{x(decorMultiplier(game))}</td></tr>
           <tr><th scope="row">{L.green.title}</th><td>{x(greenhouseMultiplier(game))}</td></tr>
+          {journeyMultiplier(game) > 1 && <tr><th scope="row">{L.sog.stats.journey} ({game.journey.count})</th><td>{x(journeyMultiplier(game))}</td></tr>}
+          {pebbleMultiplier(game) > 1 && <tr><th scope="row">{L.sog.stats.regulars}</th><td>{x(pebbleMultiplier(game))}</td></tr>}
+          {cookieProdMult(game) > 1 && <tr><th scope="row">{L.sog.stats.cookies}</th><td>{x(cookieProdMult(game))}</td></tr>}
+          <tr class="total"><th scope="row">{L.sog.stats.combo}</th><td>{x(globalMultiplier(game) * buffProdMult(game))}</td></tr>
           <tr><th scope="row">{L.ui.statsBuffs}</th><td>{x(buffProdMult(game))} / {x(buffClickMult(game))}</td></tr>
           <tr class="total"><th scope="row">{L.ui.statsTotal}</th><td>{f(tps(game))}/s</td></tr>
           <tr><th scope="row">{L.ui.statsClick}</th><td>{f(clickValue(game))}</td></tr>

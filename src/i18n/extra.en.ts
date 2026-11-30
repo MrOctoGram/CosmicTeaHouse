@@ -11,6 +11,21 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.5.0',
+        date: '30.11.2026',
+        title: 'One More Cup',
+        items: [
+          'Between the big improvements there are now four more per building (at 5, 15, 35 and 75 owned), each with production ×1.5. So there is something to buy much more often.',
+          'New: eight synergies between neighbouring buildings, such as “Herbs by Airmail”. The more you own of the partner building, the stronger both become.',
+          'Decorations make a real difference now: bunting, plants, fairy lights and friends give +5 to +15 % instead of +3 to +8 %.',
+          'Rare shooting stars: the Golden Comet boosts production ×77 for 10 seconds, and a star shower sends eight little stars one after another. Effects stack, so a comet during rush hour gives ×539.',
+          'Four new shooting star upgrades: longer-lasting effects and more comets.',
+          'The next building already shows as a silhouette, with a bar showing how close you are.',
+          'Every new power of ten in your production (1,000, 10,000, 100,000 … per second) earns a little record note.',
+          'The statistics now show every multiplier, including synergies, journeys, regulars and the cookie jar.',
+        ],
+      },
+      {
         version: '1.4.0',
         date: '30.11.2026',
         title: 'Polish',
