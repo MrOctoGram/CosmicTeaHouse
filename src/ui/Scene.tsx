@@ -9,7 +9,8 @@ import { StagedBuilding, StagedLantern } from './stageArt';
 import { CounterDecor, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
 import { ActivitiesButton, DesignMenu } from './Activities';
-import { CueBubble, StoryButton, guestCue } from './Campaign';
+import { CueBubble, guestCue } from './Campaign';
+import { TasksButton } from './Tasks';
 import { OrderBubble } from './Orders';
 import { CookieJarArt } from './Bakery';
 import { openModal, toast } from './uistate';
@@ -217,7 +218,7 @@ export function Scene() {
         ))}
       </div>
       <div class="scene-actions">
-        <StoryButton />
+        <TasksButton />
         <ActivitiesButton />
         <DesignMenu />
       </div>

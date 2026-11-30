@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.2.1',
+        date: '30.11.2026',
+        title: 'Task book',
+        items: [
+          'New “Tasks” button in the shop: main story, guest favours, new stories, chats, orders and ready activities are now in one list.',
+          'What you can do right now is at the top, what’s in progress below. One tap takes you there.',
+          'Open the story book for rereading from the bottom of the task book.',
+        ],
+      },
+      {
         version: '1.2.0',
         date: '30.11.2026',
         title: 'Cloud save',

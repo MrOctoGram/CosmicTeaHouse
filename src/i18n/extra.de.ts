@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.2.1',
+        date: '30.11.2026',
+        title: 'Aufgabenbuch',
+        items: [
+          'Neuer Knopf „Aufgaben“ im Laden: Hauptgeschichte, Bitten der Gäste, neue Geschichten, Plaudereien, Bestellungen und bereite Aktivitäten stehen jetzt in einer Liste.',
+          'Oben steht, was du sofort erledigen kannst, darunter, was gerade läuft. Ein Tipp führt direkt hin.',
+          'Das Geschichtenbuch zum Nachlesen öffnest du unten im Aufgabenbuch.',
+        ],
+      },
+      {
         version: '1.2.0',
         date: '30.11.2026',
         title: 'Cloud-Speicher',

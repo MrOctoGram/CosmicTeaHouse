@@ -30,6 +30,7 @@ import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
 import { CloudModal, CloudOverlay } from './Cloud';
+import { TasksModal } from './Tasks';
 import { cloudAvailable, startCloud, takeSyncLink } from '../cloud';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
@@ -247,6 +248,7 @@ function Modals() {
     case 'chat': return <ChatModal key={m.species} species={m.species} />;
     case 'storybook': return <StoryBook />;
     case 'cloud': return <CloudModal link={m.link} />;
+    case 'tasks': return <TasksModal />;
     case 'orders': return <OrdersModal />;
     case 'album': return <AlbumModal tab={m.tab} />;
     default: return null;

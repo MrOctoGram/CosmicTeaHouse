@@ -35,6 +35,7 @@ export type ModalState =
   | { kind: 'chat'; species: SpeciesId }
   | { kind: 'storybook' }
   | { kind: 'cloud'; link?: string }
+  | { kind: 'tasks' }
   | { kind: 'album'; tab?: 'guests' | 'fish' | 'cookies' | 'ach' };
 
 export interface Toast {
