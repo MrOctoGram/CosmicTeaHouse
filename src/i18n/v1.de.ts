@@ -42,6 +42,10 @@ export const v1De = {
   goals: { more: '+{n} weitere', less: 'weniger' },
   settings: {
     sectorSound: 'Eigene Klangschicht je Sektor (Nebelhorn, Eisglöckchen …)',
+    fps: 'Bildrate',
+    fpsValue: '{n} Bilder pro Sekunde',
+    fpsNative: 'Nativ: so schnell wie der Bildschirm',
+    fpsScreen: 'Dein Bildschirm schafft etwa {n} Hz. Höhere Werte sehen in Minispielen flüssiger aus, brauchen aber mehr Akku.',
     haptics: 'Vibration in Minispielen',
     allGoals: 'Alle Ziele oben anzeigen statt nur des nächsten',
   },

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { BUILDINGS, SPECIES, STORY_CHAPTERS, SpeciesId } from '../game/data';
 import {
   chaptersUnlocked, chooseStory, hasArrived, storyChoice,
@@ -13,6 +13,7 @@ import { applyVolumes, play } from '../audio';
 import { GUESTS } from './art';
 import { canPromptInstall, isStandalone, platform, promptInstall } from '../install';
 import { Modal } from './Modal';
+import { DEFAULT_FPS, FPS_STEPS, measureRefresh } from './frames';
 import { useL } from './hooks';
 import { closeModal, openModal, toast } from './uistate';
 
@@ -74,6 +75,24 @@ const FORMATS: { id: NumberFormat; key: 'formatAbbr' | 'formatWords' | 'formatSc
   { id: 'engineering', key: 'formatEngineering' },
 ];
 
+/** Schieberegler für die Bildrate (30 … 120 Bilder pro Sekunde oder nativ). */
+function FpsSlider() {
+  const { L, fill } = useL();
+  const [hz, setHz] = useState(0);
+  useEffect(() => { let on = true; void measureRefresh().then((n) => on && setHz(n)); return () => { on = false; }; }, []);
+  const cur = settings.fps ?? DEFAULT_FPS;
+  const idx = Math.max(0, FPS_STEPS.indexOf(cur as (typeof FPS_STEPS)[number]));
+  const T = L.v1.settings;
+  return (
+    <label>
+      <span>{T.fps}: {cur === 0 ? T.fpsNative : fill(T.fpsValue, { n: cur })}</span>
+      <input type="range" min="0" max={FPS_STEPS.length - 1} step="1" value={idx}
+        onInput={(e) => { settings.fps = FPS_STEPS[Number((e.target as HTMLInputElement).value)]; saveSettings(); notify(); }} />
+      {hz > 0 && <small class="muted">{fill(T.fpsScreen, { n: hz })}</small>}
+    </label>
+  );
+}
+
 export function SettingsPanel() {
   const { L, pct } = useL();
   const [code, setCode] = useState('');
@@ -108,6 +127,7 @@ export function SettingsPanel() {
           <span>{L.ui.effects} ({pct(settings.sfx)})</span>
           <input type="range" min="0" max="1" step="0.05" value={settings.sfx} onInput={(e) => set('sfx', Number((e.target as HTMLInputElement).value))} onChange={() => play('click')} />
         </label>
+        <FpsSlider />
         <label class="check">
           <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => set('reduceMotion', (e.target as HTMLInputElement).checked)} />
           <span>{L.ui.reduceMotion}</span>

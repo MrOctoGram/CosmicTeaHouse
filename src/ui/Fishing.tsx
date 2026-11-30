@@ -9,6 +9,7 @@ import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
 import { Ada } from './art';
+import { frameGap } from './frames';
 
 const INK = '#3B2A2F';
 
@@ -289,7 +290,11 @@ export function FishingGame() {
     if (phase !== 'play') return;
     let last = performance.now();
     let raf = 0;
+    let due = last;
     const loop = (now: number) => {
+      const gap = frameGap();
+      if (gap && now < due - 1.5) { raf = requestAnimationFrame(loop); return; }
+      due = gap ? Math.max(due + gap, now - gap) : now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       s.t += dt;

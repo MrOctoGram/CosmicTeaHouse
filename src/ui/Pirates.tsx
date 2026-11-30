@@ -7,6 +7,7 @@ import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaig
 import { game, notify } from '../store';
 import { buzz, play, setMood, setMoodLevel, unlockAudio } from '../audio';
 import { Modal } from './Modal';
+import { useFrame } from './frames';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
@@ -65,7 +66,7 @@ const RAID: Wave[] = [
 const MISSIONS: { id: MissionId; mod: Mod; leaves: number; waves: Wave[] }[] = [
   { id: 'alarm', mod: null, leaves: START_LEAVES, waves: RAID.slice(0, 4) },
   {
-    id: 'fog', mod: 'fog', leaves: 140, waves: [
+    id: 'fog', mod: 'fog', leaves: 150, waves: [
       [['pod', 8, 0.9]],
       [['sloop', 6, 1.3], ['pod', 8, 0.7]],
       [['frigate', 2, 3.2], ['sloop', 5, 1.2]],
@@ -405,7 +406,7 @@ export function PiratesGame() {
     : m.kind === 'raid' ? RAID.map((w) => (raidMod === 'hooks' ? [...w, ['hook', 2 + w.length, 1.4]] : raidMod === 'ghost' ? [...w, ['ghost', 2 + w.length * 2, 0.9]] : w) as Wave)
     : null;
   const total = waves ? waves.length : Infinity;
-  const rangeMult = mod === 'fog' ? 0.85 : 1;
+  const rangeMult = mod === 'fog' ? 0.9 : 1;
 
   // Hochformat: Karte drehen, damit sie das Handy ausfüllt (Piraten kommen von oben).
   const P = (x: number, y: number): [number, number] => (portrait ? [y, LW - x] : [x, y]);
@@ -444,18 +445,10 @@ export function PiratesGame() {
     notify();
   };
 
-  useEffect(() => {
-    if (phase !== 'play') return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const real = Math.min(0.1, (now - last) / 1000);
-      last = now;
+  useFrame((real) => {
       for (let k = 0; k < s.speed; k++) step(real);
       force((n) => n + 1);
-    }, 33);
-    return () => clearInterval(timer);
-  }, [phase]);
+  }, phase === 'play', 0.1);
 
   function spawn(kind: EnemyKind, d = 0) {
     const cozy = game.pirates.cozy ? 0.7 : 1;

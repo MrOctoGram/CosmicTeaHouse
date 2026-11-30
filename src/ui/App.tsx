@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
   ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyVisible, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
-import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
+import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
 import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
+import { useFrame } from './frames';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
 import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
@@ -80,6 +81,23 @@ function MoreMenu() {
   );
 }
 
+/** Teeblätter-Zähler, der zwischen den Spielschritten flüssig mitzählt (mit der eingestellten Bildrate). */
+function LiveCoins({ title }: { title: string }) {
+  const { f } = useL();
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef('');
+  const draw = () => {
+    const el = ref.current;
+    if (!el) return;
+    const ahead = Math.min(0.25, Math.max(0, (performance.now() - lastTickAt) / 1000)) * debug.speed;
+    const text = f(game.coins + tps(game) * ahead);
+    if (text !== shown.current) { shown.current = text; el.textContent = text; }
+  };
+  useLayoutEffect(draw);
+  useFrame(draw, true);
+  return <span class="coins" title={title} ref={ref} />;
+}
+
 function Header() {
   const { L, f, fill, pct } = useL();
   const rate = tps(game);
@@ -92,7 +110,7 @@ function Header() {
       <div class="money" aria-live="off">
         <Coin width="34" height="34" />
         <div class="money-text">
-          <span class="coins" title={L.ui.coins}>{f(game.coins)}</span>
+          <LiveCoins title={L.ui.coins} />
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (

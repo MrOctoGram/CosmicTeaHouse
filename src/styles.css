@@ -1278,3 +1278,86 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .talk { max-height: 52dvh; }
 }
 .calm .talk-row, .calm .talk-narr, .calm .bubble.cue { animation: none; }
+
+/* ===== v1.1 Animations-Feinschliff =====
+   Einheitliche Kurven statt Standard-„ease“: weiches Auslaufen für Einblendungen, eine leichte Feder für
+   Antippen und Aufploppen, Sinus-Bewegung für alles, was in Schleife atmet oder schwebt.
+   Die Keyframes unten ersetzen gleichnamige weiter oben (die letzte Definition gilt) und legen die
+   Kurve je Abschnitt fest, damit Schleifen ohne Ruck an den Umkehrpunkten laufen. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+/* Schleifen: sanft an den Umkehrpunkten */
+@keyframes bob { 0%, 100% { transform: translateY(0) scaleY(1); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-3%) scaleY(1.015); animation-timing-function: var(--ease-sine); } }
+@keyframes hover { 0%, 100% { transform: translateY(0); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-10px); animation-timing-function: var(--ease-sine); } }
+@keyframes shimmer { 0%, 100% { transform: translateY(0); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-3%); animation-timing-function: var(--ease-sine); } }
+@keyframes bloom-bob { 0%, 100% { transform: translateY(0); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-3px); animation-timing-function: var(--ease-sine); } }
+@keyframes swing { 0%, 100% { transform: rotate(-3deg); animation-timing-function: var(--ease-sine); } 50% { transform: rotate(3deg); animation-timing-function: var(--ease-sine); } }
+@keyframes wobble { 0%, 100% { transform: rotate(-6deg); animation-timing-function: var(--ease-sine); } 50% { transform: rotate(6deg); animation-timing-function: var(--ease-sine); } }
+@keyframes sway { 0%, 100% { transform: translateX(-50%) rotate(-4deg); animation-timing-function: var(--ease-sine); } 50% { transform: translateX(-50%) rotate(4deg); animation-timing-function: var(--ease-sine); } }
+@keyframes waddle { 0%, 100% { transform: translateY(0) rotate(-2.5deg); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-4%) rotate(2.5deg); animation-timing-function: var(--ease-sine); } }
+@keyframes weed-wiggle { 0%, 100% { transform: rotate(-4deg); animation-timing-function: var(--ease-sine); } 50% { transform: rotate(4deg); animation-timing-function: var(--ease-sine); } }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); animation-timing-function: var(--ease-sine); } 50% { transform: translateY(-5px); animation-timing-function: var(--ease-sine); } }
+@keyframes steam { 0% { transform: translateY(2px) scale(0.92); opacity: 0.25; animation-timing-function: var(--ease-out); } 50% { transform: translateY(-8px) scale(1.04); opacity: 0.9; animation-timing-function: var(--ease-sine); } 100% { transform: translateY(2px) scale(0.92); opacity: 0.25; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; animation-timing-function: var(--ease-sine); } 50% { opacity: 0.82; animation-timing-function: var(--ease-sine); } }
+/* Hinweisblasen „atmen“ statt zu pumpen */
+@keyframes pulse { 0%, 100% { transform: scale(1); animation-timing-function: var(--ease-sine); } 50% { transform: scale(1.07); animation-timing-function: var(--ease-sine); } }
+
+/* Einblendungen */
+@keyframes arrive { from { transform: translateY(24%) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popin { 0% { transform: scale(0.3) translateY(24%); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 80% { transform: scale(0.97); } 100% { transform: scale(1); } }
+@keyframes pop-in { 0% { transform: scale(0.5); } 65% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes sprout { 0% { transform: scale(0.2); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.28); color: var(--copper); } 100% { transform: scale(1); } }
+@keyframes modal-in { from { transform: translateY(18px) scale(0.965); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toast-in { from { transform: translateX(24px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Zahlen, die beim Tippen aufsteigen: kurz aufploppen, dann ausgleiten und verblassen */
+@keyframes rise {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.6); animation-timing-function: var(--ease-spring); }
+  18% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); animation-timing-function: var(--ease-out); }
+  60% { opacity: 1; transform: translate(-50%, -38px) scale(1); animation-timing-function: var(--ease-in); }
+  100% { opacity: 0; transform: translate(-50%, -66px) scale(0.92); }
+}
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.7); animation-timing-function: var(--ease-spring); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); animation-timing-function: var(--ease-out); }
+  100% { opacity: 0; transform: translate(-50%, -40px) scale(0.96); }
+}
+.pop { will-change: transform, opacity; animation-duration: 0.95s; animation-timing-function: linear; }
+
+/* Fenster: Hintergrund blendet ein, Fenster gleitet mit leichtem Zoom hoch */
+.backdrop { animation: fade 0.22s var(--ease-out); }
+.backdrop:not(.dock):not(.full) > .modal { animation: modal-in 0.34s var(--ease-out) both; }
+.backdrop.full > .modal { animation: fade 0.25s var(--ease-out); }
+.modal.dock { animation: dock-in 0.34s var(--ease-out); }
+.toast { animation: toast-in 0.42s var(--ease-spring) both; }
+.story-reply, .reply-line { animation: slide 0.4s var(--ease-out) both; }
+.talk-row, .talk-narr { animation-timing-function: var(--ease-out); animation-duration: 0.42s; }
+
+/* Knöpfe: wie ein Aufkleber, der beim Drücken in die Seite sinkt */
+.btn, .scene-btn, .icon-btn, .tab, .choice { transition: transform 0.16s var(--ease-spring), box-shadow 0.16s var(--ease-out), background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out); }
+.btn:active:not(:disabled), .scene-btn:active, .icon-btn:active, .choice:active { transform: translateY(2px) scale(0.97); transition-duration: 0.06s; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled), .scene-btn:hover { transform: translateY(-1px); }
+}
+
+/* Teekanne: schnell eindrücken, federnd zurück */
+.teapot-art { transition: transform 0.42s var(--ease-spring); transform-origin: 50% 90%; will-change: transform; }
+.teapot:active .teapot-art { transform: scale(0.93, 0.88) translateY(4%); transition: transform 0.05s var(--ease-out); }
+
+/* Fortschrittsbalken gleiten statt zu springen */
+.progress > span, .bar > span, .quest-bar span, .favor-bar span { transition: width 0.45s var(--ease-out); }
+
+/* Gäste, die neu ankommen */
+.guest { transition: left 0.9s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop:not(.dock):not(.full) > .modal, .toast, .pop { animation-duration: 0.01s; }
+}

@@ -7,6 +7,7 @@ import {
 import { game, notify } from '../store';
 import { buzz, play, setMood, unlockAudio } from '../audio';
 import { Modal } from './Modal';
+import { useFrame } from './frames';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
@@ -143,13 +144,7 @@ export function BakeryGame() {
     notify();
   };
 
-  useEffect(() => {
-    if (phase !== 'play') return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.2, (now - last) / 1000);
-      last = now;
+  useFrame((dt) => {
       const s = st.current;
       s.t += dt;
       const tempo = 1 + s.t / BAKE_SECONDS * 0.7;
@@ -171,16 +166,13 @@ export function BakeryGame() {
       });
       const remaining = BAKE_SECONDS - s.t;
       if (remaining <= 0 || (s.t > BAKE_SECONDS - 2 && s.trays.every((x) => !x))) {
-        clearInterval(timer);
         end();
         return;
       }
       setTrays(s.trays);
       setCounts(s.counts);
       setLeft(remaining);
-    }, 50);
-    return () => clearInterval(timer);
-  }, [phase]);
+  }, phase === 'play', 0.2);
 
   const start = () => {
     unlockAudio();
