@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { BuildingId, SPECIES, SpeciesId } from '../game/data';
-import { buildingStage, catchStar, gardenAvailable, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
+import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
+import { CupKind, buildingStage, catchStar, gardenAvailable, gardenCooldownLeft, guestRecipe, click, hasArrived, unreadChapter, regularPresent, speciesShares } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { BuildingIcon, GUESTS, Jar, Lantern, MiniDrone, ShootingStar, StageStars, Teapot, TeaCup, CupKind } from './art';
+import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
+import { CupArt, lookForRecipe } from './cups';
+import { StagedBuilding, StagedLantern } from './stageArt';
 import { useL } from './hooks';
+import { clock } from './Minigames';
 import { openModal, toast } from './uistate';
 
 interface Pop {
@@ -97,7 +100,7 @@ export function Scene() {
 
       {drones > 0 && (
         <div class={`drones st${buildingStage(game.buildings.drone)}`} aria-hidden="true">
-          {Array.from({ length: drones }, (_, i) => <MiniDrone key={i} class={`drone d${i}`} />)}
+          {Array.from({ length: drones }, (_, i) => <MiniDrone key={i} class={`drone d${i}`} stage={buildingStage(game.buildings.drone)} />)}
         </div>
       )}
 
@@ -116,7 +119,7 @@ export function Scene() {
                 </button>
               )}
               <G class="guest-art" />
-              <HeldCup cup={REGULAR_CUPS[sp.id]} />
+              <HeldCup cup={REGULAR_CUPS[sp.id]} recipe={guestRecipe(game, sp.id)} />
             </div>
           );
         })}
@@ -165,12 +168,12 @@ function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone
     const n = game.buildings[z.id];
     const stage = buildingStage(n);
     for (let i = 0; i < Math.min(n, z.cap); i++) {
-      items.push(<span key={`${z.id}${i}`} class={`shelf-item st${stage}`}><BuildingIcon id={z.id} /></span>);
+      items.push(<span key={`${z.id}${i}`} class={`shelf-item st${stage}`}><StagedBuilding id={z.id} stage={stage} /></span>);
     }
     if (n > 0) {
       extras.push(
         <span key={`${z.id}-tag`} class="shelf-tag">
-          <BuildingIcon id={z.id} class="tag-icon" />
+          <StagedBuilding id={z.id} stage={stage} class="tag-icon" />
           <span key={n} class="tag-count">{n}</span>
           <StageStars stage={stage} class="tag-stars" />
         </span>,
@@ -188,7 +191,7 @@ function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone
 }
 
 function Shelves() {
-  const { L } = useL();
+  const { L, fill } = useL();
   const lounges = Math.min(LANTERNS.length, game.buildings.lounge);
   const prev = useRef<Record<string, number> | null>(null);
   const [bursts, setBursts] = useState<{ id: number; zone: string; text: string; big: boolean }[]>([]);
@@ -217,15 +220,16 @@ function Shelves() {
           <svg class="garland-line" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 1 Q50 12 100 1" fill="none" stroke="#3B2A2F" stroke-width="0.6" /></svg>
           {Array.from({ length: lounges }, (_, i) => (
             <span key={i} class="lantern" style={{ left: `${10 + i * 12.5}%`, top: `${Math.sin(((10 + i * 12.5) / 100) * Math.PI) * 9}%` }}>
-              <Lantern color={LANTERNS[i]} />
+              <StagedLantern color={LANTERNS[i]} stage={buildingStage(game.buildings.lounge)} />
             </span>
           ))}
         </div>
       )}
       <Shelf side="left" size={6} zones={[{ id: 'kettle', cap: 6 }]} />
       <Shelf side="right" size={6} zones={[{ id: 'garden', cap: 4 }, { id: 'icewell', cap: 2 }]} />
-      {gardenAvailable(game) && (
-        <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
+      {game.buildings.garden > 0 && (gardenAvailable(game)
+        ? <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
+        : <button type="button" class="garden-offer resting" onClick={() => openModal({ kind: 'garden' })}>{fill(L.mini.gardenRest, { t: clock(gardenCooldownLeft(game)) })}</button>
       )}
       {bursts.map((b) => <span key={b.id} class={`buy-burst z-${b.zone} ${b.big ? 'big' : ''}`} aria-hidden="true">{b.text}</span>)}
     </>
@@ -239,7 +243,7 @@ const ZONE_OF: Record<BuildingId, string> = {
 
 // ---------- Laufkundschaft ----------
 
-interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; slot: number; from: number; placed: boolean; leaving: boolean; until: number }
+interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; slot: number; pick: number; from: number; placed: boolean; leaving: boolean; until: number }
 
 // Plätze links und rechts der Teekanne, damit niemand ganz verdeckt wird.
 const SLOTS = [7, 15, 25, 33, 67, 75, 85, 93];
@@ -277,7 +281,7 @@ function Crowd() {
       const slot = free[Math.floor(Math.random() * free.length)];
       return {
         ...((sp) => ({ species: sp, cup: randomCup(sp) }))(pickSpecies()),
-        id: visitorId++, v: 1 + Math.floor(Math.random() * 3), slot,
+        id: visitorId++, v: 1 + Math.floor(Math.random() * 3), slot, pick: Math.floor(Math.random() * 12),
         from: SLOTS[slot] < 50 ? -14 : 114, placed: seated, leaving: false,
         until: Date.now() + (25 + Math.random() * 50) * 1000,
       };
@@ -331,7 +335,7 @@ function Crowd() {
         return (
           <div key={x.id} class={`visitor sp-${x.species} ${x.placed && !x.leaving ? 'here has-cup' : 'walking'}`} style={{ left: `${left}%`, ...sipVars(x.id * 7) }}>
             <G class="guest-art" v={x.v} />
-            {x.placed && !x.leaving && <HeldCup cup={x.cup} />}
+            {x.placed && !x.leaving && <HeldCup cup={x.cup} recipe={guestRecipe(game, x.species, x.pick)} />}
           </div>
         );
       })}
@@ -370,10 +374,10 @@ function sipVars(seed: number): Record<string, string> {
 }
 
 /** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
-function HeldCup({ cup }: { cup: CupStyle }) {
+function HeldCup({ cup, recipe }: { cup: CupStyle; recipe: Recipe | null }) {
   return (
     <span class="held-cup">
-      <TeaCup kind={cup.kind} color={cup.color} />
+      <CupArt look={lookForRecipe(recipe, cup, (id) => game.decor[id])} />
     </span>
   );
 }

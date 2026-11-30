@@ -10,7 +10,7 @@ import {
 export type Rng = () => number;
 
 export interface Buff {
-  id: 'rush' | 'ceremony';
+  id: 'rush' | 'ceremony' | 'herbs';
   prodMult: number;
   clickMult: number;
   until: number;
@@ -37,20 +37,70 @@ export interface UndoInfo {
 
 type PerSpecies<T> = Record<SpeciesId, T>;
 
+export type CupKind = 'cup' | 'mug' | 'glass' | 'bowl' | 'goblet' | 'saucer';
+export const CUP_KINDS: CupKind[] = ['cup', 'saucer', 'mug', 'glass', 'bowl', 'goblet'];
+export type CupPattern = 'plain' | 'dots' | 'stripes' | 'rim';
+export const CUP_PATTERNS: CupPattern[] = ['plain', 'dots', 'stripes', 'rim'];
+export type FoamArt = 'none' | 'heart' | 'leaf' | 'spiral' | 'star';
+export const FOAM_ARTS: FoamArt[] = ['none', 'heart', 'leaf', 'spiral', 'star'];
+export type SideTreat = 'none' | 'cookie' | 'macaron' | 'mooncake' | 'sugar';
+export const SIDE_TREATS: SideTreat[] = ['none', 'cookie', 'macaron', 'mooncake', 'sugar'];
+export const CUP_COLOR_COUNT = 8;
+
 /** Selbst angerichtete Signatur-Tasse aus dem Anricht-Minispiel. */
 export interface CupDecor {
   cup: number;
   pour: number;
   toppings: { kind: ToppingKind; x: number; y: number }[];
+  kind?: CupKind;
+  pattern?: CupPattern;
+  art?: FoamArt;
+  side?: SideTreat;
+  /** Beste Gäste-Wertung (1–3 Sterne). */
+  stars?: number;
 }
 
-export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice';
-export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice'];
+export type ToppingKind = 'leaf' | 'blossom' | 'star' | 'lemon' | 'heart' | 'ice' | 'honey' | 'pearl' | 'moon' | 'ember' | 'sparkle' | 'spore';
+export const TOPPINGS: ToppingKind[] = ['leaf', 'blossom', 'star', 'lemon', 'heart', 'ice', 'honey', 'pearl', 'moon', 'ember', 'sparkle', 'spore'];
 export const MAX_TOPPINGS = 7;
+/** Welche Deko zu welcher Zutat passt. */
+export const INGREDIENT_TOPPING: Record<IngredientId, ToppingKind> = {
+  honey: 'honey', lemon: 'lemon', mint: 'leaf', comet_ice: 'ice', jelly_pearls: 'pearl', moon_sugar: 'moon',
+  ember_pepper: 'ember', amber_resin: 'honey', roast_spores: 'spore', star_blossom: 'blossom', photon_nectar: 'sparkle', aurora_dew: 'star',
+};
 /** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
 export const GARDEN_BONUS_MAX = 0.5;
-/** So viele Ernten ergeben die volle Punktzahl im Garten-Minispiel. */
-export const GARDEN_FULL_HARVEST = 12;
+/** So viele Punkte in der besten Runde ergeben den vollen Dauerbonus. */
+export const GARDEN_FULL_POINTS = 100;
+/** Spielzeit zwischen zwei Gartenrunden (20 Minuten). */
+export const GARDEN_COOLDOWN = 20 * 60;
+/** Frische Kräuter: kurzer Produktions-Boost nach jeder Runde. */
+export const HERB_BOOST_SECONDS = 10 * 60;
+export const HERB_BOOST_MAX = 0.3;
+/** Mondlilien gibt es ab dieser Bestpunktzahl. */
+export const MOONLILY_AT = 40;
+
+export type HerbId = 'mint' | 'chamomile' | 'moonlily';
+export interface HerbDef { id: HerbId; stageSeconds: number; waterSeconds: number; points: number; color: string; flower: string }
+export const HERBS: HerbDef[] = [
+  { id: 'mint', stageSeconds: 2.2, waterSeconds: 2, points: 1, color: '#7FC99A', flower: '#DDF5E4' },
+  { id: 'chamomile', stageSeconds: 3.2, waterSeconds: 3, points: 2, color: '#9CC08B', flower: '#FFE08A' },
+  { id: 'moonlily', stageSeconds: 4.6, waterSeconds: 4, points: 4, color: '#8FA6D9', flower: '#A99BD6' },
+];
+
+export interface GardenState {
+  /** Mindestens eine Runde gespielt (schaltet die Blume für die Kanne frei). */
+  played: boolean;
+  /** Dauerbonus-Anteil 0..1 aus der besten Runde. */
+  score: number;
+  best: number;
+  last: number;
+  rounds: number;
+  /** Ab dieser Spielzeit (s.time) ist der Garten wieder bereit. */
+  readyAt: number;
+}
+
+export interface GardenResult { points: number; best: number; prevBest: number; newBest: boolean; score: number; boost: number }
 
 // ---------- Teekanne gestalten (rein kosmetisch) ----------
 
@@ -118,7 +168,7 @@ export interface GameState {
   undo: UndoInfo | null;
   lastSaved: number;
   goalSeen: boolean;
-  garden: { played: boolean; score: number };
+  garden: GardenState;
   decor: Record<string, CupDecor>;
   teapot: TeapotStyle;
 }
@@ -131,7 +181,8 @@ export type GameEvent =
   | { type: 'starGone' }
   | { type: 'criticArrived' }
   | { type: 'criticSuccess' }
-  | { type: 'criticGone' };
+  | { type: 'criticGone' }
+  | { type: 'gardenReady' };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0 });
 
@@ -162,7 +213,7 @@ export function newGame(now = Date.now()): GameState {
     undo: null,
     lastSaved: now,
     goalSeen: false,
-    garden: { played: false, score: 0 },
+    garden: { played: false, score: 0, best: 0, last: 0, rounds: 0, readyAt: 0 },
     decor: {},
     teapot: { ...DEFAULT_TEAPOT },
   };
@@ -458,16 +509,46 @@ export function gardenMultiplier(s: GameState): number {
   return 1 + GARDEN_BONUS_MAX * (s.garden?.score ?? 0);
 }
 
+/** Garten gekauft und Abklingzeit vorbei: eine neue Runde ist möglich. */
 export function gardenAvailable(s: GameState): boolean {
-  return s.buildings.garden > 0 && !s.garden.played;
+  return s.buildings.garden > 0 && s.time >= s.garden.readyAt;
 }
 
-/** Garten-Minispiel abschließen: Ernte → dauerhafter Bonus (einmalig). */
-export function finishGarden(s: GameState, harvested: number): number {
-  if (s.garden.played) return s.garden.score;
-  const score = Math.max(0, Math.min(1, harvested / GARDEN_FULL_HARVEST));
-  s.garden = { played: true, score };
-  return score;
+/** Sekunden bis zur nächsten Gartenrunde (0 = bereit). */
+export function gardenCooldownLeft(s: GameState): number {
+  return Math.max(0, s.garden.readyAt - s.time);
+}
+
+/** Mehr Beete, wenn der Kräutergarten ausgebaut ist (ab 10 Stück). */
+export function gardenBeds(s: GameState): number {
+  return buildingStage(s.buildings.garden) >= 2 ? 9 : 6;
+}
+
+export function herbUnlocked(s: GameState, id: HerbId): boolean {
+  return id !== 'moonlily' || s.garden.best >= MOONLILY_AT;
+}
+
+/** Punkte einer Ernte: Kräuterwert, ×3 für goldene Blüten, +1 ab dem zweiten Treffer einer Combo. */
+export function harvestPoints(herb: HerbId, golden: boolean, combo: number): number {
+  const base = HERBS.find((h) => h.id === herb)!.points;
+  return base * (golden ? 3 : 1) + (combo >= 2 ? 1 : 0);
+}
+
+/**
+ * Gartenrunde abschließen: Die beste Runde bestimmt den Dauerbonus,
+ * jede Runde gibt Frische Kräuter (kurzer Boost) und startet die Abklingzeit.
+ */
+export function finishGarden(s: GameState, points: number): GardenResult {
+  const p = Math.max(0, Math.floor(points));
+  const prevBest = s.garden.best;
+  const newBest = p > prevBest;
+  const best = Math.max(s.garden.best, p);
+  const score = Math.min(1, best / GARDEN_FULL_POINTS);
+  s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + GARDEN_COOLDOWN };
+  const boost = HERB_BOOST_MAX * Math.min(1, p / GARDEN_FULL_POINTS);
+  s.buffs = s.buffs.filter((b) => b.id !== 'herbs');
+  if (boost > 0) s.buffs.push({ id: 'herbs', prodMult: 1 + boost, clickMult: 1, until: s.time + HERB_BOOST_SECONDS });
+  return { points: p, best, prevBest, newBest, score, boost };
 }
 
 /** Wie gut eingegossen wurde: 1 genau auf der Linie (85 %), 0 bei Überlauf oder viel zu wenig. */
@@ -476,15 +557,47 @@ export function pourAccuracy(fill: number): number {
   return Math.max(0, Math.min(1, 1 - Math.abs(fill - 0.85) / 0.35));
 }
 
-/** Angerichtete Signatur-Tasse speichern; gibt das Trinkgeld der Gäste zurück. */
+export interface DecorRating { stars: number; pour: number; match: number; care: number }
+
+/** Gäste-Wertung einer angerichteten Tasse: Eingießen, passende Deko zu den Zutaten, Liebe zum Detail. */
+export function decorRating(sigId: string, decor: CupDecor): DecorRating {
+  const sig = SIGNATURES.find((x) => x.id === sigId);
+  const pour = pourAccuracy(decor.pour);
+  const want = [...new Set((sig?.ingredients ?? []).map((i) => INGREDIENT_TOPPING[i]))];
+  const have = new Set(decor.toppings.map((t) => t.kind));
+  const match = want.length ? want.filter((k) => have.has(k)).length / want.length : have.size ? 1 : 0;
+  const touches = have.size + (decor.art && decor.art !== 'none' ? 1 : 0) + (decor.side && decor.side !== 'none' ? 1 : 0)
+    + (decor.pattern && decor.pattern !== 'plain' ? 1 : 0);
+  const care = Math.min(1, touches / 4);
+  const score = 0.4 * pour + 0.35 * match + 0.25 * care;
+  const stars = score >= 0.8 ? 3 : score >= 0.5 ? 2 : 1;
+  return { stars, pour, match, care };
+}
+
+/**
+ * Angerichtete Signatur-Tasse speichern; gibt das Trinkgeld der Gäste zurück.
+ * Volles Trinkgeld beim ersten Mal, danach nur, wenn die Wertung besser wird.
+ */
 export function finishDecor(s: GameState, sigId: string, decor: CupDecor): number {
   if (!s.discovered.includes(sigId)) return 0;
-  const first = !s.decor[sigId];
-  s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS) };
-  if (!first) return 0;
-  const tip = Math.max(25, steadyTps(s) * 60) * (0.5 + pourAccuracy(decor.pour)) * (1 + 0.05 * Math.min(MAX_TOPPINGS, decor.toppings.length));
+  const prev = s.decor[sigId];
+  const { stars } = decorRating(sigId, decor);
+  const prevStars = prev ? (prev.stars ?? 1) : 0;
+  s.decor[sigId] = { ...decor, toppings: decor.toppings.slice(0, MAX_TOPPINGS), stars: Math.max(stars, prevStars) };
+  if (stars <= prevStars) return 0;
+  const base = Math.max(25, steadyTps(s) * 60);
+  const tip = prev ? base * 0.5 * (stars - prevStars) : base * (0.5 + stars * 0.5);
   earn(s, tip);
   return tip;
+}
+
+/** Was ein Gast gerade trinkt: das bestpassende Rezept der Tageskarte (oder Hausmischung). */
+export function guestRecipe(s: GameState, id: SpeciesId, pick?: number): Recipe | null {
+  const filled = s.menu.filter((r): r is Recipe => !!r);
+  if (!filled.length) return null;
+  if (pick !== undefined) return filled[Math.abs(Math.floor(pick)) % filled.length];
+  const m = bestMatch(s, id);
+  return m.slot >= 0 ? s.menu[m.slot] ?? filled[0] : filled[0];
 }
 
 export function buildingProduction(s: GameState, id: BuildingId): number {
@@ -651,7 +764,9 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     remaining -= step;
     const chaptersBefore = SPECIES.map((sp) => chaptersUnlocked(s, sp.id));
     earn(s, tps(s) * step);
+    const gardenWaiting = s.time < s.garden.readyAt;
     s.time += step;
+    if (gardenWaiting && s.time >= s.garden.readyAt && s.buildings.garden > 0) events.push({ type: 'gardenReady' });
 
     const shares = speciesShares(s);
     const rate = cupsRate(s);
@@ -717,6 +832,8 @@ export function applyOffline(s: GameState, now: number): { seconds: number; coin
   const seconds = Math.min(elapsed, OFFLINE_CAP_HOURS * 3600);
   s.lastSaved = now;
   if (seconds < 60) return { seconds: 0, coins: 0 };
+  // Der Garten erholt sich auch, während der Laden geschlossen ist.
+  s.garden.readyAt = Math.max(Math.min(s.garden.readyAt, s.time), s.garden.readyAt - seconds);
   const coins = steadyTps(s) * seconds * offlineEfficiency(s);
   earn(s, coins);
   return { seconds, coins };
@@ -739,7 +856,7 @@ export function deserialize(json: string): GameState {
     cups: { ...base.cups, ...(raw.cups ?? {}) },
     readChapters: { ...base.readChapters, ...(raw.readChapters ?? {}) },
     arrived: { ...base.arrived, ...(raw.arrived ?? {}) },
-    garden: { ...base.garden, ...(raw.garden ?? {}) },
+    garden: migrateGarden(base.garden, raw.garden),
     decor: { ...(raw.decor ?? {}) },
     teapot: { ...DEFAULT_TEAPOT, ...(raw.teapot ?? {}) },
     version: 1,
@@ -747,6 +864,14 @@ export function deserialize(json: string): GameState {
   repairUpgradeChain(s);
   syncMenuSlots(s);
   return s;
+}
+
+/** Alte Spielstände kannten nur {played, score}: daraus wird eine Bestpunktzahl. */
+function migrateGarden(base: GardenState, raw: Partial<GardenState> | undefined): GardenState {
+  const g = { ...base, ...(raw ?? {}) };
+  if (raw && raw.best === undefined && raw.played) g.best = Math.round((raw.score ?? 0) * GARDEN_FULL_POINTS);
+  g.score = Math.min(1, g.best / GARDEN_FULL_POINTS);
+  return g;
 }
 
 /**

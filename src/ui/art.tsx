@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
 import { DEFAULT_TEAPOT, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
 import type { TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
+import { Spark, starPath } from './stageArt';
 
 const INK = '#3B2A2F';
 const ink = { stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -378,16 +379,24 @@ export function BuildingIcon({ id, ...props }: { id: BuildingId } & SvgProps) {
   );
 }
 
-/** Kleine Drohne, die durch die Szene fliegt. */
-export function MiniDrone(props: SvgProps) {
+/** Kleine Drohne, die durch die Szene fliegt; sieht je Ausbaustufe anders aus. */
+export function MiniDrone({ stage = 1, ...props }: SvgProps & { stage?: number }) {
+  const st = Math.max(1, Math.min(6, stage));
+  const body = st === 1 ? '#C9CED6' : st >= 6 ? '#A99BD6' : st === 5 ? '#F4C542' : '#A9D8E0';
   return (
-    <svg viewBox="0 0 70 70" aria-hidden="true" {...props}>
+    <svg viewBox="-4 -4 78 78" aria-hidden="true" {...props}>
       <g {...iconInk} stroke-width="4">
-        <path d="M10 8 h50 M35 8 v10" fill="none" />
-        <circle cx="35" cy="34" r="16" fill="#A9D8E0" />
-        <rect x="25" y="28" width="20" height="9" rx="4.5" fill="#2E2F5B" />
+        {st >= 6 && <circle cx="35" cy="34" r="30" fill="#FFF3B0" opacity="0.45" stroke="none" />}
+        <path d={st >= 4 ? 'M6 8 h22 M42 8 h22 M35 12 v6' : 'M10 8 h50 M35 8 v10'} fill="none" />
+        {st >= 4 && <path d="M17 8 v8 M53 8 v8 M17 16 h36" fill="none" stroke-width="3" />}
+        {st >= 6 ? <path d={starPath(35, 34, 21, 0.55)} fill={body} /> : <circle cx="35" cy="34" r="16" fill={body} />}
+        {st >= 2 && <rect x="25" y="28" width="20" height="9" rx="4.5" fill="#2E2F5B" />}
+        {st >= 2 && <circle cx="30" cy="32" r="1.6" fill="#FFFFFF" stroke="none" />}
         <path d="M24 48 l-8 10 h38 l-8 -10" fill="none" />
-        <path d="M30 50 h10 v5 q0 6 -5 6 q-5 0 -5 -6 z" fill="#FFF8D6" stroke-width="3" />
+        {st >= 3 && <path d="M30 50 h10 v5 q0 6 -5 6 q-5 0 -5 -6 z" fill="#FFF8D6" stroke-width="3" />}
+        {st >= 5 && <circle cx="35" cy="18" r="3" fill="#E86A3A" stroke-width="2" />}
+        {st >= 5 && st < 6 && <path d="M19 34 h-4 M51 34 h4" fill="none" stroke="#E9A23B" stroke-width="3" />}
+        {st >= 6 && (<><Spark x={6} y={46} r={4} /><Spark x={64} y={40} r={3.4} /><Spark x={60} y={60} r={2.6} /></>)}
       </g>
     </svg>
   );
@@ -443,55 +452,3 @@ export function StageStars({ stage, ...props }: SvgProps & { stage: number }) {
   );
 }
 
-export type CupKind = 'cup' | 'mug' | 'glass' | 'bowl' | 'goblet' | 'saucer';
-
-/** Tassen der Gäste: verschiedene Formen und Farben, heiße mit Dampf. */
-export function TeaCup({ kind, color, ...props }: SvgProps & { kind: CupKind; color: string }) {
-  const hot = kind !== 'glass';
-  return (
-    <svg viewBox="0 0 50 50" aria-hidden="true" {...props}>
-      {hot && (
-        <g class="cup-steam" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
-          <path d="M20 12 q-3 -4 0 -8" /><path d="M28 12 q-3 -4 0 -8" />
-        </g>
-      )}
-      <g {...iconInk} stroke-width="3">
-        {kind === 'cup' && (<>
-          <path d="M35 22 q10 0 9 8 q-1 7 -9 6" fill="none" />
-          <path d="M8 18 h28 v10 q0 14 -14 14 q-14 0 -14 -14 z" fill={color} />
-          <path d="M8 22 h28" fill="none" stroke-width="2" />
-        </>)}
-        {kind === 'saucer' && (<>
-          <ellipse cx="24" cy="44" rx="20" ry="4" fill="#FBF4E6" />
-          <path d="M33 26 q8 0 7 6 q-1 5 -7 5" fill="none" />
-          <path d="M12 22 h22 v8 q0 12 -11 12 q-11 0 -11 -12 z" fill={color} />
-          <circle cx="23" cy="32" r="2.5" fill="#FFFFFF" stroke="none" />
-        </>)}
-        {kind === 'mug' && (<>
-          <path d="M34 22 q11 0 10 9 q-1 8 -10 7" fill="none" stroke-width="4" />
-          <rect x="10" y="14" width="25" height="32" rx="5" fill={color} />
-          <path d="M10 26 h25" fill="none" stroke="#FFFFFF" stroke-width="4" />
-          <path d="M10 26 h25" fill="none" stroke-width="1.5" opacity="0.4" />
-        </>)}
-        {kind === 'glass' && (<>
-          <path d="M30 2 l-4 22" fill="none" stroke={color} stroke-width="3.5" />
-          <path d="M12 12 h24 l-3 34 h-18 z" fill="#E6F7FA" fill-opacity="0.85" />
-          <path d="M13.5 24 h21 l-2 20 h-17 z" fill={color} fill-opacity="0.75" stroke="none" />
-          <rect x="16" y="18" width="7" height="7" rx="1.5" fill="#FFFFFF" stroke-width="2" />
-          <rect x="24" y="22" width="6" height="6" rx="1.5" fill="#FFFFFF" stroke-width="2" />
-        </>)}
-        {kind === 'bowl' && (<>
-          <path d="M4 22 h42 q0 22 -21 22 q-21 0 -21 -22 z" fill={color} />
-          <path d="M10 30 q15 6 30 0" fill="none" stroke-width="2" />
-          <path d="M16 46 h18" fill="none" />
-        </>)}
-        {kind === 'goblet' && (<>
-          <circle cx="25" cy="24" r="14" fill="#FFF8D6" opacity="0.6" stroke="none" />
-          <path d="M11 14 h28 q0 18 -14 18 q-14 0 -14 -18 z" fill={color} />
-          <path d="M25 32 v8 M16 44 h18" fill="none" />
-          <circle cx="19" cy="20" r="2" fill="#FFFFFF" stroke="none" />
-        </>)}
-      </g>
-    </svg>
-  );
-}

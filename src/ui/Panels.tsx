@@ -211,6 +211,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { spawnStar(game, rng); play('star'); notify(); }}>{L.ui.debugStar}</button>
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
+      <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
     </div>
   );
 }
