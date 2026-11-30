@@ -178,6 +178,10 @@ export interface GameState {
   shop: ShopStyle;
   cupsGame: { readyAt: number; best: number; rounds: number };
   greenhouse: GreenhouseState;
+  kitchen: KitchenState;
+  /** Rein kosmetisch: ausgeblendete Einrichtung, gewählte Varianten. Boni gelten unabhängig davon. */
+  shopDecor: ShopDecorState;
+  weedGame: { readyAt: number; best: number; rounds: number };
 }
 
 export type GameEvent =
@@ -191,6 +195,7 @@ export type GameEvent =
   | { type: 'criticGone' }
   | { type: 'gardenReady' }
   | { type: 'cupsReady' }
+  | { type: 'weedsReady' }
   | { type: 'achievement'; id: string };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
@@ -230,6 +235,9 @@ export function newGame(now = Date.now()): GameState {
     shop: { ...DEFAULT_SHOP },
     cupsGame: { readyAt: 0, best: 0, rounds: 0 },
     greenhouse: { level: 1, frame: 0, decor: ['path'] },
+    kitchen: { level: 1, tiles: 0, decor: ['tins'] },
+    shopDecor: { hidden: [], variant: {} },
+    weedGame: { readyAt: 0, best: 0, rounds: 0 },
   };
 }
 
@@ -679,8 +687,8 @@ export function guestRecipe(s: GameState, id: SpeciesId, pick?: number): Recipe 
 export function buildingProduction(s: GameState, id: BuildingId): number {
   const def = buildingDef(id);
   const n = s.buildings[id] ?? 0;
-  const garden = id === 'garden' ? gardenMultiplier(s) : 1;
-  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * garden;
+  const place = id === 'garden' ? gardenMultiplier(s) : id === 'kettle' ? kitchenMultiplier(s) : 1;
+  return def.baseProd * n * buildingUpgradeMult(s, id) * (1 + 0.1 * Math.floor(n / 50)) * place;
 }
 
 export function baseProduction(s: GameState): number {
@@ -724,6 +732,55 @@ export function minigameMultiplier(s: GameState): number {
   return 1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids');
 }
 
+// ---------- Einrichtung: Inventar (rein kosmetisch) ----------
+
+/** Zusätzliche Einrichtung ohne Bonus, freigeschaltet über Erfolge. */
+export type ExtraDecor = 'cupTower' | 'moonLamp' | 'globe';
+export type AnyDecor = DecorId | ExtraDecor;
+export const EXTRA_DECOR: { id: ExtraDecor; achievements: number }[] = [
+  { id: 'cupTower', achievements: 8 }, { id: 'moonLamp', achievements: 16 }, { id: 'globe', achievements: 24 },
+];
+/** Anzahl der Varianten je Einrichtungsgegenstand (Farb- und Formvarianten). */
+export const DECOR_VARIANTS: Record<AnyDecor, number> = {
+  bunting: 3, tipjar: 3, plants: 3, fairy: 3, clock: 3, neon: 3, cakestand: 3, starmap: 3, jukebox: 3, aquarium: 3, robocat: 3, mosaic: 3, chandelier: 3,
+  cupTower: 3, moonLamp: 3, globe: 3,
+};
+export interface ShopDecorState { hidden: AnyDecor[]; variant: Partial<Record<AnyDecor, number>> }
+
+export function extraDecorUnlocked(s: GameState, id: ExtraDecor): boolean {
+  const d = EXTRA_DECOR.find((x) => x.id === id);
+  return !!d && s.achievements.length >= d.achievements;
+}
+
+/** Alles, was im Inventar liegt: gekaufte Einrichtung plus freigeschaltete Extras. */
+export function inventoryDecor(s: GameState): AnyDecor[] {
+  return [...ownedDecor(s), ...EXTRA_DECOR.filter((d) => extraDecorUnlocked(s, d.id)).map((d) => d.id)];
+}
+
+/** Was im Laden tatsächlich zu sehen ist. */
+export function visibleDecor(s: GameState): Set<AnyDecor> {
+  const hidden = new Set(s.shopDecor?.hidden ?? []);
+  return new Set(inventoryDecor(s).filter((d) => !hidden.has(d)));
+}
+
+export function decorVariant(s: GameState, id: AnyDecor): number {
+  const v = s.shopDecor?.variant?.[id] ?? 0;
+  return v >= 0 && v < DECOR_VARIANTS[id] ? v : 0;
+}
+
+export function toggleDecorHidden(s: GameState, id: AnyDecor): boolean {
+  if (!inventoryDecor(s).includes(id)) return false;
+  const hidden = s.shopDecor.hidden.includes(id) ? s.shopDecor.hidden.filter((d) => d !== id) : [...s.shopDecor.hidden, id];
+  s.shopDecor = { ...s.shopDecor, hidden };
+  return true;
+}
+
+export function setDecorVariant(s: GameState, id: AnyDecor, v: number): boolean {
+  if (!inventoryDecor(s).includes(id) || v < 0 || v >= DECOR_VARIANTS[id]) return false;
+  s.shopDecor = { ...s.shopDecor, variant: { ...s.shopDecor.variant, [id]: v } };
+  return true;
+}
+
 /** Sichtbare Einrichtung aus gekauften Upgrades. */
 export function ownedDecor(s: GameState): Set<DecorId> {
   return new Set(MISC_UPGRADES.filter((u) => u.decor && s.upgrades.includes(u.id)).map((u) => u.decor!));
@@ -742,7 +799,7 @@ export function clickValue(s: GameState): number {
   const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
   const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
-  return (flat + pct * tps(s)) * favor * buffClickMult(s);
+  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * buffClickMult(s);
 }
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
@@ -871,9 +928,11 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     earn(s, tps(s) * step);
     const gardenWaiting = s.time < s.garden.readyAt;
     const cupsWaiting = s.time < s.cupsGame.readyAt;
+    const weedsWaiting = s.time < s.weedGame.readyAt;
     s.time += step;
     if (gardenWaiting && s.time >= s.garden.readyAt && s.buildings.garden > 0) events.push({ type: 'gardenReady' });
     if (cupsWaiting && s.time >= s.cupsGame.readyAt && cupsUnlocked(s)) events.push({ type: 'cupsReady' });
+    if (weedsWaiting && s.time >= s.weedGame.readyAt && weedsUnlocked(s)) events.push({ type: 'weedsReady' });
 
     const shares = speciesShares(s);
     const rate = cupsRate(s);
@@ -949,6 +1008,7 @@ export function applyOffline(s: GameState, now: number): { seconds: number; coin
   // Der Garten erholt sich auch, während der Laden geschlossen ist.
   s.garden.readyAt = Math.max(Math.min(s.garden.readyAt, s.time), s.garden.readyAt - seconds);
   s.cupsGame.readyAt = Math.max(Math.min(s.cupsGame.readyAt, s.time), s.cupsGame.readyAt - seconds);
+  s.weedGame.readyAt = Math.max(Math.min(s.weedGame.readyAt, s.time), s.weedGame.readyAt - seconds);
   const coins = steadyTps(s) * seconds * offlineEfficiency(s);
   earn(s, coins);
   return { seconds, coins, away: elapsed, capped: elapsed > seconds + 1 };
@@ -979,6 +1039,9 @@ export function deserialize(json: string): GameState {
     shop: { ...DEFAULT_SHOP, ...(raw.shop ?? {}), outside: [...(raw.shop?.outside ?? DEFAULT_SHOP.outside)] },
     cupsGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.cupsGame ?? {}) },
     greenhouse: { level: 1, frame: 0, decor: ['path'], ...(raw.greenhouse ?? {}) },
+    kitchen: { level: 1, tiles: 0, decor: ['tins'], ...(raw.kitchen ?? {}) },
+    shopDecor: { hidden: [...(raw.shopDecor?.hidden ?? [])], variant: { ...(raw.shopDecor?.variant ?? {}) } },
+    weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
     version: 1,
   };
   repairUpgradeChain(s);
@@ -1149,8 +1212,107 @@ export function finishCups(s: GameState, collected: number, broken: number): num
   const c = Math.max(0, Math.floor(collected));
   const b = Math.max(0, Math.floor(broken));
   const net = Math.max(0, c - 2 * b);
-  const coins = Math.max(20 * net, steadyTps(s) * 2.5 * net) * minigameMultiplier(s);
-  s.cupsGame = { readyAt: s.time + CUPS_COOLDOWN, best: Math.max(s.cupsGame.best, c), rounds: s.cupsGame.rounds + 1 };
+  const coins = Math.max(20 * net, steadyTps(s) * 2.5 * net) * minigameMultiplier(s) * kitchenTipMultiplier(s);
+  s.cupsGame = { readyAt: s.time + cupsCooldown(s), best: Math.max(s.cupsGame.best, c), rounds: s.cupsGame.rounds + 1 };
+  if (coins > 0) earn(s, coins);
+  return coins;
+}
+
+// ---------- Teeküche (dritter Ort) ----------
+
+/** Kosten, um die jeweilige Stufe zu erreichen (Stufe 1 gibt es mit dem ersten Wasserkocher). */
+export const KITCHEN_COSTS = [0, 4_000, 120_000, 3_000_000, 80_000_000, 2_000_000_000];
+export const KITCHEN_MAX = KITCHEN_COSTS.length;
+export const KITCHEN_TILES = ['#F7F1E3', '#A9D8E0', '#9CC08B', '#F2B5B0', '#FFE08A', '#A99BD6', '#5B7DB8'];
+export type KitchenDecor = 'tins' | 'plant' | 'radio' | 'towels' | 'samovar' | 'teabags' | 'cuckoo' | 'bonsai';
+export const KITCHEN_DECOR: { id: KitchenDecor; level: number }[] = [
+  { id: 'tins', level: 1 }, { id: 'plant', level: 1 }, { id: 'radio', level: 2 }, { id: 'towels', level: 2 },
+  { id: 'samovar', level: 3 }, { id: 'teabags', level: 4 }, { id: 'cuckoo', level: 5 }, { id: 'bonsai', level: 6 },
+];
+export interface KitchenState { level: number; tiles: number; decor: KitchenDecor[] }
+
+export function kitchenUnlocked(s: GameState): boolean {
+  return s.buildings.kettle > 0;
+}
+
+function kitchenSteps(s: GameState): number {
+  return Math.max(0, (s.kitchen?.level ?? 1) - 1);
+}
+
+/** Jede Küchenstufe ab der zweiten: Wasserkocher +25 % Produktion. */
+export function kitchenMultiplier(s: GameState): number {
+  return 1 + 0.25 * kitchenSteps(s);
+}
+
+/** … und +5 % pro Antippen der Kanne. */
+export function kitchenClickMultiplier(s: GameState): number {
+  return 1 + 0.05 * kitchenSteps(s);
+}
+
+/** … und +10 % Trinkgeld beim Tassen-Einsammeln. */
+export function kitchenTipMultiplier(s: GameState): number {
+  return 1 + 0.1 * kitchenSteps(s);
+}
+
+/** Abklingzeit „Tassen einsammeln“: je Küchenstufe 8 % kürzer. */
+export function cupsCooldown(s: GameState): number {
+  return CUPS_COOLDOWN * (1 - 0.08 * kitchenSteps(s));
+}
+
+export function kitchenNextCost(s: GameState): number | null {
+  return s.kitchen.level >= KITCHEN_MAX ? null : KITCHEN_COSTS[s.kitchen.level];
+}
+
+export function upgradeKitchen(s: GameState): boolean {
+  const cost = kitchenNextCost(s);
+  if (cost === null || !kitchenUnlocked(s) || s.coins < cost) return false;
+  s.coins -= cost;
+  s.kitchen = { ...s.kitchen, level: s.kitchen.level + 1 };
+  return true;
+}
+
+export function kitchenDecorUnlocked(s: GameState, id: KitchenDecor): boolean {
+  const d = KITCHEN_DECOR.find((x) => x.id === id);
+  return !!d && s.kitchen.level >= d.level;
+}
+
+export function toggleKitchenDecor(s: GameState, id: KitchenDecor): boolean {
+  if (!kitchenDecorUnlocked(s, id)) return false;
+  const has = s.kitchen.decor.includes(id);
+  s.kitchen = { ...s.kitchen, decor: has ? s.kitchen.decor.filter((d) => d !== id) : [...s.kitchen.decor, id] };
+  return true;
+}
+
+export function setKitchenTiles(s: GameState, tiles: number): boolean {
+  if (tiles < 0 || tiles >= KITCHEN_TILES.length) return false;
+  s.kitchen = { ...s.kitchen, tiles };
+  return true;
+}
+
+// ---------- Minispiel: Unkraut jäten ----------
+
+export const WEEDS_COOLDOWN = 12 * 60;
+export const WEEDS_SECONDS = 45;
+export const WEEDS_UNLOCK_EARNED = 3_000;
+
+export function weedsUnlocked(s: GameState): boolean {
+  return s.totalEarned >= WEEDS_UNLOCK_EARNED;
+}
+
+export function weedsAvailable(s: GameState): boolean {
+  return weedsUnlocked(s) && s.time >= s.weedGame.readyAt;
+}
+
+export function weedsCooldownLeft(s: GameState): number {
+  return Math.max(0, s.weedGame.readyAt - s.time);
+}
+
+/** Runde abschließen: Trinkgeld der Nachbarn je Unkraut, Abzug für ausgerupfte Blumen. */
+export function finishWeeds(s: GameState, pulled: number, flowers: number): number {
+  const p = Math.max(0, Math.floor(pulled));
+  const net = Math.max(0, p - 3 * Math.max(0, Math.floor(flowers)));
+  const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s);
+  s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN, best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
   if (coins > 0) earn(s, coins);
   return coins;
 }
@@ -1214,6 +1376,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cozy', check: (s) => ownedDecor(s).size >= 6 },
   { id: 'greenhouse3', check: (s) => s.greenhouse.level >= 3 },
   { id: 'greenhouseMax', check: (s) => s.greenhouse.level >= GREENHOUSE_MAX },
+  { id: 'kitchen3', check: (s) => s.kitchen.level >= 3 },
+  { id: 'kitchenMax', check: (s) => s.kitchen.level >= KITCHEN_MAX },
+  { id: 'weeder', check: (s) => s.weedGame.rounds >= 1 },
+  { id: 'weeder40', check: (s) => s.weedGame.best >= 40 },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

@@ -129,11 +129,15 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
   const glass = look.kind === 'glass';
   const tk = (s.rx / 44) * (large ? 1.25 : 1.6);
   const toppings = d ? d.toppings : (look.garnish ?? []).map((kind, i) => ({ kind, x: GARNISH_SPOTS[i][0], y: GARNISH_SPOTS[i][1] }));
+  const flat = Math.min(1, (s.ry / s.rx) * 1.25);
   const stripe = isLight(look.color) ? '#A99BD6' : '#FFFFFF';
   const viewBox = large ? (showSide ? '-1 -4 74 54' : '-1 -4 52 54') : '0 0 50 50';
   return (
     <svg viewBox={viewBox} aria-hidden="true" {...props}>
-      <defs><clipPath id={`b${uid}`}><path d={g.body} /></clipPath></defs>
+      <defs>
+        <clipPath id={`b${uid}`}><path d={g.body} /></clipPath>
+        <clipPath id={`t${uid}`}><ellipse cx={s.cx} cy={s.cy + 0.4} rx={s.rx - 1.2} ry={s.ry - 0.6} /></clipPath>
+      </defs>
       {hot && (
         <g class="cup-steam" fill="none" stroke="#FFFFFF" stroke-width={large ? 2 : 2.5} stroke-linecap="round" opacity="0.85">
           <path d={`M${s.cx - 4} ${s.cy - 5} q-3 -4 0 -8`} /><path d={`M${s.cx + 4} ${s.cy - 5} q-3 -4 0 -8`} />
@@ -176,9 +180,14 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
           <rect x={s.cx + s.rx * 0.2} y={s.cy - 2} width="4.5" height="4.5" rx="1.2" fill="#FFFFFF" transform={`rotate(14 ${s.cx} ${s.cy})`} />
         </g>
       )}
-      {toppings.map((t, i) => (
-        <g key={i} transform={`translate(${s.cx + t.x * s.rx * 0.8} ${s.cy + t.y * s.ry * 0.8}) scale(${tk})`}><Topping kind={t.kind} /></g>
-      ))}
+      {toppings.length > 0 && (
+        // Deko schwimmt flach auf dem Tee: gestaucht wie die Oberfläche und auf sie zugeschnitten.
+        <g clip-path={glass ? undefined : `url(#t${uid})`}>
+          {toppings.map((t, i) => (
+            <g key={i} transform={`translate(${s.cx + t.x * s.rx * 0.8} ${s.cy + t.y * s.ry * 0.8}) scale(${tk * 1.15} ${tk * 1.15 * flat})`}><Topping kind={t.kind} /></g>
+          ))}
+        </g>
+      )}
       {side !== 'none' && <g transform="translate(62 40)"><Side treat={side} /></g>}
     </svg>
   );

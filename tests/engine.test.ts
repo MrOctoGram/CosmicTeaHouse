@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
   offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
@@ -312,6 +313,43 @@ describe('v0.6: Gewächshaus, Laden, Tassen, Geschichten', () => {
     expect(s.greenhouse.level).toBe(6);
     expect(toggleGreenDecor(s, 'statue')).toBe(true);
     expect(s.greenhouse.decor).toContain('statue');
+  });
+  it('Teeküche stärkt Wasserkocher und verkürzt das Spülen', () => {
+    const s = newGame(0);
+    s.buildings.kettle = 10;
+    const base = buildingProduction(s, 'kettle');
+    s.coins = 1e12;
+    expect(upgradeKitchen(s)).toBe(true);
+    expect(kitchenMultiplier(s)).toBeCloseTo(1.25);
+    expect(buildingProduction(s, 'kettle')).toBeCloseTo(base * 1.25);
+    expect(cupsCooldown(s)).toBeLessThan(CUPS_COOLDOWN);
+    for (let i = 0; i < 10; i++) upgradeKitchen(s);
+    expect(s.kitchen.level).toBe(6);
+  });
+  it('Unkraut jäten zahlt Trinkgeld, Blumen kosten Punkte', () => {
+    const s = newGame(0);
+    s.totalEarned = 1e6;
+    expect(weedsUnlocked(s)).toBe(true);
+    expect(weedsAvailable(s)).toBe(true);
+    expect(finishWeeds(s, 20, 1)).toBeGreaterThan(0);
+    expect(weedsAvailable(s)).toBe(false);
+    expect(s.weedGame.best).toBe(20);
+    const t = newGame(0);
+    expect(finishWeeds(t, 3, 1)).toBe(0);
+  });
+  it('Versteckte Einrichtung behält ihren Bonus', () => {
+    const s = newGame(0);
+    s.totalEarned = 1e6; s.coins = 1e6; s.buildings.kettle = 20;
+    expect(buyUp(s, 'bunting')).toBe(true);
+    const before = tps(s);
+    expect(toggleDecorHidden(s, 'bunting')).toBe(true);
+    expect(visibleDecor(s).has('bunting')).toBe(false);
+    expect(tps(s)).toBeCloseTo(before);
+    expect(setDecorVariant(s, 'bunting', 2)).toBe(true);
+    expect(decorVariant(s, 'bunting')).toBe(2);
+    expect(setDecorVariant(s, 'chandelier', 1)).toBe(false);
+    const again = deserialize(serialize(s));
+    expect(again.shopDecor.hidden).toContain('bunting');
   });
   it('Ladengestaltung lehnt gesperrte Teile ab', () => {
     const s = newGame(0);

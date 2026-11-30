@@ -7,7 +7,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v0.6.2',
+    version: 'Prototyp v0.7',
   },
   ui: {
     coins: 'Sternenmünzen',

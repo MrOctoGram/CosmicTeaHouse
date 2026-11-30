@@ -4,7 +4,7 @@ import { SPECIES } from '../game/data';
 import {
   AWNING_COLORS, COUNTER_COLORS, DEFAULT_SHOP, FACADE_COLORS, MUSIC_TRACKS, MusicTrack, OUTSIDE_DECOR, OutsideDecor,
   SHOP_LIGHTS, SHOP_LOCKS, SIGN_STYLES, ShopLock, ShopStyle, WALL_COLORS, WALL_PATTERNS, WINDOW_VIEWS,
-  hasArrived, setShop, shopUnlocked, trackUnlocked,
+  hasArrived, setShop, shopUnlocked, trackUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
@@ -13,6 +13,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { OutsideView, WallDefs, WallFill, WindowPlanet, WindowSky } from './shopArt';
 import { closeModal, openModal } from './uistate';
+import { clock } from './Minigames';
 
 type Texts = ReturnType<typeof useL>['L'];
 type Fill = ReturnType<typeof useL>['fill'];
@@ -152,6 +153,7 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
             <fieldset><legend>{L.shop.music}</legend><Choices ids={MUSIC_TRACKS} value={current} names={L.shop.tracks} onPick={pickTrack} /></fieldset>
             <p class="muted small-text">{L.shop.trackHint}</p>
           </>)}
+          {tab === 'inside' && <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'inventory' }); }}>{L.inventory.open}</button>}
           {tab !== 'music' && (
             <button type="button" class="btn ghost" onClick={() => apply(tab === 'inside'
               ? { wall: DEFAULT_SHOP.wall, pattern: DEFAULT_SHOP.pattern, counter: DEFAULT_SHOP.counter, view: DEFAULT_SHOP.view, light: DEFAULT_SHOP.light }
@@ -164,14 +166,17 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
 }
 
 export function OutsideModal() {
-  const { L } = useL();
+  const { L, fill } = useL();
   return (
     <Modal title={L.shop.outsideTitle} wide>
       <p class="muted">{L.shop.outsideIntro}</p>
       <div class={`outside-frame ${settings.reduceMotion ? 'calm' : ''}`}>
-        <OutsideView shop={game.shop} name={L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} />
+        <OutsideView shop={game.shop} name={L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} weeds={weedsAvailable(game)} />
       </div>
       <div class="modal-actions">
+        {weedsUnlocked(game) && (weedsAvailable(game)
+          ? <button type="button" class="btn weed-go" onClick={() => { closeModal(); openModal({ kind: 'weeds' }); }}>{L.weeds.open}</button>
+          : <button type="button" class="btn ghost" onClick={() => { closeModal(); openModal({ kind: 'weeds' }); }}>{fill(L.weeds.rest, { t: clock(weedsCooldownLeft(game)) })}</button>)}
         <button type="button" class="btn primary" onClick={() => { closeModal(); openModal({ kind: 'shop', tab: 'outside' }); }}>{L.shop.decorate}</button>
       </div>
     </Modal>

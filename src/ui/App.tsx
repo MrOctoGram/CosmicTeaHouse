@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, gardenAvailable, greenhouseUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debugEnabled, game, initialOffline, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio } from '../audio';
@@ -16,6 +16,9 @@ import { TeapotStyler } from './TeapotStyler';
 import { OutsideModal, ShopStyler } from './ShopStyler';
 import { CupsGame } from './CupsGame';
 import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
+import { KitchenDecorModal, KitchenScene } from './Kitchen';
+import { WeedsGame } from './WeedsGame';
+import { Inventory } from './Inventory';
 import { APP_VERSION, Achievements, Changelog } from './Extras';
 import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
@@ -109,7 +112,7 @@ function Goals() {
   );
 }
 
-const FULLSCREEN = new Set(['garden', 'decorate', 'cups']);
+const FULLSCREEN = new Set(['garden', 'decorate', 'cups', 'weeds']);
 
 function Toasts() {
   // Im Vollbild-Minispiel würden Toasts die Spielfläche verdecken; sie warten bis danach.
@@ -141,29 +144,33 @@ function Modals() {
     case 'changelog': return <Changelog />;
     case 'achievements': return <Achievements />;
     case 'greenDecor': return <GreenDecorModal />;
+    case 'kitchenDecor': return <KitchenDecorModal />;
+    case 'weeds': return <WeedsGame />;
+    case 'inventory': return <Inventory />;
     default: return null;
   }
 }
 
-/** Teeladen oder Gewächshaus: zwei Orte in derselben Spalte. */
+/** Teeladen, Gewächshaus und Teeküche: Orte in derselben Spalte. */
 function Places() {
   const { L } = useL();
-  const canGreen = greenhouseUnlocked(game);
-  const place = canGreen ? ui.place : 'shop';
+  const places = (['shop', 'kitchen', 'greenhouse'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : greenhouseUnlocked(game)));
+  const place = places.includes(ui.place) ? ui.place : 'shop';
+  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && cupsAvailable(game));
   return (
     <>
-      {canGreen && (
+      {places.length > 1 && (
         <div class="place-tabs" role="tablist" aria-label={L.places.label}>
-          {(['shop', 'greenhouse'] as const).map((p) => (
+          {places.map((p) => (
             <button key={p} type="button" role="tab" aria-selected={place === p} class={`place-tab ${place === p ? 'on' : ''}`}
               onClick={() => { ui.place = p; notify(); }}>
               {L.places[p]}
-              {p === 'greenhouse' && place !== 'greenhouse' && gardenAvailable(game) && <span class="dot" aria-hidden="true" />}
+              {place !== p && dot(p) && <span class="dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
       )}
-      {place === 'greenhouse' ? <GreenhouseScene /> : <Scene />}
+      {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : <Scene />}
     </>
   );
 }
@@ -240,6 +247,9 @@ export function App() {
           break;
         case 'cupsReady':
           toast(Lx.cups.readyToast, 'info', 'cups-ready');
+          break;
+        case 'weedsReady':
+          toast(Lx.weeds.readyToast, 'info', 'weeds-ready');
           break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];

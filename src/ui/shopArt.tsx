@@ -1,8 +1,8 @@
 // Ladengestaltung und Einrichtung: Wand, Fensterblick, sichtbare Einrichtungs-Upgrades
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
 import type { JSX } from 'preact';
-import type { BuildingId, DecorId, SpeciesId } from '../game/data';
-import { AWNING_COLORS, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage } from '../game/engine';
+import type { BuildingId, SpeciesId } from '../game/data';
+import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage } from '../game/engine';
 import { GUESTS } from './art';
 import { Spark, starPath } from './stageArt';
 
@@ -152,9 +152,21 @@ export function WindowPortal({ count }: { count: number }) {
 
 // ---------- Einrichtung an der Wand (im Szenen-SVG) ----------
 
-const BULBS = ['#FFE08A', '#F2B5B0', '#A9D8E0', '#9CC08B', '#A99BD6'];
+/** Varianten der Einrichtung (rein kosmetisch, im Inventar wählbar). */
+const BULB_SETS = [['#FFE08A', '#F2B5B0', '#A9D8E0', '#9CC08B', '#A99BD6'], ['#FFF3B0', '#FFE08A', '#FFF8EC'], ['#A9D8E0', '#A99BD6', '#5BE1E6', '#C9D7F2']];
+const BUNTING_SETS = [['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B', '#A99BD6'], ['#C8693F', '#E9A23B', '#FFE08A', '#F4A15D'], ['#2E2F5B', '#F4C542', '#5B7DB8', '#FFE08A']];
+const POT_SETS = [{ pot: '#C8693F', leaf: '#6B8F4E', berry: '#9CC08B' }, { pot: '#5B7DB8', leaf: '#6B8F4E', berry: '#F2B5B0' }, { pot: '#A99BD6', leaf: '#3E8E8A', berry: '#5BE1E6' }];
+const CLOCK_SETS = ['#FBF4E6', '#C9E8D2', '#F9D6D2'];
+const MAP_SETS = [{ bg: '#2E2F5B', line: '#E9A23B' }, { bg: '#4A3B6E', line: '#F2B5B0' }, { bg: '#3F4A44', line: '#9CC08B' }];
+const NEON_SETS = [{ fill: '#FFD1E8', glow: '#FF6FB5' }, { fill: '#D4FBFF', glow: '#3FD3E0' }, { fill: '#FFF3B0', glow: '#F4C542' }];
+const CHANDELIER_SETS = [{ metal: '#E9A23B', light: '#FFF3B0' }, { metal: '#C9CED6', light: '#E6F7FA' }, { metal: '#E8A0A0', light: '#FFE3EC' }];
 
-export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label: string }) {
+export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => boolean; label: string; v?: (id: AnyDecor) => number }) {
+  const pots = POT_SETS[v('plants')];
+  const bulbs = BULB_SETS[v('fairy')];
+  const map = MAP_SETS[v('starmap')];
+  const neon = NEON_SETS[v('neon')];
+  const ch = CHANDELIER_SETS[v('chandelier')];
   return (
     <g class="wall-decor">
       {has('plants') && (
@@ -162,9 +174,9 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
           {[18, 782].map((x, i) => (
             <g key={x}>
               <path d={`M${x} 0 v54`} fill="none" stroke-width="2" />
-              <path d={`M${x - 16} 54 h32 l-5 22 h-22 z`} fill="#C8693F" />
-              <path d={`M${x - 8} 58 q-14 22 -6 42 M${x + 6} 58 q16 26 4 48 M${x} 58 q-2 20 4 30`} fill="none" stroke="#6B8F4E" stroke-width="4" />
-              <circle cx={x - 13} cy={88} r="5" fill="#9CC08B" stroke-width="2" /><circle cx={x + 13} cy={96 + i * 4} r="5" fill="#9CC08B" stroke-width="2" />
+              <path d={`M${x - 16} 54 h32 l-5 22 h-22 z`} fill={pots.pot} />
+              <path d={`M${x - 8} 58 q-14 22 -6 42 M${x + 6} 58 q16 26 4 48 M${x} 58 q-2 20 4 30`} fill="none" stroke={pots.leaf} stroke-width="4" />
+              <circle cx={x - 13} cy={88} r="5" fill={pots.berry} stroke-width="2" /><circle cx={x + 13} cy={96 + i * 4} r="5" fill={pots.berry} stroke-width="2" />
             </g>
           ))}
         </g>
@@ -174,13 +186,13 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
           <circle cx="400" cy="150" r="134" fill="none" stroke={INK} stroke-width="2" stroke-dasharray="1 0" />
           {Array.from({ length: 22 }, (_, i) => {
             const a = Math.PI + (i / 21) * Math.PI;
-            return <circle key={i} class={`bulb b${i % 3}`} cx={400 + Math.cos(a) * 134} cy={150 + Math.sin(a) * 134} r="5" fill={BULBS[i % BULBS.length]} stroke={INK} stroke-width="1.8" />;
+            return <circle key={i} class={`bulb b${i % 3}`} cx={400 + Math.cos(a) * 134} cy={150 + Math.sin(a) * 134} r="5" fill={bulbs[i % bulbs.length]} stroke={INK} stroke-width="1.8" />;
           })}
         </g>
       )}
       {has('clock') && (
         <g {...thin} transform="translate(256 54)">
-          <circle r="17" fill="#FBF4E6" />
+          <circle r="17" fill={CLOCK_SETS[v('clock')]} />
           <circle r="2" fill={INK} />
           <path class="clock-hand" d="M0 0 v-11" fill="none" />
           <path d="M0 0 h8" fill="none" />
@@ -189,8 +201,8 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
       )}
       {has('starmap') && (
         <g {...thin} transform="translate(42 132)">
-          <rect width="92" height="62" rx="4" fill="#2E2F5B" />
-          <rect x="5" y="5" width="82" height="52" rx="2" fill="none" stroke="#E9A23B" />
+          <rect width="92" height="62" rx="4" fill={map.bg} />
+          <rect x="5" y="5" width="82" height="52" rx="2" fill="none" stroke={map.line} />
           <path d="M18 44 L34 22 L52 32 L72 14" fill="none" stroke="#FFF8D6" stroke-width="1.5" stroke-dasharray="3 3" />
           {[[18, 44], [34, 22], [52, 32], [72, 14]].map(([x, y]) => <path key={x} d={starPath(x, y, 4.5)} fill="#FFE08A" stroke-width="1.2" />)}
         </g>
@@ -198,15 +210,15 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
       {has('neon') && (
         <g class="neon" transform="translate(588 200)">
           <rect x="-8" y="-30" width="160" height="44" rx="12" fill="#2E2F5B" stroke={INK} stroke-width="3" />
-          <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#FFD1E8" stroke="#FF6FB5" stroke-width="1.2">{label}</text>
+          <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill={neon.fill} stroke={neon.glow} stroke-width="1.2">{label}</text>
         </g>
       )}
       {has('chandelier') && (
         <g class="chandelier" {...thin} transform="translate(400 0)">
           <path d="M0 0 v14" fill="none" />
-          <path d="M-38 22 q38 18 76 0" fill="none" stroke="#E9A23B" stroke-width="4" />
-          <path d="M-20 16 h40 l-6 10 h-28 z" fill="#E9A23B" />
-          {[-38, -14, 14, 38].map((x) => <g key={x}><path d={`M${x} ${x === -38 || x === 38 ? 22 : 30} v6`} fill="none" /><path d={starPath(x, x === -38 || x === 38 ? 34 : 42, 6)} fill="#FFF3B0" stroke-width="1.6" /></g>)}
+          <path d="M-38 22 q38 18 76 0" fill="none" stroke={ch.metal} stroke-width="4" />
+          <path d="M-20 16 h40 l-6 10 h-28 z" fill={ch.metal} />
+          {[-38, -14, 14, 38].map((x) => <g key={x}><path d={`M${x} ${x === -38 || x === 38 ? 22 : 30} v6`} fill="none" /><path d={starPath(x, x === -38 || x === 38 ? 34 : 42, 6)} fill={ch.light} stroke-width="1.6" /></g>)}
         </g>
       )}
       {has('bunting') && (
@@ -216,7 +228,7 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
             const x = 22 + i * 44.5;
             const t = (x % 400) / 400;
             const y = 6 + Math.sin(t * Math.PI) * 17;
-            return <path key={i} d={`M${x - 11} ${y} h22 l-11 18 z`} fill={['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B', '#A99BD6'][i % 5]} stroke-width="2" />;
+            return <path key={i} d={`M${x - 11} ${y} h22 l-11 18 z`} fill={BUNTING_SETS[v('bunting')][i % BUNTING_SETS[v('bunting')].length]} stroke-width="2" />;
           })}
         </g>
       )}
@@ -226,40 +238,49 @@ export function WallDecor({ has, label }: { has: (id: DecorId) => boolean; label
 
 // ---------- Einrichtung auf der Theke (HTML-Ebene) ----------
 
-function TipJar() {
+type V = { v: number };
+const LID_SETS = ['#C8693F', '#5B7DB8', '#9CC08B'];
+const CAKE_SETS = [['#F2B5B0', '#FFE08A', '#A99BD6', '#9CC08B'], ['#9A5A34', '#F1D9A2', '#C8693F', '#FFF8EC'], ['#A9D8E0', '#FFFFFF', '#5BE1E6', '#C9D7F2']];
+const JUKE_SETS = [{ body: '#C8693F', glass: '#FFE08A' }, { body: '#5B7DB8', glass: '#A9D8E0' }, { body: '#3B3F5C', glass: '#F2B5B0' }];
+const WATER_SETS = [{ water: '#A9D8E0', fish: '#F4A15D' }, { water: '#9CC08B', fish: '#FFE08A' }, { water: '#2E2F5B', fish: '#5BE1E6' }];
+const CAT_SETS = [{ body: '#C9CED6', eye: '#5BE1E6' }, { body: '#E9A23B', eye: '#9CC08B' }, { body: '#3B3F5C', eye: '#FFE08A' }];
+
+function TipJar({ v }: V) {
   return (
     <svg viewBox="0 0 40 50" aria-hidden="true">
       <g {...thin}>
         <rect x="7" y="12" width="26" height="34" rx="7" fill="#E6F7FA" opacity="0.9" />
         <circle cx="16" cy="38" r="5" fill="#F4C542" /><circle cx="25" cy="34" r="5" fill="#F4C542" /><circle cx="20" cy="28" r="5" fill="#F4C542" />
-        <rect x="9" y="6" width="22" height="7" rx="3" fill="#C8693F" />
+        <rect x="9" y="6" width="22" height="7" rx="3" fill={LID_SETS[v]} />
         <path d="M13 20 h14" fill="none" stroke-width="1.5" />
       </g>
     </svg>
   );
 }
 
-function CakeStand() {
+function CakeStand({ v }: V) {
+  const c = CAKE_SETS[v];
   return (
     <svg viewBox="0 0 60 60" aria-hidden="true">
       <g {...thin}>
         <path d="M30 6 v48" fill="none" />
         <ellipse cx="30" cy="52" rx="24" ry="5" fill="#FBF4E6" />
         <ellipse cx="30" cy="30" rx="18" ry="4" fill="#FBF4E6" />
-        <rect x="14" y="40" width="12" height="9" rx="3" fill="#F2B5B0" /><rect x="32" y="40" width="12" height="9" rx="3" fill="#FFE08A" />
-        <circle cx="24" cy="23" r="6" fill="#A99BD6" /><circle cx="37" cy="23" r="6" fill="#9CC08B" />
+        <rect x="14" y="40" width="12" height="9" rx="3" fill={c[0]} /><rect x="32" y="40" width="12" height="9" rx="3" fill={c[1]} />
+        <circle cx="24" cy="23" r="6" fill={c[2]} /><circle cx="37" cy="23" r="6" fill={c[3]} />
         <circle cx="30" cy="5" r="3" fill="#E9A23B" />
       </g>
     </svg>
   );
 }
 
-function Jukebox() {
+function Jukebox({ v }: V) {
+  const j = JUKE_SETS[v];
   return (
     <svg viewBox="0 0 60 80" aria-hidden="true">
       <g {...thin}>
-        <path d="M6 76 v-46 q0 -26 24 -26 q24 0 24 26 v46 z" fill="#C8693F" />
-        <path d="M14 70 v-38 q0 -18 16 -18 q16 0 16 18 v38 z" fill="#FFE08A" />
+        <path d="M6 76 v-46 q0 -26 24 -26 q24 0 24 26 v46 z" fill={j.body} />
+        <path d="M14 70 v-38 q0 -18 16 -18 q16 0 16 18 v38 z" fill={j.glass} />
         <path d="M20 40 h20 M20 48 h20 M20 56 h20" fill="none" stroke-width="2" />
         <circle cx="30" cy="28" r="6" fill="#F2B5B0" />
         <path class="note" d="M50 10 v-8 l6 -2 v8" fill="none" stroke-width="2" />
@@ -268,14 +289,15 @@ function Jukebox() {
   );
 }
 
-function Aquarium() {
+function Aquarium({ v }: V) {
+  const w = WATER_SETS[v];
   return (
     <svg viewBox="0 0 80 56" aria-hidden="true">
       <g {...thin}>
-        <rect x="4" y="8" width="72" height="44" rx="6" fill="#A9D8E0" />
+        <rect x="4" y="8" width="72" height="44" rx="6" fill={w.water} />
         <path d="M4 44 q36 -6 72 0 v4 q0 4 -6 4 h-60 q-6 0 -6 -4 z" fill="#E9C46A" />
         <path d="M18 46 q-4 -14 2 -24 M22 46 q6 -10 2 -18" fill="none" stroke="#6B8F4E" stroke-width="3" />
-        <g class="fish"><path d="M44 26 q8 -8 16 0 q-8 8 -16 0 z l-6 -5 v10 z" fill="#F4A15D" stroke-width="2" /></g>
+        <g class="fish"><path d="M44 26 q8 -8 16 0 q-8 8 -16 0 z l-6 -5 v10 z" fill={w.fish} stroke-width="2" /></g>
         <circle cx="58" cy="18" r="2.5" fill="#FFFFFF" stroke-width="1.5" /><circle cx="62" cy="12" r="1.8" fill="#FFFFFF" stroke-width="1.5" />
         <rect x="2" y="4" width="76" height="6" rx="3" fill="#5B7DB8" />
       </g>
@@ -283,14 +305,15 @@ function Aquarium() {
   );
 }
 
-function RoboCat() {
+function RoboCat({ v }: V) {
+  const c = CAT_SETS[v];
   return (
     <svg viewBox="0 0 60 50" aria-hidden="true">
       <g {...thin}>
         <path class="robo-tail" d="M48 38 q12 -4 8 -20" fill="none" stroke-width="3" />
-        <rect x="12" y="24" width="38" height="20" rx="8" fill="#C9CED6" />
-        <path d="M8 26 v-14 l6 6 h14 l6 -6 v14 q0 10 -13 10 q-13 0 -13 -10 z" fill="#C9CED6" />
-        <circle cx="16" cy="24" r="2.5" fill="#5BE1E6" /><circle cx="26" cy="24" r="2.5" fill="#5BE1E6" />
+        <rect x="12" y="24" width="38" height="20" rx="8" fill={c.body} />
+        <path d="M8 26 v-14 l6 6 h14 l6 -6 v14 q0 10 -13 10 q-13 0 -13 -10 z" fill={c.body} />
+        <circle cx="16" cy="24" r="2.5" fill={c.eye} /><circle cx="26" cy="24" r="2.5" fill={c.eye} />
         <path d="M21 4 v6" fill="none" /><circle cx="21" cy="3" r="2" fill="#F2B5B0" />
         <path d="M18 44 v4 M42 44 v4" fill="none" />
       </g>
@@ -298,7 +321,54 @@ function RoboCat() {
   );
 }
 
-const COUNTER_ITEMS: { id: DecorId; el: () => JSX.Element }[] = [
+const TOWER_SETS = [['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B'], ['#FFFFFF', '#FFF8D6', '#FFFFFF', '#FFF8D6'], ['#5B7DB8', '#A99BD6', '#5B7DB8', '#A99BD6']];
+function CupTower({ v }: V) {
+  const c = TOWER_SETS[v];
+  return (
+    <svg viewBox="0 0 40 70" aria-hidden="true">
+      <g {...thin} stroke-width="2.5">
+        {[0, 1, 2, 3].map((i) => <path key={i} d={`M${8 + (i % 2) * 2} ${62 - i * 14} h${22 - (i % 2) * 4} v-8 q0 -6 -11 -6 q-11 0 -11 6 z`} fill={c[i]} transform={i % 2 ? '' : 'translate(0 0)'} />)}
+        <ellipse cx="20" cy="64" rx="17" ry="4" fill="#FBF4E6" />
+      </g>
+    </svg>
+  );
+}
+
+const LAMP_SETS = [{ moon: '#FFF0B3', base: '#B07A4A' }, { moon: '#E6F7FA', base: '#5B7DB8' }, { moon: '#FFD1E8', base: '#A99BD6' }];
+function MoonLamp({ v }: V) {
+  const c = LAMP_SETS[v];
+  return (
+    <svg viewBox="0 0 50 70" aria-hidden="true">
+      <circle class="moon-glow" cx="25" cy="24" r="24" fill={c.moon} fill-opacity="0.35" />
+      <g {...thin} stroke-width="2.5">
+        <circle cx="25" cy="24" r="16" fill={c.moon} />
+        <circle cx="19" cy="20" r="3.5" fill="none" stroke-width="1.6" /><circle cx="30" cy="30" r="2.5" fill="none" stroke-width="1.6" />
+        <path d="M25 40 v18" fill="none" />
+        <path d="M12 66 h26 l-4 -8 h-18 z" fill={c.base} />
+      </g>
+    </svg>
+  );
+}
+
+const GLOBE_SETS = [{ sea: '#5B7DB8', land: '#9CC08B' }, { sea: '#A99BD6', land: '#F2B5B0' }, { sea: '#2E2F5B', land: '#F4C542' }];
+function Globe({ v }: V) {
+  const c = GLOBE_SETS[v];
+  return (
+    <svg viewBox="0 0 50 66" aria-hidden="true">
+      <g {...thin} stroke-width="2.5">
+        <circle cx="25" cy="26" r="18" fill={c.sea} />
+        <path d="M12 20 q6 -6 12 -2 q2 6 -4 8 q-6 2 -8 -6 z M28 30 q6 -4 10 2 q-2 6 -8 6 q-4 -2 -2 -8 z" fill={c.land} stroke-width="1.8" />
+        <path d="M7 26 a18 18 0 0 0 36 0" fill="none" stroke="#E9A23B" stroke-width="3" />
+        <path d="M25 44 v10 M14 62 h22 l-3 -8 h-16 z" fill="#B07A4A" />
+      </g>
+    </svg>
+  );
+}
+
+const COUNTER_ITEMS: { id: AnyDecor; el: (p: V) => JSX.Element }[] = [
+  { id: 'globe', el: Globe },
+  { id: 'cupTower', el: CupTower },
+  { id: 'moonLamp', el: MoonLamp },
   { id: 'aquarium', el: Aquarium },
   { id: 'tipjar', el: TipJar },
   { id: 'cakestand', el: CakeStand },
@@ -306,10 +376,10 @@ const COUNTER_ITEMS: { id: DecorId; el: () => JSX.Element }[] = [
   { id: 'jukebox', el: Jukebox },
 ];
 
-export function CounterDecor({ has }: { has: (id: DecorId) => boolean }) {
+export function CounterDecor({ has, v = () => 0 }: { has: (id: AnyDecor) => boolean; v?: (id: AnyDecor) => number }) {
   return (
     <div class="counter-decor" aria-hidden="true">
-      {COUNTER_ITEMS.filter((c) => has(c.id)).map((c) => <span key={c.id} class={`cdecor cd-${c.id}`}><c.el /></span>)}
+      {COUNTER_ITEMS.filter((c) => has(c.id)).map((c) => <span key={c.id} class={`cdecor cd-${c.id}`}><c.el v={v(c.id)} /></span>)}
     </div>
   );
 }
@@ -335,10 +405,12 @@ export interface OutsideProps {
   buildings: Record<BuildingId, number>;
   teapot?: JSX.Element;
   calm?: boolean;
+  /** Unkraut im Vorgarten (Minispiel bereit). */
+  weeds?: boolean;
 }
 
 /** Der Laden von außen: Fassade, Markise, Schild, Vorplatz und ein paar Gäste. */
-export function OutsideView({ shop, name, guests, buildings, teapot }: OutsideProps) {
+export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: OutsideProps) {
   const facade = FACADE_COLORS[shop.facade] ?? FACADE_COLORS[0];
   const awning = AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0];
   const sign = SIGN[shop.sign];
@@ -480,6 +552,16 @@ export function OutsideView({ shop, name, guests, buildings, teapot }: OutsidePr
         const x = [250, 380, 620, 120][i];
         return <G key={sp} x={x - 45} y={300} width="90" height="104" class={`ov-guest og${i}`} />;
       })}
+      {weeds && (
+        <g {...thin} stroke-width="2.5">
+          {[[110, 418], [205, 404], [440, 392], [600, 402], [700, 420], [330, 440]].map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <path d="M0 0 q-10 -12 -16 -22 q10 4 16 22 M0 0 q4 -16 0 -28 q8 10 0 28 M0 0 q10 -10 18 -16 q-4 10 -18 16" fill={i % 2 ? '#7FA66A' : '#8DB86F'} />
+              {i % 3 === 0 && <circle cx="0" cy="-30" r="5" fill="#A99BD6" stroke-width="2" />}
+            </g>
+          ))}
+        </g>
+      )}
       {has('snow') && (
         <g class="ov-snow" fill="#FFF8D6">
           {Array.from({ length: 24 }, (_, i) => <path key={i} class={`flake f${i % 4}`} d={starPath((i * 97) % 800, (i * 61) % 380, 4 + (i % 3))} />)}
