@@ -30,6 +30,8 @@ export interface Settings {
   allGoals?: boolean;
   /** Bildrate für Minispiele und Zähler (0 = nativ, so schnell wie der Bildschirm). */
   fps?: number;
+  /** Umgebungsgeräusche im Laden (Kessel, Porzellan, Gäste, Regen). */
+  ambience?: boolean;
 }
 
 function defaultSettings(): Settings {

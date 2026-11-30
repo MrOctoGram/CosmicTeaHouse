@@ -14,6 +14,7 @@ import { recipeName, recipeTags, sigText } from './text';
 import { DecorCup } from './Minigames';
 import { OrdersStrip } from './Orders';
 import { JarStatus } from './Bakery';
+import { DayBoard, TeaFactLine } from './Life';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -22,6 +23,7 @@ export function MenuPanel() {
     return (
       <section class="card panel menu-panel" aria-labelledby="menu-title">
         <div class="panel-head"><h2 id="menu-title">{L.ui.menu}</h2></div>
+        <DayBoard />
         <p class="muted">{L.ui.menuLocked}</p>
       </section>
     );
@@ -37,6 +39,7 @@ export function MenuPanel() {
         <button type="button" class="btn small" onClick={() => openModal({ kind: 'brewing' })}>{L.ui.toBrewing}</button>
       </div>
 
+      <DayBoard />
       <OrdersStrip />
       <JarStatus />
 
@@ -251,6 +254,7 @@ export function RecipeBook() {
                     <>
                       <span class="muted">{recipeTags(s, L)}</span>
                       <span>{t.blurb}</span>
+                      <TeaFactLine sig={s.id} />
                       <button type="button" class={`btn small ${game.decor[s.id] ? 'ghost' : 'primary'}`} onClick={() => { closeModal(); openModal({ kind: 'decorate', sig: s.id }); }}>{game.decor[s.id] ? L.mini.redecorate : L.mini.decorate}</button>
                     </>
                   ) : hasArrived(game, sp.id) ? (

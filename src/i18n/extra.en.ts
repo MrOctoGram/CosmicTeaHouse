@@ -11,6 +11,19 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.3.0',
+        date: '30.11.2026',
+        title: 'A living shop',
+        items: [
+          'Real tea culture: every signature tea in the recipe book shows its real-world model with water temperature, steeping time and a short story about its origin.',
+          'The shop follows your day: quiet mornings, busy evenings, almost empty at night, and the regulars’ table on Sundays. Now and then rain taps on the window.',
+          'New daily board on the menu with a saying and the tea of the day.',
+          'Regulars remember their last order, their favourite cup and your conversations. Tap them and they’ll tell you something.',
+          'Traces of time: postcards from regulars, photos of your biggest catch and keepsakes from pirates, cookies and journeys hang on the front of the counter. The counter wears a little with every cup.',
+          'Ambient sounds: chatter that grows with the guests, clinking porcelain, the occasional kettle and rain. Can be turned off in the settings.',
+        ],
+      },
+      {
         version: '1.2.1',
         date: '30.11.2026',
         title: 'Task book',

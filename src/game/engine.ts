@@ -1532,7 +1532,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.fishing = { ...newFishing(), caught: JSON.parse(JSON.stringify(s.fishing.caught)), rounds: s.fishing.rounds };
   n.bakery = { ...newBakery(), baked: [...s.bakery.baked], rounds: s.bakery.rounds, total: s.bakery.total };
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy };
-  n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies } };
+  n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
@@ -1827,7 +1827,11 @@ export function finishPirates(s: GameState, waves: number, won: boolean, mode: P
 
 export type OrderWant = { kind: 'sig'; sig: string } | { kind: 'wish'; aroma: Aroma; temp: Temp } | { kind: 'cookie'; dough: Dough };
 export interface Order { id: number; species: SpeciesId; want: OrderWant; until: number }
-export interface OrderState { list: Order[]; nextAt: number; served: number; bySpecies: Partial<Record<SpeciesId, number>>; seq: number }
+export interface OrderState {
+  list: Order[]; nextAt: number; served: number; bySpecies: Partial<Record<SpeciesId, number>>; seq: number;
+  /** Zuletzt servierter Wunsch je Stammgast (v1.3: Gäste erinnern sich daran). */
+  last?: Partial<Record<SpeciesId, OrderWant>>;
+}
 export function newOrders(): OrderState { return { list: [], nextAt: 90, served: 0, bySpecies: {}, seq: 1 }; }
 export const ORDER_LIFETIME = 8 * 60;
 export const ORDER_MAX = 2;
@@ -1873,7 +1877,7 @@ export function serveOrder(s: GameState, id: number): number | null {
   }
   const lvl = favorLevel(s, o.species);
   s.cups[o.species] += Math.max(5, (favorThreshold(lvl + 1) - favorThreshold(Math.max(1, lvl))) * 0.15);
-  s.orders = { ...s.orders, list: s.orders.list.filter((x) => x.id !== id), served: s.orders.served + 1, bySpecies: { ...s.orders.bySpecies, [o.species]: (s.orders.bySpecies[o.species] ?? 0) + 1 } };
+  s.orders = { ...s.orders, list: s.orders.list.filter((x) => x.id !== id), served: s.orders.served + 1, bySpecies: { ...s.orders.bySpecies, [o.species]: (s.orders.bySpecies[o.species] ?? 0) + 1 }, last: { ...s.orders.last, [o.species]: o.want } };
   earn(s, coins);
   return coins;
 }

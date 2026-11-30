@@ -570,6 +570,8 @@ describe('v1.0: Bestellungen', () => {
     expect(s.orders.list).toHaveLength(0);
     expect(s.orders.served).toBe(1);
     expect(s.orders.bySpecies.glorbs).toBe(1);
+    // v1.3: der Gast merkt sich, was er zuletzt bekommen hat.
+    expect(s.orders.last?.glorbs).toEqual({ kind: 'wish', aroma: 'cosmic', temp: 'iced' });
   });
   it('Keks-Wunsch braucht Kekse in der Dose und verbraucht sie', () => {
     const s = newGame(0);

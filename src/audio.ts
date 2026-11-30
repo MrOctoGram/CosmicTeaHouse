@@ -1,6 +1,7 @@
 // Geräusche und Hintergrundmusik, komplett per Web Audio erzeugt (keine Audiodateien, keine Lizenzen).
 import { game, settings } from './store';
 import { MusicTrack, trackUnlocked } from './game/engine';
+import { rainyDay } from './life';
 
 export type Sfx = 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page'
   | 'splash' | 'bite' | 'reel' | 'snap' | 'ding' | 'burnt' | 'cannon' | 'boom' | 'alarm' | 'hit' | 'order' | 'serve';
@@ -41,6 +42,7 @@ export function unlockAudio(): void {
   if (!c) return;
   if (c.state === 'suspended') void c.resume();
   applyVolumes();
+  startAmbience();
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType, vol: number, dest: AudioNode, glideTo?: number): void {
@@ -196,13 +198,18 @@ function noise(start: number, dur: number, vol: number, freq: number, q = 0.8): 
   noiseTo(start, dur, vol, freq, q, musicGain);
 }
 
-function noiseTo(start: number, dur: number, vol: number, freq: number, q: number, dest: AudioNode): void {
-  if (!ctx) return;
+function ensureNoise(c: AudioContext): AudioBuffer {
   if (!noiseBuffer) {
-    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    noiseBuffer = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
+  return noiseBuffer;
+}
+
+function noiseTo(start: number, dur: number, vol: number, freq: number, q: number, dest: AudioNode): void {
+  if (!ctx) return;
+  ensureNoise(ctx);
   const src = ctx.createBufferSource();
   src.buffer = noiseBuffer;
   src.loop = true;
@@ -423,4 +430,69 @@ function startMusic(): void {
       nextBarTime += t.beat * t.beats;
     }
   }, 300);
+}
+
+// ---------- Umgebung: Stimmengewirr, Porzellan, Kessel, Regen (v1.3) ----------
+
+let ambGuests = 0;
+/** Wie viele Gäste gerade im Laden sitzen (vom Laden gemeldet). */
+export function setAmbienceGuests(n: number): void { ambGuests = n; }
+
+interface Bed { gain: GainNode }
+let murmur: Bed | null = null;
+let rain: Bed | null = null;
+let ambTimer: number | undefined;
+let nextKettle = 0;
+
+function noiseBed(type: BiquadFilterType, freq: number, q: number): Bed | null {
+  if (!ctx) return null;
+  const src = ctx.createBufferSource();
+  src.buffer = ensureNoise(ctx);
+  src.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.value = 0;
+  src.connect(f);
+  f.connect(g);
+  g.connect(sfxGain);
+  src.start();
+  return { gain: g };
+}
+
+function kettle(t: number): void {
+  if (!ctx) return;
+  noiseTo(t, 2.4, 0.012, 300, 0.6, sfxGain);
+  tone(1650, t + 1.6, 2.2, 'triangle', 0.012, sfxGain, 2050);
+  tone(3300, t + 1.8, 1.8, 'sine', 0.004, sfxGain, 4100);
+}
+
+function clink(t: number): void {
+  const f = 2500 + Math.random() * 1100;
+  tone(f, t, 0.18, 'sine', 0.018 + Math.random() * 0.014, sfxGain);
+  tone(f * 2.7, t, 0.08, 'sine', 0.006, sfxGain);
+  if (Math.random() < 0.4) tone(f * 0.92, t + 0.09, 0.14, 'sine', 0.012, sfxGain);
+}
+
+function startAmbience(): void {
+  if (!ctx || ambTimer !== undefined) return;
+  murmur = noiseBed('bandpass', 420, 0.7);
+  rain = noiseBed('highpass', 2600, 0.5);
+  nextKettle = ctx.currentTime + 60 + Math.random() * 120;
+  ambTimer = window.setInterval(() => {
+    if (!ctx || !murmur || !rain) return;
+    const t = ctx.currentTime;
+    const on = settings.ambience !== false && !settings.muted && settings.sfx > 0 && document.visibilityState === 'visible' && !mood;
+    const crowd = on ? Math.min(0.05, 0.006 + ambGuests * 0.0055) * (0.85 + Math.random() * 0.3) : 0;
+    murmur.gain.gain.setTargetAtTime(crowd, t, 0.8);
+    rain.gain.gain.setTargetAtTime(on && rainyDay(new Date()) ? 0.03 : 0, t, 1.5);
+    if (!on) return;
+    if (Math.random() < 0.03 + ambGuests * 0.02) clink(t + Math.random() * 0.8);
+    if (t > nextKettle) {
+      kettle(t);
+      nextKettle = t + 180 + Math.random() * 240;
+    }
+  }, 1000);
 }
