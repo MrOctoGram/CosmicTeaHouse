@@ -10,6 +10,22 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.1',
+        date: '30.11.2026',
+        title: 'Opa Oolongs Rezeptbuch',
+        items: [
+          'Neue Hauptgeschichte in 8 Kapiteln: Ein Paket ohne Absender bringt Opa Oolongs altes Rezeptbuch. Wer ist B., und was hat es mit dem Versöhnungstee auf sich? Die Kapitel öffnen sich beim Angeln, Backen und in der Piratenabwehr. Deine Antworten wirken in späteren Kapiteln nach.',
+          'Gespräche mit mehreren Figuren: Kapitänin Ada, deine Stammgäste, Käpt’n Bitterblatt und der Schiffsjunge Krümel reden miteinander. Zeile für Zeile, mit Porträts und Sprechblasen.',
+          'Bitten der Gäste: Jeder Stammgast hat zwei kleine Nebengeschichten mit Aufgaben, etwa Fische fangen, Kekse backen oder Bestellungen erledigen. Als Dank gibt es Teeblätter und mehr Gunst.',
+          'Plaudereien am Tresen: Ab und zu möchte ein Stammgast kurz reden. Eine Sprechblase über dem Gast zeigt es an.',
+          'Neues Geschichtenbuch (Knopf „Geschichten“ im Laden) mit allen Kapiteln zum Nochmal-Lesen, deinen Bitten und gehörten Plaudereien.',
+          'Piratenabwehr als Kampagne mit 5 Missionen: Nebel, Enterhaken, Tarnkapseln und das Flaggschiff der Schwarzen Kanne. Dazu Überfälle mit Zufallswetter, ein Endlosmodus und ein gemütlicher Modus mit mehr Schild.',
+          'Piratenabwehr neu gestaltet: Weltraum-Kulisse mit Planeten und Nebel, Ausbaupfade für jede Anlage, Spieltempo ×2 und überarbeitete Texte.',
+          'Neue Einstellung „Bildrate“ mit Schieberegler: 30 bis 120 Bilder pro Sekunde oder nativ, so schnell wie dein Bildschirm. Minispiele und der Teeblätter-Zähler laufen jetzt entsprechend flüssig.',
+          'Alle Animationen überarbeitet: weichere Bewegungen, Fenster gleiten federnd herein, Knöpfe geben beim Drücken nach, die Kanne federt zurück und aufsteigende Zahlen ploppen sanft auf.',
+        ],
+      },
+      {
         version: '1.0.1',
         date: '30.11.2026',
         title: 'Schöneres Angeln, schnellere Updates',

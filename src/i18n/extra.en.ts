@@ -11,6 +11,22 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.1',
+        date: '30.11.2026',
+        title: 'Grandpa Oolong’s Recipe Book',
+        items: [
+          'New main story in 8 chapters: a parcel without a sender brings Grandpa Oolong’s old recipe book. Who is B., and what is the Reconciliation Tea? Chapters open up through fishing, baking and Pirate Defence. Your answers echo in later chapters.',
+          'Conversations with several characters: Captain Ada, your regulars, Captain Bitterleaf and the cabin boy Crumb talk to each other. Line by line, with portraits and speech bubbles.',
+          'Guest requests: every regular has two small side stories with tasks such as catching fish, baking cookies or completing orders. As thanks you get tea leaves and more favour.',
+          'Counter chats: now and then a regular would like a quick chat. A speech bubble above the guest shows it.',
+          'New storybook (“Stories” button in the shop) with every chapter to read again, your requests and the chats you have heard.',
+          'Pirate Defence as a campaign with 5 missions: fog, grappling hooks, cloaked pods and the flagship of the Black Kettle. Plus raids with random conditions, an endless mode and a cosy mode with more shield.',
+          'Pirate Defence redesigned: a space backdrop with planets and nebulae, upgrade paths for every tower, ×2 game speed and reworked texts.',
+          'New “Frame rate” setting with a slider: 30 to 120 frames per second, or native, as fast as your screen. Minigames and the tea-leaf counter now run that smoothly.',
+          'All animations reworked: softer motion, windows glide in with a little spring, buttons give way when pressed, the teapot springs back and rising numbers pop in gently.',
+        ],
+      },
+      {
         version: '1.0.1',
         date: '30.11.2026',
         title: 'Prettier fishing, faster updates',
