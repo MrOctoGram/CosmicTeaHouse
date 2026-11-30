@@ -9,9 +9,11 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.0',
+    version: 'Prototyp v1.0.1',
   },
   ui: {
+    updateReady: 'Eine neue Version ist da.',
+    updateReload: 'Jetzt neu laden',
     coins: 'Sternenmünzen',
     perSecond: '{n} pro Sekunde',
     nextGoals: 'Nächste Ziele',

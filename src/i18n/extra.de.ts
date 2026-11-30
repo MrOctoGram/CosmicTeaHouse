@@ -10,6 +10,15 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.0.1',
+        date: '30.11.2026',
+        title: 'Updates kommen schneller an',
+        items: [
+          'Wenn eine neue Version erscheint, zeigt das Spiel jetzt unten den Hinweis „Eine neue Version ist da“ mit einem Knopf zum Neuladen. Das klappt auch, wenn die App auf dem Handy nur im Hintergrund war.',
+          'Die Startseite wird nicht mehr vom Browser zwischengespeichert, so kommt eine neue Version sofort an statt erst nach einigen Minuten.',
+        ],
+      },
+      {
         version: '1.0',
         date: '30.11.2026',
         title: "Steg, Ofen und Gefechtsstationen",

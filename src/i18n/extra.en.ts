@@ -11,6 +11,15 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.0.1',
+        date: '30.11.2026',
+        title: 'Updates arrive faster',
+        items: [
+          'When a new version is released, the game now shows “A new version is available” at the bottom with a button to reload. This also works if the app was only paused in the background on your phone.',
+          'The start page is no longer cached by the browser, so a new version arrives right away instead of after a few minutes.',
+        ],
+      },
+      {
         version: '1.0',
         date: '30.11.2026',
         title: "Jetty, oven and battle stations",

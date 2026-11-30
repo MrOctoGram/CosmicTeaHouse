@@ -1118,3 +1118,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .ghosted { opacity: 0.2; }
 .album-item .stars { color: #E9A23B; letter-spacing: 2px; font-size: 13px; }
 @media (max-width: 520px) { .album-guest { grid-template-columns: 64px 1fr; } .album-portrait { width: 64px; height: 80px; } .album-guest-art { width: 62px; height: 84px; } .album-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* v1.0.1: Hinweis auf neue Version */
+.update-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; background: var(--card, #FFF8EC); color: var(--ink); border: 3px solid var(--line, #3B2A2F); border-radius: 999px; padding: 6px 6px 6px 16px; box-shadow: 3px 3px 0 var(--drop, #3B2A2F); font-weight: 800; white-space: nowrap; max-width: calc(100vw - 24px); }
+@media (max-width: 900px) { .update-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
