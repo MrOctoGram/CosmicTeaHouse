@@ -467,11 +467,12 @@ export function OutsideView({ shop, name, guests, buildings, teapot }: OutsidePr
         </g>
       )}
       {drones > 0 && Array.from({ length: drones }, (_, i) => (
-        <g key={i} class={`ov-drone od${i}`} {...thin} transform={`translate(${150 + i * 230} ${80 + (i % 2) * 30})`}>
-          <path d="M-14 -8 h28 M0 -8 v6" fill="none" />
-          <ellipse cx="0" cy="4" rx="14" ry="9" fill="#A9D8E0" />
-          <circle cx="0" cy="4" r="3" fill={INK} />
-        </g>
+        <g key={i} transform={`translate(${150 + i * 230} ${80 + (i % 2) * 30})`}><g class={`ov-drone od${i}`} {...thin}>
+          <path d="M-18 -10 h14 M4 -10 h14 M-11 -10 v6 M11 -10 v6" fill="none" />
+          <rect x="-14" y="-5" width="28" height="18" rx="7" fill="#C9CED6" />
+          <rect x="-8" y="0" width="16" height="7" rx="3" fill="#5BE1E6" stroke-width="2" />
+          <path d="M-6 13 v4 M6 13 v4" fill="none" stroke-width="2" />
+        </g></g>
       ))}
       {/* Gäste vor dem Laden */}
       {shown.map((sp, i) => {

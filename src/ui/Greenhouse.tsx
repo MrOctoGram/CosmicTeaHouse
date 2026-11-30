@@ -22,14 +22,14 @@ function Plant({ x, y, st, i }: { x: number; y: number; st: number; i: number })
   const h = 18 + st * 6;
   const flower = PLANT_COLORS[i % PLANT_COLORS.length];
   return (
-    <g {...thin} class={`gh-plant p${i % 3}`} transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y}) scale(1.5)`}><g {...thin} class={`gh-plant p${i % 3}`}>
       <path d={`M0 0 q-2 ${-h / 2} 0 ${-h}`} fill="none" stroke="#5E8A45" stroke-width="3" />
       <path d={`M0 ${-h * 0.35} q-14 -4 -16 -14 q12 0 16 10 z`} fill="#9CC08B" stroke-width="2" />
       <path d={`M0 ${-h * 0.55} q14 -4 16 -14 q-12 0 -16 10 z`} fill="#B5CF8E" stroke-width="2" />
       {st >= 2 && <circle cx="0" cy={-h} r={4 + st * 0.6} fill={flower} stroke-width="2" />}
       {st >= 4 && <circle cx="0" cy={-h} r="2" fill="#E9A23B" stroke="none" />}
       {st >= 6 && <Spark x={10} y={-h - 8} r={4} />}
-    </g>
+    </g></g>
   );
 }
 
@@ -98,6 +98,20 @@ export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: n
           <path d="M250 300 L550 300 L550 250 L250 280 Z" fill={glass} opacity="0.7" />
           <path d="M250 300 L550 300 L550 250 L250 280 Z" fill="none" stroke={fc} stroke-width="5" />
           {Array.from({ length: perBed + 1 }, (_, i) => <Plant key={i} x={280 + i * (240 / (perBed + 1))} y={300} st={st} i={i} />)}
+        </g>
+      )}
+
+      {/* ab Stufe 2: Pflanzbank an der Rückwand */}
+      {level >= 2 && (
+        <g {...thin}>
+          <rect x="40" y="292" width="720" height="10" rx="3" fill="#B07A4A" />
+          {[70, 150, 230, 570, 650, 730].map((x, i) => (
+            <g key={x}>
+              <path d={`M${x - 14} 292 l3 -18 h22 l3 18 z`} fill={['#C8693F', '#E9A23B', '#A99BD6'][i % 3]} />
+              <path d={`M${x} 274 q-10 -14 -4 -26 M${x} 274 q8 -16 2 -30 M${x} 274 q14 -8 14 -20`} fill="none" stroke="#6B8F4E" stroke-width="3.5" />
+              {i % 2 === 0 && <circle cx={x - 4} cy={246} r="5" fill={PLANT_COLORS[i % PLANT_COLORS.length]} stroke-width="2" />}
+            </g>
+          ))}
         </g>
       )}
 
@@ -187,11 +201,11 @@ export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: n
       {has('bees') && (
         <g class="gh-bees">
           {[[300, 270], [470, 250], [620, 290]].map(([x, y], i) => (
-            <g key={i} class={`bee b${i}`} transform={`translate(${x} ${y})`}>
+            <g key={i} transform={`translate(${x} ${y})`}><g class={`bee b${i}`}>
               <ellipse cx="-2" cy="-7" rx="5" ry="4" fill="#FFFFFF" stroke={INK} stroke-width="1.5" opacity="0.9" />
               <ellipse cx="0" cy="0" rx="8" ry="6" fill="#FFE08A" stroke={INK} stroke-width="2" />
               <path d="M-2 -5 v10 M3 -5 v10" stroke={INK} stroke-width="2" />
-            </g>
+            </g></g>
           ))}
         </g>
       )}
