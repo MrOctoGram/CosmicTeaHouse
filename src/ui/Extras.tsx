@@ -6,7 +6,7 @@ import { useL } from './hooks';
 import { closeModal } from './uistate';
 
 /** Aktuelle Version des Prototyps; ändert sich diese, öffnen sich die Neuigkeiten automatisch. */
-export const APP_VERSION = '0.9.2';
+export const APP_VERSION = '1.0';
 
 export function Changelog() {
   const { L, fill } = useL();
@@ -45,11 +45,16 @@ function Trophy({ on }: { on: boolean }) {
 }
 
 export function Achievements() {
+  const { L } = useL();
+  return <Modal title={L.ach.title} wide><AchievementList /></Modal>;
+}
+
+export function AchievementList() {
   const { L, fill, pct } = useL();
   const got = new Set(game.achievements);
   const list = L.ach.list as Record<string, { name: string; desc: string }>;
   return (
-    <Modal title={L.ach.title} wide>
+    <>
       <p><strong>{fill(L.ach.progress, { n: got.size, total: ACHIEVEMENTS.length, pct: pct(achievementMultiplier(game) - 1) })}</strong></p>
       <span class="progress ach-progress" role="progressbar" aria-valuemin={0} aria-valuemax={ACHIEVEMENTS.length} aria-valuenow={got.size}>
         <span style={{ width: `${(got.size / ACHIEVEMENTS.length) * 100}%`, background: '#F4C542' }} />
@@ -68,6 +73,6 @@ export function Achievements() {
           );
         })}
       </ul>
-    </Modal>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { BUILDINGS, BUILDING_STAGES } from '../game/data';
 import {
   availableUpgrades, bestBuilding, buildingCost, buildingStage, nextStageAt, buildingGain, buildingPayback, buildingUnlocked, buyBuilding, buyUpgrade,
@@ -114,15 +115,19 @@ export function Buildings() {
   );
 }
 
+const UPGRADES_SHORT = 5;
+
 export function Upgrades() {
   const { L, f, fill } = useL();
-  const list = availableUpgrades(game);
+  const [all, setAll] = useState(false);
+  const full = availableUpgrades(game).slice(0, 12);
+  const list = all ? full : full.slice(0, UPGRADES_SHORT);
   return (
     <section class="card panel" aria-labelledby="upgrades-title">
       <div class="panel-head"><h2 id="upgrades-title">{L.ui.upgrades}</h2></div>
       {list.length === 0 && <p class="muted">{L.ui.noUpgrades}</p>}
       <ul class="upgrades">
-        {list.slice(0, 12).map((u) => {
+        {list.map((u) => {
           const t = upgradeText(u, L, fill);
           const can = u.cost <= game.coins;
           return (
@@ -144,6 +149,11 @@ export function Upgrades() {
           );
         })}
       </ul>
+      {full.length > UPGRADES_SHORT && (
+        <button type="button" class="link-btn more-upgrades" onClick={() => setAll(!all)}>
+          {all ? L.v1.upgrades.showLess : fill(L.v1.upgrades.showAll, { n: full.length })}
+        </button>
+      )}
     </section>
   );
 }

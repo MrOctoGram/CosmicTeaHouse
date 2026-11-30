@@ -112,6 +112,20 @@ export function SettingsPanel() {
           <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => set('reduceMotion', (e.target as HTMLInputElement).checked)} />
           <span>{L.ui.reduceMotion}</span>
         </label>
+        <label class="check">
+          <input type="checkbox" checked={settings.sectorSound !== false} onChange={(e) => set('sectorSound', (e.target as HTMLInputElement).checked)} />
+          <span>{L.v1.settings.sectorSound}</span>
+        </label>
+        {'vibrate' in navigator && (
+          <label class="check">
+            <input type="checkbox" checked={settings.haptics !== false} onChange={(e) => set('haptics', (e.target as HTMLInputElement).checked)} />
+            <span>{L.v1.settings.haptics}</span>
+          </label>
+        )}
+        <label class="check">
+          <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
+          <span>{L.v1.settings.allGoals}</span>
+        </label>
       </div>
 
       <div class="row">

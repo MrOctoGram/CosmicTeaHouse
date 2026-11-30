@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, cupsAvailable, cupsCooldownLeft, cupsUnlocked, gardenAvailable, gardenCooldownLeft, weedsAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
+import { AnyDecor, CupKind, SectorId, buildingStage, catchStar, piratesAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -8,7 +8,9 @@ import { CupArt, lookForRecipe } from './cups';
 import { StagedBuilding, StagedLantern } from './stageArt';
 import { CounterDecor, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
-import { clock } from './Minigames';
+import { ActivitiesButton, DesignMenu } from './Activities';
+import { OrderBubble } from './Orders';
+import { CookieJarArt } from './Bakery';
 import { openModal, toast } from './uistate';
 
 interface Pop {
@@ -113,7 +115,7 @@ export function Scene() {
   return (
     <section class={`scene-wrap card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
     <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
-    <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''}`}>
+    <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''} ${piratesAvailable(game) ? 'alarm' : ''}`}>
       <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -164,6 +166,7 @@ export function Scene() {
           const name = L.species[id].regular;
           return (
             <div key={id} class={`guest has-cup sp-${id}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
+              {game.orders.list.some((o) => o.species === id) && <OrderBubble species={id} />}
               {regularPresent(game, sp.id) && unreadChapter(game, sp.id) && (
                 <button type="button" class="bubble" onClick={() => openModal({ kind: 'story', species: sp.id, chapter: game.readChapters[sp.id] })}
                   aria-label={fill(L.ui.chapterReady, { name })} title={fill(L.ui.chapterReady, { name })}>
@@ -180,6 +183,8 @@ export function Scene() {
       <div class={`counter ${decor.has('mosaic') ? `mosaic mv${dv('mosaic')}` : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
+      {game.bakery.jar && <CookieJarArt n={game.bakery.jar.n} dough={game.bakery.jar.dough} />}
+      {piratesAvailable(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />
       {game.journey.sector !== 'home' && <SectorFx sector={game.journey.sector} />}
 
@@ -196,15 +201,13 @@ export function Scene() {
     </div>
     </div>
 
-      <GardenOffer />
-
       {game.star && (
         <button type="button" class="star" style={{ left: `${game.star.x * 100}%`, top: `${game.star.y * 100}%` }} onClick={onStar} aria-label={L.ui.starLabel} title={L.ui.starLabel}>
           <ShootingStar width="96" height="64" />
         </button>
       )}
 
-      <p class="hint">{L.ui.clickHint}</p>
+      {game.clicks < 60 && <p class="hint">{L.ui.clickHint}</p>}
       <div class="scene-bar">
       <div class="scene-pages" role="tablist" aria-label={L.pages.label}>
         {([L.pages.left, L.pages.center, L.pages.right]).map((name, i) => (
@@ -212,28 +215,10 @@ export function Scene() {
         ))}
       </div>
       <div class="scene-actions">
-        <button type="button" class={`scene-btn ${weedsAvailable(game) ? 'has-dot' : ''}`} onClick={() => openModal({ kind: 'outside' })} aria-label={weedsAvailable(game) ? `${L.shop.outsideView} · ${L.weeds.ready}` : L.shop.outsideView} title={weedsAvailable(game) ? L.weeds.ready : L.shop.outsideView}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 l9 -7 l9 7" /><path d="M5 10 v10 h14 v-10" /><path d="M10 20 v-6 h4 v6" /></svg>
-          <span>{L.shop.outsideView}</span>
-        </button>
-        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'inventory' })} aria-label={L.inventory.open} title={L.inventory.open}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 l9 -4 l9 4 v9 l-9 4 l-9 -4 z" /><path d="M3 8 l9 4 l9 -4 M12 12 v9" /></svg>
-          <span>{L.inventory.open}</span>
-        </button>
-        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'shop' })} aria-label={L.shop.open} title={L.shop.open}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 l4 -1 l11 -11 l-3 -3 l-11 11 z" /><path d="M14 7 l3 3" /><circle cx="18" cy="18" r="2.5" /></svg>
-          <span>{L.shop.open}</span>
-        </button>
-        <button type="button" class="scene-btn" onClick={() => openModal({ kind: 'teapot' })} aria-label={L.pot.open} title={L.pot.open}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 l6 6 l-9 9 h-6 v-6 z" /><path d="M12 6 l6 6" /></svg>
-          <span>{L.pot.open}</span>
-        </button>
+        <ActivitiesButton />
+        <DesignMenu />
       </div>
       </div>
-      {cupsUnlocked(game) && (cupsAvailable(game)
-        ? <button type="button" class="cups-offer" onClick={() => openModal({ kind: 'cups' })}>{L.cups.offer}</button>
-        : <button type="button" class="cups-offer resting" onClick={() => openModal({ kind: 'cups' })}>{fill(L.cups.rest, { t: clock(cupsCooldownLeft(game)) })}</button>
-      )}
     </section>
   );
 }
@@ -329,14 +314,6 @@ function Shelf({ side, zones, size }: { side: 'left' | 'right'; zones: ShelfZone
       <div class="shelf-tags">{extras}</div>
     </div>
   );
-}
-
-function GardenOffer() {
-  const { L, fill } = useL();
-  if (game.buildings.garden <= 0) return null;
-  return gardenAvailable(game)
-    ? <button type="button" class="garden-offer" onClick={() => openModal({ kind: 'garden' })}>{L.mini.gardenOffer}</button>
-    : <button type="button" class="garden-offer resting" onClick={() => openModal({ kind: 'garden' })}>{fill(L.mini.gardenRest, { t: clock(gardenCooldownLeft(game)) })}</button>;
 }
 
 function Shelves() {

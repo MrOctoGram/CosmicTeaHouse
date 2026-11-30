@@ -2,7 +2,8 @@
 import { game, settings } from './store';
 import { MusicTrack, trackUnlocked } from './game/engine';
 
-export type Sfx = 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page';
+export type Sfx = 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page'
+  | 'splash' | 'bite' | 'reel' | 'snap' | 'ding' | 'burnt' | 'cannon' | 'boom' | 'alarm' | 'hit' | 'order' | 'serve';
 
 let ctx: AudioContext | null = null;
 let master: GainNode;
@@ -97,7 +98,61 @@ export function play(name: Sfx): void {
     case 'page':
       tone(1200, t, 0.06, 'sine', 0.08, d, 900);
       break;
+    case 'splash':
+      sfxNoise(t, 0.35, 0.25, 900, 0.7);
+      tone(300, t, 0.2, 'sine', 0.12, d, 120);
+      break;
+    case 'bite':
+      tone(660, t, 0.08, 'square', 0.08, d);
+      tone(990, t + 0.09, 0.12, 'square', 0.08, d);
+      break;
+    case 'reel':
+      tone(180 + Math.random() * 40, t, 0.04, 'square', 0.04, d);
+      break;
+    case 'snap':
+      tone(900, t, 0.15, 'sawtooth', 0.12, d, 200);
+      break;
+    case 'ding':
+      tone(1760, t, 0.8, 'sine', 0.2, d);
+      tone(2637, t, 0.5, 'sine', 0.08, d);
+      break;
+    case 'burnt':
+      sfxNoise(t, 0.4, 0.15, 400, 0.5);
+      tone(160, t, 0.3, 'sawtooth', 0.06, d, 90);
+      break;
+    case 'cannon':
+      tone(140, t, 0.18, 'triangle', 0.25, d, 60);
+      sfxNoise(t, 0.12, 0.12, 1800, 0.8);
+      break;
+    case 'boom':
+      sfxNoise(t, 0.5, 0.3, 300, 0.5);
+      tone(90, t, 0.45, 'sine', 0.3, d, 40);
+      break;
+    case 'alarm':
+      [0, 0.32, 0.64].forEach((o) => tone(740, t + o, 0.28, 'sawtooth', 0.07, d, 520));
+      break;
+    case 'hit':
+      tone(220, t, 0.12, 'square', 0.12, d, 110);
+      break;
+    case 'order':
+      tone(1046, t, 0.12, 'sine', 0.14, d);
+      tone(1318, t + 0.1, 0.2, 'sine', 0.12, d);
+      break;
+    case 'serve':
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * 0.07, 0.3, 'sine', 0.14, d));
+      break;
   }
+}
+
+function sfxNoise(start: number, dur: number, vol: number, freq: number, q: number): void {
+  if (!ctx) return;
+  noiseTo(start, dur, vol, freq, q, sfxGain);
+}
+
+/** Kurzes Vibrieren auf dem Handy (falls erlaubt und eingeschaltet). */
+export function buzz(ms: number | number[] = 15): void {
+  if (settings.haptics === false) return;
+  try { navigator.vibrate?.(ms); } catch { /* nicht unterstützt */ }
 }
 
 // ---------- Musik: vier kleine, generierte Stücke ----------
@@ -138,6 +193,10 @@ const BAR_PADS = (start: number, t: Track, n: number, vol = 0.06, cutoff = 900) 
 
 let noiseBuffer: AudioBuffer | null = null;
 function noise(start: number, dur: number, vol: number, freq: number, q = 0.8): void {
+  noiseTo(start, dur, vol, freq, q, musicGain);
+}
+
+function noiseTo(start: number, dur: number, vol: number, freq: number, q: number, dest: AudioNode): void {
   if (!ctx) return;
   if (!noiseBuffer) {
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -158,7 +217,7 @@ function noise(start: number, dur: number, vol: number, freq: number, q = 0.8): 
   g.gain.linearRampToValueAtTime(0.0001, start + dur);
   src.connect(f);
   f.connect(g);
-  g.connect(musicGain);
+  g.connect(dest);
   src.start(start, Math.random());
   src.stop(start + dur + 0.05);
 }
@@ -240,9 +299,92 @@ const TRACKS: Record<MusicTrack, Track> = {
   },
 };
 
+// ---------- Stimmungen für Minispiele und Klangfarbe der Sektoren ----------
+
+export type Mood = 'pirates' | 'fishing' | 'bakery';
+let mood: Mood | null = null;
+/** Minispiele können die Musik vorübergehend umstimmen (null = zurück zum gewählten Stück). */
+export function setMood(m: Mood | null): void {
+  mood = m;
+}
+
+const MOODS: Record<Mood, Track> = {
+  // Piratenalarm: Moll, treibende Pauken, tiefe Bläser. Bewusst ernst.
+  pirates: {
+    beat: 60 / 128, beats: 4,
+    chords: [[110.0, 130.81, 164.81], [87.31, 110.0, 130.81], [98.0, 123.47, 146.83], [82.41, 103.83, 123.47]],
+    bass: [55.0, 43.65, 49.0, 41.2],
+    melody: [440.0, 493.88, 523.25, 587.33, 659.25],
+    bar(start, t, n) {
+      const chord = t.chords[n % t.chords.length];
+      const root = t.bass[n % t.bass.length];
+      for (let i = 0; i < 8; i++) tone(root, start + i * (t.beat / 2), t.beat * 0.4, 'triangle', i % 2 ? 0.08 : 0.16, musicGain);
+      [0, 2].forEach((b) => { tone(70, start + b * t.beat, 0.3, 'sine', 0.3, musicGain, 40); noise(start + b * t.beat, 0.15, 0.06, 200, 0.6); });
+      [1, 3].forEach((b) => noise(start + b * t.beat, 0.1, 0.07, 2500, 1));
+      chord.forEach((f) => tone(f * 2, start, t.beat * 3.8, 'sawtooth', 0.012, musicGain));
+      if (n % 2 === 1) [0, 1, 2].forEach((i) => tone(t.melody[(n + i * 2) % t.melody.length], start + (1 + i) * t.beat, t.beat * 0.9, 'square', 0.02, musicGain));
+    },
+  },
+  // Am Steg: Wasser plätschert, langsame Gitarrentupfer.
+  fishing: {
+    beat: 60 / 66, beats: 4,
+    chords: [[196.0, 246.94, 293.66], [164.81, 196.0, 246.94], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]],
+    bass: [98.0, 82.41, 87.31, 98.0],
+    melody: [587.33, 659.25, 783.99, 880.0, 987.77],
+    bar(start, t, n) {
+      const chord = t.chords[n % t.chords.length];
+      noise(start, t.beat * 4 + 0.3, 0.025, 500, 0.4);
+      tone(t.bass[n % t.bass.length], start, t.beat * 3, 'sine', 0.12, musicGain);
+      chord.forEach((f, i) => tone(f * 2, start + i * 0.12 + t.beat, 1.4, 'triangle', 0.04, musicGain));
+      if (Math.random() < 0.5) tone(t.melody[Math.floor(Math.random() * t.melody.length)], start + t.beat * 2.5, 1.2, 'sine', 0.05, musicGain);
+    },
+  },
+  // Backstube: munter, Holzblock-Takt und Spieluhr.
+  bakery: {
+    beat: 60 / 116, beats: 4,
+    chords: [[261.63, 329.63, 392.0], [293.66, 349.23, 440.0], [246.94, 293.66, 392.0], [261.63, 329.63, 392.0]],
+    bass: [130.81, 146.83, 98.0, 130.81],
+    melody: [1046.5, 1174.66, 1318.51, 1567.98, 1760.0],
+    bar(start, t, n) {
+      const chord = t.chords[n % t.chords.length];
+      [0, 2].forEach((b) => tone(t.bass[n % t.bass.length], start + b * t.beat, t.beat * 0.8, 'triangle', 0.13, musicGain));
+      [1, 3].forEach((b) => chord.forEach((f) => tone(f, start + b * t.beat, 0.2, 'triangle', 0.03, musicGain)));
+      for (let i = 0; i < 4; i++) tone(1400 + (i % 2) * 300, start + i * t.beat + t.beat / 2, 0.03, 'square', 0.02, musicGain);
+      for (let i = 0; i < 4; i++) if (Math.random() < 0.5) tone(t.melody[Math.floor(Math.random() * t.melody.length)], start + i * t.beat, 0.5, 'sine', 0.04, musicGain);
+    },
+  },
+};
+
+/** Jeder Sektor legt eine eigene Klangschicht über das Stück. */
+function sectorLayer(start: number, barLen: number, n: number): void {
+  if (settings.sectorSound === false) return;
+  switch (game.journey.sector) {
+    case 'nebula':
+      // Nebelhafen: fernes Nebelhorn und weiches Rauschen.
+      noise(start, barLen + 0.3, 0.018, 350, 0.5);
+      if (n % 4 === 0) { tone(110, start + 0.2, 2.6, 'sawtooth', 0.02, musicGain); tone(82.4, start + 0.2, 2.6, 'sine', 0.05, musicGain); }
+      break;
+    case 'frost':
+      // Frostgürtel: gläserne Glöckchen und knisterndes Eis.
+      for (let i = 0; i < 3; i++) if (Math.random() < 0.6) tone(2093 + Math.random() * 1500, start + Math.random() * barLen, 0.6, 'sine', 0.02, musicGain);
+      if (Math.random() < 0.5) noise(start + Math.random() * barLen, 0.08, 0.03, 5000, 2);
+      break;
+    case 'ember':
+      // Glutwolke: tiefer Herzschlag und knackende Glut.
+      [0, 0.35].forEach((o) => tone(58, start + o, 0.25, 'sine', 0.12, musicGain, 40));
+      for (let i = 0; i < 4; i++) if (Math.random() < 0.5) noise(start + Math.random() * barLen, 0.03, 0.05, 3000, 3);
+      break;
+    case 'quiet':
+      // Stille Weite: eine einzelne, lang ausklingende Klangschale.
+      if (n % 2 === 0) { tone(523.25, start + 0.1, 4, 'sine', 0.035, musicGain); tone(1046.5 * 1.01, start + 0.1, 3, 'sine', 0.012, musicGain); }
+      break;
+    default:
+  }
+}
+
 let nextBarTime = 0;
 let bar = 0;
-let playing: MusicTrack = 'teatime';
+let playing: MusicTrack | Mood = 'teatime';
 
 /** Das gewählte Stück, sofern freigeschaltet; sonst die Teestunde. */
 export function currentTrack(): MusicTrack {
@@ -256,7 +398,7 @@ function startMusic(): void {
   musicTimer = window.setInterval(() => {
     if (!ctx) return;
     if (settings.muted || settings.music === 0) return;
-    const want = currentTrack();
+    const want: MusicTrack | Mood = mood ?? currentTrack();
     if (want !== playing) {
       playing = want;
       bar = 0;
@@ -264,7 +406,8 @@ function startMusic(): void {
     }
     if (nextBarTime < ctx.currentTime) nextBarTime = ctx.currentTime + 0.1;
     while (nextBarTime < ctx.currentTime + 1.5) {
-      const t = TRACKS[playing];
+      const t = (MOODS as Record<string, Track>)[playing] ?? TRACKS[playing as MusicTrack];
+      if (!mood) sectorLayer(nextBarTime, t.beat * t.beats, bar);
       t.bar(nextBarTime, t, bar++);
       nextBarTime += t.beat * t.beats;
     }

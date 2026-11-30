@@ -12,6 +12,8 @@ import { useL } from './hooks';
 import { closeModal, openModal, toast } from './uistate';
 import { recipeName, recipeTags, sigText } from './text';
 import { DecorCup } from './Minigames';
+import { OrdersStrip } from './Orders';
+import { JarStatus } from './Bakery';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -34,6 +36,9 @@ export function MenuPanel() {
         <span class="good-text">{fill(L.ui.menuBonus, { n: k.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) })}</span>
         <button type="button" class="btn small" onClick={() => openModal({ kind: 'brewing' })}>{L.ui.toBrewing}</button>
       </div>
+
+      <OrdersStrip />
+      <JarStatus />
 
       {critic && (
         <div class="critic" role="status">
