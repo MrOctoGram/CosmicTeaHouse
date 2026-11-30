@@ -27,6 +27,7 @@ export const masteryDe = {
     flowerFence: { name: 'Blumenzaun', desc: 'Tippst du eine Blume an, bleibt sie stehen.' },
     rake: { name: 'Rechen', desc: 'Ein großes Büschel nimmt kleine Nachbar-Sprösslinge mit, und die Runde dauert 5 Sekunden länger.' },
   },
+  inkLook: 'Papier & Tusche (handgezeichneter Look)',
   hud: {
     score: 'Punkte',
     misses: 'Patzer',

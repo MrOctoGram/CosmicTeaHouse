@@ -452,6 +452,8 @@ export function App() {
     document.title = `${L.meta.title} · ${L.meta.tagline}`;
   }, [settings.lang]);
 
+  // Papier & Tusche lässt sich abschalten (Klasse am Wurzelelement, damit auch Hintergrund und Dialoge folgen).
+  useEffect(() => { document.documentElement.classList.toggle('plain', !!settings.plainArt); });
   return (
     <div class={`app ${settings.reduceMotion ? 'calm' : ''} ${game.undo && game.undo.until > game.time ? 'has-undo' : ''}`} data-tab={ui.tab}>
       {debugEnabled && <DebugBar />}

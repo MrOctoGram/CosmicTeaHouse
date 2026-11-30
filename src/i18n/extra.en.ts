@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.8.0',
+        date: '30.11.2026',
+        title: 'Ink & Tea',
+        items: [
+          'The game now has its own handwriting: frames and buttons are drawn in slightly wobbly ink instead of with a ruler.',
+          'Fine paper grain everywhere, little doodles in the margins and the odd tea stain, as if someone had a cup next to the sketchbook.',
+          'The drawn scenes get a soft watercolour wash, and the counter gets ink hatching in its shadow.',
+          'Headings are now handwritten and underlined with a brush stroke.',
+          'Prefer it clean? You can switch off "Paper & ink" in the settings.',
+        ],
+      },
+      {
         version: '1.7.0',
         date: '30.11.2026',
         title: 'Toolbox',
