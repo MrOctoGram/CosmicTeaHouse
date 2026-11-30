@@ -10,6 +10,15 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '0.9.2',
+        date: '30.11.2026',
+        title: "Ruhiger Bildschirm",
+        items: [
+          "Auf dem Handy wackelt nichts mehr: Die Ziele oben behalten immer ihre Höhe, auch wenn sich die Zahlen ändern oder gerade alles bezahlbar ist.",
+          "Der Rückgängig-Knopf nach einem Kauf schwebt jetzt unten, statt die Gebäudeliste nach unten und wieder hoch zu schieben.",
+        ],
+      },
+      {
         version: '0.9.1',
         date: '30.11.2026',
         title: "Echte Zeit im Laden",

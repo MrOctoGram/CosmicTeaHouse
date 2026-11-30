@@ -11,6 +11,15 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '0.9.2',
+        date: '30.11.2026',
+        title: "A calmer screen",
+        items: [
+          "Nothing wobbles on phones anymore: the goals at the top keep their height, even when numbers change or everything is affordable.",
+          "The undo button after a purchase now floats at the bottom instead of pushing the building list down and up again.",
+        ],
+      },
+      {
         version: '0.9.1',
         date: '30 Nov 2026',
         title: "Real time in the shop",

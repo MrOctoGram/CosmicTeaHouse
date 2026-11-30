@@ -191,7 +191,10 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 /* ---------- Ziele ---------- */
 .goals { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
 .goals-title { font-size: 16px; align-self: center; }
-.goal { flex: 1 1 220px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; box-shadow: none; border-radius: 14px; }
+.goal { flex: 1 1 220px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; box-shadow: none; border-radius: 14px; min-height: 64px; box-sizing: border-box; }
+/* Ziele brechen höchstens auf zwei Zeilen um und behalten ihre Höhe, sonst wackelt alles darunter, wenn sich die Zahlen ändern. */
+.goal-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.goal.placeholder { visibility: hidden; }
 .progress { display: block; height: 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--paper); overflow: hidden; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); }
 /* Füllung mit eigener Rundung (Innenradius des Rahmens), damit sie in jeder Breite sauber im Rahmen sitzt. */
 .progress > span { display: block; height: 100%; max-width: 100%; border-radius: 6px; transition: width 0.3s; }
@@ -267,7 +270,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .seg button { background: var(--card); border: none; border-left: 2px solid var(--line); padding: 0 12px; min-height: 40px; font-weight: 800; font-size: 14px; }
 .seg button:first-child { border-left: none; }
 .seg button.on { background: var(--ink); color: var(--paper); }
-.undo { width: 100%; margin-bottom: 8px; background: var(--ice); border: 2px solid var(--line); border-radius: 12px; padding: 8px; font-weight: 800; }
+.undo { position: fixed; right: 16px; bottom: 16px; z-index: 55; width: min(360px, calc(100vw - 24px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; background: var(--ice); border: 3px solid var(--line); border-radius: 12px; padding: 10px; font-weight: 800; box-shadow: 3px 3px 0 var(--drop); }
+/* Rückgängig schwebt unten statt die Gebäudeliste zu verschieben; Meldungen rücken darüber. */
+.app.has-undo .toasts { bottom: 74px; }
 .buildings, .upgrades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .building { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--paper); border: 3px solid var(--line); border-radius: 16px; padding: 8px 12px; }
 .building.cannot { opacity: 0.62; }
@@ -381,7 +386,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   /* Feste Zeilen statt Umbruch je nach Zahlenbreite: sonst springt das Layout beim Zählen. */
   .brand h1 { font-size: 18px; }
   .goals-title { display: none; }
-  .goal { flex-basis: 100%; }
+  .goal { flex-basis: 100%; height: 74px; min-height: 0; font-size: 13.5px; }
   .goals .goal:nth-of-type(n+3) { display: none; }
   .app[data-tab='shop'] .area-menu, .app[data-tab='shop'] .area-upgrades, .app[data-tab='shop'] .area-buildings { display: none; }
   .app[data-tab='buildings'] .area-shop, .app[data-tab='buildings'] .area-menu, .app[data-tab='buildings'] .area-upgrades { display: none; }
@@ -399,6 +404,8 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
   .tabs button.on { background: var(--amber); }
   .brew { grid-template-columns: minmax(0, 1fr); }
   .toasts { bottom: 80px; left: 12px; right: 12px; max-width: none; }
+  .undo { left: 12px; right: 12px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 8px; }
+  .app.has-undo .toasts { bottom: calc(126px + env(safe-area-inset-bottom)); }
 }
 
 
