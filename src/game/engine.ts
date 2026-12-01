@@ -188,6 +188,8 @@ export interface GameState {
   /** Sternenreise (Prestige): bleibt über alle Reisen erhalten. */
   journey: JourneyState;
   weedGame: { readyAt: number; best: number; rounds: number };
+  /** v1.7: gesammelte Meisterschaftspunkte der ersten Minispiele (schalten Werkzeuge frei). */
+  mastery: Record<MasteryGame, number>;
   /** v1.0: Sternenangeln, Keksbäckerei, Piratenabwehr, Bestellungen, Gästealbum. */
   fishing: FishingState;
   bakery: BakeryState;
@@ -271,6 +273,7 @@ export function newGame(now = Date.now()): GameState {
     shopDecor: { hidden: [], variant: {} },
     journey: newJourney(),
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
+    mastery: { garden: 0, cups: 0, weeds: 0 },
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -704,7 +707,7 @@ export function finishGarden(s: GameState, points: number): GardenResult {
   const best = Math.max(s.garden.best, p);
   const score = Math.min(1, best / GARDEN_FULL_POINTS);
   s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + gardenCooldown(s) };
-  const boost = herbBoostMax(s) * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s);
+  const boost = herbBoostMax(s) * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s) * masteryRewardMult(s, 'garden');
   s.buffs = s.buffs.filter((b) => b.id !== 'herbs');
   if (boost > 0) s.buffs.push({ id: 'herbs', prodMult: 1 + boost, clickMult: 1, until: s.time + HERB_BOOST_SECONDS });
   return { points: p, best, prevBest, newBest, score, boost };
@@ -1240,6 +1243,7 @@ export function deserialize(json: string): GameState {
     shopDecor: { hidden: [...(raw.shopDecor?.hidden ?? [])], variant: { ...(raw.shopDecor?.variant ?? {}) } },
     journey: { ...newJourney(), ...(raw.journey ?? {}), keep: { ...newJourney().keep, ...(raw.journey?.keep ?? {}) }, auto: { ...newJourney().auto, ...(raw.journey?.auto ?? {}) } },
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
+    mastery: raw.mastery ? { ...base.mastery, ...raw.mastery } : migrateMastery(raw),
     fishing: { ...newFishing(), ...(raw.fishing ?? {}), caught: { ...(raw.fishing?.caught ?? {}) } },
     bakery: { ...newBakery(), ...(raw.bakery ?? {}), baked: [...(raw.bakery?.baked ?? [])] },
     pirates: { ...newPirates(), ...(raw.pirates ?? {}) },
@@ -1461,7 +1465,7 @@ export function finishCups(s: GameState, collected: number, broken: number): num
   const c = Math.max(0, Math.floor(collected));
   const b = Math.max(0, Math.floor(broken));
   const net = Math.max(0, c - 2 * b);
-  const coins = Math.max(20 * net, steadyTps(s) * 2.5 * net) * minigameMultiplier(s) * kitchenTipMultiplier(s);
+  const coins = Math.max(20 * net, steadyTps(s) * 2.5 * net) * minigameMultiplier(s) * kitchenTipMultiplier(s) * masteryRewardMult(s, 'cups');
   s.cupsGame = { readyAt: s.time + cupsCooldown(s), best: Math.max(s.cupsGame.best, c), rounds: s.cupsGame.rounds + 1 };
   if (coins > 0) earn(s, coins);
   return coins;
@@ -1560,10 +1564,109 @@ export function weedsCooldownLeft(s: GameState): number {
 export function finishWeeds(s: GameState, pulled: number, flowers: number): number {
   const p = Math.max(0, Math.floor(pulled));
   const net = Math.max(0, p - 3 * Math.max(0, Math.floor(flowers)));
-  const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s);
+  const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s) * masteryRewardMult(s, 'weeds');
   s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN * minigameCooldownMult(s), best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
   if (coins > 0) earn(s, coins);
   return coins;
+}
+
+// ---------- Meisterschaft der ersten Minispiele (v1.7) ----------
+// Jede Runde bringt Meisterschaftspunkte (mindestens ein paar, auch bei einer schwachen Runde).
+// Jede Stufe schaltet ein Werkzeug frei, das das Minispiel dauerhaft leichter oder ergiebiger macht,
+// und erhöht die Belohnung dieses Minispiels um 5 %. Nichts davon ist käuflich.
+
+export type MasteryGame = 'garden' | 'cups' | 'weeds';
+export const MASTERY_GAMES: MasteryGame[] = ['garden', 'cups', 'weeds'];
+/** Benötigte Meisterschaftspunkte (kumuliert) für Stufe 1 bis 5. */
+export const MASTERY_GOALS: Record<MasteryGame, number[]> = {
+  garden: [60, 200, 450, 800, 1300],
+  cups: [30, 100, 220, 400, 650],
+  weeds: [40, 130, 280, 500, 800],
+};
+export const MASTERY_MAX = 5;
+/** Mindestpunkte je Runde, damit auch ungeübte Spielerinnen vorankommen. */
+export const MASTERY_MIN_XP = 10;
+export const MASTERY_REWARD_STEP = 0.05;
+
+/** Werkzeuge je Stufe (Index 0 = Stufe 1). Die Texte stehen in L.mastery.tools. */
+export const MASTERY_TOOLS: Record<MasteryGame, string[]> = {
+  garden: ['snailFence', 'rainBarrel', 'goldSeeds', 'patience', 'longAfternoon'],
+  cups: ['bigTray', 'patientGuests', 'goldRim', 'gentleHands', 'sinkHelper'],
+  weeds: ['gloves', 'mulch', 'cloverLuck', 'flowerFence', 'rake'],
+};
+
+export function masteryLevel(s: GameState, g: MasteryGame): number {
+  const xp = s.mastery?.[g] ?? 0;
+  return MASTERY_GOALS[g].filter((need) => xp >= need).length;
+}
+
+export function hasTool(s: GameState, g: MasteryGame, level: number): boolean {
+  return masteryLevel(s, g) >= level;
+}
+
+/** Fortschritt zur nächsten Stufe: 0..1, plus fehlende Punkte (0 bei voller Meisterschaft). */
+export function masteryProgress(s: GameState, g: MasteryGame): { level: number; xp: number; from: number; to: number; frac: number } {
+  const xp = s.mastery?.[g] ?? 0;
+  const level = masteryLevel(s, g);
+  const goals = MASTERY_GOALS[g];
+  if (level >= MASTERY_MAX) return { level, xp, from: goals[MASTERY_MAX - 1], to: goals[MASTERY_MAX - 1], frac: 1 };
+  const from = level ? goals[level - 1] : 0;
+  const to = goals[level];
+  return { level, xp, from, to, frac: Math.max(0, Math.min(1, (xp - from) / (to - from))) };
+}
+
+export function masteryRewardMult(s: GameState, g: MasteryGame): number {
+  return 1 + MASTERY_REWARD_STEP * masteryLevel(s, g);
+}
+
+/** Punkte gutschreiben; gibt die neu erreichten Stufen zurück (meist leer). */
+export function addMastery(s: GameState, g: MasteryGame, score: number): { xp: number; levels: number[] } {
+  const xp = Math.max(MASTERY_MIN_XP, Math.floor(score));
+  const before = masteryLevel(s, g);
+  s.mastery = { ...s.mastery, [g]: (s.mastery?.[g] ?? 0) + xp };
+  const after = masteryLevel(s, g);
+  const levels: number[] = [];
+  for (let l = before + 1; l <= after; l++) levels.push(l);
+  return { xp, levels };
+}
+
+/** Spielregeln der Minispiele mit den freigeschalteten Werkzeugen (die UI liest nur diese Werte). */
+export function gardenRules(s: GameState) {
+  return {
+    snailRate: hasTool(s, 'garden', 1) ? 0.025 : 0.06,
+    waterMult: hasTool(s, 'garden', 2) ? 1.5 : 1,
+    goldChance: hasTool(s, 'garden', 3) ? 0.2 : 0.12,
+    ripeSeconds: hasTool(s, 'garden', 4) ? 10 : 7,
+    seconds: hasTool(s, 'garden', 5) ? 70 : 60,
+  };
+}
+
+export function cupsRules(s: GameState) {
+  return {
+    trayMax: hasTool(s, 'cups', 1) ? 8 : 6,
+    emptyLife: hasTool(s, 'cups', 2) ? 5.4 : 4.2,
+    goldChance: hasTool(s, 'cups', 3) ? 0.14 : 0.08,
+    gentle: hasTool(s, 'cups', 4),
+    autoSink: hasTool(s, 'cups', 5),
+    seconds: CUPS_SECONDS + (hasTool(s, 'cups', 5) ? 5 : 0),
+  };
+}
+
+export function weedsRules(s: GameState) {
+  return {
+    bigHp: hasTool(s, 'weeds', 1) ? 1 : 2,
+    spreadMult: hasTool(s, 'weeds', 2) ? 1.6 : 1,
+    goldChance: hasTool(s, 'weeds', 3) ? 0.13 : 0.07,
+    flowerSafe: hasTool(s, 'weeds', 4),
+    rake: hasTool(s, 'weeds', 5),
+    seconds: WEEDS_SECONDS + (hasTool(s, 'weeds', 5) ? 5 : 0),
+  };
+}
+
+/** Alte Spielstände: bisherige Runden grob anrechnen (beste Runde × Runden × 0,6). */
+function migrateMastery(raw: Partial<GameState>): Record<MasteryGame, number> {
+  const est = (g?: { best?: number; rounds?: number }) => Math.floor((g?.best ?? 0) * (g?.rounds ?? 0) * 0.6);
+  return { garden: est(raw.garden), cups: est(raw.cupsGame), weeds: est(raw.weedGame) };
 }
 
 // ---------- Sternenreise (Prestige) ----------
@@ -1900,6 +2003,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'kitchenMax', check: (s) => s.kitchen.level >= KITCHEN_MAX },
   { id: 'weeder', check: (s) => s.weedGame.rounds >= 1 },
   { id: 'weeder40', check: (s) => s.weedGame.best >= 40 },
+  { id: 'gardenMaster', check: (s) => masteryLevel(s, 'garden') >= MASTERY_MAX },
+  { id: 'cupsMaster', check: (s) => masteryLevel(s, 'cups') >= MASTERY_MAX },
+  { id: 'weedsMaster', check: (s) => masteryLevel(s, 'weeds') >= MASTERY_MAX },
   { id: 'journey1', check: (s) => s.journey.count >= 1 },
   { id: 'journey3', check: (s) => s.journey.count >= 3 },
   { id: 'allSectors', check: (s) => SECTORS.every((x) => s.journey.visited.includes(x)) },

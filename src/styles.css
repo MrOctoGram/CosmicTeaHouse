@@ -1601,3 +1601,75 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .treasure { padding: 10px 12px; margin-bottom: 12px; }
 .treasure h3, .auto-box h3 { margin: 0 0 4px; }
 .pending-tag { background: var(--amber); color: var(--ink, #3B2A2F); }
+
+/* ---------- v1.7 Werkzeugkiste: Spielleiste, Meisterschaft, Spielfelder ---------- */
+.mini-hud { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: Fredoka, sans-serif; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.hud-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 2.5px solid var(--line); border-radius: 999px; padding: 3px 12px 3px 6px; font-size: 18px; box-shadow: 2px 2px 0 var(--drop); }
+.hud-chip .hud-icon { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; background: var(--hi); border-radius: 50%; }
+.hud-chip.bad b { color: #B3422E; }
+.mini-hud .mini-progress { flex: 1 1 160px; min-width: 120px; height: 14px; }
+.hud-streak { font-size: 17px; color: var(--copper); animation: pop-in 0.3s ease-out; }
+.hud-time { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 18px; min-width: 160px; justify-content: flex-end; }
+.hud-time-bar { width: 110px; height: 12px; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.hud-time-bar span { display: block; height: 100%; background: var(--ice); transition: width 0.3s linear; }
+.hud-time.hurry b { color: var(--copper); }
+.hud-time.hurry .hud-time-bar span { background: var(--copper); }
+@media (max-width: 600px) { .hud-time { min-width: 0; } .hud-time-bar { width: 64px; } .hud-chip { font-size: 16px; } }
+
+.mastery { margin-top: 14px; background: var(--card); border: 2.5px solid var(--line); border-radius: 16px; padding: 10px 12px; box-shadow: 3px 3px 0 var(--drop); }
+.mastery header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-family: Fredoka, sans-serif; }
+.mastery-level { font-weight: 700; color: var(--copper); }
+.mastery-bar > span { background: var(--amber); }
+.mastery-hint { font-size: 13px; margin: 6px 0 4px; line-height: 1.35; }
+.tool-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.tool { display: flex; align-items: center; gap: 8px; border: 2px dashed var(--line); border-radius: 12px; padding: 5px 8px; opacity: 0.55; position: relative; }
+.tool.own { opacity: 1; border-style: solid; background: var(--good-bg); }
+.tool.next { opacity: 1; border-color: var(--amber); background: var(--hi); }
+.tool-icon { flex: 0 0 auto; display: inline-flex; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 2px; }
+.tool:not(.own):not(.next) .tool-icon svg { filter: grayscale(1); }
+.tool-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.tool-text b { font-size: 14px; }
+.tool-text small { font-size: 12px; opacity: 0.85; }
+.tool-check { position: absolute; top: -8px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--matcha); border: 2px solid var(--line); color: #3B2A2F; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.mastery-result { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.mastery-gain { font-family: Fredoka, sans-serif; font-weight: 700; color: var(--copper); }
+.new-tool { display: flex; align-items: center; gap: 10px; background: var(--hi); border: 2.5px solid var(--amber); border-radius: 14px; padding: 8px 12px; animation: pop-in 0.4s cubic-bezier(.3, 1.6, .5, 1); }
+.modal.full .mini-intro:has(.mastery) { align-items: flex-start; }
+
+/* Kräutergarten: Beete als Holzkästen auf einer Wiese */
+.garden-field { background:
+    radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.35) 0 3px, transparent 4px) 0 0 / 46px 46px,
+    radial-gradient(circle at 70% 60%, rgba(63, 107, 48, 0.25) 0 2px, transparent 3px) 0 0 / 38px 38px,
+    #A9CC92;
+  border: 3px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: inset 0 -10px 0 rgba(63, 107, 48, 0.18); }
+.garden-field .bed { background: rgba(255, 255, 255, 0.28); border: 2px solid rgba(59, 42, 47, 0.25); border-radius: 16px; transition: background 0.2s, box-shadow 0.2s; }
+.garden-field .bed.thirsty { background: rgba(255, 244, 207, 0.85); border-color: var(--amber); }
+.garden-field .bed.ripe { background: rgba(255, 233, 236, 0.9); border-color: var(--line); box-shadow: 0 0 0 3px var(--amber); }
+.garden-field .bed.golden { background: #FFF3C4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .garden-field { background-color: #5E7F4F; } }
+:root[data-theme="dark"] .garden-field { background-color: #5E7F4F; }
+
+/* Tassen: Rückwand, Holztresen, Untersetzer */
+.modal.full .cups-counter { max-width: min(100%, calc((100dvh - 320px) * 2.9)); }
+@media (max-width: 900px) { .modal.full .cups-counter { max-width: min(100%, calc((100dvh - 300px) * 0.72)); } }
+.cafe-wall { max-width: min(100%, calc((100dvh - 320px) * 2.9)); margin: 0 auto; height: 70px; border: 3px solid var(--line); border-bottom: none; border-radius: 16px 16px 0 0; overflow: hidden; }
+.cafe-wall svg { width: 100%; height: 100%; display: block; }
+.cups-counter { background: repeating-linear-gradient(90deg, #C8693F 0 64px, #BF6139 64px 66px, #CC7046 66px 130px, #BF6139 130px 132px); border-top: 10px solid var(--amber); border-radius: 0 0 14px 14px; box-shadow: inset 0 -8px 0 rgba(59, 42, 47, 0.15); }
+.cup-slot { background: none; }
+.coaster { position: absolute; left: 50%; top: 84%; width: 74%; aspect-ratio: 2.4; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(251, 244, 230, 0.22); border: 2px dashed rgba(251, 244, 230, 0.55); }
+.cup-btn { position: relative; z-index: 1; }
+.tray-art { display: block; }
+.tray-cup { animation: popin 0.3s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+.tray.full .tray-art { animation: wobble 0.4s ease-in-out infinite; }
+.shake-a { animation: board-shake-a 0.3s ease-in-out; }
+.shake-b { animation: board-shake-b 0.3s ease-in-out; }
+@keyframes board-shake-a { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes board-shake-b { 25% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+.calm .shake-a, .calm .shake-b, .calm .tray-cup, .calm .new-tool { animation: none !important; }
+@media (max-width: 900px) { .cafe-wall { height: 46px; max-width: min(100%, calc((100dvh - 300px) * 0.72)); } }
+
+/* Unkraut: weichere Steine auf Moos */
+.weed-yard { background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.25) 0 2px, transparent 3px) 0 0 / 30px 30px,
+    #8DB86F; }
+@media (prefers-reduced-motion: reduce) { .shake-a, .shake-b, .tray-cup, .new-tool, .hud-streak { animation: none !important; } }

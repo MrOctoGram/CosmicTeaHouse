@@ -872,3 +872,48 @@ describe('v1.6: Große Reise', () => {
     expect(tick(s, 1, () => 0.5).some((e) => e.type === 'finale')).toBe(false);
   });
 });
+
+import { addMastery, masteryLevel, masteryProgress, masteryRewardMult, cupsRules, gardenRules, weedsRules, MASTERY_GOALS, MASTERY_MIN_XP } from '../src/game/engine';
+
+describe('v1.7 Werkzeugkiste', () => {
+  it('Meisterschaft steigt mit jeder Runde, auch bei schwachen Runden', () => {
+    const s = newGame(0);
+    expect(masteryLevel(s, 'cups')).toBe(0);
+    const r = addMastery(s, 'cups', 2);
+    expect(r.xp).toBe(MASTERY_MIN_XP);
+    expect(r.levels).toEqual([]);
+    const r2 = addMastery(s, 'cups', MASTERY_GOALS.cups[1]);
+    expect(r2.levels).toEqual([1, 2]);
+    expect(masteryProgress(s, 'cups').level).toBe(2);
+  });
+
+  it('Werkzeuge verändern die Spielregeln und die Belohnung', () => {
+    const s = newGame(0);
+    expect(gardenRules(s).snailRate).toBeGreaterThan(0.05);
+    expect(cupsRules(s).trayMax).toBe(6);
+    expect(weedsRules(s).bigHp).toBe(2);
+    s.mastery = { garden: 99999, cups: 99999, weeds: 99999 };
+    expect(gardenRules(s).snailRate).toBeLessThan(0.03);
+    expect(gardenRules(s).seconds).toBe(70);
+    expect(cupsRules(s)).toMatchObject({ trayMax: 8, gentle: true, autoSink: true });
+    expect(weedsRules(s)).toMatchObject({ bigHp: 1, flowerSafe: true, rake: true });
+    expect(masteryRewardMult(s, 'weeds')).toBeCloseTo(1.25);
+    const a = newGame(0); a.totalEarned = 1e6;
+    const b = newGame(0); b.totalEarned = 1e6; b.mastery.weeds = 99999;
+    expect(finishWeeds(b, 20, 0)).toBeCloseTo(finishWeeds(a, 20, 0) * 1.25);
+  });
+
+  it('volle Meisterschaft gibt Erfolge, alte Spielstände bekommen Punkte angerechnet', () => {
+    const s = newGame(0);
+    s.mastery.garden = 99999;
+    checkAchievements(s);
+    expect(s.achievements).toContain('gardenMaster');
+    const old = JSON.parse(serialize(newGame(0)));
+    delete old.mastery;
+    old.cupsGame = { readyAt: 0, best: 25, rounds: 10 };
+    const loaded = deserialize(JSON.stringify(old));
+    expect(loaded.mastery.cups).toBe(150);
+    expect(masteryLevel(loaded, 'cups')).toBe(2);
+    expect(loaded.mastery.garden).toBe(0);
+  });
+});

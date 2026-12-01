@@ -1,0 +1,38 @@
+// Texts for v1.7 "Toolbox": mastery and tools for the first minigames.
+
+export const masteryEn = {
+  title: 'Toolbox',
+  level: 'Mastery {n}/{max}',
+  progress: '{n} more points to the next tool',
+  maxed: 'Full mastery! Every tool is yours.',
+  howto: 'Every round earns mastery points, even a weak one. Each level gives you a tool and +5% rewards in this game.',
+  gained: '+{n} mastery points',
+  newTool: 'New tool: {name}!',
+  locked: 'at level {n}',
+  rewardBonus: 'Rewards +{pct} from mastery',
+  tools: {
+    snailFence: { name: 'Snail fence', desc: 'Space snails show up only half as often.' },
+    rainBarrel: { name: 'Rain barrel', desc: 'Each watering lasts 50% longer.' },
+    goldSeeds: { name: 'Golden seeds', desc: 'Golden blooms appear more often.' },
+    patience: { name: 'Sunshade', desc: 'Ripe blooms wait 3 seconds longer before they wilt.' },
+    longAfternoon: { name: 'Long afternoon', desc: 'Every garden round lasts 10 seconds longer.' },
+    bigTray: { name: 'Big tray', desc: 'Your tray holds 8 cups instead of 6.' },
+    patientGuests: { name: 'Patient guests', desc: 'Empty cups stay put a little over a second longer.' },
+    goldRim: { name: 'Golden rim', desc: 'Golden cups turn up more often.' },
+    gentleHands: { name: 'Gentle hands', desc: 'Tap a full cup by mistake and it stays safe.' },
+    sinkHelper: { name: 'Sink helper', desc: 'A full tray goes to the sink on its own, and rounds last 5 seconds longer.' },
+    gloves: { name: 'Garden gloves', desc: 'Big clumps come out with a single tug.' },
+    mulch: { name: 'Mulch', desc: 'Weeds spread a lot more slowly.' },
+    cloverLuck: { name: 'Lucky clover', desc: 'Golden dandelions appear more often.' },
+    flowerFence: { name: 'Flower fence', desc: 'Tap a flower by mistake and it stays.' },
+    rake: { name: 'Rake', desc: 'Pulling a big clump takes small neighbouring sprouts with it, and rounds last 5 seconds longer.' },
+  },
+  hud: {
+    score: 'Points',
+    misses: 'Slips',
+    time: 'Time',
+    streak: 'Streak ×{n}',
+    notYet: 'Not yet!',
+    spared: 'Spared!',
+  },
+};

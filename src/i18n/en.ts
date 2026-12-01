@@ -5,6 +5,7 @@ import { cloudEn } from './cloud.en';
 import { lifeEn } from './life.en';
 import { sogEn } from './sog.en';
 import { reiseEn } from './reise.en';
+import { masteryEn } from './mastery.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -17,10 +18,11 @@ export const en: Dict = {
   life: lifeEn,
   sog: sogEn,
   reise: reiseEn,
+  mastery: masteryEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.6.0',
+    version: 'Prototype v1.7.0',
   },
   ui: {
     updateReady: 'A new version is available.',
