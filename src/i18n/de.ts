@@ -15,6 +15,7 @@ import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
+import { dexDe } from './dex.de';
 import { orientDe } from './orient.de';
 import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
@@ -23,6 +24,11 @@ import { eggsDe } from './eggs.de';
 import { houseDe } from './house.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { festeDe } from './feste.de';
+import { bondsDe } from './bonds.de';
+import { contestDe } from './contest.de';
+import { expeDe } from './expe.de';
+import { festDe } from './fest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -42,8 +48,12 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  contest: contestDe,
+  expe: expeDe,
+  fest: festDe,
   memories: albumDe,
   vorrat: vorratDe,
+  dex: dexDe,
   orient: orientDe,
   komfort: komfortDe,
   rueck: rueckDe,
@@ -282,8 +292,8 @@ export const de = {
     hat: 'Hut',
     patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', checks: 'Karos', hearts: 'Herzen', stars: 'Sterne', waves: 'Wellen', moons: 'Monde' },
     faces: { smile: 'Lächeln', happy: 'Fröhlich', sleepy: 'Verschlafen', cat: 'Katze' },
-    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen' },
-    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge' },
+    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen', mortar: 'Doktorhut' },
+    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge', dex: 'Fülle alle vier Sammelbücher' },
     locked: 'Gesperrt: {how}',
     reset: 'Zurück zum Standard',
     color: 'Farbe {n}',
@@ -400,6 +410,10 @@ export const de = {
     ink_berry: 'Tintenbeere',
     nebula_foam: 'Nebelschaum',
     tide_pepper: 'Gezeitenpfeffer',
+    kluntje: 'Kluntje',
+    tea_bud: 'Teeknospe',
+    stardust: 'Sternenstaub',
+    osmanthus: 'Osmanthusblüte',
   },
   bases: { green: 'Grüntee', black: 'Schwarztee', white: 'Weißtee' },
   temps: { iced: 'eiskalt', warm: 'warm', hot: 'heiß', boiling: 'kochend' },
@@ -432,6 +446,8 @@ export const de = {
     deep_current: { name: 'Tiefenströmung', hint: 'Schwarz, eiskalt, mit Gezeiten und Beeren.', blurb: 'Für Gäste mit acht Armen und großen Gefühlen.' },
     eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
+  feste: festeDe,
+  bonds: bondsDe,
   stories: storiesDe,
   finale: finaleDe,
 };

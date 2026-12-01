@@ -3,11 +3,12 @@ import { ShopEggs } from './Eggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
-import { game, rng, settings } from '../store';
+import { game, notify, rng, settings } from '../store';
+import { SHINY_CHANCE, sketchShiny } from '../game/dex';
 import { buzz, play, unlockAudio } from '../audio';
 import { Critic as CriticArt, GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
 import { CupArt, lookForRecipe } from './cups';
-import { StagedBuilding, StagedLantern } from './stageArt';
+import { StagedBuilding, StagedLantern, starPath } from './stageArt';
 import { CounterDecor, CounterRunner, Curtains, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
 import { ActivitiesButton, DesignMenu } from './Activities';
@@ -17,9 +18,12 @@ import { OrderBubble } from './Orders';
 import { CookieArt, CookieJarArt } from './Bakery';
 import { criticExit, openModal, toast } from './uistate';
 import { MementoLedges } from './Mementos';
+import { FestBackdrop, FestFront, FestWindow } from './Festivals';
 import { CounterTraces, CounterWear, SpeechBubble, WindowMeteors, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
+import { birthdayDone, birthdayToday, bondCue, pairDef, coupleVisible, seatNeighbours, seatOrder } from '../game/bonds';
+import { BirthdayBubble, BondHeart, BondsCounter, GuestPartyHat, WeddingDecor, WindowCouple, gossipLine, useClink } from './Bonds';
 import { PotThought, pot, potClicked, potMoodNow, potOutfitNow, potReact, usePotMind } from './PotMind';
 
 interface Pop {
@@ -40,6 +44,7 @@ function shownRegulars(): SpeciesId[] {
 }
 
 let popId = 1;
+const PAIRS_BY_ID = (id: import('../game/bonds').PairId) => pairDef(id);
 
 export function Scene() {
   const { L, f, fill } = useL();
@@ -118,9 +123,11 @@ export function Scene() {
     talkSalt.current++;
     const name = game.teapot.name?.trim();
     // Hat die Kanne einen Namen, sprechen Stammgäste sie ab und zu damit an.
-    const text = name && Math.random() < 0.2
+    // v1.20: Freunde erzählen ab und zu voneinander.
+    const gossip = Math.random() < 0.35 ? gossipLine(sp, L, talkSalt.current) : null;
+    const text = gossip ?? (name && Math.random() < 0.2
       ? fill(L.meins.greet[talkSalt.current % L.meins.greet.length], { name })
-      : pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current);
+      : pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current));
     setTalk({ sp, text });
   };
   useEffect(() => {
@@ -140,8 +147,21 @@ export function Scene() {
   const drones = Math.min(5, game.buildings.drone);
   const decor = visibleDecor(game);
   const dv = (id: AnyDecor) => decorVariant(game, id);
-  const regulars = shownRegulars();
+  // v1.20: Freunde stehen nebeneinander; wartet eine Szene, rücken die beiden schon zusammen.
+  const now = new Date();
+  const cue = bondCue(game, now);
+  const regulars = seatOrder(game, shownRegulars(), cue);
   const pos = regulars.length <= 4 ? POS_WIDE : POS_NARROW;
+  const guestW = regulars.length > 4 ? 13 : 16;
+  const clinkLeft = useClink(regulars, seatNeighbours(regulars.length), !!settings.reduceMotion);
+  const clinkRight = clinkLeft === null ? null : seatNeighbours(regulars.length).find(([a]) => a === clinkLeft)?.[1] ?? null;
+  const bday = birthdayToday(game, now);
+  const pairIdx = cue?.kind === 'pair' ? (() => { const p = PAIRS_BY_ID(cue.pair); return [regulars.indexOf(p.a), regulars.indexOf(p.b)]; })()
+    : cue?.kind === 'love' ? [regulars.indexOf('pebbles'), regulars.indexOf('lumids')] : null;
+  useEffect(() => {
+    const b = birthdayToday(game, new Date());
+    if (b && !birthdayDone(game, b, new Date())) toast(fill(L.bonds.birthday.toast, { name: L.species[b].regular }), 'good', 'birthday');
+  }, []);
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   // Auf dem Handy ist der Laden breiter als der Bildschirm: zu Beginn auf die Theke (Mitte) schauen.
@@ -184,6 +204,7 @@ export function Scene() {
           <SectorWindow sector={game.journey.sector} />
           <WindowRain />
           <WindowMeteors />
+          <FestWindow />
           {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
             <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
               <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
@@ -201,10 +222,12 @@ export function Scene() {
         </g>
         <Curtains kind={game.shop.curtain ?? 'none'} />
         <WallDecor has={(id) => decor.has(id)} v={dv} label={game.shop.neonText?.trim() || L.shop.neonText} />
+        <FestBackdrop />
       </svg>
 
       <Shelves />
       <MementoLedges />
+      <WeddingDecor />
 
       {drones > 0 && (
         <div class={`drones st${buildingStage(game.buildings.drone)}`} aria-hidden="true">
@@ -213,6 +236,7 @@ export function Scene() {
       )}
 
       <Crowd />
+      <WindowCouple />
 
       <div class="guests">
         {regulars.map((id, i) => {
@@ -220,7 +244,7 @@ export function Scene() {
           const G = GUESTS[id];
           const name = L.species[id].regular;
           return (
-            <div key={id} class={`guest has-cup sp-${id}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
+            <div key={id} class={`guest has-cup sp-${id} ${clinkLeft === i ? 'clink-l' : clinkRight === i ? 'clink-r' : ''}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
               {game.orders.list.some((o) => o.species === id) && <OrderBubble species={id} />}
               {regularPresent(game, sp.id) && unreadChapter(game, sp.id) && (
                 <button type="button" class="bubble" onClick={() => openModal({ kind: 'story', species: sp.id, chapter: game.readChapters[sp.id] })}
@@ -228,14 +252,17 @@ export function Scene() {
                   <svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M4 4 h32 v16 h-20 l-8 7 v-7 h-4 z" fill="#FFFFFF" stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" /><circle cx="13" cy="12" r="2" fill="#3B2A2F" /><circle cx="20" cy="12" r="2" fill="#3B2A2F" /><circle cx="27" cy="12" r="2" fill="#3B2A2F" /></svg>
                 </button>
               )}
-              {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const cue = guestCue(id, L, fill); return cue && <CueBubble cue={cue} />; })()}
+              {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const c = guestCue(id, L, fill); return c ? <CueBubble cue={c} /> : bday === id && <BirthdayBubble species={id} />; })()}
               {talk?.sp === id && <SpeechBubble text={talk.text} edge={pos[i] < 20 ? 'l' : pos[i] > 70 ? 'r' : undefined} />}
               <G class="guest-art" />
+              {bday === id && <GuestPartyHat species={id} />}
               <HeldCup cup={REGULAR_CUPS[sp.id]} recipe={guestRecipe(game, sp.id)} />
+              {clinkLeft === i && <span class="clink-spark" style={{ left: `${50 + ((pos[clinkRight ?? i] - pos[i]) / guestW) * 50}%` }} aria-hidden="true" />}
               {regularPresent(game, id) && <button type="button" class="guest-talk" aria-label={name} title={name} onClick={() => { unlockAudio(); say(id); }} />}
             </div>
           );
         })}
+        {cue && pairIdx && pairIdx[0] >= 0 && pairIdx[1] >= 0 && <BondHeart cue={cue} mid={(pos[pairIdx[0]] + pos[pairIdx[1]]) / 2} />}
       </div>
 
       <CriticVisitor />
@@ -245,7 +272,9 @@ export function Scene() {
       <CounterRunner shop={game.shop} />
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
+      <FestFront />
       <CounterTraces />
+      <BondsCounter />
       <ShopEggs />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}
@@ -455,10 +484,11 @@ const ZONE_OF: Record<BuildingId, string> = {
 
 // ---------- Laufkundschaft ----------
 
-interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; slot: number; pick: number; from: number; placed: boolean; leaving: boolean; until: number }
+interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; slot: number; pick: number; from: number; placed: boolean; leaving: boolean; until: number; shiny?: boolean; sketched?: boolean }
 
 // Plätze links und rechts der Teekanne, damit niemand ganz verdeckt wird.
 const SLOTS = [7, 15, 25, 33, 67, 75, 85, 93];
+const COUPLE_SLOTS = [6, 7];
 let visitorId = 1;
 
 function pickSpecies(): SpeciesId {
@@ -480,23 +510,55 @@ function visitorCap(): number {
   return Math.max(1, Math.min(8, Math.round(base * crowdFactor(new Date()))));
 }
 
+/** Chance je neuem Gast auf einen Sternstaub-Gast (mit ?debug&shiny sehr oft, zum Testen). */
+function shinyChance(): number {
+  return typeof location !== 'undefined' && /[?&]debug/.test(location.search) && /[?&]shiny/.test(location.search) ? 0.35 : SHINY_CHANCE;
+}
+
+/** Goldener Schein hinter einem Sternstaub-Gast (Verlauf statt CSS-Filter, wegen Safari). */
+function ShinyGlow() {
+  return (
+    <svg class="shiny-glow" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><radialGradient id="shiny-g"><stop offset="0" stop-color="#FFE08A" stop-opacity="0.9" /><stop offset="1" stop-color="#FFE08A" stop-opacity="0" /></radialGradient></defs>
+      <circle cx="50" cy="50" r="50" fill="url(#shiny-g)" />
+      <g class="shiny-sparks" fill="#FFF3B0" stroke="#3B2A2F" stroke-width="1.6" stroke-linejoin="round">
+        <path d={starPath(18, 24, 7)} /><path d={starPath(84, 30, 6)} /><path d={starPath(74, 10, 4)} /><path d={starPath(24, 76, 4.5)} />
+      </g>
+    </svg>
+  );
+}
+
 /** Gäste, die hereinkommen, eine Weile bleiben und wieder gehen. */
 function Crowd() {
+  const { L, f, fill } = useL();
   const [list, setList] = useState<Visitor[]>([]);
   const listRef = useRef(list);
   listRef.current = list;
+  const sketch = (x: Visitor) => {
+    const coins = sketchShiny(game, x.species);
+    play('star');
+    buzz([10, 30, 10]);
+    toast(fill(L.dex.guests.shinyToast, { n: f(coins) }), 'good', 'shiny');
+    setList((l) => l.map((v) => (v.id === x.id ? { ...v, shiny: false, sketched: true } : v)));
+    notify();
+  };
 
   useEffect(() => {
     const spawn = (seated: boolean): Visitor | null => {
       const used = new Set(listRef.current.filter((x) => !x.leaving).map((x) => x.slot));
+      // v1.20: Am Fensterplatz sitzen Quarz und Funkel, dort setzt sich niemand hin.
+      if (coupleVisible(game, new Date())) COUPLE_SLOTS.forEach((i) => used.add(i));
       const free = SLOTS.map((_, i) => i).filter((i) => !used.has(i));
       if (!free.length) return null;
       const slot = free[Math.floor(Math.random() * free.length)];
+      // v1.20: ganz selten ein Sternstaub-Gast (bleibt länger, damit man ihn nicht verpasst).
+      const shiny = Math.random() < shinyChance();
       return {
+        shiny,
         ...((sp) => ({ species: sp, cup: randomCup(sp) }))(pickSpecies()),
         id: visitorId++, v: 1 + Math.floor(Math.random() * 3), slot, pick: Math.floor(Math.random() * 12),
         from: SLOTS[slot] < 50 ? -14 : 114, placed: seated, leaving: false,
-        until: Date.now() + (25 + Math.random() * 50) * 1000,
+        until: Date.now() + (shiny ? 150 : 25 + Math.random() * 50) * 1000,
       };
     };
     // Beim Öffnen sitzen schon ein paar Gäste da.
@@ -547,8 +609,11 @@ function Crowd() {
         const G = GUESTS[x.species];
         const left = x.placed && !x.leaving ? SLOTS[x.slot] : x.from;
         return (
-          <div key={x.id} class={`visitor sp-${x.species} ${x.placed && !x.leaving ? 'here has-cup' : 'walking'}`} style={{ left: `${left}%`, ...sipVars(x.id * 7) }}>
+          <div key={x.id} class={`visitor sp-${x.species} ${x.placed && !x.leaving ? 'here has-cup' : 'walking'} ${x.shiny ? 'shiny' : ''}`} style={{ left: `${left}%`, ...sipVars(x.id * 7) }}>
+            {x.shiny && <ShinyGlow />}
             <G class="guest-art" v={x.v} />
+            {x.shiny && !x.leaving && <button type="button" class="shiny-tap" aria-label={L.dex.guests.shinyLabel} onClick={() => sketch(x)} />}
+            {x.sketched && <span class="shiny-pop" aria-hidden="true">✎</span>}
             {x.placed && !x.leaving && <HeldCup cup={x.cup} recipe={guestRecipe(game, x.species, x.pick)} />}
           </div>
         );

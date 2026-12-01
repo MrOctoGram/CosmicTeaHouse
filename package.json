@@ -10,6 +10,7 @@
     "test": "vitest run",
     "sim": "vite-node scripts/sim.ts",
     "sim:reise": "vite-node scripts/sim-reise.ts",
+    "sim:fest": "vite-node scripts/sim-fest.ts",
     "contrast": "node scripts/contrast-check.cjs"
   },
   "dependencies": {

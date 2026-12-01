@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { FestCalendar, FestHoliday, FestVisit, handleFestEvent } from './Festivals';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, kitchenUnlocked, hasArrived, menuSlotCount, tps, grandGoal,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, buzz, play, unlockAudio, wakeAudio } from '../audio';
@@ -11,7 +12,10 @@ import { formatNumber } from '../i18n/numbers';
 import { useFrame } from './frames';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
-import { Arrival, DebugBar, Goal, GrandFinale, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { FestPrep, FestReady, FestivalStage, KruemelModal, SteepModal } from './Festival';
+import { inviteName } from './Mementos';
+import { INVITES, festReady, invitesDone, kruemelReady } from '../game/finale';
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
@@ -21,10 +25,16 @@ import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
+import { dexNewsTotal, entryName } from './Dex';
+import { allBooksComplete, dexAll, dexEntry } from '../game/dex';
+import { PlanterModal } from './Planter';
 import { albumNews, initSeen, newIn } from './collections';
 import { PlaceIntro } from './Intro';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
+import { AtlasModal, ExpeditionModal, HarborScene, TripcardModal } from './Expeditions';
+import { harborUnlocked, waitingTrips } from '../game/expeditions';
+import { ContestModal, contestToast } from './Contest';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
@@ -35,6 +45,8 @@ import { FishingGame } from './Fishing';
 import { BakeryGame } from './Bakery';
 import { PiratesGame } from './Pirates';
 import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
+import { BirthdayModal, BondSceneModal } from './Bonds';
+import { pairDef } from '../game/bonds';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
 import { CloudModal, CloudOverlay } from './Cloud';
@@ -96,7 +108,7 @@ function MoreMenu() {
         <div class="more-menu card" role="menu">
           <button type="button" role="menuitem" class="more-sound" onClick={pick(() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); })}><TopIcon name={settings.muted ? 'mute' : 'sound'} />{settings.muted ? L.ui.soundOn : L.ui.soundOff}</button>
           <button type="button" role="menuitem" class="more-talents" onClick={pick(() => openModal({ kind: 'talents' }))}><TopIcon name="tree" />{L.talente.button}{TALENT_TREES.some((t) => talentFree(game, t) > 0) && <span class="news-tag talent-tag">{TALENT_TREES.reduce((a, t) => a + Math.max(0, talentFree(game, t)), 0)}</span>}</button>
-          {fishingUnlocked(game) && <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'fishdex' }))}><TopIcon name="book" />{L.vorrat.lexicon.title}<span class="news-tag">{Object.keys(game.fishing.caught).length}/{FISH.length}</span></button>}
+          <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'dex' }))}><TopIcon name="book" />{L.dex.shelf}{dexNewsTotal() > 0 ? <span class="news-tag pending-tag">{dexNewsTotal()}</span> : <span class="news-tag">{game.dex.got.length}/{dexAll().length}</span>}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
           <button type="button" role="menuitem" class="more-keys" onClick={pick(() => openModal({ kind: 'keys' }))}><TopIcon name="news" />{L.komfort.keys.open}<span class="news-tag">?</span></button>
@@ -141,7 +153,7 @@ function Header() {
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${fmtDecimal(b.prodMult, settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${fmtDecimal(b.prodMult, settings.lang)}` : b.id === 'farbrew' ? `${L.expe.buff} ×${fmtDecimal(b.prodMult > 1 ? b.prodMult : b.clickMult, settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
@@ -175,15 +187,18 @@ function Header() {
 function Goals() {
   const { L, f, ft, fill } = useL();
   const rate = tps(game);
-  const goals: { text: string; progress?: number; color: string; placeholder?: boolean }[] = [];
+  const goals: { text: string; progress?: number; color: string; placeholder?: boolean; onClick?: () => void }[] = [];
 
   const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
   if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
   else if (!game.goalSeen) goals.push({ text: fill(L.ui.goalPrototype, { n: f(PROTOTYPE_GOAL) }), progress: game.totalEarned / PROTOTYPE_GOAL, color: '#E9A23B' });
+  else if (festReady(game)) goals.push({ text: L.fest.ready.goal, progress: 1, color: '#E9A23B', onClick: () => openModal({ kind: 'finale' }) });
   else if (!game.journey.finale) {
     const reach = marksForLifetime(lifetimeTotal(game), game);
-    goals.push({ text: fill(L.reise.goal, { n: reach, goal: GRAND_GOAL_MARKS }), progress: reach / GRAND_GOAL_MARKS, color: '#A99BD6' });
+    goals.push({ text: fill(L.reise.goal, { n: reach, goal: grandGoal(game) }), progress: reach / grandGoal(game), color: '#A99BD6' });
+    if (game.grand.opened && invitesDone(game) < INVITES.length) goals.push({ text: fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length }), progress: invitesDone(game) / INVITES.length, color: '#F2B5B0', onClick: () => openModal({ kind: 'festPrep' }) });
   }
+  if (kruemelReady(game)) goals.unshift({ text: L.fest.kruemel.readyToast, progress: 1, color: '#E58C6A', onClick: () => openModal({ kind: 'kruemel', chapter: game.grand.kruemel }) });
 
   let cheapest: { text: string; cost: number } | null = null;
   BUILDINGS.forEach((b, i) => {
@@ -219,7 +234,9 @@ function Goals() {
     <section class={`goals ${all ? 'all' : 'one'}`} aria-label={L.ui.nextGoals}>
       <h2 class="goals-title">{L.ui.nextGoals}</h2>
       {shown.map((g, i) => (
-        <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}>
+        <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''} ${g.onClick ? 'clickable' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}
+          role={g.onClick ? 'button' : undefined} tabIndex={g.onClick ? 0 : undefined} onClick={g.onClick}
+          onKeyDown={g.onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onClick!(); } } : undefined}>
           <span class="goal-text">{g.text}</span>
           {g.progress !== undefined && (
             <span class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, g.progress) * 100)}>
@@ -270,7 +287,11 @@ function Modals() {
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
     case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} away={m.away} capped={m.capped} />;
     case 'goal': return <Goal />;
-    case 'finale': return <GrandFinale />;
+    case 'finale': return <FestReady />;
+    case 'festPrep': return <FestPrep />;
+    case 'festival': return <FestivalStage replay={m.replay} />;
+    case 'steep': return <SteepModal />;
+    case 'kruemel': return <KruemelModal key={m.chapter} chapter={m.chapter} />;
     case 'arrival': return <Arrival species={m.species} />;
     case 'garden': return <GardenGame />;
     case 'teapot': return <TeapotStyler />;
@@ -284,9 +305,18 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
+    case 'dex': return <AlbumModal tab={m.book ?? 'guests'} id={m.id} />;
+    case 'planter': return <PlanterModal />;
     case 'postcard': return <PostcardModal species={m.species} />;
     case 'keys': return <KeysModal />;
     case 'cellar': return <CellarModal />;
+    case 'expedition': return <ExpeditionModal planet={m.planet} />;
+    case 'tripcard': return <TripcardModal key={`${m.planet}-${m.card}`} planet={m.planet} card={m.card} result={m.result} />;
+    case 'atlas': return <AtlasModal />;
+    case 'fest': return <FestCalendar />;
+    case 'festVisit': return <FestVisit />;
+    case 'festHoliday': return <FestHoliday id={m.id} />;
+    case 'contest': return <ContestModal key={`${m.round}-${m.view}`} round={m.round} view={m.view} />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -297,6 +327,8 @@ function Modals() {
     case 'campaign': return <MainChapterModal key={m.chapter} chapter={m.chapter} />;
     case 'quest': return <QuestModal key={m.species} species={m.species} />;
     case 'chat': return <ChatModal key={m.species} species={m.species} />;
+    case 'bond': return <BondSceneModal key={`${m.pair}${m.love}${m.step}${m.replay}`} pair={m.pair} love={m.love} step={m.step} replay={m.replay} />;
+    case 'birthday': return <BirthdayModal key={m.species} species={m.species} />;
     case 'storybook': return <StoryBook />;
     case 'cloud': return <CloudModal link={m.link} />;
     case 'tasks': return <TasksModal />;
@@ -310,9 +342,9 @@ function Modals() {
 /** Teeladen, Gewächshaus und Teeküche: Orte in derselben Spalte. */
 function Places() {
   const { L } = useL();
-  const places = (['shop', 'kitchen', 'greenhouse'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : greenhouseUnlocked(game)));
+  const places = (['shop', 'kitchen', 'greenhouse', 'harbor'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : p === 'harbor' ? harborUnlocked(game) : greenhouseUnlocked(game)));
   const place = places.includes(ui.place) ? ui.place : 'shop';
-  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && (cupsAvailable(game) || (cellarUnlocked(game) && cellarNews(game, Date.now()) > 0)));
+  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && (cupsAvailable(game) || (cellarUnlocked(game) && cellarNews(game, Date.now()) > 0))) || (p === 'harbor' && waitingTrips(game, Date.now()) > 0);
   return (
     <>
       {places.length > 1 && (
@@ -320,14 +352,14 @@ function Places() {
           {places.map((p) => (
             <button key={p} type="button" role="tab" aria-selected={place === p} class={`place-tab ${place === p ? 'on' : ''}`}
               onClick={() => { ui.place = p; notify(); }}>
-              {L.places[p]}
+              {p === 'harbor' ? L.expe.place : L.places[p]}
               {place !== p && dot(p) && <span class="dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
       )}
       <PlaceIntro key={place} id={place} help={false} />
-      {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : <Scene />}
+      {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : place === 'harbor' ? <HarborScene /> : <Scene />}
     </>
   );
 }
@@ -454,6 +486,15 @@ export function App() {
           play('discover');
           toast(fill(Lx.story.ui.questReadyToast, { name: Lx.species[e.species].regular }), 'good', `quest-${e.species}`);
           break;
+        case 'bond': {
+          const p = pairDef(e.pair);
+          toast(fill(Lx.bonds.ui.toastPair, { a: Lx.species[p.a].regular, b: Lx.species[p.b].regular }), 'info', 'bond');
+          break;
+        }
+        case 'love':
+          if (e.step === 4) play('discover');
+          toast(e.step === 4 ? Lx.bonds.ui.toastWedding : Lx.bonds.ui.toastLove, e.step === 4 ? 'good' : 'info', 'bond');
+          break;
         case 'chat':
           toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
           break;
@@ -471,8 +512,22 @@ export function App() {
           toast(fill(Lx.reise.autoOrder, { name: Lx.species[e.species].regular, n: formatNumber(e.coins, settings.numberFormat, settings.lang, Lx) }), 'good', 'auto-order');
           break;
         case 'finale':
+          // v1.20: Das Fest beginnt erst auf Knopfdruck; Minispiele und Geschichten werden nicht unterbrochen.
           play('discover');
-          openModal({ kind: 'finale' });
+          if (ui.modal.kind === 'none') openModal({ kind: 'finale' });
+          else toast(Lx.fest.ready.toast, 'good', 'fest-ready');
+          break;
+        case 'festInvites':
+          play('discover');
+          toast(Lx.fest.prep.toast, 'good', 'fest-invites');
+          break;
+        case 'inviteDone':
+          play('order');
+          toast(fill(Lx.fest.prep.doneToast, { name: inviteName(Lx, e.id) }), 'good', `invite-${e.id}`);
+          break;
+        case 'kruemelReady':
+          play('page');
+          toast(Lx.fest.kruemel.readyToast, 'good', 'kruemel');
           break;
         case 'record':
           play('discover');
@@ -481,10 +536,44 @@ export function App() {
         case 'pantry':
           toast(fill(Lx.vorrat.gained, { n: e.n, item: Lx.vorrat.items[e.item].name }), 'info', `pantry-${e.item}`);
           break;
+        case 'harbor':
+          play('discover');
+          toast(Lx.expe.unlockedToast, 'good', 'harbor');
+          break;
+        case 'expedition':
+          play('order');
+          toast(fill(Lx.expe.returnedToast, { planet: Lx.expe.planets[e.planet].name }), 'good', `exp-${e.planet}`);
+          break;
+        case 'fest':
+          handleFestEvent(e, Lx);
+          break;
+        case 'contest':
+          play('critic');
+          contestToast(e.round, Lx, fill);
+          break;
         case 'memento':
+          if (e.id.startsWith('trophy:')) break;
           play('discover');
           mementoToast(e.id, Lx, fill);
           break;
+        case 'dex': {
+          const entry = dexEntry(e.id);
+          if (!entry) break;
+          play(e.gold ? 'upgrade' : 'discover');
+          toast(fill(e.gold ? Lx.dex.toastGold : Lx.dex.toastNew, { book: Lx.dex.books[entry.book].title, name: entryName(Lx, fill, entry) }), e.gold ? 'ach' : 'good', `dex-${e.id}`);
+          break;
+        }
+        case 'dexMilestone':
+          play('upgrade');
+          toast(e.pct >= 100 ? fill(Lx.dex.toastComplete, { book: Lx.dex.books[e.book].title, reward: Lx.dex.rewards[e.book] }) : fill(Lx.dex.toastMilestone, { book: Lx.dex.books[e.book].title, pct: e.pct }), 'ach', `dexms-${e.book}`);
+          if (allBooksComplete(game) && e.pct >= 100) toast(Lx.dex.allBooks, 'ach', 'dex-all');
+          break;
+        case 'seeds': {
+          const name = Lx.dex.plants.list[e.plant].name;
+          const from = e.from as keyof typeof Lx.dex.plants.seedFrom;
+          toast(Lx.dex.plants.seedFrom[from] ? fill(Lx.dex.plants.seedFrom[from], { name }) : fill(Lx.dex.plants.seedToast, { n: e.n, name }), 'info', `seeds-${e.plant}`);
+          break;
+        }
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
