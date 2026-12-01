@@ -110,7 +110,7 @@ export const lifeDe = {
       'Earl wackelt mit den Fühlern. Das heißt vermutlich „Guten Tag“.',
     ],
     snailRain: 'Earl liebt Regentage. Dann glänzt das ganze Glas.',
-    weatherStars: 'Sternenregen',
+    weatherStars: 'Meteorschauer',
   },
   settings: {
     ambience: 'Umgebungsgeräusche (Kessel, Porzellan, Gäste, Regen)',

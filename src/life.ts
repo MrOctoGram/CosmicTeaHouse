@@ -35,7 +35,7 @@ function hash(n: number): number {
 /** Ungefähr jeder vierte Tag ist ein Regentag. */
 export const rainyDay = (d: Date) => hash(daySeed(d)) % 100 < 26;
 
-/** Ungefähr jeder sechste trockene Tag ist ein Sternenregen-Tag: Sternschnuppen ziehen an allen Fenstern vorbei. */
+/** Ungefähr jeder sechste trockene Tag ist ein Meteorschauer-Tag (nicht verwechseln mit dem Sternenregen zum Fangen): Sternschnuppen ziehen an allen Fenstern vorbei. */
 export const starShowerDay = (d: Date) => !rainyDay(d) && hash(daySeed(d) * 17 + 5) % 100 < 18;
 
 export type Weather = 'clear' | 'rain' | 'stars';

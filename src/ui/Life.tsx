@@ -195,7 +195,7 @@ export function WindowRain() {
     </g>
   );
 }
-/** Sternenregen am Ladenfenster (v1.16). */
+/** Meteorschauer am Ladenfenster (v1.16, nur Kulisse). */
 export function WindowMeteors() {
   if (!starShowerDay(new Date())) return null;
   return (

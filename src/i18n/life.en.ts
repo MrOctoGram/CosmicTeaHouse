@@ -111,7 +111,7 @@ export const lifeEn: typeof lifeDe = {
       'Earl waggles his antennae. That probably means “good day”.',
     ],
     snailRain: 'Earl loves rainy days. The whole glass shines.',
-    weatherStars: 'Star shower',
+    weatherStars: 'Meteor shower',
   },
   settings: {
     ambience: 'Ambient sounds (kettle, porcelain, guests, rain)',
