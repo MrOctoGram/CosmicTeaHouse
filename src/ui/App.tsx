@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
@@ -21,6 +21,9 @@ import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
+import { DexModal, dexNewsTotal, entryName } from './Dex';
+import { allBooksComplete, dexAll, dexEntry } from '../game/dex';
+import { PlanterModal } from './Planter';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
@@ -88,7 +91,7 @@ function MoreMenu() {
         <div class="more-menu card" role="menu">
           <button type="button" role="menuitem" class="more-sound" onClick={pick(() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); })}><TopIcon name={settings.muted ? 'mute' : 'sound'} />{settings.muted ? L.ui.soundOn : L.ui.soundOff}</button>
           <button type="button" role="menuitem" class="more-talents" onClick={pick(() => openModal({ kind: 'talents' }))}><TopIcon name="tree" />{L.talente.button}{TALENT_TREES.some((t) => talentFree(game, t) > 0) && <span class="news-tag talent-tag">{TALENT_TREES.reduce((a, t) => a + Math.max(0, talentFree(game, t)), 0)}</span>}</button>
-          {fishingUnlocked(game) && <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'fishdex' }))}><TopIcon name="book" />{L.vorrat.lexicon.title}<span class="news-tag">{Object.keys(game.fishing.caught).length}/{FISH.length}</span></button>}
+          <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'dex' }))}><TopIcon name="book" />{L.dex.shelf}{dexNewsTotal() > 0 ? <span class="news-tag pending-tag">{dexNewsTotal()}</span> : <span class="news-tag">{game.dex.got.length}/{dexAll().length}</span>}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
@@ -272,6 +275,8 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
+    case 'dex': return <DexModal book={m.book} id={m.id} />;
+    case 'planter': return <PlanterModal />;
     case 'cellar': return <CellarModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
@@ -464,6 +469,24 @@ export function App() {
           play('discover');
           mementoToast(e.id, Lx, fill);
           break;
+        case 'dex': {
+          const entry = dexEntry(e.id);
+          if (!entry) break;
+          play(e.gold ? 'upgrade' : 'discover');
+          toast(fill(e.gold ? Lx.dex.toastGold : Lx.dex.toastNew, { book: Lx.dex.books[entry.book].title, name: entryName(Lx, fill, entry) }), e.gold ? 'ach' : 'good', `dex-${e.id}`);
+          break;
+        }
+        case 'dexMilestone':
+          play('upgrade');
+          toast(e.pct >= 100 ? fill(Lx.dex.toastComplete, { book: Lx.dex.books[e.book].title, reward: Lx.dex.rewards[e.book] }) : fill(Lx.dex.toastMilestone, { book: Lx.dex.books[e.book].title, pct: e.pct }), 'ach', `dexms-${e.book}`);
+          if (allBooksComplete(game) && e.pct >= 100) toast(Lx.dex.allBooks, 'ach', 'dex-all');
+          break;
+        case 'seeds': {
+          const name = Lx.dex.plants.list[e.plant].name;
+          const from = e.from as keyof typeof Lx.dex.plants.seedFrom;
+          toast(Lx.dex.plants.seedFrom[from] ? fill(Lx.dex.plants.seedFrom[from], { name }) : fill(Lx.dex.plants.seedToast, { n: e.n, name }), 'info', `seeds-${e.plant}`);
+          break;
+        }
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');

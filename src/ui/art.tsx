@@ -191,6 +191,15 @@ function PotHat({ kind }: { kind: TeapotHat }) {
       <circle cx="150" cy="-12" r="8" fill="#F2B5B0" />
     </g>);
   }
+  if (kind === 'mortar') {
+    return (<g>
+      <path d="M122 46 q28 10 56 0 v-16 q-28 8 -56 0 z" fill="#2E2F5B" />
+      <path d="M104 22 L150 4 L196 22 L150 40 z" fill="#3D4170" />
+      <path d="M150 22 q22 4 26 16 v18" fill="none" stroke="#E9A23B" stroke-width="4" />
+      <circle cx="176" cy="60" r="5" fill="#E9A23B" />
+      <circle cx="150" cy="22" r="4" fill="#E9A23B" />
+    </g>);
+  }
   if (kind === 'chef') {
     return (<g fill="#FFFDF6">
       <path d="M114 48 v-12 q-16 -6 -10 -22 q8 -14 24 -6 q6 -16 22 -16 q16 0 22 16 q16 -8 24 6 q6 16 -10 22 v12 z" />

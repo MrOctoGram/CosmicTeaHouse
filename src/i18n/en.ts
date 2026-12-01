@@ -13,6 +13,7 @@ import { nebenbeiEn } from './nebenbei.en';
 import { kritikEn } from './kritik.en';
 import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
+import { dexEn } from './dex.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
 import { finaleEn, storiesEn } from './stories.en';
@@ -37,6 +38,7 @@ export const en: Dict = {
   keller: kellerEn,
   memories: albumEn,
   vorrat: vorratEn,
+  dex: dexEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
@@ -269,8 +271,8 @@ export const en: Dict = {
     hat: 'Hat',
     patterns: { plain: 'Plain', dots: 'Dots', stripes: 'Stripes', checks: 'Checks', hearts: 'Hearts', stars: 'Stars', waves: 'Waves', moons: 'Moons' },
     faces: { smile: 'Smile', happy: 'Cheerful', sleepy: 'Sleepy', cat: 'Cat' },
-    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', party: 'Party hat', flower: 'Flower', crown: 'Crown', chef: 'Chef’s hat', antenna: 'Antennae' },
-    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal', bakery: 'Bake 3 shifts in the cookie bakery', fishing: 'Go fishing 3 times', mastery: 'Reach mastery 3 in a minigame', achievements20: 'Collect 20 achievements' },
+    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', party: 'Party hat', flower: 'Flower', crown: 'Crown', chef: 'Chef’s hat', antenna: 'Antennae', mortar: 'Graduation cap' },
+    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal', bakery: 'Bake 3 shifts in the cookie bakery', fishing: 'Go fishing 3 times', mastery: 'Reach mastery 3 in a minigame', achievements20: 'Collect 20 achievements', dex: 'Complete all four collection books' },
     locked: 'Locked: {how}',
     reset: 'Back to default',
     color: 'Colour {n}',

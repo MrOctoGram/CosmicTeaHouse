@@ -26,6 +26,8 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
   | { kind: 'fishdex'; id?: FishId }
+  | { kind: 'dex'; book?: import('../game/dex').BookId; id?: string }
+  | { kind: 'planter' }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
@@ -42,7 +44,7 @@ export type ModalState =
   | { kind: 'cloud'; link?: string }
   | { kind: 'tasks' }
   | { kind: 'talents'; tree?: import('../game/talents').TalentTree }
-  | { kind: 'album'; tab?: 'guests' | 'memories' | 'fish' | 'cookies' | 'ach' };
+  | { kind: 'album'; tab?: 'guests' | 'cookies' | 'plants' | 'fish' | 'memories' | 'ach' };
 
 export interface Toast {
   id: number;

@@ -14,6 +14,7 @@ import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
+import { dexDe } from './dex.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { finaleDe, storiesDe } from './stories.de';
@@ -36,6 +37,7 @@ export const de = {
   keller: kellerDe,
   memories: albumDe,
   vorrat: vorratDe,
+  dex: dexDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
@@ -268,8 +270,8 @@ export const de = {
     hat: 'Hut',
     patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', checks: 'Karos', hearts: 'Herzen', stars: 'Sterne', waves: 'Wellen', moons: 'Monde' },
     faces: { smile: 'Lächeln', happy: 'Fröhlich', sleepy: 'Verschlafen', cat: 'Katze' },
-    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen' },
-    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge' },
+    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen', mortar: 'Doktorhut' },
+    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge', dex: 'Fülle alle vier Sammelbücher' },
     locked: 'Gesperrt: {how}',
     reset: 'Zurück zum Standard',
     color: 'Farbe {n}',

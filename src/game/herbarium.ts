@@ -119,7 +119,7 @@ export function syncPots(s: GameState): void {
 }
 
 export function growMs(s: GameState, id: PlantId): number {
-  return plantDef(id).minutes * MIN * (s.plants.grown && plantsComplete(s) ? 0.75 : 1);
+  return plantDef(id).minutes * MIN * (plantsComplete(s) ? 0.8 : 1);
 }
 
 /** 0..1 bis zur Blüte. */
@@ -229,7 +229,9 @@ export function harvestPot(s: GameState, idx: number, now: number, rng: Rng = Ma
     const tries = (s.plants.tries[key] ?? 0) + 1;
     if (tries >= CROSS_SURE || rng() < CROSS_CHANCE) {
       s.plants.tries = { ...s.plants.tries, [key]: 0 };
-      if (addSeeds(s, c.hybrid.id, 1, 'cross') > 0 || seedCount(s, c.hybrid.id) >= SEED_MAX) { cross = c.hybrid.id; break; }
+      addSeedsQuiet(s, c.hybrid.id, 1);
+      cross = c.hybrid.id;
+      break;
     } else s.plants.tries = { ...s.plants.tries, [key]: tries };
   }
   const gold = rng() < GOLD_CHANCE;

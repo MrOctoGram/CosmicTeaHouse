@@ -6,6 +6,7 @@ import {
 } from '../game/engine';
 import { game, notify } from '../store';
 import { HERB_UNLOCK } from '../game/pantry';
+import { bookComplete } from '../game/dex';
 import { buzz, play, setMood, unlockAudio } from '../audio';
 import { Modal } from './Modal';
 import { useFrame } from './frames';
@@ -70,10 +71,13 @@ export function CookieArt({ dough, shape, p, class: cls }: { dough: Dough; shape
 export function CookieJarArt({ n, dough, slot = 0 }: { n: number; dough: Dough; slot?: number }) {
   const shown = Math.max(1, Math.min(6, Math.ceil((n / JAR_MAX) * 6)));
   const spots = [[-9, 18], [8, 19], [0, 10], [-10, 4], [10, 5], [0, -3]];
+  // v1.20: Belohnung fürs volle Keksbuch.
+  const golden = !!game.dex && bookComplete(game, 'cookies');
   return (
     <svg class={`cookie-jar j${slot}`} viewBox="-24 -34 48 64" aria-hidden="true">
-      <rect x="-16" y="-30" width="32" height="8" rx="3" fill={LID[dough]} stroke={INK} stroke-width="3" />
-      <path d="M-18 -22 h36 v40 q0 8 -8 8 h-20 q-8 0 -8 -8 z" fill="#E6F4F7" fill-opacity="0.75" stroke={INK} stroke-width="3" />
+      <rect x="-16" y="-30" width="32" height="8" rx="3" fill={golden ? '#FFD34D' : LID[dough]} stroke={INK} stroke-width="3" />
+      <path d="M-18 -22 h36 v40 q0 8 -8 8 h-20 q-8 0 -8 -8 z" fill={golden ? '#FFF3C4' : '#E6F4F7'} fill-opacity="0.75" stroke={golden ? '#B07A12' : INK} stroke-width="3" />
+      {golden && <path d={`M14 -34 l1.6 3.4 l3.6 .4 l-2.7 2.4 l.8 3.6 l-3.3 -1.9 l-3.3 1.9 l.8 -3.6 l-2.7 -2.4 l3.6 -.4 z`} fill="#FFF3B0" stroke={INK} stroke-width="1.4" />}
       {spots.slice(0, shown).map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(0.36) rotate(${i * 37})`}><CookieShape dough={dough} shape={(['star', 'moon', 'planet'] as Shape[])[i % 3]} /></g>
       ))}

@@ -3,6 +3,7 @@
 // Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
 import type { GameState } from './engine';
 import { hasArrived } from './engine';
+import { bookComplete } from './dex';
 import { SPECIES, STORY_CHAPTERS, SpeciesId } from './data';
 
 export type GiftKind =
@@ -19,8 +20,8 @@ export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
   squids: ['shell', 'inkwell', 'kite'],
 };
 
-export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden';
-export const SPECIAL_PHOTOS = ['garden', 'fish', 'cookie', 'critic', 'pirates', 'journey'] as const;
+export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden' | 'group';
+export const SPECIAL_PHOTOS = ['garden', 'fish', 'cookie', 'critic', 'pirates', 'journey', 'group'] as const;
 
 export interface MementoDef { id: string; kind: 'gift' | 'photo'; species?: SpeciesId; gift?: GiftKind; photo?: PhotoId; check: (s: GameState) => boolean }
 
@@ -36,6 +37,8 @@ export const MEMENTOS: MementoDef[] = [
   { id: 'photo:critic', kind: 'photo', photo: 'critic', check: (s) => s.criticStars >= 1 },
   { id: 'photo:pirates', kind: 'photo', photo: 'pirates', check: (s) => s.pirates.wins >= 1 },
   { id: 'photo:journey', kind: 'photo', photo: 'journey', check: (s) => s.journey.count >= 1 },
+  // v1.20: Belohnung fürs volle Gästebuch.
+  { id: 'photo:group', kind: 'photo', photo: 'group', check: (s) => !!s.dex && bookComplete(s, 'guests') },
 ];
 
 export const GIFT_COUNT = MEMENTOS.filter((m) => m.kind === 'gift').length;

@@ -241,8 +241,8 @@ export function recordEarl(s: GameState, rainy: boolean): void {
   if (rainy) s.dex.earlRain = true;
 }
 
-/** Ungefähr jeder 150. Gast ist ein Sternstaub-Gast. */
-export const SHINY_CHANCE = 1 / 150;
+/** Etwa jeder 320. Gast ist ein Sternstaub-Gast (bei vollem Laden ungefähr alle 40 Minuten). */
+export const SHINY_CHANCE = 1 / 320;
 export type { SectorId };
 
 /** Sternstaub-Gast antippen: Eintrag plus kleines Trinkgeld wie bei einer Sternschnuppe. */

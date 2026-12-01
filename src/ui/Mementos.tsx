@@ -53,11 +53,19 @@ function PhotoScene({ m }: { m: MementoDef }) {
     case 'critic': return <Critic mood="happy" class="mm-photo-art" />;
     case 'pirates': return <Bitterblatt mood="soft" class="mm-photo-art" />;
     case 'journey': return <GiftArt kind="rocket" color="#A99BD6" class="mm-photo-art" />;
+    case 'group': {
+      const A = GUESTS.crew, B = GUESTS.glorbs, C = GUESTS.lumids;
+      return (
+        <svg class="mm-photo-art" viewBox="0 0 200 230" aria-hidden="true">
+          <B x="-14" y="70" width="110" height="126" /><C x="104" y="66" width="110" height="126" /><A x="44" y="40" width="112" height="130" />
+        </svg>
+      );
+    }
     default: return <GiftArt kind="vase" color="#9CC08B" class="mm-photo-art" />;
   }
 }
 
-const PHOTO_BG: Record<string, string> = { garden: '#DDF3EC', fish: '#DFE6F7', cookie: '#FFF4CF', critic: '#F3E3D3', pirates: '#2E2440', journey: '#232650' };
+const PHOTO_BG: Record<string, string> = { garden: '#DDF3EC', fish: '#DFE6F7', cookie: '#FFF4CF', critic: '#F3E3D3', pirates: '#2E2440', journey: '#232650', group: '#F9E1DE' };
 
 export function MementoArt({ id, tilt = 0 }: { id: string; tilt?: number }) {
   const m = mementoDef(id);

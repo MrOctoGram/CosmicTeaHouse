@@ -3,7 +3,7 @@
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
-import { DexState, DexEvent, newDex, migrateDex, syncDex, dexMultiplier, dexTeeduft, dexOrderMult, dexCookieMult, dexHerbMult, dexFishMult, recordBake, recordWish } from './dex';
+import { allBooksComplete, DexState, DexEvent, newDex, migrateDex, syncDex, dexMultiplier, dexTeeduft, dexOrderMult, dexCookieMult, dexHerbMult, dexFishMult, recordBake, recordWish } from './dex';
 import { PlantState, PlantId, newPlants, migratePlants, syncPlantGifts, gardenSeeds, weedSeeds } from './herbarium';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
@@ -119,11 +119,11 @@ export const TEAPOT_BODIES = ['#9CC08B', '#A9D8E0', '#F2B5B0', '#A99BD6', '#FFE0
 export const TEAPOT_LIDS = ['#E9A23B', '#C8693F', '#F2B5B0', '#A99BD6', '#9CC08B', '#FFFFFF'];
 export type TeapotPattern = 'plain' | 'dots' | 'stripes' | 'hearts' | 'stars' | 'checks' | 'waves' | 'moons';
 export type TeapotFace = 'smile' | 'happy' | 'sleepy' | 'cat';
-export type TeapotHat = 'none' | 'bow' | 'beanie' | 'flower' | 'crown' | 'party' | 'chef' | 'antenna';
+export type TeapotHat = 'none' | 'bow' | 'beanie' | 'flower' | 'crown' | 'party' | 'chef' | 'antenna' | 'mortar';
 export type TeapotAcc = 'none' | 'scarf' | 'glasses' | 'freckles' | 'pearls' | 'monocle';
 export const TEAPOT_PATTERNS: TeapotPattern[] = ['plain', 'dots', 'stripes', 'checks', 'hearts', 'stars', 'waves', 'moons'];
 export const TEAPOT_FACES: TeapotFace[] = ['smile', 'happy', 'sleepy', 'cat'];
-export const TEAPOT_HATS: TeapotHat[] = ['none', 'bow', 'beanie', 'party', 'flower', 'crown', 'chef', 'antenna'];
+export const TEAPOT_HATS: TeapotHat[] = ['none', 'bow', 'beanie', 'party', 'flower', 'crown', 'chef', 'antenna', 'mortar'];
 export const TEAPOT_ACCS: TeapotAcc[] = ['none', 'scarf', 'glasses', 'freckles', 'pearls', 'monocle'];
 /** Musterfarbe; 0 = „klassisch“ (jedes Muster in seiner eigenen Farbe). */
 export const TEAPOT_ACCENTS = ['', '#FFF8D6', '#F2B5B0', '#FFE08A', '#A9D8E0', '#9CC08B', '#C8693F', '#5B7DB8'];
@@ -139,7 +139,7 @@ export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', f
 
 type TeapotPart = TeapotPattern | TeapotFace | TeapotHat | TeapotAcc;
 /** Freischalt-Bedingungen für besondere Kannen-Teile; alles andere ist von Anfang an frei. */
-export type TeapotLock = 'stars5' | 'garden' | 'lumids' | 'goal' | 'bakery' | 'fishing' | 'mastery' | 'achievements20';
+export type TeapotLock = 'stars5' | 'garden' | 'lumids' | 'goal' | 'bakery' | 'fishing' | 'mastery' | 'achievements20' | 'dex';
 export const TEAPOT_LOCKS: Partial<Record<TeapotPart, TeapotLock>> = {
   stars: 'stars5',
   flower: 'garden',
@@ -148,6 +148,7 @@ export const TEAPOT_LOCKS: Partial<Record<TeapotPart, TeapotLock>> = {
   chef: 'bakery',
   waves: 'fishing',
   antenna: 'mastery',
+  mortar: 'dex',
   moons: 'achievements20',
   monocle: 'achievements20',
 };
@@ -163,6 +164,7 @@ export function teapotUnlocked(s: GameState, id: TeapotPart): boolean {
   if (lock === 'fishing') return s.fishing.rounds >= 3;
   if (lock === 'mastery') return MASTERY_GAMES.some((g) => masteryLevel(s, g) >= 3);
   if (lock === 'achievements20') return s.achievements.length >= 20;
+  if (lock === 'dex') return allBooksComplete(s);
   return s.goalSeen || s.totalEarned >= PROTOTYPE_GOAL;
 }
 
