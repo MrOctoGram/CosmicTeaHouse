@@ -322,7 +322,7 @@ describe('Balancing per Bot', () => {
     }
     expect(at).toBeGreaterThan(75 * 60);
     expect(at).toBeLessThan(150 * 60);
-  });
+   }, 20_000); // läuft ~3 s allein, im vollen Parallel-Lauf (Piraten-Simulationen) länger
   it('gelegentlicher Bot trifft die Kieselinge in unter 3 Stunden', () => {
     // Das Sternenfest ist für aktives Spielen plus Offline-Zeit gedacht; nebenbei soll man
     // trotzdem in einem Nachmittag bis zur fünften Spezies kommen.

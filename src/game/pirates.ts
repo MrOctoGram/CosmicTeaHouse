@@ -313,14 +313,19 @@ export interface Bolt { id: number; pts: Pt[]; t: number }
 
 export type SimEvent = 'wave' | 'alarm' | 'boss' | 'snap' | 'hit' | 'cannon' | 'boom' | 'zap' | 'harpoon' | 'won' | 'lost';
 
-export interface SimOpts { map: MapId; mod: Mod; waves: Wave[] | null; cozy: boolean; leaves?: number }
+/** v1.15: Talente aus dem Talentbaum. */
+export interface SimBonus { leaves: number; shields: number; discount: number; dmg: number }
+export const NO_BONUS: SimBonus = { leaves: 0, shields: 0, discount: 0, dmg: 0 };
+export interface SimOpts { map: MapId; mod: Mod; waves: Wave[] | null; cozy: boolean; leaves?: number; bonus?: SimBonus }
 export function newSim(o: SimOpts) {
-  const max = o.cozy ? COZY_SHIELDS : SHIELDS;
+  const bonus = o.bonus ?? NO_BONUS;
+  const max = (o.cozy ? COZY_SHIELDS : SHIELDS) + bonus.shields;
   return {
+    bonus,
     map: MAPS[o.map], mod: o.mod, waves: o.waves, total: o.waves ? o.waves.length : Infinity, cozy: o.cozy,
     rangeMult: o.mod === 'fog' ? FOG_RANGE : 1,
     towers: [] as Tower[], enemies: [] as Enemy[], shots: [] as Shot[], booms: [] as Boom[], floats: [] as Float[], chains: [] as Chain[], bolts: [] as Bolt[],
-    leaves: o.leaves ?? START_LEAVES, shields: max, max,
+    leaves: (o.leaves ?? START_LEAVES) + bonus.leaves, shields: max, max,
     wave: 0, cleared: 0, queue: [] as { kind: EnemyKind; at: number }[], waveT: 0, spawned: 0,
     breakT: 6, id: 1, speed: 1, over: false, won: false, shake: 0, boss: false, bubble: 0, bubbleLine: 0, sunk: 0, leaked: 0,
   };
@@ -333,28 +338,36 @@ export function baseStats(t: Pick<Tower, 'kind' | 'lvl' | 'branch'>): Stats {
   return t.lvl >= 3 && t.branch !== -1 ? d.branch[t.branch] : d.lv[t.lvl >= 2 ? 1 : 0];
 }
 /** Werte mit Samowar-Verstärkung und Nebel, so wie die Anlage gerade wirklich wirkt. */
-export function liveStats(s: Pick<Sim, 'rangeMult'>, t: Pick<Tower, 'kind' | 'lvl' | 'branch' | 'buff' | 'haste'>): Stats {
+export function liveStats(s: Pick<Sim, 'rangeMult' | 'bonus'>, t: Pick<Tower, 'kind' | 'lvl' | 'branch' | 'buff' | 'haste'>): Stats {
   const b = baseStats(t);
-  return { ...b, range: b.range * s.rangeMult, dmg: b.dmg * (1 + t.buff), rate: b.rate / (1 + t.haste) };
+  return { ...b, range: b.range * s.rangeMult, dmg: b.dmg * (1 + t.buff) * (1 + s.bonus.dmg), rate: b.rate / (1 + t.haste) };
 }
+/** Baukosten und Ausbaukosten (mit Werftrabatt aus dem Talentbaum). */
+export const buildCost = (s: Pick<Sim, 'bonus'>, kind: TowerKind) => Math.round(TOWERS[kind].cost * (1 - s.bonus.discount));
+export const upCost = (s: Pick<Sim, 'bonus'>, kind: TowerKind, lvl: number) => {
+  const c = TOWERS[kind].up[lvl - 1];
+  return c === undefined ? undefined : Math.round(c * (1 - s.bonus.discount));
+};
 /** Schaden pro Sekunde gegen ein einzelnes ungepanzertes Ziel. */
 export function dps(st: Stats): number { return st.rate > 0 ? st.dmg / st.rate : 0; }
 
-export function towerSpent(t: Pick<Tower, 'kind' | 'lvl'>): number {
-  return TOWERS[t.kind].cost + TOWERS[t.kind].up.slice(0, t.lvl - 1).reduce((a, b) => a + b, 0);
+export function towerSpent(s: Pick<Sim, 'bonus'>, t: Pick<Tower, 'kind' | 'lvl'>): number {
+  let n = buildCost(s, t.kind);
+  for (let l = 1; l < t.lvl; l++) n += upCost(s, t.kind, l) ?? 0;
+  return n;
 }
-export const sellValue = (t: Pick<Tower, 'kind' | 'lvl'>) => Math.floor(towerSpent(t) * 0.6);
+export const sellValue = (s: Pick<Sim, 'bonus'>, t: Pick<Tower, 'kind' | 'lvl'>) => Math.floor(towerSpent(s, t) * 0.6);
 
 export function buildTower(s: Sim, pad: number, kind: TowerKind): boolean {
-  const def = TOWERS[kind];
-  if (s.leaves < def.cost || s.towers.some((t) => t.pad === pad) || pad < 0 || pad >= s.map.pads.length) return false;
-  s.leaves -= def.cost;
+  const cost = buildCost(s, kind);
+  if (s.leaves < cost || s.towers.some((t) => t.pad === pad) || pad < 0 || pad >= s.map.pads.length) return false;
+  s.leaves -= cost;
   s.towers.push({ pad, kind, lvl: 1, branch: -1, cd: 0, aim: 180, stun: 0, fired: 0, buff: 0, haste: 0 });
   refreshBuffs(s);
   return true;
 }
 export function upgradeTower(s: Sim, t: Tower, branch: 0 | 1 = 0): boolean {
-  const c = TOWERS[t.kind].up[t.lvl - 1];
+  const c = upCost(s, t.kind, t.lvl);
   if (c === undefined || s.leaves < c) return false;
   s.leaves -= c;
   t.lvl++;
@@ -363,7 +376,7 @@ export function upgradeTower(s: Sim, t: Tower, branch: 0 | 1 = 0): boolean {
   return true;
 }
 export function sellTower(s: Sim, t: Tower) {
-  s.leaves += sellValue(t);
+  s.leaves += sellValue(s, t);
   s.towers = s.towers.filter((x) => x !== t);
   refreshBuffs(s);
 }
