@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.18.0',
+        date: '01.12.2026',
+        title: 'Memories',
+        items: [
+          'New in the album: the “Memories” tab. Your regulars give you a gift whenever you read a chapter of their story: 18 gifts, from the station mug to the jelly snow globe and the star kite.',
+          'Twelve snapshots capture special moments: each kind of guest’s first visit, the first harvest, the first catch, the first tray of cookies, Monsieur Infusé’s praise, a win against the pirates and the first star journey.',
+          'Two picture ledges in the shop: put up to six gifts and photos on display there. New pieces move there by themselves until three are up. Tap a piece to open the album.',
+          'Purely cosmetic, plus three new achievements. Chapters and moments you already reached count right away.',
+        ],
+      },
+      {
         version: '1.15.0',
         date: '01.12.2026',
         title: 'Talent tree',
@@ -494,6 +505,9 @@ export const extraEn: typeof extraDe = {
       journey1: { name: 'Wanderlust', desc: 'Set off on your first star journey.' },
       journey3: { name: 'Well Travelled', desc: 'Complete three star journeys.' },
       allSectors: { name: 'Postcard Collection', desc: 'Visit every sector once.' },
+      gifts6: { name: 'Good Friends', desc: 'Receive six gifts from your regulars.' },
+      giftsAll: { name: 'Full Display Case', desc: 'Receive every gift from your regulars.' },
+      photosAll: { name: 'So Many Lovely Moments', desc: 'Collect every snapshot for the album.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
     },
   },
