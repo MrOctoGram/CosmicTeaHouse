@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.9.0',
+        date: '01.12.2026',
+        title: 'Cookie shelf',
+        items: [
+          'Instead of one cookie jar there is now a cookie shelf with three jars, one per dough. They all work at once and stand side by side on the counter.',
+          'Cookies with tea: on the daily menu you can add a cookie to each tea. That gives +4% production, a perfect pair with a shared aroma (♥) even +8%. Guests then hold the cookie next to their cup, but nibble faster.',
+          'Two new doughs: cinnamon (shooting-star luck lasts 25% longer) after 3 baking shifts, lemon (+25% minigame rewards) after 8. Six new cookie recipes.',
+          'More variety in the oven: lucky trays shine golden and count triple, and once per shift the oven glows hot for a moment.',
+          'When choosing, you see which aromas a cookie goes with and which jar it goes into. If the shelf is full, it shows which jar makes room.',
+        ],
+      },
+      {
         version: '1.8.1',
         date: '01.12.2026',
         title: 'The teapot goes fishing',

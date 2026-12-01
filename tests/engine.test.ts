@@ -505,24 +505,24 @@ describe('v1.0: Keksbäckerei', () => {
     expect(bakeryUnlocked(s)).toBe(true);
     const base = steadyTps(s);
     expect(finishBaking(s, 'butter', 'star', 5, 3)).toBe(13);
-    expect(s.bakery.jar).toEqual({ dough: 'butter', shape: 'star', n: 13 });
+    expect(s.bakery.jars).toEqual([{ dough: 'butter', shape: 'star', n: 13, nibble: 0 }]);
     expect(cookieProdMult(s)).toBeCloseTo(1.24);
     expect(steadyTps(s)).toBeGreaterThanOrEqual(base);
     expect(cookieClickMult(s)).toBe(1);
     // Gäste naschen alle 20 s einen Keks
     s.bakery.readyAt = 0;
     tick(s, cookieInterval('star') * 3, seededRng(1), false);
-    expect(s.bakery.jar!.n).toBe(10);
+    expect(s.bakery.jars[0].n).toBe(10);
     expect(s.bakery.baked).toEqual(['butter-star']);
   });
-  it('andere Sorte ersetzt die Dose, Planeten ergeben mehr, Dose hat eine Obergrenze', () => {
+  it('andere Sorte bekommt eine eigene Dose, Planeten ergeben mehr, Dose hat eine Obergrenze', () => {
     const s = newGame(0);
     finishBaking(s, 'butter', 'star', 2, 0);
     finishBaking(s, 'choco', 'planet', 10, 0);
-    expect(s.bakery.jar).toEqual({ dough: 'choco', shape: 'planet', n: 26 });
+    expect(s.bakery.jars.map((j) => [j.dough, j.n])).toEqual([['butter', 4], ['choco', 26]]);
     expect(cookieClickMult(s)).toBe(1.5);
     finishBaking(s, 'choco', 'planet', 40, 0);
-    expect(s.bakery.jar!.n).toBe(JAR_MAX);
+    expect(s.bakery.jars[1].n).toBe(JAR_MAX);
     finishBaking(s, 'matcha', 'moon', 3, 0);
     expect(cookieFavorMult(s)).toBe(1.5);
     expect(s.bakery.baked).toHaveLength(3);
@@ -531,7 +531,7 @@ describe('v1.0: Keksbäckerei', () => {
     const s = newGame(0);
     finishBaking(s, 'butter', 'star', 0, 1);
     const ev = tick(s, 21, seededRng(2), false);
-    expect(s.bakery.jar).toBeNull();
+    expect(s.bakery.jars).toEqual([]);
     expect(ev.some((e) => e.type === 'jarEmpty')).toBe(true);
   });
 });
@@ -586,7 +586,7 @@ describe('v1.0: Bestellungen', () => {
     s.orders.list = [o];
     expect(orderSatisfied(s, o)).toBe(true);
     serveOrder(s, 99);
-    expect(s.bakery.jar!.n).toBe(6 - COOKIE_ORDER_COST);
+    expect(s.bakery.jars[0].n).toBe(6 - COOKIE_ORDER_COST);
   });
   it('Bestellungen laufen ab und erscheinen nur, wenn das Spiel sichtbar ist', () => {
     const s = newGame(0);
@@ -609,7 +609,7 @@ describe('v1.0: Spielstand und Reise', () => {
     delete raw.fishing; delete raw.bakery; delete raw.pirates; delete raw.orders; delete raw.album;
     const back = deserialize(JSON.stringify(raw));
     expect(back.fishing.caught).toEqual({});
-    expect(back.bakery.jar).toBeNull();
+    expect(back.bakery.jars).toEqual([]);
     expect(back.orders.list).toEqual([]);
     expect(back.album.gear).toEqual([]);
   });
@@ -623,7 +623,7 @@ describe('v1.0: Spielstand und Reise', () => {
     const n = embark(s, 'frost')!;
     expect(n.fishing.caught.koi?.best).toBe(60);
     expect(n.bakery.baked).toEqual(['matcha-moon']);
-    expect(n.bakery.jar).toBeNull();
+    expect(n.bakery.jars).toEqual([]);
     expect(n.pirates.wins).toBe(1);
     expect(n.album.gear).toContain('crew:home');
     tick(n, 1, seededRng(5), false);
@@ -915,5 +915,56 @@ describe('v1.7 Werkzeugkiste', () => {
     expect(loaded.mastery.cups).toBe(150);
     expect(masteryLevel(loaded, 'cups')).toBe(2);
     expect(loaded.mastery.garden).toBe(0);
+  });
+});
+
+
+import { DOUGH_UNLOCK, doughUnlocked, isBestPair, pairBonus, pairingMultiplier, setMenuCookie, jarInterval, buffDuration } from '../src/game/engine';
+
+describe('v1.9 Keksregal', () => {
+  it('drei Dosen gleichzeitig, eine vierte Sorte ersetzt die leerste', () => {
+    const s = newGame(0);
+    finishBaking(s, 'butter', 'star', 10, 0);
+    finishBaking(s, 'choco', 'moon', 3, 0);
+    finishBaking(s, 'matcha', 'planet', 8, 0);
+    expect(s.bakery.jars).toHaveLength(3);
+    expect(cookieProdMult(s)).toBeGreaterThan(1);
+    expect(cookieClickMult(s)).toBe(1.5);
+    expect(cookieFavorMult(s)).toBe(1.5);
+    s.bakery.rounds = DOUGH_UNLOCK.lemon;
+    finishBaking(s, 'lemon', 'star', 5, 0);
+    expect(s.bakery.jars.map((j) => j.dough)).toEqual(['butter', 'matcha', 'lemon']);
+    expect(cookieClickMult(s)).toBe(1);
+  });
+
+  it('neue Teige werden mit Backschichten frei und wirken', () => {
+    const s = newGame(0);
+    expect(doughUnlocked(s, 'cinnamon')).toBe(false);
+    s.bakery.rounds = DOUGH_UNLOCK.cinnamon;
+    expect(doughUnlocked(s, 'cinnamon')).toBe(true);
+    const before = buffDuration(s);
+    finishBaking(s, 'cinnamon', 'moon', 4, 0);
+    expect(buffDuration(s)).toBeCloseTo(before + 0.25);
+  });
+
+  it('Keks zum Tee: Bonus, Lieblingspaar, schnelleres Naschen, alte Dose wird übernommen', () => {
+    const s = newGame(0);
+    s.menu = [{ base: 'white', temp: 'hot', ingredients: [] }, { base: 'green', temp: 'warm', ingredients: [] }];
+    finishBaking(s, 'butter', 'star', 10, 0);
+    expect(isBestPair(s.menu[0]!, 'butter')).toBe(true);
+    expect(isBestPair(s.menu[1]!, 'butter')).toBe(false);
+    const slow = jarInterval(s, s.bakery.jars[0]);
+    setMenuCookie(s, 0, 'butter');
+    setMenuCookie(s, 1, 'butter');
+    expect(pairBonus(s, 0)).toBeCloseTo(0.08);
+    expect(pairBonus(s, 1)).toBeCloseTo(0.04);
+    expect(pairingMultiplier(s)).toBeCloseTo(1.12);
+    expect(jarInterval(s, s.bakery.jars[0])).toBeCloseTo(slow / 1.5);
+    s.bakery.jars = [];
+    expect(pairingMultiplier(s)).toBe(1);
+    const old = JSON.parse(serialize(newGame(0)));
+    old.bakery = { readyAt: 0, rounds: 2, total: 9, baked: ['butter-star'], jar: { dough: 'choco', shape: 'moon', n: 7 }, nibble: 5 };
+    const loaded = deserialize(JSON.stringify(old));
+    expect(loaded.bakery.jars).toEqual([{ dough: 'choco', shape: 'moon', n: 7, nibble: 5 }]);
   });
 });

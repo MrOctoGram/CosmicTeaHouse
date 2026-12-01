@@ -161,6 +161,8 @@ export interface GameState {
   discovered: string[];
   myRecipes: Recipe[];
   menu: (Recipe | null)[];
+  /** v1.9: Keks zum Tee je Platz der Tageskarte (Teigsorte oder leer). */
+  menuCookies: (Dough | null)[];
   time: number;
   buffs: Buff[];
   star: Star | null;
@@ -249,6 +251,7 @@ export function newGame(now = Date.now()): GameState {
     discovered: [],
     myRecipes: [],
     menu: [],
+    menuCookies: [],
     time: 0,
     buffs: [],
     star: null,
@@ -783,7 +786,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -807,7 +810,7 @@ export function pebbleMultiplier(s: GameState): number {
 
 /** Tintlinge: Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel. */
 export function minigameMultiplier(s: GameState): number {
-  return (1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids')) * (hasPerk(s, 'rested') ? 2 : 1);
+  return (1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids')) * (hasPerk(s, 'rested') ? 2 : 1) * (1 + 0.25 * cookiePower(s, 'lemon'));
 }
 
 // ---------- Einrichtung: Inventar (rein kosmetisch) ----------
@@ -965,7 +968,7 @@ export const SHOWER_CHANCE = 0.06;
 
 /** Wie lange Sternschnuppen-Buffs halten (Sternenstaub verlängert sie). */
 export function buffDuration(s: GameState): number {
-  return 1 + upgradeSum(s, 'buffTime') + (hasPerk(s, 'longnights') ? 0.25 : 0);
+  return 1 + upgradeSum(s, 'buffTime') + (hasPerk(s, 'longnights') ? 0.25 : 0) + 0.25 * cookiePower(s, 'cinnamon');
 }
 
 export function starLuck(s: GameState): number {
@@ -1245,7 +1248,8 @@ export function deserialize(json: string): GameState {
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
     mastery: raw.mastery ? { ...base.mastery, ...raw.mastery } : migrateMastery(raw),
     fishing: { ...newFishing(), ...(raw.fishing ?? {}), caught: { ...(raw.fishing?.caught ?? {}) } },
-    bakery: { ...newBakery(), ...(raw.bakery ?? {}), baked: [...(raw.bakery?.baked ?? [])] },
+    bakery: migrateBakery(raw.bakery),
+    menuCookies: [...(raw.menuCookies ?? [])],
     pirates: { ...newPirates(), ...(raw.pirates ?? {}) },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
     album: { gear: [...(raw.album?.gear ?? [])] },
@@ -1905,6 +1909,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   // Sammlungen bleiben: Fangbuch, Keksrezepte, Piraten-Siege, Bestellungen, Gästealbum.
   n.fishing = { ...newFishing(), caught: JSON.parse(JSON.stringify(s.fishing.caught)), rounds: s.fishing.rounds };
   n.bakery = { ...newBakery(), baked: [...s.bakery.baked], rounds: s.bakery.rounds, total: s.bakery.total };
+  n.menuCookies = [];
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
@@ -1936,6 +1941,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   syncMenuSlots(n);
   if (perks.includes('menu')) {
     n.menu = n.menu.map((_, i) => (s.menu[i] ? JSON.parse(JSON.stringify(s.menu[i])) : null));
+    n.menuCookies = [...(s.menuCookies ?? [])];
   }
   return n;
 }
@@ -2098,27 +2104,58 @@ export function finishFishing(s: GameState, catches: { id: FishId; size: number 
 
 // ---------- v1.0: Keksbäckerei ----------
 
-export type Dough = 'butter' | 'choco' | 'matcha';
+export type Dough = 'butter' | 'choco' | 'matcha' | 'cinnamon' | 'lemon';
 export type Shape = 'star' | 'moon' | 'planet';
-export const DOUGHS: Dough[] = ['butter', 'choco', 'matcha'];
+export const DOUGHS: Dough[] = ['butter', 'choco', 'matcha', 'cinnamon', 'lemon'];
 export const SHAPES: Shape[] = ['star', 'moon', 'planet'];
+/** v1.9: neue Teigsorten werden mit der Zahl der Backschichten freigeschaltet. */
+export const DOUGH_UNLOCK: Record<Dough, number> = { butter: 0, choco: 0, matcha: 0, cinnamon: 3, lemon: 8 };
+/** Welche Aromen ein Keks besonders gut begleitet (Lieblingspaar zum Tee). */
+export const DOUGH_AROMAS: Record<Dough, Aroma[]> = {
+  butter: ['sweet', 'floral'],
+  choco: ['spicy', 'cosmic'],
+  matcha: ['herb', 'mineral'],
+  cinnamon: ['spicy', 'sweet'],
+  lemon: ['floral', 'herb'],
+};
 export const BAKE_COOLDOWN = 15 * 60;
 export const BAKE_SECONDS = 35;
 export const JAR_MAX = 60;
-export interface CookieJar { dough: Dough; shape: Shape; n: number }
-export interface BakeryState { readyAt: number; rounds: number; total: number; baked: string[]; jar: CookieJar | null; nibble: number }
-export function newBakery(): BakeryState { return { readyAt: 0, rounds: 0, total: 0, baked: [], jar: null, nibble: 0 }; }
+/** v1.9: Keksregal mit drei Dosen, je Teigsorte höchstens eine. */
+export const JAR_SLOTS = 3;
+/** Keks zum Tee: +4 % Produktion je Platz, +8 % beim Lieblingspaar, solange die Dose nicht leer ist. */
+export const PAIR_BONUS = 0.04;
+export const PAIR_BONUS_BEST = 0.08;
+/** Jeder Platz mit diesem Keks lässt die Gäste 25 % schneller naschen. */
+export const PAIR_NIBBLE = 0.25;
+export interface CookieJar { dough: Dough; shape: Shape; n: number; nibble?: number }
+export interface BakeryState { readyAt: number; rounds: number; total: number; baked: string[]; jars: CookieJar[] }
+export function newBakery(): BakeryState { return { readyAt: 0, rounds: 0, total: 0, baked: [], jars: [] }; }
 
 export function bakeryUnlocked(s: GameState): boolean { return kitchenUnlocked(s) || s.bakery.rounds > 0; }
 export function bakeryAvailable(s: GameState): boolean { return bakeryUnlocked(s) && s.time >= s.bakery.readyAt; }
 export function bakeryCooldownLeft(s: GameState): number { return Math.max(0, s.bakery.readyAt - s.time); }
+export function doughUnlocked(s: GameState, d: Dough): boolean { return s.bakery.rounds >= DOUGH_UNLOCK[d]; }
+export function jarFor(s: GameState, d: Dough): CookieJar | undefined { return s.bakery.jars.find((j) => j.dough === d && j.n > 0); }
 
-/** Sekunden, bis die Gäste den nächsten Keks aus der Dose naschen (Mondkekse halten länger). */
+/** Alte Spielstände hatten eine einzige Dose (bakery.jar). */
+function migrateBakery(raw: (Partial<BakeryState> & { jar?: CookieJar | null; nibble?: number }) | undefined): BakeryState {
+  const base = newBakery();
+  if (!raw) return base;
+  const jars = raw.jars ?? (raw.jar ? [{ ...raw.jar, nibble: raw.nibble ?? 0 }] : []);
+  return { readyAt: raw.readyAt ?? 0, rounds: raw.rounds ?? 0, total: raw.total ?? 0, baked: [...(raw.baked ?? [])], jars: jars.map((j) => ({ ...j })) };
+}
+
+/** Sekunden, bis die Gäste den nächsten Keks aus einer Dose naschen (Mondkekse halten länger). */
 export function cookieInterval(shape: Shape): number { return shape === 'moon' ? 32 : 20; }
+/** Wie schnell aus dieser Dose genascht wird: Kekse zum Tee gehen schneller weg. */
+export function jarInterval(s: GameState, j: CookieJar): number {
+  return cookieInterval(j.shape) / (1 + PAIR_NIBBLE * pairedSlots(s, j.dough));
+}
 /** Sternkekse wirken stärker. */
 function cookiePower(s: GameState, dough: Dough): number {
-  const j = s.bakery.jar;
-  if (!j || j.n <= 0 || j.dough !== dough) return 0;
+  const j = jarFor(s, dough);
+  if (!j) return 0;
   return j.shape === 'star' ? 1.6 : 1;
 }
 /** Butterkekse: +15 % Produktion. */
@@ -2128,16 +2165,58 @@ export function cookieClickMult(s: GameState): number { return 1 + 0.5 * cookieP
 /** Matchakekse: Gäste werden 50 % schneller Freunde. */
 export function cookieFavorMult(s: GameState): number { return 1 + 0.5 * cookiePower(s, 'matcha'); }
 
-/** Backschicht abschließen: perfekte Kekse zählen doppelt, Planetenkekse ergeben mehr Stück. */
-export function finishBaking(s: GameState, dough: Dough, shape: Shape, perfect: number, good: number): number {
-  const raw = (Math.max(0, Math.floor(perfect)) * 2 + Math.max(0, Math.floor(good))) * (shape === 'planet' ? 1.3 : 1);
+/** Keks zum Tee für einen Platz der Tageskarte wählen (null = keiner). */
+export function setMenuCookie(s: GameState, slot: number, dough: Dough | null): void {
+  const list = [...(s.menuCookies ?? [])];
+  while (list.length <= slot) list.push(null);
+  list[slot] = dough;
+  s.menuCookies = list;
+}
+
+/** Lieblingspaar: Der Keks teilt ein Aroma mit dem Tee. */
+export function isBestPair(r: Recipe, d: Dough): boolean {
+  const aromas = recipeAromas(r);
+  return DOUGH_AROMAS[d].some((a) => aromas.includes(a));
+}
+
+function pairedSlots(s: GameState, d: Dough): number {
+  return s.menu.filter((r, i) => r && s.menuCookies?.[i] === d).length;
+}
+
+/** Bonus eines einzelnen Platzes (0, wenn kein Keks gewählt oder die Dose leer ist). */
+export function pairBonus(s: GameState, slot: number): number {
+  const r = s.menu[slot];
+  const d = s.menuCookies?.[slot];
+  if (!r || !d || !jarFor(s, d)) return 0;
+  return isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS;
+}
+
+export function pairingMultiplier(s: GameState): number {
+  let sum = 0;
+  for (let i = 0; i < s.menu.length; i++) sum += pairBonus(s, i);
+  return 1 + sum;
+}
+
+/** Backschicht abschließen: perfekte Kekse zählen doppelt, Glücksbleche dreifach, Planetenkekse ergeben mehr Stück.
+ *  Die Kekse kommen in die Dose ihrer Teigsorte. Ist das Regal voll, wird die leerste Dose ersetzt. */
+export function finishBaking(s: GameState, dough: Dough, shape: Shape, perfect: number, good: number, lucky = 0): number {
+  const raw = (Math.max(0, Math.floor(perfect)) * 2 + Math.max(0, Math.floor(good)) + Math.max(0, Math.floor(lucky)) * 3) * (shape === 'planet' ? 1.3 : 1);
   const n = Math.round(raw);
   const id = `${dough}-${shape}`;
   if (n > 0) {
-    const j = s.bakery.jar;
-    const same = j && j.dough === dough && j.shape === shape;
-    s.bakery.jar = { dough, shape, n: Math.min(JAR_MAX, (same ? j!.n : 0) + n) };
-    if (!same) s.bakery.nibble = 0;
+    const jars = s.bakery.jars.filter((j) => j.n > 0).map((j) => ({ ...j }));
+    const own = jars.find((j) => j.dough === dough);
+    if (own) {
+      own.n = Math.min(JAR_MAX, own.n + n);
+      if (own.shape !== shape) { own.shape = shape; own.nibble = 0; }
+    } else {
+      if (jars.length >= JAR_SLOTS) {
+        const low = jars.reduce((a, b) => (b.n < a.n ? b : a));
+        jars.splice(jars.indexOf(low), 1);
+      }
+      jars.push({ dough, shape, n: Math.min(JAR_MAX, n), nibble: 0 });
+    }
+    s.bakery.jars = jars;
     if (!s.bakery.baked.includes(id)) s.bakery.baked = [...s.bakery.baked, id];
   }
   s.bakery = { ...s.bakery, readyAt: s.time + BAKE_COOLDOWN * minigameCooldownMult(s), rounds: s.bakery.rounds + 1, total: s.bakery.total + n };
@@ -2145,19 +2224,20 @@ export function finishBaking(s: GameState, dough: Dough, shape: Shape, perfect: 
 }
 
 function tickCookies(s: GameState, step: number, events: GameEvent[]): void {
-  const j = s.bakery.jar;
-  if (!j) return;
-  s.bakery.nibble += step;
-  const every = cookieInterval(j.shape);
-  while (s.bakery.nibble >= every && s.bakery.jar) {
-    s.bakery.nibble -= every;
-    s.bakery.jar = { ...s.bakery.jar, n: s.bakery.jar.n - 1 };
-    if (s.bakery.jar.n <= 0) {
-      s.bakery.jar = null;
-      s.bakery.nibble = 0;
-      events.push({ type: 'jarEmpty' });
+  if (!s.bakery.jars.length) return;
+  let emptied = false;
+  const jars: CookieJar[] = [];
+  for (const j0 of s.bakery.jars) {
+    const j = { ...j0, nibble: (j0.nibble ?? 0) + step };
+    const every = jarInterval(s, j);
+    while (j.nibble >= every && j.n > 0) {
+      j.nibble -= every;
+      j.n -= 1;
     }
+    if (j.n > 0) jars.push(j); else emptied = true;
   }
+  s.bakery.jars = jars;
+  if (emptied) events.push({ type: 'jarEmpty' });
 }
 
 // ---------- v1.0: Piratenabwehr ----------
@@ -2230,7 +2310,7 @@ export function spawnOrder(s: GameState, rng: Rng): Order | null {
   const sigs = SIGNATURES.filter((g) => g.species === sp.id && s.discovered.includes(g.id));
   const r = rng();
   let want: OrderWant;
-  if (bakeryUnlocked(s) && s.bakery.rounds > 0 && r < 0.25) want = { kind: 'cookie', dough: DOUGHS[Math.floor(rng() * DOUGHS.length)] };
+  if (bakeryUnlocked(s) && s.bakery.rounds > 0 && r < 0.25) { const open = DOUGHS.filter((d) => doughUnlocked(s, d)); want = { kind: 'cookie', dough: open[Math.floor(rng() * open.length)] }; }
   else if (sigs.length && r < 0.6) want = { kind: 'sig', sig: sigs[Math.floor(rng() * sigs.length)].id };
   else want = { kind: 'wish', aroma: sp.likes[Math.floor(rng() * sp.likes.length)], temp: sp.temp };
   const o: Order = { id: s.orders.seq++, species: sp.id, want, until: s.time + ORDER_LIFETIME };
@@ -2240,7 +2320,7 @@ export function spawnOrder(s: GameState, rng: Rng): Order | null {
 
 export function orderSatisfied(s: GameState, o: Order): boolean {
   const w = o.want;
-  if (w.kind === 'cookie') return !!s.bakery.jar && s.bakery.jar.dough === w.dough && s.bakery.jar.n >= COOKIE_ORDER_COST;
+  if (w.kind === 'cookie') return (jarFor(s, w.dough)?.n ?? 0) >= COOKIE_ORDER_COST;
   if (w.kind === 'sig') return s.menu.some((r) => r && signatureFor(r)?.id === w.sig);
   return s.menu.some((r) => r && r.temp === w.temp && recipeAromas(r).includes(w.aroma));
 }
@@ -2255,9 +2335,9 @@ export function serveOrder(s: GameState, id: number): number | null {
   const o = s.orders.list.find((x) => x.id === id);
   if (!o || !orderSatisfied(s, o)) return null;
   const coins = orderReward(s, o);
-  if (o.want.kind === 'cookie' && s.bakery.jar) {
-    const n = s.bakery.jar.n - COOKIE_ORDER_COST;
-    s.bakery.jar = n > 0 ? { ...s.bakery.jar, n } : null;
+  if (o.want.kind === 'cookie') {
+    const d = o.want.dough;
+    s.bakery.jars = s.bakery.jars.map((j) => (j.dough === d ? { ...j, n: j.n - COOKIE_ORDER_COST } : j)).filter((j) => j.n > 0);
   }
   const lvl = favorLevel(s, o.species);
   s.cups[o.species] += Math.max(5, (favorThreshold(lvl + 1) - favorThreshold(Math.max(1, lvl))) * 0.15);

@@ -2,7 +2,7 @@
 // Die Kekse kommen in die Keksdose am Tresen. Solange Kekse drin sind, wirkt ihr Bonus.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  BAKE_SECONDS, DOUGHS, Dough, JAR_MAX, SHAPES, Shape, bakeryAvailable, bakeryCooldownLeft, cookieInterval, finishBaking,
+  BAKE_SECONDS, DOUGHS, DOUGH_AROMAS, DOUGH_UNLOCK, Dough, JAR_MAX, JAR_SLOTS, SHAPES, Shape, bakeryAvailable, bakeryCooldownLeft, doughUnlocked, finishBaking, jarInterval,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { buzz, play, setMood, unlockAudio } from '../audio';
@@ -17,8 +17,11 @@ const COLORS: Record<Dough, [string, string, string]> = {
   butter: ['#F6E6B8', '#E3A857', '#6B4430'],
   choco: ['#A87A5A', '#6B4430', '#2B1A12'],
   matcha: ['#DDEBB5', '#9CC08B', '#5A5030'],
+  cinnamon: ['#EED2A4', '#C27A3E', '#4A2A18'],
+  lemon: ['#FFF6C4', '#F2CB4C', '#6B5020'],
 };
-const SPRINKLE: Record<Dough, string> = { butter: '#F2B5B0', choco: '#FFF3B0', matcha: '#FFFFFF' };
+const LID: Record<Dough, string> = { butter: '#C8693F', choco: '#6B4430', matcha: '#7FA66A', cinnamon: '#B85E36', lemon: '#E9C23B' };
+const SPRINKLE: Record<Dough, string> = { butter: '#F2B5B0', choco: '#FFF3B0', matcha: '#FFFFFF', cinnamon: '#FBF4E6', lemon: '#9CC08B' };
 
 function mix(a: string, b: string, t: number): string {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
@@ -63,12 +66,12 @@ export function CookieArt({ dough, shape, p, class: cls }: { dough: Dough; shape
 }
 
 /** Keksdose auf dem Tresen; je voller, desto mehr Kekse sieht man. */
-export function CookieJarArt({ n, dough }: { n: number; dough: Dough }) {
+export function CookieJarArt({ n, dough, slot = 0 }: { n: number; dough: Dough; slot?: number }) {
   const shown = Math.max(1, Math.min(6, Math.ceil((n / JAR_MAX) * 6)));
   const spots = [[-9, 18], [8, 19], [0, 10], [-10, 4], [10, 5], [0, -3]];
   return (
-    <svg class="cookie-jar" viewBox="-24 -34 48 64" aria-hidden="true">
-      <rect x="-16" y="-30" width="32" height="8" rx="3" fill="#C8693F" stroke={INK} stroke-width="3" />
+    <svg class={`cookie-jar j${slot}`} viewBox="-24 -34 48 64" aria-hidden="true">
+      <rect x="-16" y="-30" width="32" height="8" rx="3" fill={LID[dough]} stroke={INK} stroke-width="3" />
       <path d="M-18 -22 h36 v40 q0 8 -8 8 h-20 q-8 0 -8 -8 z" fill="#E6F4F7" fill-opacity="0.75" stroke={INK} stroke-width="3" />
       {spots.slice(0, shown).map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(0.36) rotate(${i * 37})`}><CookieShape dough={dough} shape={(['star', 'moon', 'planet'] as Shape[])[i % 3]} /></g>
@@ -78,16 +81,22 @@ export function CookieJarArt({ n, dough }: { n: number; dough: Dough }) {
   );
 }
 
-/** Zeile „Keksdose“ für die Tageskarte. */
-export function JarStatus() {
+/** Keksregal: alle Dosen mit Inhalt, Wirkung und Restzeit (Tageskarte, Bäckerei). */
+export function JarStatus({ compact }: { compact?: boolean }) {
   const { L, fill, ft } = useL();
-  const j = game.bakery.jar;
-  if (!j) return null;
-  const name = L.v1.bakery.cookies[`${j.dough}-${j.shape}` as keyof typeof L.v1.bakery.cookies];
+  const jars = game.bakery.jars;
+  if (!jars.length) return compact ? null : <p class="muted jar-empty">{L.kekse.shelfEmpty}</p>;
   return (
-    <div class="jar-status">
-      <CookieArt dough={j.dough} shape={j.shape} class="jar-cookie" />
-      <span><strong>{L.v1.bakery.jar}:</strong> {fill(L.v1.bakery.jarFill, { n: j.n, name, t: ft(j.n * cookieInterval(j.shape)) })} · <span class="good">{L.v1.bakery.doughs[j.dough].effect}{j.shape === 'star' ? ' ×1,6' : ''}</span></span>
+    <div class="jar-shelf" aria-label={L.kekse.shelf}>
+      {jars.map((j) => {
+        const name = L.v1.bakery.cookies[`${j.dough}-${j.shape}` as keyof typeof L.v1.bakery.cookies];
+        return (
+          <div key={j.dough} class="jar-status">
+            <CookieArt dough={j.dough} shape={j.shape} class="jar-cookie" />
+            <span>{fill(L.kekse.jarLine, { n: j.n, name, t: ft(j.n * jarInterval(game, j)) })} · <span class="good">{L.v1.bakery.doughs[j.dough].effect}{j.shape === 'star' ? ' ×1,6' : ''}</span></span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -101,7 +110,9 @@ const PERFECT_TO = 0.92;
 const GOOD_TO = 1.02;
 const AUTO_BURN = 1.3;
 
-interface Tray { id: number; p: number; speed: number; wait: number }
+interface Tray { id: number; p: number; speed: number; wait: number; lucky: boolean }
+const LUCKY_CHANCE = 0.1;
+const HEAT_SECONDS = 4;
 interface Fx { id: number; rack: number; text: string; tone: 'good' | 'perfect' | 'bad' }
 
 function grade(p: number): 'raw' | 'good' | 'perfect' | 'burnt' {
@@ -114,14 +125,16 @@ function grade(p: number): 'raw' | 'good' | 'perfect' | 'burnt' {
 export function BakeryGame() {
   const { L, fill } = useL();
   const [phase, setPhase] = useState<'pick' | 'play' | 'done'>('pick');
-  const [dough, setDough] = useState<Dough>(game.bakery.jar?.dough ?? 'butter');
-  const [shape, setShape] = useState<Shape>(game.bakery.jar?.shape ?? 'star');
+  const [dough, setDough] = useState<Dough>(game.bakery.jars[0]?.dough ?? 'butter');
+  const [shape, setShape] = useState<Shape>(game.bakery.jars[0]?.shape ?? 'star');
   const [trays, setTrays] = useState<(Tray | null)[]>([null, null, null]);
-  const [counts, setCounts] = useState({ p: 0, g: 0, b: 0 });
+  const [counts, setCounts] = useState({ p: 0, g: 0, l: 0, b: 0 });
+  const [heat, setHeat] = useState(false);
   const [left, setLeft] = useState(BAKE_SECONDS);
   const [fx, setFx] = useState<Fx[]>([]);
-  const [result, setResult] = useState<{ n: number; fresh: boolean; replaced: boolean } | null>(null);
-  const st = useRef({ trays: [null, null, null] as (Tray | null)[], waits: [0.2, 1.1, 2.0], t: 0, id: 1, counts: { p: 0, g: 0, b: 0 } });
+  const [result, setResult] = useState<{ n: number; fresh: boolean; replaced: boolean; unlocked: Dough[] } | null>(null);
+  const newState = () => ({ trays: [null, null, null] as (Tray | null)[], waits: [0.2, 1.1, 2.0], t: 0, id: 1, counts: { p: 0, g: 0, l: 0, b: 0 }, heatAt: 10 + Math.random() * 14 });
+  const st = useRef(newState());
 
   useEffect(() => { setMood('bakery'); return () => setMood(null); }, []);
 
@@ -135,10 +148,11 @@ export function BakeryGame() {
     const s = st.current;
     const id = `${dough}-${shape}`;
     const fresh = !game.bakery.baked.includes(id);
-    const before = game.bakery.jar;
-    const n = finishBaking(game, dough, shape, s.counts.p, s.counts.g);
-    const replaced = !!before && n > 0 && (before.dough !== dough || before.shape !== shape);
-    setResult({ n, fresh: fresh && n > 0, replaced });
+    const before = game.bakery.jars.map((j) => j.dough);
+    const lockedBefore = DOUGHS.filter((d) => !doughUnlocked(game, d));
+    const n = finishBaking(game, dough, shape, s.counts.p, s.counts.g, s.counts.l);
+    const replaced = n > 0 && before.length >= JAR_SLOTS && !before.includes(dough);
+    setResult({ n, fresh: fresh && n > 0, replaced, unlocked: lockedBefore.filter((d) => doughUnlocked(game, d)) });
     setPhase('done');
     play(n > 0 ? 'discover' : 'page');
     notify();
@@ -147,14 +161,15 @@ export function BakeryGame() {
   useFrame((dt) => {
       const s = st.current;
       s.t += dt;
-      const tempo = 1 + s.t / BAKE_SECONDS * 0.7;
+      // Einmal pro Schicht glüht der Ofen kurz auf: alles bäckt schneller.
+      const hot = s.t >= s.heatAt && s.t < s.heatAt + HEAT_SECONDS;
       s.trays = s.trays.map((tr, i) => {
         if (!tr) {
           s.waits[i] -= dt;
-          if (s.waits[i] <= 0 && s.t < BAKE_SECONDS - 2) return { id: s.id++, p: 0, speed: (0.2 + Math.random() * 0.14) * tempo, wait: 0 };
+          if (s.waits[i] <= 0 && s.t < BAKE_SECONDS - 2) return { id: s.id++, p: 0, speed: (0.2 + Math.random() * 0.14) * (1 + s.t / BAKE_SECONDS * 0.7), wait: 0, lucky: Math.random() < LUCKY_CHANCE };
           return null;
         }
-        const p = tr.p + tr.speed * dt;
+        const p = tr.p + tr.speed * (hot ? 1.5 : 1) * dt;
         if (p >= AUTO_BURN) {
           s.counts = { ...s.counts, b: s.counts.b + 1 };
           s.waits[i] = 0.8 + Math.random() * 0.8;
@@ -172,12 +187,13 @@ export function BakeryGame() {
       setTrays(s.trays);
       setCounts(s.counts);
       setLeft(remaining);
+      setHeat(hot);
   }, phase === 'play', 0.2);
 
   const start = () => {
     unlockAudio();
-    st.current = { trays: [null, null, null], waits: [0.2, 1.1, 2.0], t: 0, id: 1, counts: { p: 0, g: 0, b: 0 } };
-    setTrays([null, null, null]); setCounts({ p: 0, g: 0, b: 0 }); setLeft(BAKE_SECONDS); setFx([]);
+    st.current = newState();
+    setTrays([null, null, null]); setCounts({ p: 0, g: 0, l: 0, b: 0 }); setHeat(false); setLeft(BAKE_SECONDS); setFx([]);
     setPhase('play');
   };
 
@@ -187,7 +203,8 @@ export function BakeryGame() {
     if (!tr) return;
     const g = grade(tr.p);
     if (g === 'raw') { addFx(i, L.v1.bakery.raw, 'bad'); play('page'); buzz(30); return; }
-    if (g === 'perfect') { s.counts = { ...s.counts, p: s.counts.p + 1 }; addFx(i, L.v1.bakery.perfect, 'perfect'); play('ding'); buzz([10, 30, 10]); }
+    if (tr.lucky && (g === 'perfect' || g === 'good')) { s.counts = { ...s.counts, l: s.counts.l + 1 }; addFx(i, L.kekse.lucky, 'perfect'); play('star'); buzz([10, 30, 10, 30]); }
+    else if (g === 'perfect') { s.counts = { ...s.counts, p: s.counts.p + 1 }; addFx(i, L.v1.bakery.perfect, 'perfect'); play('ding'); buzz([10, 30, 10]); }
     else if (g === 'good') { s.counts = { ...s.counts, g: s.counts.g + 1 }; addFx(i, L.v1.bakery.good, 'good'); play('buy'); buzz(15); }
     else { s.counts = { ...s.counts, b: s.counts.b + 1 }; addFx(i, L.v1.bakery.burnt, 'bad'); play('burnt'); buzz(40); }
     s.trays = s.trays.map((x, k) => (k === i ? null : x));
@@ -197,6 +214,10 @@ export function BakeryGame() {
 
   const wait = bakeryCooldownLeft(game);
   const cookieName = (d: Dough, sh: Shape) => L.v1.bakery.cookies[`${d}-${sh}` as keyof typeof L.v1.bakery.cookies];
+  const jars = game.bakery.jars;
+  const own = jars.find((j) => j.dough === dough);
+  const lowest = jars.length >= JAR_SLOTS && !own ? jars.reduce((a, b) => (b.n < a.n ? b : a)) : null;
+  const countText = fill(L.kekse.countsLucky, { p: counts.p, g: counts.g, l: counts.l, b: counts.b });
 
   return (
     <Modal title={L.v1.bakery.title} wide full>
@@ -208,15 +229,21 @@ export function BakeryGame() {
             <div>
               <strong class="bake-name">{cookieName(dough, shape)}</strong>
               <span class="good">{L.v1.bakery.doughs[dough].effect} · {L.v1.bakery.shapes[shape].effect}</span>
+              <small class="muted">{fill(L.kekse.aromaLike, { aromas: DOUGH_AROMAS[dough].map((a) => L.aromas[a]).join(', ') })}</small>
+              {own && <small>{fill(L.kekse.addTo, { name: cookieName(own.dough, own.shape) })}</small>}
+              {lowest && <small class="bad">{fill(L.kekse.replaceWarn, { name: cookieName(lowest.dough, lowest.shape) })}</small>}
             </div>
           </div>
           <h3>{L.v1.bakery.dough}</h3>
           <div class="chips" role="radiogroup" aria-label={L.v1.bakery.dough}>
-            {DOUGHS.map((d) => (
-              <button key={d} type="button" role="radio" aria-checked={dough === d} class={`chip bake-chip ${dough === d ? 'on' : ''}`} onClick={() => { setDough(d); play('page'); }}>
-                <CookieArt dough={d} shape={shape} class="chip-cookie" /><span><strong>{L.v1.bakery.doughs[d].name}</strong><small>{L.v1.bakery.doughs[d].effect}</small></span>
-              </button>
-            ))}
+            {DOUGHS.map((d) => {
+              const open = doughUnlocked(game, d);
+              return (
+                <button key={d} type="button" role="radio" aria-checked={dough === d} disabled={!open} class={`chip bake-chip ${dough === d ? 'on' : ''} ${open ? '' : 'locked-chip'}`} onClick={() => { setDough(d); play('page'); }}>
+                  <CookieArt dough={d} shape={shape} class="chip-cookie" /><span><strong>{L.v1.bakery.doughs[d].name}</strong><small>{open ? L.v1.bakery.doughs[d].effect : fill(L.kekse.doughLocked, { n: DOUGH_UNLOCK[d] })}</small></span>
+                </button>
+              );
+            })}
           </div>
           <h3>{L.v1.bakery.shape}</h3>
           <div class="chips" role="radiogroup" aria-label={L.v1.bakery.shape}>
@@ -228,6 +255,8 @@ export function BakeryGame() {
           </div>
           <p class="muted">{L.v1.bakery.how}</p>
           <p class="garden-stats">{game.bakery.rounds ? fill(L.v1.bakery.stats, { n: game.bakery.baked.length, total: DOUGHS.length * SHAPES.length, total2: game.bakery.total }) : L.v1.bakery.first}</p>
+          <h3>{L.kekse.shelf}</h3>
+          <p class="muted small-text">{L.kekse.shelfHint}</p>
           <JarStatus />
           {wait > 0 && <p class="garden-wait" role="status">{fill(L.v1.bakery.readyIn, { t: clock(wait) })}</p>}
           <div class="row">
@@ -239,10 +268,11 @@ export function BakeryGame() {
       {phase === 'play' && (
         <>
           <div class="mini-bar">
-            <strong class="good">{fill(L.v1.bakery.counts, { p: counts.p, g: counts.g, b: counts.b })}</strong>
+            <strong class="good">{countText}</strong>
+            {heat && <strong class="bake-heat" role="status">{L.kekse.heat}</strong>}
             <strong class={left < 6 ? 'hurry' : ''}>{fill(L.v1.bakery.time, { s: Math.ceil(left) })}</strong>
           </div>
-          <div class="oven">
+          <div class={`oven ${heat ? 'hot' : ''}`}>
             <svg class="oven-top" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
               <rect x="4" y="6" width="292" height="30" rx="10" fill="#C8693F" stroke={INK} stroke-width="4" />
               {[40, 80, 120].map((x) => <circle key={x} cx={x} cy="21" r="7" fill="#FBF4E6" stroke={INK} stroke-width="3" />)}
@@ -252,13 +282,14 @@ export function BakeryGame() {
               const tr = trays[i];
               const g = tr ? grade(tr.p) : 'raw';
               return (
-                <button key={i} type="button" class={`rack ${tr ? `has g-${g}` : 'empty'}`} disabled={!tr}
+                <button key={i} type="button" class={`rack ${tr ? `has g-${g}` : 'empty'} ${tr?.lucky ? 'lucky' : ''}`} disabled={!tr}
                   onPointerDown={(e) => { e.preventDefault(); pull(i); }}
                   onClick={(e) => { if ((e as MouseEvent).detail === 0) pull(i); }}
                   aria-label={tr ? `${L.v1.bakery.pull} ${i + 1}` : L.v1.bakery.empty}>
                   <svg viewBox="0 0 300 92" aria-hidden="true">
                     <rect x="4" y="4" width="292" height="84" rx="12" fill="#3B2420" stroke={INK} stroke-width="4" />
-                    <rect x="14" y="12" width="272" height="68" rx="8" fill={tr ? '#FFD9A0' : '#6B4A3E'} />
+                    <rect x="14" y="12" width="272" height="68" rx="8" fill={tr ? (tr.lucky ? '#FFEFA8' : '#FFD9A0') : '#6B4A3E'} />
+                    {tr?.lucky && <path d="M40 30 l3 -7 l3 7 l-3 7 z M206 34 l2 -5 l2 5 l-2 5 z M150 24 l2 -4 l2 4 l-2 4 z" fill="#FFF8D6" stroke={INK} stroke-width="1.5" />}
                     {tr && <rect x="14" y="12" width="272" height="68" rx="8" fill="#FF8A3C" fill-opacity={0.15 + Math.min(1, tr.p) * 0.25} />}
                     <path d="M24 20 h252" stroke="#C8693F" stroke-width="3" stroke-dasharray="10 6" opacity={tr ? 0.9 : 0.4} />
                     {tr && (<>
@@ -286,10 +317,11 @@ export function BakeryGame() {
           <div class="cups-hero" aria-hidden="true"><CookieArt dough={dough} shape={shape} /></div>
           <div>
             <h3>{L.v1.bakery.done}</h3>
-            <p><strong>{fill(L.v1.bakery.counts, { p: counts.p, g: counts.g, b: counts.b })}</strong></p>
+            <p><strong>{countText}</strong></p>
             <p>{result.n > 0 ? fill(L.v1.bakery.result, { n: result.n }) : L.v1.bakery.nothing}</p>
             {result.fresh && <p class="good"><strong>{L.v1.bakery.newCookie}</strong> {cookieName(dough, shape)}</p>}
             {result.replaced && <p class="muted">{L.v1.bakery.replaced}</p>}
+            {result.unlocked.map((d) => <p key={d} class="garden-unlock">{fill(L.kekse.newDough, { name: L.v1.bakery.doughs[d].name })}</p>)}
             <JarStatus />
             <p class="muted">{fill(L.v1.bakery.again, { t: clock(bakeryCooldownLeft(game)) })}</p>
             <button type="button" class="btn primary" onClick={closeModal}>{L.v1.bakery.finish}</button>

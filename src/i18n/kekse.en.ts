@@ -1,0 +1,25 @@
+// Texts for v1.9 "Cookie shelf": three jars, new doughs, cookies with tea, lucky trays.
+
+export const kekseEn = {
+  shelf: 'Cookie shelf',
+  shelfHint: 'Up to three jars, one per dough. Every jar with cookies works at the same time.',
+  shelfEmpty: 'The cookie shelf is empty. The star oven is waiting in the tea kitchen.',
+  jarLine: '{n} {name} · about {t} left',
+  replaceWarn: 'The shelf is full. A new kind replaces the emptiest jar ({name}).',
+  addTo: 'Goes into the jar with {name}.',
+  doughLocked: 'after {n} baking shifts',
+  newDough: 'New dough unlocked: {name}!',
+  pairTitle: 'Cookie with tea',
+  pairNone: 'no cookie',
+  pairPick: 'Choose a cookie for this tea',
+  pairBest: 'Perfect pair +{pct}',
+  pairOk: 'With a cookie +{pct}',
+  pairEmpty: 'jar empty',
+  pairHint: 'A cookie with a tea gives +4% production, a perfect pair (shared aroma) +8%. Guests then nibble from that jar faster.',
+  pairTotal: 'Cookies with tea: +{pct}',
+  lucky: 'Lucky tray! ×3',
+  luckyLabel: 'Lucky tray',
+  heat: 'The oven is glowing!',
+  countsLucky: 'Perfect {p} · Good {g} · Lucky {l} · Burnt {b}',
+  aromaLike: 'goes with {aromas}',
+};

@@ -95,7 +95,7 @@ export const v1De = {
   },
   bakery: {
     title: 'Keksbäckerei',
-    intro: 'In der Teeküche steht ein alter Sternenofen. Was du bäckst, kommt in die Keksdose am Tresen, und die Gäste naschen davon.',
+    intro: 'In der Teeküche steht ein alter Sternenofen. Was du bäckst, kommt ins Keksregal am Tresen: bis zu drei Dosen, die alle gleichzeitig wirken. Auf der Tageskarte kannst du jedem Tee einen Keks dazulegen.',
     pick: 'Wähle Teig und Form',
     dough: 'Teig',
     shape: 'Form',
@@ -128,6 +128,8 @@ export const v1De = {
       butter: { name: 'Butterteig', effect: '+15 % Produktion' },
       choco: { name: 'Schokoteig', effect: '+50 % pro Tipp auf die Kanne' },
       matcha: { name: 'Matchateig', effect: 'Gäste werden 50 % schneller Freunde' },
+      cinnamon: { name: 'Zimtteig', effect: 'Sternschnuppen-Glück hält 25 % länger' },
+      lemon: { name: 'Zitronenteig', effect: '+25 % Belohnung in Minispielen' },
     },
     shapes: {
       star: { name: 'Stern', effect: 'Wirkung +60 %' },
@@ -144,6 +146,12 @@ export const v1De = {
       'matcha-star': 'Matcha-Funkler',
       'matcha-moon': 'Grüner Mond',
       'matcha-planet': 'Moosplanet',
+      'cinnamon-star': 'Zimtkomet',
+      'cinnamon-moon': 'Zimtsichel',
+      'cinnamon-planet': 'Gewürzplanet',
+      'lemon-star': 'Zitronenfunke',
+      'lemon-moon': 'Sonnensichel',
+      'lemon-planet': 'Zitruskugel',
     },
   },
   pirates: {

@@ -96,7 +96,7 @@ export const v1En: typeof v1De = {
   },
   bakery: {
     title: 'Cookie bakery',
-    intro: 'There is an old star oven in the tea kitchen. Whatever you bake goes into the cookie jar on the counter, and the guests nibble from it.',
+    intro: 'There is an old star oven in the tea kitchen. Whatever you bake goes onto the cookie shelf by the counter: up to three jars, all working at once. On the daily menu you can add a cookie to each tea.',
     pick: 'Choose dough and shape',
     dough: 'Dough',
     shape: 'Shape',
@@ -129,6 +129,8 @@ export const v1En: typeof v1De = {
       butter: { name: 'Butter dough', effect: '+15% production' },
       choco: { name: 'Chocolate dough', effect: '+50% per teapot tap' },
       matcha: { name: 'Matcha dough', effect: 'Guests become friends 50% faster' },
+      cinnamon: { name: 'Cinnamon dough', effect: 'Shooting-star luck lasts 25% longer' },
+      lemon: { name: 'Lemon dough', effect: '+25% minigame rewards' },
     },
     shapes: {
       star: { name: 'Star', effect: 'effect +60%' },
@@ -145,6 +147,12 @@ export const v1En: typeof v1De = {
       'matcha-star': 'Matcha sparkler',
       'matcha-moon': 'Green moon',
       'matcha-planet': 'Moss planet',
+      'cinnamon-star': 'Cinnamon comet',
+      'cinnamon-moon': 'Cinnamon crescent',
+      'cinnamon-planet': 'Spice planet',
+      'lemon-star': 'Lemon spark',
+      'lemon-moon': 'Sunny crescent',
+      'lemon-planet': 'Citrus orb',
     },
   },
   pirates: {
