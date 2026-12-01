@@ -13,6 +13,7 @@ import { clock } from './Minigames';
 import { Spark, starPath } from './stageArt';
 import { openModal, toast } from './uistate';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
+import { RoomLife, RoomStage, RoomWeather, SKY, roomLife } from './Rooms';
 
 const INK = '#3B2A2F';
 const thin = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -41,7 +42,50 @@ function Kettle({ x, y, s = 1, color = '#E9A23B', crystal }: { x: number; y: num
 }
 
 /** Die Szene der Teeküche (800×420 wie der Laden; Wichtiges in der Mitte, damit es auch im Hochformat zu sehen ist). */
-export function KitchenArt({ level, tiles, decor, calm }: { level: number; tiles: number; decor: KitchenDecor[]; calm?: boolean }) {
+/** Kandis, die Küchenkatze, in ihrem Korb: tags schläft sie, nachts sitzt sie wach. */
+function KitchenCat({ awake }: { awake: boolean }) {
+  return (
+    <g transform="translate(76 404)" class={`kt-cat ${awake ? 'awake' : 'asleep'}`}>
+      <ellipse cx="0" cy="2" rx="52" ry="7" fill="#000" opacity="0.15" />
+      <g {...thin}>
+        <path d="M-50 -22 q0 22 50 22 q50 0 50 -22 z" fill="#C48D58" />
+        <path d="M-44 -16 q44 10 88 0 M-40 -8 q40 8 80 0" fill="none" stroke-width="2" opacity="0.6" />
+        <ellipse cx="0" cy="-22" rx="50" ry="8" fill="#E9A23B" />
+      </g>
+      {awake ? (
+        <g {...thin} class="kt-cat-body">
+          <path d="M-22 -24 q-6 -40 22 -42 q28 2 22 42 z" fill="#F1D9A2" />
+          <path d="M18 -26 q30 -2 26 -26" fill="none" stroke="#F1D9A2" stroke-width="9" />
+          <path d="M18 -26 q30 -2 26 -26" fill="none" stroke-width="2" />
+          <g class="kt-cat-head">
+            <path d="M-20 -74 l4 -18 l12 10 h8 l12 -10 l4 18 q2 22 -20 24 q-22 -2 -20 -24 z" fill="#F1D9A2" />
+            <circle cx="-8" cy="-70" r="4" fill="#FFF8D6" stroke-width="2" /><circle cx="8" cy="-70" r="4" fill="#FFF8D6" stroke-width="2" />
+            <circle cx="-8" cy="-70" r="1.8" fill={INK} stroke="none" /><circle cx="8" cy="-70" r="1.8" fill={INK} stroke="none" />
+            <path d="M-3 -62 l3 2 l3 -2" fill="none" stroke-width="2" />
+            <path d="M-12 -84 l-2 -6 M12 -84 l2 -6" stroke="#C8693F" stroke-width="3" />
+          </g>
+        </g>
+      ) : (
+        <g {...thin} class="kt-cat-body">
+          <path d="M-36 -22 q0 -30 36 -30 q36 0 36 30 z" fill="#F1D9A2" />
+          <path d="M-14 -46 q-8 -8 -4 -18 M8 -50 q10 -6 8 -16" fill="none" stroke="#C8693F" stroke-width="3" />
+          <path d="M30 -24 q8 10 -14 12 q-24 0 -30 -8" fill="#F1D9A2" />
+          <g transform="translate(-24 -34)">
+            <path d="M-16 4 l-2 -18 l10 8 h12 l10 -8 l-2 18 q-2 14 -14 14 q-12 0 -14 -14 z" fill="#F1D9A2" />
+            <path d="M-11 2 q3 3 6 0 M3 2 q3 3 6 0" fill="none" stroke-width="2" />
+            <circle cx="-14" cy="9" r="3" fill="#F2B5B0" stroke="none" opacity="0.8" /><circle cx="10" cy="9" r="3" fill="#F2B5B0" stroke="none" opacity="0.8" />
+          </g>
+          <g class="kt-zzz" fill={INK} stroke="none" font-family="Fredoka, sans-serif" font-weight="700">
+            <text x="-6" y="-60" font-size="14">z</text><text x="6" y="-76" font-size="18">z</text>
+          </g>
+        </g>
+      )}
+    </g>
+  );
+}
+
+export function KitchenArt({ level, tiles, decor, calm, life }: { level: number; tiles: number; decor: KitchenDecor[]; calm?: boolean; life?: RoomLife }) {
+  const light = life?.light ?? 'day';
   const tc = KITCHEN_TILES[tiles] ?? KITCHEN_TILES[0];
   const has = (d: KitchenDecor) => decor.includes(d) && level >= (KITCHEN_DECOR.find((x) => x.id === d)?.level ?? 99);
   const counterL = level >= 2 ? 20 : 220;
@@ -65,13 +109,17 @@ export function KitchenArt({ level, tiles, decor, calm }: { level: number; tiles
       {level >= 2 && (
         <g>
           <circle cx="400" cy="110" r="76" fill="#C8693F" stroke={INK} stroke-width="4" />
-          <circle cx="400" cy="110" r="64" fill="#232650" stroke={INK} stroke-width="3" />
+          <circle cx="400" cy="110" r="64" fill={SKY[light][0]} stroke={INK} stroke-width="3" />
           <g clip-path="url(#kt-win)">
+            {life && <RoomWeather weather={life.weather} area={[336, 46, 128, 128]} />}
             <g fill="#FFF8D6">{[[360, 80], [430, 70], [450, 140], [372, 150], [410, 100]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 2 : 3} />)}</g>
             {level >= 5 && <g {...thin}><circle cx="430" cy="130" r="30" fill="#A99BD6" /><path d="M392 136 q38 -24 76 -10" fill="none" stroke="#F2B5B0" stroke-width="6" /></g>}
           </g>
         </g>
       )}
+
+      {/* Tags fällt ein Sonnenstreifen durch das Bullauge auf die Arbeitsplatte. */}
+      {life && level >= 2 && light === 'day' && <path class="kt-beam" d="M352 150 L448 150 L540 296 L280 296 Z" fill="#FFF3B0" opacity="0.16" />}
 
       {/* Stufe 1: ein Brett mit Haken statt Fenster */}
       {level === 1 && (
@@ -144,7 +192,8 @@ export function KitchenArt({ level, tiles, decor, calm }: { level: number; tiles
           <rect x="96" y="190" width="178" height="14" rx="4" fill="#5C5F6E" />
           {[140, 230].map((x) => <ellipse key={x} cx={x} cy={190} rx="26" ry="4" fill="#E86A3A" stroke-width="2" />)}
           <path d="M160 160 q0 -26 30 -26 h10 q24 0 24 26 v30 h-64 z" fill="#C8693F" />
-          <path d="M150 160 h84" stroke-width="4" />
+          <g class="kt-lid"><path d="M150 160 h84" stroke-width="4" /><circle cx="192" cy="130" r="5" fill="#C8693F" /></g>
+          <g class="kt-bubbles" fill="#FFFFFF" stroke-width="1.5">{[176, 196, 214].map((x, i) => <circle key={x} class={`kt-bubble b${i}`} cx={x} cy="150" r={4 + (i % 2) * 2} />)}</g>
         </g>
       )}
 
@@ -242,6 +291,7 @@ export function KitchenArt({ level, tiles, decor, calm }: { level: number; tiles
           <circle cx="8" cy="72" r="5" fill="#E9A23B" stroke-width="1.5" />
         </g>
       )}
+      {life && <KitchenCat awake={light === 'night'} />}
       {has('bonsai') && (
         <g {...thin} transform={`translate(${level >= 2 ? 750 : 545} 296)`}>
           <path d="M-20 0 h40 l-4 -12 h-32 z" fill="#5B7DB8" />
@@ -269,10 +319,13 @@ export function KitchenScene() {
   };
   const canWash = cupsUnlocked(game);
   const news = cellarUnlocked(game) ? cellarNews(game, Date.now()) : 0;
+  const life = roomLife();
   const ready = cupsAvailable(game);
   return (
     <section class={`card greenhouse kitchen ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.kitchen.title}>
-      <div class="gh-stage kt-stage"><KitchenArt level={k.level} tiles={k.tiles} decor={k.decor} calm={settings.reduceMotion} /></div>
+      <RoomStage cls="kt-stage" light={life.light} pages={L.life.rooms.pagesKitchen}
+        art={<KitchenArt level={k.level} tiles={k.tiles} decor={k.decor} calm={settings.reduceMotion} life={life} />}
+        pets={[{ x: 24, y: 330, w: 104, h: 84, label: L.life.rooms.cat, lines: life.light === 'night' ? [L.life.rooms.catNight, ...L.life.rooms.catLines] : L.life.rooms.catLines }]} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.kitchen.levelNames[k.level - 1]}</strong>

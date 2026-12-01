@@ -21,6 +21,18 @@ export const extraDe = {
         ],
       },
       {
+        version: '1.16.0',
+        date: '01.12.2026',
+        title: 'Lebendige Räume',
+        items: [
+          'Teeküche und Gewächshaus lassen sich auf dem Handy jetzt wie der Laden nach links und rechts wischen: Herd, Kessel und Spüle, Beete, Kräuterregal und Laube.',
+          'Beide Räume folgen dem Licht des Ladens: Tags fällt ein Sonnenstreifen durchs Bullauge, abends wird der Himmel rosé, nachts tanzen Glühwürmchen zwischen den Kräutern.',
+          'Wetter: An Regentagen läuft Regen übers Glas, an Meteorschauer-Tagen ziehen Sternschnuppen an allen Fenstern vorbei (nur zum Anschauen, keine Fangsterne), auch im Laden. Die Tagestafel verrät, was heute ansteht.',
+          'Neue Mitbewohner: Kandis, die Küchenkatze, schläft in ihrem Korb (nachts ist sie hellwach), und Earl, die Gewächshausschnecke, kriecht gemächlich über den Boden. Tipp sie an!',
+          'Mehr Bewegung in der Küche: Dampf steigt aus dem Kessel, der Topfdeckel klappert, es blubbert, Töpfe schaukeln, die Kuckucksuhr tickt. Im Gewächshaus flattern tags Sternfalter.',
+        ],
+      },
+      {
         version: '1.15.1',
         date: '01.12.2026',
         title: 'Piraten in deinem Tempo',
