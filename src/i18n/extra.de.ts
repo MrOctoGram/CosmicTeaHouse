@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.11.0',
+        date: '01.12.2026',
+        title: 'Ganz meins',
+        items: [
+          'Deine Kanne bekommt einen Namen. Er steht auf einem kleinen Anhänger, und Stammgäste sprechen sie ab und zu damit an.',
+          'Mehr für die Kanne: eine frei wählbare Musterfarbe, Accessoires (Schal, Brille, Sommersprossen, Perlenkette, Monokel), drei neue Muster (Karos, Wellen, Monde) und drei neue Hüte (Partyhut, Kochmütze, Antennen).',
+          'Einige Teile verdienst du dir in den Minispielen: Die Kochmütze gibt es nach 3 Backschichten, die Wellen nach 3 Angelausflügen, die Antennen ab Meisterschaft 3.',
+          'Neu im Laden: Vorhänge am Rundfenster (Spitze, Leinen, Samt, Sternenstoff, Perlenschnüre) und eine Tresendecke. Die Bogenkante übernimmt die Farbe deiner Markise.',
+        ],
+      },
+      {
         version: '1.10.0',
         date: '01.12.2026',
         title: 'Feine Tassen',

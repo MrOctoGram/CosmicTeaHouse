@@ -2,7 +2,7 @@
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
-import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, FACADE_COLORS, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
+import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, CurtainStyle, FACADE_COLORS, RunnerStyle, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
 import { GUESTS } from './art';
 import { Spark, starPath } from './stageArt';
 
@@ -663,4 +663,111 @@ function RoboCatG() {
 /** Kleines Farbfeld für die Auswahl im Gestaltungsfenster. */
 export function Swatch({ color }: { color: string }) {
   return <span class="swatch" style={{ background: color }} />;
+}
+
+// ---------- v1.11 „Ganz meins“: Vorhänge und Tresendecke ----------
+
+const CURTAIN_LOOK: Record<Exclude<CurtainStyle, 'none' | 'beads'>, { fill: string; fold: string; tie: string; opacity?: number }> = {
+  lace: { fill: '#FFFDF6', fold: '#E8DCC8', tie: '#F2B5B0', opacity: 0.88 },
+  linen: { fill: '#E9D8B4', fold: '#CDB98F', tie: '#9CC08B' },
+  velvet: { fill: '#8E3B4A', fold: '#6E2A38', tie: '#E9A23B' },
+  stars: { fill: '#2E2F5B', fold: '#22234A', tie: '#FFE08A' },
+};
+
+/** Gebundene Vorhänge links und rechts vom Rundfenster (Fenster: Mitte 400/150, Rahmen r 126). */
+export function Curtains({ kind }: { kind: CurtainStyle }) {
+  if (kind === 'none') return null;
+  if (kind === 'beads') {
+    const strings = [262, 278, 294, 506, 522, 538];
+    const colors = ['#F2B5B0', '#A9D8E0', '#FFE08A', '#A99BD6', '#9CC08B'];
+    return (
+      <g class="curtains beads" {...thin}>
+        <path d="M244 12 H556" fill="none" stroke-width="5" />
+        {strings.map((x, si) => {
+          const len = 180 + ((si * 37) % 60);
+          return (
+            <g key={x}>
+              <path d={`M${x} 12 V${len}`} fill="none" stroke-width="1.5" />
+              {Array.from({ length: Math.floor(len / 18) }, (_, i) => <circle key={i} cx={x} cy={24 + i * 18} r="5" fill={colors[(i + si) % colors.length]} stroke-width="1.8" />)}
+            </g>
+          );
+        })}
+      </g>
+    );
+  }
+  const look = CURTAIN_LOOK[kind];
+  const left = 'M252 14 H336 Q326 110 304 192 Q324 236 318 296 H250 Q256 240 280 192 Q256 110 252 14 Z';
+  return (
+    <g class={`curtains ${kind}`}>
+      <path d="M240 12 H560" fill="none" stroke={INK} stroke-width="6" stroke-linecap="round" />
+      <circle cx="240" cy="12" r="7" fill={look.tie} stroke={INK} stroke-width="2.5" />
+      <circle cx="560" cy="12" r="7" fill={look.tie} stroke={INK} stroke-width="2.5" />
+      {[false, true].map((mirror) => (
+        <g key={String(mirror)} transform={mirror ? 'translate(800 0) scale(-1 1)' : undefined}>
+          <path d={left} fill={look.fill} fill-opacity={look.opacity ?? 1} stroke={INK} stroke-width="3.5" stroke-linejoin="round" />
+          <path d="M276 18 Q284 110 292 190 M300 18 Q300 110 298 190 M286 200 Q282 250 278 292 M302 200 Q306 250 304 292" fill="none" stroke={look.fold} stroke-width="3" stroke-linecap="round" />
+          {kind === 'lace' && <path d="M250 296 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0" fill="none" stroke={INK} stroke-width="2" />}
+          {kind === 'lace' && [[270, 60], [300, 90], [282, 140], [292, 240], [272, 270]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4" fill="none" stroke={look.fold} stroke-width="2" />)}
+          {kind === 'stars' && [[272, 50], [306, 84], [284, 130], [296, 236], [270, 276], [312, 40]].map(([x, y]) => <path key={`${x}${y}`} d={starPath(x, y, 5)} fill="#FFE08A" stroke="none" />)}
+          {kind === 'velvet' && <path d="M250 290 h68" fill="none" stroke="#E9A23B" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round" />}
+          <path d="M276 186 q16 -6 34 4 l-3 10 q-14 -8 -30 -4 z" fill={look.tie} stroke={INK} stroke-width="2.5" stroke-linejoin="round" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const RUNNER_H = 30;
+
+function runnerTile(kind: Exclude<RunnerStyle, 'none'>, color: string) {
+  if (kind === 'lace') {
+    return { w: 16, body: (<>
+      <rect x="-1" y="0" width="18" height="12" fill="#FFFDF6" />
+      <path d="M-1 12 H17" stroke="#FFFDF6" stroke-width="2" />
+      <path d="M0 12 a8 8 0 0 0 16 0 z" fill="#FFFDF6" stroke={INK} stroke-width="2" />
+      <path d="M0 12 H16" stroke="#FFFDF6" stroke-width="3" />
+      <circle cx="8" cy="6" r="2" fill="#E8DCC8" /><circle cx="8" cy="15" r="1.6" fill="#E8DCC8" />
+    </>) };
+  }
+  if (kind === 'checks') {
+    return { w: 20, body: (<>
+      <rect x="0" y="0" width="20" height="18" fill="#FFFDF6" />
+      <rect x="0" y="0" width="10" height="18" fill="#D9534F" opacity="0.45" />
+      <rect x="0" y="0" width="20" height="6" fill="#D9534F" opacity="0.45" /><rect x="0" y="12" width="20" height="6" fill="#D9534F" opacity="0.45" />
+      <path d="M0 18 L10 26 L20 18 Z" fill="#FFFDF6" stroke={INK} stroke-width="2" stroke-linejoin="round" />
+      <path d="M0 18 H20" stroke="#FFFDF6" stroke-width="2" />
+    </>) };
+  }
+  return { w: 28, body: (<>
+    <rect x="-1" y="0" width="30" height="8" fill={color} />
+    <path d="M0 8 a14 14 0 0 0 28 0 z" fill={color} stroke={INK} stroke-width="2.5" />
+    <path d="M1 8 H27" stroke={color} stroke-width="3" />
+    <circle cx="14" cy="13" r="2.4" fill="#FFF8D6" />
+  </>) };
+}
+
+/** Decke über der Tresenkante als wiederholtes Muster; `width` darf auch "100%" sein. */
+export function RunnerArt({ kind, color, y = 0, width = 800, id = 'runner' }: { kind: RunnerStyle; color: string; y?: number; width?: number | string; id?: string }) {
+  if (kind === 'none') return null;
+  const tile = runnerTile(kind, color);
+  return (
+    <g class="runner">
+      <defs>
+        <pattern id={`${id}-${kind}`} patternUnits="userSpaceOnUse" width={tile.w} height={RUNNER_H} x="0" y={y}>{tile.body}</pattern>
+      </defs>
+      <rect x="0" y={y} width={width} height={RUNNER_H} fill={`url(#${id}-${kind})`} />
+      <path d={`M0 ${y + 1} H${typeof width === 'number' ? width : 4000}`} stroke={INK} stroke-width="3" />
+    </g>
+  );
+}
+
+/** Tresendecke in der Ladenszene: eigene Zeichenfläche in Pixeln, damit das Muster nicht verzerrt. */
+export function CounterRunner({ shop }: { shop: ShopStyle }) {
+  const kind = shop.runner ?? 'none';
+  if (kind === 'none') return null;
+  return (
+    <svg class="counter-runner" width="100%" height={RUNNER_H} aria-hidden="true">
+      <RunnerArt kind={kind} color={AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0]} width="100%" id="scene-runner" />
+    </svg>
+  );
 }

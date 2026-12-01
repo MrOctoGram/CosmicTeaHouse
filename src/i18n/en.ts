@@ -8,6 +8,7 @@ import { reiseEn } from './reise.en';
 import { masteryEn } from './mastery.en';
 import { kekseEn } from './kekse.en';
 import { dekoEn } from './deko.en';
+import { meinsEn } from './meins.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -23,10 +24,11 @@ export const en: Dict = {
   mastery: masteryEn,
   kekse: kekseEn,
   deko: dekoEn,
+  meins: meinsEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.10.0',
+    version: 'Prototype v1.11.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -253,10 +255,10 @@ export const en: Dict = {
     pattern: 'Pattern',
     face: 'Face',
     hat: 'Hat',
-    patterns: { plain: 'Plain', dots: 'Dots', stripes: 'Stripes', hearts: 'Hearts', stars: 'Stars' },
+    patterns: { plain: 'Plain', dots: 'Dots', stripes: 'Stripes', checks: 'Checks', hearts: 'Hearts', stars: 'Stars', waves: 'Waves', moons: 'Moons' },
     faces: { smile: 'Smile', happy: 'Cheerful', sleepy: 'Sleepy', cat: 'Cat' },
-    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', flower: 'Flower', crown: 'Crown' },
-    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal' },
+    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', party: 'Party hat', flower: 'Flower', crown: 'Crown', chef: 'Chef’s hat', antenna: 'Antennae' },
+    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal', bakery: 'Bake 3 shifts in the cookie bakery', fishing: 'Go fishing 3 times', mastery: 'Reach mastery 3 in a minigame', achievements20: 'Collect 20 achievements' },
     locked: 'Locked: {how}',
     reset: 'Back to default',
     color: 'Colour {n}',

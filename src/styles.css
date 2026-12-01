@@ -1767,3 +1767,17 @@ html:not(.plain) .counter:not(.mosaic)::after {
 .rate-check { display: inline-flex; align-items: center; gap: 3px; opacity: 0.7; }
 .rate-check.ok { opacity: 1; color: var(--good); font-weight: 800; }
 .rate-total { margin: 8px 0 0; font-size: 14px; }
+
+/* ---------- v1.11 Ganz meins ---------- */
+.counter-runner { position: absolute; left: 0; right: 0; bottom: calc(26% - 30px); height: 30px; pointer-events: none; display: block; }
+.pot-name {
+  position: absolute; left: 62%; bottom: 13%; transform: rotate(4deg); transform-origin: 30% 0; z-index: 4; pointer-events: none;
+  font-family: Kalam, 'Comic Neue', cursive; font-weight: 700; font-size: clamp(12px, 1.3vw, 16px); line-height: 1.1;
+  background: #FFFDF6; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px 6px 6px 14px; padding: 1px 10px 2px;
+  box-shadow: 2px 2px 0 rgba(59, 42, 47, .25); white-space: nowrap;
+}
+.pot-name::before { content: ''; position: absolute; left: 22%; top: -14px; width: 2px; height: 13px; background: var(--ink); transform: rotate(-14deg); }
+.styler-preview { position: relative; }
+.pot-name.in-preview { left: 60%; bottom: 8%; font-size: 16px; }
+.swatch-classic { background: conic-gradient(#F2B5B0 0 25%, #FFE08A 0 50%, #FFF8D6 0 75%, #A9D8E0 0); }
+.styler-options fieldset > small { display: block; margin-top: 4px; }

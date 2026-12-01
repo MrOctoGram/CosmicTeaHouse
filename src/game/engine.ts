@@ -109,41 +109,64 @@ export interface GardenResult { points: number; best: number; prevBest: number; 
 
 export const TEAPOT_BODIES = ['#9CC08B', '#A9D8E0', '#F2B5B0', '#A99BD6', '#FFE08A', '#5B7DB8', '#FBF4E6'];
 export const TEAPOT_LIDS = ['#E9A23B', '#C8693F', '#F2B5B0', '#A99BD6', '#9CC08B', '#FFFFFF'];
-export type TeapotPattern = 'plain' | 'dots' | 'stripes' | 'hearts' | 'stars';
+export type TeapotPattern = 'plain' | 'dots' | 'stripes' | 'hearts' | 'stars' | 'checks' | 'waves' | 'moons';
 export type TeapotFace = 'smile' | 'happy' | 'sleepy' | 'cat';
-export type TeapotHat = 'none' | 'bow' | 'beanie' | 'flower' | 'crown';
-export const TEAPOT_PATTERNS: TeapotPattern[] = ['plain', 'dots', 'stripes', 'hearts', 'stars'];
+export type TeapotHat = 'none' | 'bow' | 'beanie' | 'flower' | 'crown' | 'party' | 'chef' | 'antenna';
+export type TeapotAcc = 'none' | 'scarf' | 'glasses' | 'freckles' | 'pearls' | 'monocle';
+export const TEAPOT_PATTERNS: TeapotPattern[] = ['plain', 'dots', 'stripes', 'checks', 'hearts', 'stars', 'waves', 'moons'];
 export const TEAPOT_FACES: TeapotFace[] = ['smile', 'happy', 'sleepy', 'cat'];
-export const TEAPOT_HATS: TeapotHat[] = ['none', 'bow', 'beanie', 'flower', 'crown'];
+export const TEAPOT_HATS: TeapotHat[] = ['none', 'bow', 'beanie', 'party', 'flower', 'crown', 'chef', 'antenna'];
+export const TEAPOT_ACCS: TeapotAcc[] = ['none', 'scarf', 'glasses', 'freckles', 'pearls', 'monocle'];
+/** Musterfarbe; 0 = „klassisch“ (jedes Muster in seiner eigenen Farbe). */
+export const TEAPOT_ACCENTS = ['', '#FFF8D6', '#F2B5B0', '#FFE08A', '#A9D8E0', '#9CC08B', '#C8693F', '#5B7DB8'];
+export const TEAPOT_NAME_MAX = 14;
 
-export interface TeapotStyle { body: number; lid: number; pattern: TeapotPattern; face: TeapotFace; hat: TeapotHat }
+export interface TeapotStyle {
+  body: number; lid: number; pattern: TeapotPattern; face: TeapotFace; hat: TeapotHat;
+  /** v1.11: Musterfarbe, Accessoire und ein eigener Name (alles optional für alte Spielstände). */
+  accent?: number; acc?: TeapotAcc; name?: string;
+}
 
-export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', face: 'smile', hat: 'none' };
+export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', face: 'smile', hat: 'none', accent: 0, acc: 'none', name: '' };
 
+type TeapotPart = TeapotPattern | TeapotFace | TeapotHat | TeapotAcc;
 /** Freischalt-Bedingungen für besondere Kannen-Teile; alles andere ist von Anfang an frei. */
-export type TeapotLock = 'stars5' | 'garden' | 'lumids' | 'goal';
-export const TEAPOT_LOCKS: Partial<Record<TeapotPattern | TeapotFace | TeapotHat, TeapotLock>> = {
+export type TeapotLock = 'stars5' | 'garden' | 'lumids' | 'goal' | 'bakery' | 'fishing' | 'mastery' | 'achievements20';
+export const TEAPOT_LOCKS: Partial<Record<TeapotPart, TeapotLock>> = {
   stars: 'stars5',
   flower: 'garden',
   cat: 'lumids',
   crown: 'goal',
+  chef: 'bakery',
+  waves: 'fishing',
+  antenna: 'mastery',
+  moons: 'achievements20',
+  monocle: 'achievements20',
 };
 
-export function teapotUnlocked(s: GameState, id: TeapotPattern | TeapotFace | TeapotHat): boolean {
+export function teapotUnlocked(s: GameState, id: TeapotPart): boolean {
   const lock = TEAPOT_LOCKS[id];
   if (!lock) return true;
   if (s.journey?.unlocked?.includes(`pot-${id}`)) return true;
   if (lock === 'stars5') return s.starsCaught >= 5;
   if (lock === 'garden') return s.garden.played;
   if (lock === 'lumids') return hasArrived(s, 'lumids');
+  if (lock === 'bakery') return s.bakery.rounds >= 3;
+  if (lock === 'fishing') return s.fishing.rounds >= 3;
+  if (lock === 'mastery') return MASTERY_GAMES.some((g) => masteryLevel(s, g) >= 3);
+  if (lock === 'achievements20') return s.achievements.length >= 20;
   return s.goalSeen || s.totalEarned >= PROTOTYPE_GOAL;
 }
 
 export function setTeapot(s: GameState, style: TeapotStyle): boolean {
   const cur = s.teapot;
-  if (![style.pattern, style.face, style.hat].every((id) => id === cur.pattern || id === cur.face || id === cur.hat || teapotUnlocked(s, id))) return false;
-  if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid]) return false;
-  s.teapot = { ...style };
+  const acc = style.acc ?? 'none';
+  const curParts: string[] = [cur.pattern, cur.face, cur.hat, cur.acc ?? 'none'];
+  if (![style.pattern, style.face, style.hat, acc].every((id) => curParts.includes(id) || teapotUnlocked(s, id))) return false;
+  if (!TEAPOT_PATTERNS.includes(style.pattern) || !TEAPOT_FACES.includes(style.face) || !TEAPOT_HATS.includes(style.hat) || !TEAPOT_ACCS.includes(acc)) return false;
+  const accent = style.accent ?? 0;
+  if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid] || accent < 0 || accent >= TEAPOT_ACCENTS.length) return false;
+  s.teapot = { ...style, accent, acc, name: cleanSignText(style.name, TEAPOT_NAME_MAX) };
   return true;
 }
 
@@ -1367,6 +1390,10 @@ export type SignStyle = 'wood' | 'chalk' | 'neon' | 'stars';
 export const SIGN_STYLES: SignStyle[] = ['wood', 'chalk', 'neon', 'stars'];
 export type OutsideDecor = 'plants' | 'bench' | 'lanterns' | 'banner' | 'telescope' | 'robot' | 'fountain' | 'snow';
 export const OUTSIDE_DECOR: OutsideDecor[] = ['plants', 'bench', 'lanterns', 'banner', 'telescope', 'robot', 'fountain', 'snow'];
+export type CurtainStyle = 'none' | 'lace' | 'linen' | 'velvet' | 'stars' | 'beads';
+export const CURTAIN_STYLES: CurtainStyle[] = ['none', 'lace', 'linen', 'velvet', 'stars', 'beads'];
+export type RunnerStyle = 'none' | 'lace' | 'checks' | 'scallop';
+export const RUNNER_STYLES: RunnerStyle[] = ['none', 'lace', 'checks', 'scallop'];
 export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz';
 export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz'];
 
@@ -1383,6 +1410,9 @@ export interface ShopStyle {
   neonText?: string;
   signText?: string;
   outside: OutsideDecor[];
+  /** v1.11: Vorhänge am Rundfenster und Decke über der Tresenkante. */
+  curtain?: CurtainStyle;
+  runner?: RunnerStyle;
 }
 
 export const DEFAULT_SHOP: ShopStyle = { wall: 0, pattern: 'dots', counter: 0, view: 'ringed', light: 'day', facade: 0, awning: 0, sign: 'wood', outside: ['plants'] };
@@ -1410,6 +1440,10 @@ export const SHOP_LOCKS: Record<string, ShopLock> = {
   rain: { building: 'garden' },
   waltz: { species: 'lumids' },
   jazz: { upgrade: 'jukebox' },
+  'curtain-velvet': { upgrade: 'chandelier' },
+  'curtain-stars': { upgrade: 'starmap' },
+  'curtain-beads': { species: 'squids' },
+  'runner-scallop': { achievements: 10 },
 };
 
 export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
@@ -1447,7 +1481,9 @@ export function setShop(s: GameState, style: ShopStyle): boolean {
     && WINDOW_VIEWS.includes(style.view) && u(style.view, style.view === cur.view)
     && SHOP_LIGHTS.includes(style.light) && u(style.light, style.light === cur.light)
     && SIGN_STYLES.includes(style.sign) && u(style.sign === 'stars' ? 'sign-stars' : style.sign, style.sign === cur.sign)
-    && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && u(d, cur.outside.includes(d)));
+    && style.outside.every((d) => OUTSIDE_DECOR.includes(d) && u(d, cur.outside.includes(d)))
+    && CURTAIN_STYLES.includes(style.curtain ?? 'none') && u(`curtain-${style.curtain ?? 'none'}`, (style.curtain ?? 'none') === (cur.curtain ?? 'none'))
+    && RUNNER_STYLES.includes(style.runner ?? 'none') && u(`runner-${style.runner ?? 'none'}`, (style.runner ?? 'none') === (cur.runner ?? 'none'));
   if (!ok) return false;
   s.shop = { ...style, outside: [...new Set(style.outside)], neonText: cleanSignText(style.neonText, NEON_TEXT_MAX), signText: cleanSignText(style.signText, SIGN_TEXT_MAX) };
   return true;

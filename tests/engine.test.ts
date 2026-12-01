@@ -165,6 +165,31 @@ describe('Teekanne gestalten', () => {
     expect(setTeapot(s, { ...s.teapot, body: 99 })).toBe(false);
     expect(deserialize(serialize(s)).teapot.pattern).toBe('stars');
   });
+  it('v1.11: Name, Musterfarbe und Accessoire; Kochmütze erst nach 3 Backschichten', () => {
+    const s = newGame(0);
+    expect(setTeapot(s, { ...s.teapot, name: '  Frau   Oolong mit sehr langem Namen', accent: 3, acc: 'scarf' })).toBe(true);
+    expect(s.teapot.name).toBe('Frau Oolong mi');
+    expect(s.teapot.acc).toBe('scarf');
+    expect(setTeapot(s, { ...s.teapot, accent: 99 })).toBe(false);
+    expect(setTeapot(s, { ...s.teapot, hat: 'chef' })).toBe(false);
+    s.bakery.rounds = 3;
+    expect(setTeapot(s, { ...s.teapot, hat: 'chef' })).toBe(true);
+    const back = deserialize(serialize(s));
+    expect(back.teapot).toMatchObject({ name: 'Frau Oolong mi', accent: 3, acc: 'scarf', hat: 'chef' });
+    // Alte Spielstände ohne die neuen Felder bekommen die Standardwerte.
+    const raw = JSON.parse(serialize(s));
+    raw.teapot = { body: 1, lid: 1, pattern: 'dots', face: 'smile', hat: 'none' };
+    expect(deserialize(JSON.stringify(raw)).teapot).toMatchObject({ accent: 0, acc: 'none', name: '' });
+  });
+  it('v1.11: Vorhänge und Tresendecke im Laden, Samt erst mit Kronleuchter', () => {
+    const s = newGame(0);
+    expect(setShop(s, { ...s.shop, curtain: 'lace', runner: 'checks' })).toBe(true);
+    expect(s.shop.curtain).toBe('lace');
+    expect(setShop(s, { ...s.shop, curtain: 'velvet' })).toBe(false);
+    s.upgrades.push('chandelier');
+    expect(setShop(s, { ...s.shop, curtain: 'velvet' })).toBe(true);
+    expect(setShop(s, { ...s.shop, runner: 'bogus' as never })).toBe(false);
+  });
 });
 
 describe('Tafel-Upgrades', () => {

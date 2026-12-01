@@ -1,8 +1,8 @@
 // SVG-Grafiken im Stil „Tusche & Tee“: dicke runde Tuschelinie, flache Farben.
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
-import { DEFAULT_TEAPOT, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
-import type { SectorId, TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
+import { DEFAULT_TEAPOT, TEAPOT_ACCENTS, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
+import type { SectorId, TeapotAcc, TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
 import { Spark, starPath } from './stageArt';
 
 const INK = '#3B2A2F';
@@ -16,7 +16,8 @@ export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
   const t = look ?? DEFAULT_TEAPOT;
   const body = TEAPOT_BODIES[t.body] ?? TEAPOT_BODIES[0];
   const lid = TEAPOT_LIDS[t.lid] ?? TEAPOT_LIDS[0];
-  const clip = `pot-${t.body}-${t.pattern}`;
+  const accent = TEAPOT_ACCENTS[t.accent ?? 0] || '';
+  const clip = `pot-${t.body}-${t.pattern}-${t.accent ?? 0}`;
   return (
     <svg viewBox="-20 -30 320 280" aria-hidden="true" {...props}>
       <defs><clipPath id={clip}><path d={BODY_PATH} /></clipPath></defs>
@@ -28,7 +29,7 @@ export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
         <path d="M56 168 Q24 168 6 122 L-10 130 Q4 200 56 220 Z" fill={body} />
         <path d={BODY_PATH} fill={body} />
       </g>
-      <g clip-path={`url(#${clip})`}><PotPattern kind={t.pattern} /></g>
+      <g clip-path={`url(#${clip})`}><PotPattern kind={t.pattern} accent={accent} />{t.acc === 'scarf' && <Scarf />}</g>
       <g {...ink}>
         <path d={BODY_PATH} fill="none" />
         <path d="M51 166 Q150 190 249 166" fill="none" />
@@ -38,25 +39,91 @@ export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
         <ellipse cx="102" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="198" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
         <PotFace kind={t.face} />
+        <PotAcc kind={t.acc ?? 'none'} />
         <PotHat kind={t.hat} />
       </g>
     </svg>
   );
 }
 
-function PotPattern({ kind }: { kind: TeapotPattern }) {
-  const c = '#FFF8D6';
+function PotPattern({ kind, accent }: { kind: TeapotPattern; accent: string }) {
+  const c = accent || '#FFF8D6';
   if (kind === 'dots') {
     return <g fill={c}>{[[90, 182], [150, 190], [210, 182], [80, 120], [120, 104], [180, 104], [220, 120], [150, 130]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i < 3 ? 4 : 6} opacity={i < 3 ? 1 : 0.55} />)}</g>;
   }
   if (kind === 'stripes') {
     return <g fill={c} opacity="0.6">{[96, 124, 196, 222].map((y) => <rect key={y} x="40" y={y} width="220" height="9" />)}</g>;
   }
+  if (kind === 'checks') {
+    const cells: [number, number][] = [];
+    for (let y = 84; y < 250; y += 24) for (let x = 44; x < 256; x += 24) if (((x - 44) / 24 + (y - 84) / 24) % 2 === 0) cells.push([x, y]);
+    return <g fill={c} opacity="0.42">{cells.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="24" height="24" />)}</g>;
+  }
+  if (kind === 'waves') {
+    return <g fill="none" stroke={accent || '#A9D8E0'} stroke-width="7" stroke-linecap="round" opacity="0.8">
+      {[104, 134, 196, 230].map((y) => <path key={y} d={`M40 ${y} q15 -12 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0`} />)}
+    </g>;
+  }
+  if (kind === 'moons') {
+    return <g fill={accent || '#FFE08A'} stroke={INK} stroke-width="2.5" stroke-linejoin="round">
+      {[[86, 118, -20], [150, 104, 10], [214, 118, 30], [72, 198, -10], [228, 198, 20]].map(([x, y, r], i) => <path key={i} transform={`translate(${x} ${y}) rotate(${r})`} d="M4 -11.3 A12 12 0 1 0 11.3 4 A9.5 9.5 0 0 1 4 -11.3 Z" />)}
+    </g>;
+  }
   if (kind === 'hearts') {
-    return <g fill="#F2B5B0" stroke={INK} stroke-width="2.5">{[[88, 118], [150, 108], [212, 118], [74, 198], [226, 198]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y})`} d="M0 8 q-12 -8 -9 -15 q3 -5 9 0 q6 -5 9 0 q3 7 -9 15 z" />)}</g>;
+    return <g fill={accent || '#F2B5B0'} stroke={INK} stroke-width="2.5">{[[88, 118], [150, 108], [212, 118], [74, 198], [226, 198]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y})`} d="M0 8 q-12 -8 -9 -15 q3 -5 9 0 q6 -5 9 0 q3 7 -9 15 z" />)}</g>;
   }
   if (kind === 'stars') {
-    return <g fill="#FFE08A" stroke={INK} stroke-width="2.5" stroke-linejoin="round">{[[86, 118], [150, 104], [214, 118], [74, 200], [226, 200]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y}) scale(1.2)`} d="M0 -9 l2.6 5.6 6.2 .7 -4.6 4.2 1.3 6.1 -5.5 -3.2 -5.5 3.2 1.3 -6.1 -4.6 -4.2 6.2 -.7 z" />)}</g>;
+    return <g fill={accent || '#FFE08A'} stroke={INK} stroke-width="2.5" stroke-linejoin="round">{[[86, 118], [150, 104], [214, 118], [74, 200], [226, 200]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y}) scale(1.2)`} d="M0 -9 l2.6 5.6 6.2 .7 -4.6 4.2 1.3 6.1 -5.5 -3.2 -5.5 3.2 1.3 -6.1 -4.6 -4.2 6.2 -.7 z" />)}</g>;
+  }
+  return null;
+}
+
+/** Strickschal um den Kannenbauch (liegt im Körper-Clip, das Ende hängt extra). */
+function Scarf() {
+  return (
+    <g stroke={INK} stroke-width="4" stroke-linejoin="round">
+      <path d="M40 150 Q150 182 260 150 L260 176 Q150 208 40 176 Z" fill="#C8693F" />
+      <path d="M70 162 v24 M100 168 v26 M130 172 v26 M160 172 v26 M190 170 v26 M220 164 v24" fill="none" stroke="#F2B5B0" stroke-width="4" opacity="0.8" />
+    </g>
+  );
+}
+
+function PotAcc({ kind }: { kind: TeapotAcc }) {
+  if (kind === 'scarf') {
+    // Nur das herabhängende Ende; das Band selbst liegt im Clip.
+    return (<g>
+      <path d="M206 180 l-6 46 l20 4 l8 -48 z" fill="#C8693F" stroke-width="4" />
+      <path d="M200 226 l-2 9 M206 228 l-1 9 M213 229 l0 9 M219 230 l1 8" fill="none" stroke-width="3" />
+    </g>);
+  }
+  if (kind === 'glasses') {
+    return (<g stroke-width="4">
+      <circle cx="122" cy="210" r="17" fill="#FFFFFF" fill-opacity="0.25" />
+      <circle cx="178" cy="210" r="17" fill="#FFFFFF" fill-opacity="0.25" />
+      <path d="M139 208 q11 -7 22 0 M105 206 l-20 -6 M195 206 l20 -6" fill="none" />
+    </g>);
+  }
+  if (kind === 'freckles') {
+    return (<g fill="#C8693F" stroke="none">
+      {[[92, 214], [100, 220], [108, 214], [96, 228], [192, 214], [200, 220], [208, 214], [204, 228]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" />)}
+    </g>);
+  }
+  if (kind === 'pearls') {
+    return (<g fill="#FFFDF6" stroke-width="2.4">
+      {Array.from({ length: 11 }, (_, i) => {
+        const u = i / 10;
+        const x = 92 + u * 116;
+        const y = 82 + Math.sin(u * Math.PI) * 14;
+        return <circle key={i} cx={x} cy={y} r="6" />;
+      })}
+    </g>);
+  }
+  if (kind === 'monocle') {
+    return (<g>
+      <circle cx="178" cy="210" r="18" fill="#FFFFFF" fill-opacity="0.25" stroke="#E9A23B" stroke-width="5" />
+      <circle cx="178" cy="210" r="21" fill="none" stroke-width="2.5" />
+      <path d="M194 222 q16 14 10 30" fill="none" stroke="#E9A23B" stroke-width="3" stroke-dasharray="3 4" />
+    </g>);
   }
   return null;
 }
@@ -115,6 +182,28 @@ function PotHat({ kind }: { kind: TeapotHat }) {
   }
   if (kind === 'crown') {
     return <path d="M118 46 l-6 -34 l20 16 l18 -26 l18 26 l20 -16 l-6 34 z" fill="#FFE08A" />;
+  }
+  if (kind === 'party') {
+    return (<g>
+      <path d="M124 48 L150 -10 L176 48 z" fill="#A99BD6" />
+      <path d="M133 30 l26 -10 M128 41 l38 -14 M140 12 l14 -5" fill="none" stroke="#FFF8D6" stroke-width="5" />
+      <path d="M124 48 L150 -10 L176 48 z" fill="none" />
+      <circle cx="150" cy="-12" r="8" fill="#F2B5B0" />
+    </g>);
+  }
+  if (kind === 'chef') {
+    return (<g fill="#FFFDF6">
+      <path d="M114 48 v-12 q-16 -6 -10 -22 q8 -14 24 -6 q6 -16 22 -16 q16 0 22 16 q16 -8 24 6 q6 16 -10 22 v12 z" />
+      <path d="M114 36 h72" fill="none" />
+      <path d="M134 34 v-12 M150 34 v-14 M166 34 v-12" fill="none" stroke-width="3" />
+    </g>);
+  }
+  if (kind === 'antenna') {
+    return (<g>
+      <path d="M140 26 q-10 -20 -26 -30 M160 26 q10 -20 26 -30" fill="none" />
+      <circle cx="112" cy="-6" r="9" fill="#FFE08A" />
+      <circle cx="188" cy="-6" r="9" fill="#9CC08B" />
+    </g>);
   }
   return null;
 }

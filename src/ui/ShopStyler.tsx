@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import { SPECIES } from '../game/data';
 import {
-  AWNING_COLORS, COUNTER_COLORS, DEFAULT_SHOP, FACADE_COLORS, MUSIC_TRACKS, MusicTrack, OUTSIDE_DECOR, OutsideDecor,
+  AWNING_COLORS, COUNTER_COLORS, CURTAIN_STYLES, RUNNER_STYLES, DEFAULT_SHOP, FACADE_COLORS, MUSIC_TRACKS, MusicTrack, OUTSIDE_DECOR, OutsideDecor,
   SHOP_LIGHTS, SHOP_LOCKS, effectiveLight, NEON_TEXT_MAX, SIGN_TEXT_MAX, SIGN_STYLES, ShopLock, ShopStyle, WALL_COLORS, WALL_PATTERNS, WINDOW_VIEWS,
   hasArrived, setShop, shopUnlocked, trackUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
@@ -11,7 +11,7 @@ import { applyVolumes, play, unlockAudio } from '../audio';
 import { Teapot } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
-import { OutsideView, WallDefs, WallFill, WindowPlanet, WindowSky } from './shopArt';
+import { Curtains, OutsideView, RunnerArt, WallDefs, WallFill, WindowPlanet, WindowSky } from './shopArt';
 import { closeModal, openModal } from './uistate';
 import { clock } from './Minigames';
 
@@ -88,6 +88,8 @@ function InsidePreview({ shop }: { shop: ShopStyle }) {
       <g clip-path="url(#pv-hole)"><WindowPlanet view={shop.view} /></g>
       <rect x="0" y="310" width="800" height="110" fill={COUNTER_COLORS[shop.counter]} stroke="#3B2A2F" stroke-width="5" />
       <rect x="0" y="300" width="800" height="14" fill="#E9A23B" stroke="#3B2A2F" stroke-width="4" />
+      <Curtains kind={shop.curtain ?? 'none'} />
+      <RunnerArt kind={shop.runner ?? 'none'} color={AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0]} y={314} />
       <Teapot look={game.teapot} x="300" y="150" width="200" height="200" />
       {effectiveLight(shop.light) === 'dusk' && <rect width="800" height="420" fill="#F4A15D" opacity="0.22" />}
       {effectiveLight(shop.light) === 'night' && <rect width="800" height="420" fill="#1E2050" opacity="0.32" />}
@@ -144,6 +146,8 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
             <fieldset><legend>{L.shop.counter}</legend><Swatches colors={COUNTER_COLORS} value={s.counter} lockPrefix="counter" label={L.shop.counter} onPick={(counter) => apply({ counter })} /></fieldset>
             <fieldset><legend>{L.shop.view}</legend><Choices ids={WINDOW_VIEWS} value={s.view} names={L.shop.views} onPick={(view) => apply({ view })} /></fieldset>
             <fieldset><legend>{L.shop.light}</legend><Choices ids={SHOP_LIGHTS} value={s.light} names={L.shop.lights} onPick={(light) => apply({ light })} /></fieldset>
+            <fieldset><legend>{L.meins.curtain}</legend><Choices ids={CURTAIN_STYLES} value={s.curtain ?? 'none'} names={L.meins.curtains} lockKey={(id) => `curtain-${id}`} onPick={(curtain) => apply({ curtain })} /></fieldset>
+            <fieldset><legend>{L.meins.runner}</legend><Choices ids={RUNNER_STYLES} value={s.runner ?? 'none'} names={L.meins.runners} lockKey={(id) => `runner-${id}`} onPick={(runner) => apply({ runner })} /></fieldset>
             {game.upgrades.includes('neon') && (
               <fieldset><legend>{L.shop.neonLabel}</legend>
                 <input class="text-input" type="text" maxLength={NEON_TEXT_MAX} value={s.neonText ?? ''} placeholder={L.shop.neonText}

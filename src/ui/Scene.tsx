@@ -6,7 +6,7 @@ import { play, unlockAudio } from '../audio';
 import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
 import { CupArt, lookForRecipe } from './cups';
 import { StagedBuilding, StagedLantern } from './stageArt';
-import { CounterDecor, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
+import { CounterDecor, CounterRunner, Curtains, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
 import { useL } from './hooks';
 import { ActivitiesButton, DesignMenu } from './Activities';
 import { CueBubble, guestCue } from './Campaign';
@@ -108,7 +108,12 @@ export function Scene() {
   const talkSalt = useRef(Math.floor(Math.random() * 1000));
   const say = (sp: SpeciesId) => {
     talkSalt.current++;
-    setTalk({ sp, text: pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current) });
+    const name = game.teapot.name?.trim();
+    // Hat die Kanne einen Namen, sprechen Stammgäste sie ab und zu damit an.
+    const text = name && Math.random() < 0.2
+      ? fill(L.meins.greet[talkSalt.current % L.meins.greet.length], { name })
+      : pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current);
+    setTalk({ sp, text });
   };
   useEffect(() => {
     if (!talk) return;
@@ -184,6 +189,7 @@ export function Scene() {
             </g>
           ))}
         </g>
+        <Curtains kind={game.shop.curtain ?? 'none'} />
         <WallDecor has={(id) => decor.has(id)} v={dv} label={game.shop.neonText?.trim() || L.shop.neonText} />
       </svg>
 
@@ -223,6 +229,7 @@ export function Scene() {
 
       <div class={`counter ${decor.has('mosaic') ? `mosaic mv${dv('mosaic')}` : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
+      <CounterRunner shop={game.shop} />
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <CounterTraces />
@@ -231,13 +238,14 @@ export function Scene() {
       <div class="light-overlay" aria-hidden="true" />
       {game.journey.sector !== 'home' && <SectorFx sector={game.journey.sector} />}
 
-      <button type="button" class="teapot" aria-label={L.ui.teapotLabel}
+      <button type="button" class="teapot" aria-label={game.teapot.name ? `${L.ui.teapotLabel} (${game.teapot.name})` : L.ui.teapotLabel}
         onPointerDown={onDown as unknown as (e: Event) => void}
         onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold}
         onClick={(e) => { if ((e as MouseEvent).detail === 0) doClick(); }}
         onContextMenu={(e) => e.preventDefault()}>
         <Teapot class="teapot-art" look={game.teapot} />
       </button>
+      {game.teapot.name && <span class="pot-name" aria-hidden="true">{game.teapot.name}</span>}
       {spirit && <SpiritGhost />}
 
       {pops.map((p) => <span key={p.id} class={`pop ${p.ghost ? 'ghost-pop' : ''}`} style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
