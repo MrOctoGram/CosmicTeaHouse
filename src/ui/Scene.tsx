@@ -84,6 +84,7 @@ export function Scene() {
     unlockAudio();
     const r = catchStar(game, rng);
     play('catch');
+    buzz([12, 30, 18]);
     potReact(r.kind === 'comet' || r.kind === 'shower' ? 'comet' : 'star');
     const secs = (base: number) => Math.round(base * buffDuration(game));
     if (r.kind === 'tip') toast(fill(L.ui.starTip, { n: f(r.amount) }), 'good');

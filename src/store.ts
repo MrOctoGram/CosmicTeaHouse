@@ -26,6 +26,9 @@ export interface Settings {
   seenVersion?: string;
   /** Kurzes Vibrieren in Minispielen (Handy). */
   haptics?: boolean;
+  textSize?: 'm' | 'l' | 'xl';
+  colorblind?: boolean;
+  ambienceVol?: number;
   /** Eigene Klangschicht je Sektor. */
   sectorSound?: boolean;
   /** Alle Ziele statt nur des wichtigsten zeigen. */

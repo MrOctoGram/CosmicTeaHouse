@@ -5,7 +5,7 @@ import {
   maxAffordable, tps, undoPurchase, teeduftPoints
 } from '../game/engine';
 import { game, notify, saveSettings, settings } from '../store';
-import { play, unlockAudio } from '../audio';
+import { buzz, play, unlockAudio } from '../audio';
 import { BuildingIcon, StageStars, UpgradeIcon } from './art';
 import { StagedBuilding } from './stageArt';
 import { useL } from './hooks';
@@ -56,7 +56,7 @@ export function Buildings() {
         potReact('stage');
         celebrate(after >= 4 ? 'big' : 'small');
         toast(fill(L.ui.stageUp, { name: L.buildings[id].name, n: after }), 'good', `stage-${id}`);
-      } else play('buy');
+      } else { play('buy'); buzz(8); }
       notify();
     }
   };
@@ -157,6 +157,7 @@ export function Upgrades() {
                   unlockAudio();
                   if (buyUpgrade(game, u.id)) {
                     play('upgrade');
+                    buzz(12);
                     toast(t.name, 'good');
                     notify();
                   }

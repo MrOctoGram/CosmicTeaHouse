@@ -11,6 +11,29 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.30.0',
+        date: '01.12.2026',
+        title: 'Comfortable for everyone',
+        items: [
+          'New text size setting (Normal, Large, Extra large) for lists, goals and windows.',
+          'Colour-blind mode: blue and orange instead of green and red.',
+          'Separate volume slider for ambience, apart from music and effects.',
+          'Save status in the more menu and in the settings: when your game was last saved locally or to the cloud.',
+          'Settings are now neatly grouped into sound, display and game.',
+        ],
+      },
+      {
+        version: '1.29.0',
+        date: '01.12.2026',
+        title: 'Made for thumbs',
+        items: [
+          'On phones you can now swipe sideways between Shop, Buildings, Upgrades and Map. Small dots above the bar show where you are.',
+          'Tea shop, tea kitchen and greenhouse now sit below the scene on phones, right where your thumb is.',
+          'Every button on touch devices is at least a fingertip wide.',
+          'A short buzz when catching stars, buying and earning achievements. You can turn it off in the settings.',
+        ],
+      },
+      {
         version: '1.28.0',
         date: '01.12.2026',
         title: 'Tea Expeditions',
