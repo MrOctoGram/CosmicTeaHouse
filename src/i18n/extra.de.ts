@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.10.0',
+        date: '01.12.2026',
+        title: 'Feine Tassen',
+        items: [
+          'Das Glas ist jetzt leicht in der Tassenfarbe getönt, die Teeoberfläche passt zum Rest des Ladens, und Muster wie Streifen und Punkte gibt es auch auf Gläsern.',
+          'Fünf neue Schaumbilder: Tulpe, Rosetta, Mond, Katze und Planet. Schaum und Deko bleiben jetzt sauber im Tee und ragen nicht mehr über den Tassenrand.',
+          'Die Gäste-Wertung wird live erklärt: Eingießen zählt 40 %, passende Deko zu den Zutaten 35 % und Liebe zum Detail 25 %. Du siehst Punkte, erwartete Sterne und was zum nächsten Stern fehlt.',
+        ],
+      },
+      {
         version: '1.9.0',
         date: '01.12.2026',
         title: 'Keksregal',

@@ -43,8 +43,8 @@ export type CupKind = 'cup' | 'mug' | 'glass' | 'bowl' | 'goblet' | 'saucer';
 export const CUP_KINDS: CupKind[] = ['cup', 'saucer', 'mug', 'glass', 'bowl', 'goblet'];
 export type CupPattern = 'plain' | 'dots' | 'stripes' | 'rim';
 export const CUP_PATTERNS: CupPattern[] = ['plain', 'dots', 'stripes', 'rim'];
-export type FoamArt = 'none' | 'heart' | 'leaf' | 'spiral' | 'star';
-export const FOAM_ARTS: FoamArt[] = ['none', 'heart', 'leaf', 'spiral', 'star'];
+export type FoamArt = 'none' | 'heart' | 'leaf' | 'spiral' | 'star' | 'tulip' | 'rosetta' | 'moon' | 'cat' | 'planet';
+export const FOAM_ARTS: FoamArt[] = ['none', 'heart', 'leaf', 'spiral', 'star', 'tulip', 'rosetta', 'moon', 'cat', 'planet'];
 export type SideTreat = 'none' | 'cookie' | 'macaron' | 'mooncake' | 'sugar';
 export const SIDE_TREATS: SideTreat[] = ['none', 'cookie', 'macaron', 'mooncake', 'sugar'];
 export const CUP_COLOR_COUNT = 8;
@@ -723,6 +723,23 @@ export function pourAccuracy(fill: number): number {
 }
 
 export interface DecorRating { stars: number; pour: number; match: number; care: number }
+/** Gewichte der drei Wertungsteile (für die Erklärung im Anrichten). */
+export const RATING_WEIGHTS = { pour: 0.4, match: 0.35, care: 0.25 } as const;
+export const STAR_AT = [0, 0.5, 0.8] as const;
+export const CARE_TOUCHES = 4;
+
+/** Aufschlüsselung für die Anzeige: gewünschte Deko, vorhandene Details und Gesamtpunktzahl 0..1. */
+export function decorBreakdown(sigId: string, decor: CupDecor) {
+  const sig = SIGNATURES.find((x) => x.id === sigId);
+  const want = [...new Set((sig?.ingredients ?? []).map((i) => INGREDIENT_TOPPING[i]))];
+  const have = new Set(decor.toppings.map((t) => t.kind));
+  const r = decorRating(sigId, decor);
+  const score = RATING_WEIGHTS.pour * r.pour + RATING_WEIGHTS.match * r.match + RATING_WEIGHTS.care * r.care;
+  return {
+    ...r, score, want, wantHave: want.filter((k) => have.has(k)),
+    touches: { toppings: have.size, art: !!decor.art && decor.art !== 'none', side: !!decor.side && decor.side !== 'none', pattern: !!decor.pattern && decor.pattern !== 'plain' },
+  };
+}
 
 /** Gäste-Wertung einer angerichteten Tasse: Eingießen, passende Deko zu den Zutaten, Liebe zum Detail. */
 export function decorRating(sigId: string, decor: CupDecor): DecorRating {
@@ -733,9 +750,9 @@ export function decorRating(sigId: string, decor: CupDecor): DecorRating {
   const match = want.length ? want.filter((k) => have.has(k)).length / want.length : have.size ? 1 : 0;
   const touches = have.size + (decor.art && decor.art !== 'none' ? 1 : 0) + (decor.side && decor.side !== 'none' ? 1 : 0)
     + (decor.pattern && decor.pattern !== 'plain' ? 1 : 0);
-  const care = Math.min(1, touches / 4);
-  const score = 0.4 * pour + 0.35 * match + 0.25 * care;
-  const stars = score >= 0.8 ? 3 : score >= 0.5 ? 2 : 1;
+  const care = Math.min(1, touches / CARE_TOUCHES);
+  const score = RATING_WEIGHTS.pour * pour + RATING_WEIGHTS.match * match + RATING_WEIGHTS.care * care;
+  const stars = score >= STAR_AT[2] ? 3 : score >= STAR_AT[1] ? 2 : 1;
   return { stars, pour, match, care };
 }
 

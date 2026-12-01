@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.10.0',
+        date: '01.12.2026',
+        title: 'Fine cups',
+        items: [
+          'The glass is now lightly tinted in the cup colour, the tea surface matches the rest of the shop, and patterns like stripes and dots now work on glasses too.',
+          'Five new foam pictures: tulip, rosetta, moon, cat and planet. Foam and toppings now stay neatly inside the tea instead of poking over the rim.',
+          'The guest rating is explained live: pouring counts 40%, toppings that match the ingredients 35% and attention to detail 25%. You see the points, the expected stars and what is missing for the next star.',
+        ],
+      },
+      {
         version: '1.9.0',
         date: '01.12.2026',
         title: 'Cookie shelf',
