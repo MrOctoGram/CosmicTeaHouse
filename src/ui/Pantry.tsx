@@ -5,6 +5,7 @@ import { play } from '../audio';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { toast } from './uistate';
+import { FarSection } from './Expeditions';
 
 const INK = '#3B2A2F';
 
@@ -74,6 +75,7 @@ export function PantryModal() {
         })}
       </ul>
       <p class="small-text muted">{T.brewReplace} {fill(L.vorrat.have, { n: SEA_ITEMS.reduce((a, s) => a + p.items[s], 0) })}</p>
+      <FarSection />
     </Modal>
   );
 }

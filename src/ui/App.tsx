@@ -23,6 +23,8 @@ import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
+import { AtlasModal, ExpeditionModal, HarborScene, PostcardModal } from './Expeditions';
+import { harborUnlocked, waitingTrips } from '../game/expeditions';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
@@ -131,7 +133,7 @@ function Header() {
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${b.prodMult.toLocaleString(settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${b.prodMult.toLocaleString(settings.lang)}` : b.id === 'farbrew' ? `${L.expe.buff} ×${(b.prodMult > 1 ? b.prodMult : b.clickMult).toLocaleString(settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
@@ -273,6 +275,9 @@ function Modals() {
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
     case 'cellar': return <CellarModal />;
+    case 'expedition': return <ExpeditionModal planet={m.planet} />;
+    case 'postcard': return <PostcardModal key={`${m.planet}-${m.card}`} planet={m.planet} card={m.card} result={m.result} />;
+    case 'atlas': return <AtlasModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -296,9 +301,9 @@ function Modals() {
 /** Teeladen, Gewächshaus und Teeküche: Orte in derselben Spalte. */
 function Places() {
   const { L } = useL();
-  const places = (['shop', 'kitchen', 'greenhouse'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : greenhouseUnlocked(game)));
+  const places = (['shop', 'kitchen', 'greenhouse', 'harbor'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : p === 'harbor' ? harborUnlocked(game) : greenhouseUnlocked(game)));
   const place = places.includes(ui.place) ? ui.place : 'shop';
-  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && (cupsAvailable(game) || (cellarUnlocked(game) && cellarNews(game, Date.now()) > 0)));
+  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && (cupsAvailable(game) || (cellarUnlocked(game) && cellarNews(game, Date.now()) > 0))) || (p === 'harbor' && waitingTrips(game, Date.now()) > 0);
   return (
     <>
       {places.length > 1 && (
@@ -306,13 +311,13 @@ function Places() {
           {places.map((p) => (
             <button key={p} type="button" role="tab" aria-selected={place === p} class={`place-tab ${place === p ? 'on' : ''}`}
               onClick={() => { ui.place = p; notify(); }}>
-              {L.places[p]}
+              {p === 'harbor' ? L.expe.place : L.places[p]}
               {place !== p && dot(p) && <span class="dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
       )}
-      {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : <Scene />}
+      {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : place === 'harbor' ? <HarborScene /> : <Scene />}
     </>
   );
 }
@@ -459,6 +464,14 @@ export function App() {
           break;
         case 'pantry':
           toast(fill(Lx.vorrat.gained, { n: e.n, item: Lx.vorrat.items[e.item].name }), 'info', `pantry-${e.item}`);
+          break;
+        case 'harbor':
+          play('discover');
+          toast(Lx.expe.unlockedToast, 'good', 'harbor');
+          break;
+        case 'expedition':
+          play('order');
+          toast(fill(Lx.expe.returnedToast, { planet: Lx.expe.planets[e.planet].name }), 'good', `exp-${e.planet}`);
           break;
         case 'memento':
           play('discover');

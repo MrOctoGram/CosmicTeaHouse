@@ -15,6 +15,7 @@ import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { expeEn } from './expe.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -35,12 +36,13 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  expe: expeEn,
   memories: albumEn,
   vorrat: vorratEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.19.1',
+    version: 'Prototype v1.20.0',
   },
   ui: {
     updateReady: 'A new version is available.',

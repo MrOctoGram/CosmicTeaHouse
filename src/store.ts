@@ -1,4 +1,5 @@
 // Spielzustand, Einstellungen, Speichern und Spielschleife.
+import { returnedNews } from './game/expeditions';
 import {
   GameEvent, GameState, MusicTrack, applyOffline, deserialize, newGame, serialize, tick,
 } from './game/engine';
@@ -161,6 +162,7 @@ function loop(): void {
   dt *= debug.speed;
   // Sehr lange Pausen (Tab im Hintergrund) grob nachrechnen.
   const events = tick(game, Math.min(dt, 3600), rng, visible && dt < 5 * debug.speed);
+  for (const planet of returnedNews(game, Date.now())) events.push({ type: 'expedition', planet });
   lastTickAt = now;
   events.forEach((e) => eventListeners.forEach((fn) => fn(e)));
   sinceSave += dt / debug.speed;
