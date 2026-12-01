@@ -128,7 +128,7 @@ export function FestPrep() {
 /** Alles ist bereit: das Fest beginnt erst auf Knopfdruck. */
 export function FestReady() {
   const { L } = useL();
-  const again = game.fest.aufguss > 1;
+  const again = game.grand.aufguss > 1;
   return (
     <Modal title={L.fest.ready.title} wide>
       <div class="fest-ready">
@@ -623,7 +623,7 @@ function Credits({ onDone }: { onDone: () => void }) {
       {loyal && <p>{fill(C.loyal, { name: L.species[loyal.id].regular, n: f(loyal.n) })}</p>}
       {fish && <p>{fill(C.rare, { fish: L.v1.fishing.fish[fish.id].name })}</p>}
       <p>{(game.story.choices[0] ?? 0) === 1 ? C.answer1 : C.answer0}</p>
-      <p class="credit-quote">{L.fest.toast.choices[game.fest.toasts.at(-1) ?? 0].label}</p>
+      <p class="credit-quote">{L.fest.toast.choices[game.grand.toasts.at(-1) ?? 0].label}</p>
     </div>,
     <div key="c1"><h3>{C.cast}</h3><ul class="credit-cast">{cast.slice(0, 6).map((c) => <li key={c.id}>{castFace(c.id)}<span><strong>{c.name}</strong><span class="small-text">{C.roles[c.id]}</span></span></li>)}</ul></div>,
     <div key="c2"><h3>{C.cast}</h3><ul class="credit-cast">{cast.slice(6).map((c) => <li key={c.id}>{castFace(c.id)}<span><strong>{c.name}</strong><span class="small-text">{C.roles[c.id]}</span></span></li>)}</ul></div>,
@@ -660,7 +660,7 @@ function Credits({ onDone }: { onDone: () => void }) {
 function PostCredits({ onClose }: { onClose: () => void }) {
   const { L } = useL();
   const P = L.fest.post;
-  const again = game.fest.aufguss > 1;
+  const again = game.grand.aufguss > 1;
   const lines = again ? P.linesAgain : P.lines;
   const [n, setN] = useState(1);
   useEffect(() => { if (!again) play('knock'); }, []);
@@ -687,7 +687,7 @@ function PostCredits({ onClose }: { onClose: () => void }) {
 export function SteepModal() {
   const { L, lang, fill, pct } = useL();
   const S = L.fest.steep;
-  const next = game.fest.aufguss + 1;
+  const next = game.grand.aufguss + 1;
   const palette = L.fest.palettes[Math.min(next - 2, L.fest.palettes.length - 1)];
   const x = (n: number) => `×${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}`;
   const go = () => {
@@ -707,7 +707,7 @@ export function SteepModal() {
         <section class="card"><h3>{S.resetHead}</h3><ul>{S.reset.map((k) => <li key={k}>{k}</li>)}</ul></section>
       </div>
       <p><strong>{fill(S.bonus, { pct: pct(STEEP_BONUS), x: x(steepMultiplier(game)) })}</strong></p>
-      <p>{fill(S.nextGoal, { n: (GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * game.fest.aufguss)).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB') })}</p>
+      <p>{fill(S.nextGoal, { n: (GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * game.grand.aufguss)).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB') })}</p>
       {palette && <p>{fill(S.palette, { name: palette })}</p>}
       <div class="row-btns">
         <button type="button" class="btn primary" disabled={!steepAvailable(game)} onClick={go}>{S.confirm}</button>
@@ -720,7 +720,7 @@ export function SteepModal() {
 /** Kasten in der Sternenreise: Fortschritt zum Fest, Einladungen, Neuer Aufguss. */
 export function FestJourneyBox() {
   const { L, fill } = useL();
-  const fe = game.fest;
+  const fe = game.grand;
   if (!fe.opened && fe.celebrated === 0 && fe.aufguss === 1) return null;
   return (
     <section class="card fest-box">
@@ -752,9 +752,9 @@ export function KruemelModal({ chapter }: { chapter: number }) {
   const { L, fill, f } = useL();
   const K = L.fest.kruemel;
   const ch = K.chapters[chapter];
-  const read = chapter < game.fest.kruemel;
+  const read = chapter < game.grand.kruemel;
   const [n, setN] = useState(read ? ch.lines.length : 1);
-  const [pick, setPick] = useState<number | null>(read ? game.fest.kruemelChoices[chapter] ?? 0 : null);
+  const [pick, setPick] = useState<number | null>(read ? game.grand.kruemelChoices[chapter] ?? 0 : null);
   const choose = (i: number) => {
     if (!read && !finishKruemel(game, chapter, i)) return;
     setPick(i);
@@ -784,14 +784,14 @@ export function KruemelModal({ chapter }: { chapter: number }) {
 /** Abschnitt im Geschichtenbuch: Fest wiederholen, Einladungen, Krümels Lehrjahr. */
 export function FestStorySection() {
   const { L } = useL();
-  const fe = game.fest;
+  const fe = game.grand;
   if (!fe.opened && fe.celebrated === 0) return null;
   const K = L.fest.kruemel;
   const T = L.story;
   const hint = kruemelHint(game);
   const ready = kruemelReady(game);
   return (<>
-    <section class="book-sec fest-story">
+    <section class="book-sec grand-story">
       <h3>{L.fest.title}</h3>
       <div class="row-btns">
         {fe.opened && <button type="button" class="btn small ghost" onClick={() => go({ kind: 'festPrep' })}>{L.fest.invitesBook}</button>}

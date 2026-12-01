@@ -27,7 +27,7 @@ export const INVITE_MARKS = 1000;
 /** Jedes gefeierte Fest gibt dauerhaft so viel mehr Produktion (multiplikativ). */
 export const STEEP_BONUS = 4;
 
-export interface FestState {
+export interface GrandState {
   /** Die Einladungen wurden verteilt. */
   opened: boolean;
   invites: Partial<Record<InviteId, { base: number; done?: boolean }>>;
@@ -50,12 +50,12 @@ export interface FestState {
   credits: boolean;
 }
 
-export function newFest(): FestState {
+export function newGrand(): GrandState {
   return { opened: false, invites: {}, celebrated: 0, aufguss: 1, toasts: [], photos: [], kruemel: 0, kruemelChoices: [], kruemelTold: -1, steepStart: 0, credits: false };
 }
 
-export function migrateFest(raw: Partial<FestState> | undefined): FestState {
-  const b = newFest();
+export function migrateGrand(raw: Partial<GrandState> | undefined): GrandState {
+  const b = newGrand();
   if (!raw) return b;
   return {
     ...b, ...raw,
@@ -85,73 +85,73 @@ function inviteMetric(s: GameState, m: InviteMetric): number {
 
 export function inviteProgress(s: GameState, id: InviteId): number {
   const d = inviteDef(id);
-  const e = s.fest.invites[id];
+  const e = s.grand.invites[id];
   if (!e) return 0;
   if (e.done) return d.n;
   return Math.max(0, Math.min(d.n, inviteMetric(s, d.metric) - e.base));
 }
-export const inviteDone = (s: GameState, id: InviteId) => !!s.fest.invites[id]?.done;
+export const inviteDone = (s: GameState, id: InviteId) => !!s.grand.invites[id]?.done;
 export const invitesDone = (s: GameState) => INVITES.filter((i) => inviteDone(s, i.id)).length;
 
 /** Einladungen verteilen (einmal, im ersten Aufguss). */
 export function openInvites(s: GameState): void {
-  if (s.fest.opened) return;
-  const invites: FestState['invites'] = {};
+  if (s.grand.opened) return;
+  const invites: GrandState['invites'] = {};
   for (const d of INVITES) invites[d.id] = { base: inviteMetric(s, d.metric), done: d.metric === 'none' };
-  s.fest = { ...s.fest, opened: true, invites };
+  s.grand = { ...s.grand, opened: true, invites };
 }
 
 /** Piratenalarm umgeschaltet: Der Zähler der Käpt’n beginnt zur neuen Aufgabe neu. */
 export function rebaseBitter(s: GameState): void {
-  const e = s.fest.invites.bitter;
-  if (e && !e.done) s.fest.invites.bitter = { base: inviteMetric(s, 'pirates') };
+  const e = s.grand.invites.bitter;
+  if (e && !e.done) s.grand.invites.bitter = { base: inviteMetric(s, 'pirates') };
 }
 
 /** Bereit zum Feiern: das Ziel ist erreicht und das Fest dieses Aufgusses steht noch aus. */
 export function festReady(s: GameState): boolean {
-  return s.journey.finale && s.fest.celebrated < s.fest.aufguss;
+  return s.journey.finale && s.grand.celebrated < s.grand.aufguss;
 }
 
 /** Jede Sekunde: Einladungen öffnen und abhaken, Krümels Kapitel melden. */
-export function tickFest(s: GameState, events: GameEvent[]): void {
-  const f = s.fest;
+export function tickGrand(s: GameState, events: GameEvent[]): void {
+  const f = s.grand;
   if (!f.opened && f.celebrated === 0 && (reachMarks(s) >= INVITE_MARKS || s.journey.finale)) {
     openInvites(s);
     events.push({ type: 'festInvites' });
   }
-  if (s.fest.opened) {
+  if (s.grand.opened) {
     for (const d of INVITES) {
-      const e = s.fest.invites[d.id];
+      const e = s.grand.invites[d.id];
       if (!e || e.done) continue;
       if (inviteMetric(s, d.metric) - e.base >= d.n) {
-        s.fest.invites[d.id] = { ...e, done: true };
+        s.grand.invites[d.id] = { ...e, done: true };
         events.push({ type: 'inviteDone', id: d.id });
       }
     }
   }
-  if (kruemelReady(s) && s.fest.kruemelTold < s.fest.kruemel) {
-    s.fest = { ...s.fest, kruemelTold: s.fest.kruemel };
-    events.push({ type: 'kruemelReady', chapter: s.fest.kruemel });
+  if (kruemelReady(s) && s.grand.kruemelTold < s.grand.kruemel) {
+    s.grand = { ...s.grand, kruemelTold: s.grand.kruemel };
+    events.push({ type: 'kruemelReady', chapter: s.grand.kruemel });
   }
 }
 
 /** Das Fest ist gefeiert: Trinkspruch und Foto merken. */
 export function celebrateFest(s: GameState, toast: number, now = Date.now()): boolean {
   if (!festReady(s)) return false;
-  s.fest = { ...s.fest, celebrated: s.fest.aufguss, toasts: [...s.fest.toasts, toast], photos: [...s.fest.photos, now] };
+  s.grand = { ...s.grand, celebrated: s.grand.aufguss, toasts: [...s.grand.toasts, toast], photos: [...s.grand.photos, now] };
   return true;
 }
 
 export function markCredits(s: GameState): void {
-  s.fest = { ...s.fest, credits: true };
+  s.grand = { ...s.grand, credits: true };
 }
 
 /** Dauerbonus aus allen gefeierten Festen. */
 export function steepMultiplier(s: GameState): number {
-  return 1 + STEEP_BONUS * (s.fest?.celebrated ?? 0);
+  return 1 + STEEP_BONUS * (s.grand?.celebrated ?? 0);
 }
 
-export const steepAvailable = (s: GameState) => s.fest.celebrated >= s.fest.aufguss;
+export const steepAvailable = (s: GameState) => s.grand.celebrated >= s.grand.aufguss;
 
 /**
  * Neuer Aufguss: eine große Reise nach Hause, bei der auch Reisemarken, Lebensverdienst und Teeschatz neu beginnen.
@@ -167,7 +167,7 @@ export function newSteep(s: GameState): GameState | null {
     marks: 0, marksTotal: 0, lifetimeEarned: 0, treasure: 0, finale: false, sector: 'home',
     count: n.journey.count, perks: [...s.journey.perks], visited: [...s.journey.visited], keep: { ...s.journey.keep }, auto: { ...s.journey.auto }, unlocked: n.journey.unlocked ?? j.unlocked,
   };
-  n.fest = { ...migrateFest(s.fest), aufguss: s.fest.aufguss + 1, steepStart: n.journey.count };
+  n.grand = { ...migrateGrand(s.grand), aufguss: s.grand.aufguss + 1, steepStart: n.journey.count };
   return n;
 }
 
@@ -177,27 +177,27 @@ export const KRUEMEL_CHAPTERS = 6;
 /** Wann ein Kapitel bereit ist (Index = Kapitel). Das letzte gehört zum zweiten Fest. */
 const KRUEMEL_REQ: ((s: GameState) => boolean)[] = [
   () => true,
-  (s) => s.journey.count > s.fest.steepStart,
+  (s) => s.journey.count > s.grand.steepStart,
   (s) => reachMarks(s) >= 1000,
   (s) => reachMarks(s) >= 3000,
   (s) => reachMarks(s) >= 5000,
-  (s) => s.fest.celebrated >= 2,
+  (s) => s.grand.celebrated >= 2,
 ];
 export type KruemelHint = 'journey' | 'marks1000' | 'marks3000' | 'marks5000' | 'fest';
 const KRUEMEL_HINT: (KruemelHint | null)[] = [null, 'journey', 'marks1000', 'marks3000', 'marks5000', 'fest'];
 
 export function kruemelReady(s: GameState): boolean {
-  const f = s.fest;
+  const f = s.grand;
   return f.aufguss >= 2 && f.kruemel < KRUEMEL_CHAPTERS && KRUEMEL_REQ[f.kruemel](s);
 }
 export function kruemelHint(s: GameState): KruemelHint | null {
-  return s.fest.kruemel < KRUEMEL_CHAPTERS ? KRUEMEL_HINT[s.fest.kruemel] : null;
+  return s.grand.kruemel < KRUEMEL_CHAPTERS ? KRUEMEL_HINT[s.grand.kruemel] : null;
 }
 export function finishKruemel(s: GameState, ch: number, choice: number): boolean {
-  if (ch !== s.fest.kruemel || !kruemelReady(s)) return false;
-  const c = [...s.fest.kruemelChoices];
+  if (ch !== s.grand.kruemel || !kruemelReady(s)) return false;
+  const c = [...s.grand.kruemelChoices];
   c[ch] = choice;
-  s.fest = { ...s.fest, kruemel: ch + 1, kruemelChoices: c };
+  s.grand = { ...s.grand, kruemel: ch + 1, kruemelChoices: c };
   return true;
 }
 

@@ -162,7 +162,7 @@ export function MementoAlbum() {
       {list('gift')}
       <h3 class="mm-head">{T.photos} <small>{photosOwned(game)}/{PHOTO_COUNT}</small></h3>
       {list('photo')}
-      {(game.fest.opened || festOwned(game) > 0) && (<>
+      {(game.grand.opened || festOwned(game) > 0) && (<>
         <h3 class="mm-head">{L.fest.title} <small>{festOwned(game)}/{FEST_COUNT}</small></h3>
         {list('fest')}
       </>)}

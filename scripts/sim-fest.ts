@@ -27,7 +27,7 @@ for (let t = 0; t < hours * 3600; t += DT) {
     if (mi >= marks.length) break;
   }
   if (festReady(s) && !(probe && steepAt >= 0)) {
-    const n = s.fest.aufguss;
+    const n = s.grand.aufguss;
     celebrateFest(s, 0, t * 1000);
     console.log(`${ft(t).padEnd(14)} Fest ${n} gefeiert${steepAt >= 0 ? ` (${ft(t - steepAt)} nach dem Neuen Aufguss)` : ''}`);
     if (n >= 2 && !probe) break;
@@ -49,4 +49,4 @@ for (let t = 0; t < hours * 3600; t += DT) {
     runStart = t;
   }
 }
-console.log(`Ende: Aufguss ${s.fest.aufguss}, gefeiert ${s.fest.celebrated}, Reichweite ${marksForLifetime(lifetimeTotal(s), s)} von ${grandGoal(s)}`);
+console.log(`Ende: Aufguss ${s.grand.aufguss}, gefeiert ${s.grand.celebrated}, Reichweite ${marksForLifetime(lifetimeTotal(s), s)} von ${grandGoal(s)}`);

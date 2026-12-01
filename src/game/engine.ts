@@ -4,7 +4,7 @@ import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHer
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
-import { FestState, InviteId, migrateFest, newFest, rebaseBitter, steepMultiplier, tickFest } from './finale';
+import { GrandState, InviteId, migrateGrand, newGrand, rebaseBitter, steepMultiplier, tickGrand } from './finale';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -250,7 +250,7 @@ export interface GameState {
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
   /** v1.20: Das Große Fest, Neuer Aufguss und Krümels Lehrjahr (bleibt über alle Reisen erhalten). */
-  fest: FestState;
+  grand: GrandState;
 }
 
 export type GameEvent =
@@ -332,7 +332,7 @@ export function newGame(now = Date.now()): GameState {
     pantry: newPantry(),
     postcards: {},
     cellar: newCellar(),
-    fest: newFest(),
+    grand: newGrand(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -1262,7 +1262,7 @@ function tickAuto(s: GameState, dt: number, rng: Rng, events: GameEvent[]): void
     s.journey = { ...s.journey, finale: true };
     events.push({ type: 'finale' });
   }
-  tickFest(s, events);
+  tickGrand(s, events);
 }
 
 // ---------- Offline-Fortschritt ----------
@@ -1334,7 +1334,7 @@ export function deserialize(json: string): GameState {
     album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
-    fest: migrateFest(raw.fest),
+    grand: migrateGrand(raw.grand),
     postcards: { ...(raw.postcards ?? {}) },
     story: migrateStory(raw.story),
     version: 1,
@@ -1508,8 +1508,8 @@ export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
   if (lock.building && !(s.buildings[lock.building] > 0)) return false;
   if (lock.achievements && s.achievements.length < lock.achievements) return false;
   if (lock.stars && s.starsCaught < lock.stars) return false;
-  if (lock.aufguss && (s.fest?.aufguss ?? 1) < lock.aufguss) return false;
-  if (lock.fest && (s.fest?.celebrated ?? 0) < lock.fest) return false;
+  if (lock.aufguss && (s.grand?.aufguss ?? 1) < lock.aufguss) return false;
+  if (lock.fest && (s.grand?.celebrated ?? 0) < lock.fest) return false;
   return true;
 }
 
@@ -1865,7 +1865,7 @@ export const GRAND_GOAL_MARKS = 2000;
 /** Jeder Neue Aufguss verlangt mehr Reichweite fürs nächste Fest (2000, 6000, 10000 …). */
 export const STEEP_GOAL_STEP = 2;
 export function grandGoal(s: GameState): number {
-  const a = s.fest?.aufguss ?? 1;
+  const a = s.grand?.aufguss ?? 1;
   return Math.round(GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * (a - 1)));
 }
 
@@ -2031,7 +2031,7 @@ export function embark(s: GameState, sector: SectorId, force = false): GameState
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
-  n.fest = migrateFest(s.fest);
+  n.grand = migrateGrand(s.grand);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.postcards = { ...s.postcards };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };

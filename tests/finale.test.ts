@@ -18,10 +18,10 @@ describe('v1.20 Das Große Fest', () => {
     const s = at(INVITE_MARKS - 10);
     s.bakery.total = 500;
     tick(s, 1, () => 0.5);
-    expect(s.fest.opened).toBe(false);
+    expect(s.grand.opened).toBe(false);
     s.journey.lifetimeEarned = lifetimeForMarks(INVITE_MARKS + 5);
     const ev = tick(s, 1, () => 0.5);
-    expect(s.fest.opened).toBe(true);
+    expect(s.grand.opened).toBe(true);
     expect(ev.some((e) => e.type === 'festInvites')).toBe(true);
     // Die Crew sagt sofort zu, alte Kekse zählen nicht.
     expect(inviteDone(s, 'crew')).toBe(true);
@@ -41,7 +41,7 @@ describe('v1.20 Das Große Fest', () => {
     expect(celebrateFest(s, 1, 1000)).toBe(true);
     expect(festReady(s)).toBe(false);
     expect(celebrateFest(s, 0)).toBe(false);
-    expect(s.fest.toasts).toEqual([1]);
+    expect(s.grand.toasts).toEqual([1]);
     expect(steepAvailable(s)).toBe(true);
   });
 
@@ -84,8 +84,8 @@ describe('v1.20 Das Große Fest', () => {
     expect(n.journey.perks).toEqual(['p1']);
     expect(n.journey.visited).toEqual(['home', 'nebula']);
     expect(n.shop.wall).toBe(2);
-    expect(n.fest.aufguss).toBe(2);
-    expect(n.fest.celebrated).toBe(1);
+    expect(n.grand.aufguss).toBe(2);
+    expect(n.grand.celebrated).toBe(1);
     expect(steepMultiplier(n)).toBe(1 + STEEP_BONUS);
     expect(festReady(n)).toBe(false);
     expect(before).toBeGreaterThan(0);
@@ -103,8 +103,8 @@ describe('v1.20 Das Große Fest', () => {
     const s = newGame(0);
     expect(shopLockMet(s, SHOP_LOCKS['festwalzer'])).toBe(false);
     expect(shopLockMet(s, SHOP_LOCKS['wall-7'])).toBe(false);
-    s.fest.celebrated = 1;
-    s.fest.aufguss = 2;
+    s.grand.celebrated = 1;
+    s.grand.aufguss = 2;
     expect(shopLockMet(s, SHOP_LOCKS['festwalzer'])).toBe(true);
     expect(shopLockMet(s, SHOP_LOCKS['wall-7'])).toBe(true);
     expect(shopLockMet(s, SHOP_LOCKS['wall-8'])).toBe(false);
@@ -113,31 +113,31 @@ describe('v1.20 Das Große Fest', () => {
   it('Krümels Lehrjahr: ein Kapitel nach dem anderen, erst im zweiten Aufguss', () => {
     const s = newGame(0);
     expect(kruemelReady(s)).toBe(false);
-    s.fest.aufguss = 2;
-    s.fest.celebrated = 1;
-    s.fest.steepStart = s.journey.count;
+    s.grand.aufguss = 2;
+    s.grand.celebrated = 1;
+    s.grand.steepStart = s.journey.count;
     expect(kruemelReady(s)).toBe(true);
     expect(finishKruemel(s, 1, 0)).toBe(false);
     expect(finishKruemel(s, 0, 1)).toBe(true);
     expect(kruemelReady(s)).toBe(false);
     s.journey.count += 1;
     expect(finishKruemel(s, 1, 0)).toBe(true);
-    expect(s.fest.kruemelChoices).toEqual([1, 0]);
+    expect(s.grand.kruemelChoices).toEqual([1, 0]);
     expect(KRUEMEL_CHAPTERS).toBe(6);
   });
 
   it('alte Spielstände bekommen ein leeres Fest, der Stand übersteht Speichern und Laden', () => {
     const s = newGame(0);
     const raw = JSON.parse(serialize(s));
-    delete raw.fest;
+    delete raw.grand;
     const old = deserialize(JSON.stringify(raw))!;
-    expect(old.fest.aufguss).toBe(1);
-    expect(old.fest.celebrated).toBe(0);
-    s.fest.celebrated = 1;
-    s.fest.aufguss = 2;
-    s.fest.kruemelChoices = [1];
+    expect(old.grand.aufguss).toBe(1);
+    expect(old.grand.celebrated).toBe(0);
+    s.grand.celebrated = 1;
+    s.grand.aufguss = 2;
+    s.grand.kruemelChoices = [1];
     const back = deserialize(serialize(s))!;
-    expect(back.fest.aufguss).toBe(2);
-    expect(back.fest.kruemelChoices).toEqual([1]);
+    expect(back.grand.aufguss).toBe(2);
+    expect(back.grand.kruemelChoices).toEqual([1]);
   });
 });

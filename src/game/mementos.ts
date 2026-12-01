@@ -46,11 +46,11 @@ export const MEMENTOS: MementoDef[] = [
   { id: 'photo:pirates', kind: 'photo', photo: 'pirates', check: (s) => s.pirates.wins >= 1 },
   { id: 'photo:journey', kind: 'photo', photo: 'journey', check: (s) => s.journey.count >= 1 },
   // v1.20: Vom Großen Fest. Die Geschenke kommen zum Fest (oder danach per Post), sobald der Gast zugesagt hat.
-  { id: 'photo:festival', kind: 'photo', photo: 'festival', fest: 'photo', check: (s) => (s.fest?.celebrated ?? 0) >= 1 },
+  { id: 'photo:festival', kind: 'photo', photo: 'festival', fest: 'photo', check: (s) => (s.grand?.celebrated ?? 0) >= 1 },
   ...INVITES.map((d): MementoDef => ({
     id: `fest:${d.id}`, kind: 'gift', gift: FEST_GIFTS[d.id], fest: d.id,
     species: SPECIES.some((sp) => sp.id === d.id) ? (d.id as SpeciesId) : undefined,
-    check: (s) => (s.fest?.celebrated ?? 0) >= 1 && inviteDone(s, d.id),
+    check: (s) => (s.grand?.celebrated ?? 0) >= 1 && inviteDone(s, d.id),
   })),
 ];
 

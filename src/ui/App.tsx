@@ -183,9 +183,9 @@ function Goals() {
   else if (!game.journey.finale) {
     const reach = marksForLifetime(lifetimeTotal(game), game);
     goals.push({ text: fill(L.reise.goal, { n: reach, goal: grandGoal(game) }), progress: reach / grandGoal(game), color: '#A99BD6' });
-    if (game.fest.opened && invitesDone(game) < INVITES.length) goals.push({ text: fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length }), progress: invitesDone(game) / INVITES.length, color: '#F2B5B0', onClick: () => openModal({ kind: 'festPrep' }) });
+    if (game.grand.opened && invitesDone(game) < INVITES.length) goals.push({ text: fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length }), progress: invitesDone(game) / INVITES.length, color: '#F2B5B0', onClick: () => openModal({ kind: 'festPrep' }) });
   }
-  if (kruemelReady(game)) goals.unshift({ text: L.fest.kruemel.readyToast, progress: 1, color: '#E58C6A', onClick: () => openModal({ kind: 'kruemel', chapter: game.fest.kruemel }) });
+  if (kruemelReady(game)) goals.unshift({ text: L.fest.kruemel.readyToast, progress: 1, color: '#E58C6A', onClick: () => openModal({ kind: 'kruemel', chapter: game.grand.kruemel }) });
 
   let cheapest: { text: string; cost: number } | null = null;
   BUILDINGS.forEach((b, i) => {
