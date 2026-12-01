@@ -1,33 +1,38 @@
 // Automatischer Kontrast-Check: alle Texte in vielen Fenstern, Hell/Dunkel × PC/Handy × Skizzenbuch an/aus.
 // Aufruf: npm run build && npx vite preview --port 4173, dann: npm run contrast (optional: Ansichten kommagetrennt, z. B. talents,album).
 // Prüft alle sichtbaren Texte gegen WCAG AA (4,5:1, große Schrift und Symbole 3:1) in Hell/Dunkel × PC/Handy × Skizzenbuch an/aus.
+// Der Durchgang „Skizzenbuch aus“ prüft zugleich Farbenblind-Modus und große Schrift.
 // Beendet sich mit Fehlercode, wenn etwas zu schwach ist.
 const { chromium } = require('playwright'); const fs = require('fs');
 const VIEWS = [
   ['shop', null], ['kitchen', null], ['greenhouse', null],
-  ['talents', { kind: 'talents' }], ['album', { kind: 'album' }], ['album-fish', { kind: 'album', tab: 'fish' }], ['album-mem', { kind: 'album', tab: 'memories' }], ['album-ach', { kind: 'album', tab: 'ach' }],
+  ['talents', { kind: 'talents' }], ['album', { kind: 'album' }], ['album-guests', { kind: 'album', tab: 'guests' }], ['album-cookies', { kind: 'album', tab: 'cookies' }], ['album-plants', { kind: 'album', tab: 'plants' }], ['album-fish', { kind: 'album', tab: 'fish' }], ['planter', { kind: 'planter' }], ['dex-entry', { kind: 'dex', book: 'cookies', id: 'cookies:butter-star' }], ['album-mem', { kind: 'album', tab: 'memories' }], ['album-ach', { kind: 'album', tab: 'ach' }],
   ['book', { kind: 'book' }], ['settings', { kind: 'settings' }], ['stats', { kind: 'stats' }], ['changelog', { kind: 'changelog' }],
   ['activities', { kind: 'activities' }], ['pantry', { kind: 'pantry' }], ['cellar', { kind: 'cellar' }], ['journey', { kind: 'journey' }],
   ['shopstyle', { kind: 'shop' }], ['teapot', { kind: 'teapot' }], ['inventory', { kind: 'inventory' }], ['tasks', { kind: 'tasks' }], ['storybook', { kind: 'storybook' }],
   ['fishdex', { kind: 'fishdex' }], ['fishing', { kind: 'fishing' }], ['bakery', { kind: 'bakery' }], ['garden', { kind: 'garden' }], ['cups', { kind: 'cups' }], ['weeds', { kind: 'weeds' }], ['pirates', { kind: 'pirates' }], ['brewing', { kind: 'brewing' }], ['orders', { kind: 'orders' }], ['cloud', { kind: 'cloud' }], ['postcard', { kind: 'postcard', species: 'crew' }], ['keys', { kind: 'keys' }], ['welcome', { kind: 'welcome', seconds: 3600, coins: 123456 }],
+  ['harbor', null], ['expedition', { kind: 'expedition' }], ['expedition-candy', { kind: 'expedition', planet: 'candy' }], ['atlas', { kind: 'atlas' }], ['tripcard', { kind: 'tripcard', planet: 'candy', card: 0 }],
+  ['contest', { kind: 'contest' }], ['contest-poster', { kind: 'contest', round: 0, view: 'poster' }], ['contest-prep', { kind: 'contest', round: 0, view: 'prep' }], ['contest-prep2', { kind: 'contest', round: 1, view: 'prep' }], ['contest-poster2', { kind: 'contest', round: 1, view: 'poster' }],
+  ['bond', { kind: 'bond', pair: 'blubb_eins', step: 1, replay: true }], ['bond-love', { kind: 'bond', love: true, step: 0, replay: true }], ['birthday', { kind: 'birthday', species: 'crew' }],
+  ['festcal', { kind: 'fest' }], ['festvisit', { kind: 'festVisit' }], ['festholiday', { kind: 'festHoliday', id: 'newyear' }],
   ['festprep', { kind: 'festPrep' }], ['festready', { kind: 'finale' }], ['festival', { kind: 'festival', replay: true }], ['steep', { kind: 'steep' }], ['kruemel', { kind: 'kruemel', chapter: 0 }],
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 (async () => {
-  const sv = fs.readFileSync('scripts/fixtures/contrast-save.json', 'utf8').trim();
+  const sv = fs.readFileSync(process.env.SAVE ?? 'scripts/fixtures/contrast-save.json', 'utf8').trim();
   const b = await chromium.launch();
   const report = [];
   for (const scheme of ['light', 'dark']) for (const [dev, w, h] of [['pc', 1280, 800], ['mobile', 390, 844]]) for (const plain of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
-    await p.addInitScript(([s, plain]) => { localStorage.setItem('orbit-oolong-save-v1', s); localStorage.setItem('orbit-oolong-settings-v1', JSON.stringify({ lang: 'de', seenVersion: '9.9.9', welcomed: true, plainArt: plain, reduceMotion: true, introsSeen: [], collSeen: {} })); }, [sv, plain]);
+    await p.addInitScript(([s, plain]) => { localStorage.setItem('orbit-oolong-save-v1', s); localStorage.setItem('orbit-oolong-settings-v1', JSON.stringify({ lang: 'de', seenVersion: '9.9.9', welcomed: true, plainArt: plain, colorblind: plain, textSize: plain ? 'l' : 'm', reduceMotion: true, introsSeen: [], collSeen: {} })); }, [sv, plain]);
     await p.goto('' + (process.env.URL ?? 'http://localhost:4173/') + '?debug'); await p.waitForTimeout(1800);
     for (const [name, modal] of VIEWS) {
       if (only && !only.includes(name)) continue;
       await p.evaluate(([name, modal]) => {
         const u = window.__ui; if (!u) return;
         u.queue.length = 0; u.modal = modal ?? { kind: 'none' };
-        if (['shop', 'kitchen', 'greenhouse'].includes(name)) u.place = name;
+        if (['shop', 'kitchen', 'greenhouse', 'harbor'].includes(name)) u.place = name;
         window.__notify();
       }, [name, modal]);
       await p.waitForTimeout(500);

@@ -1,6 +1,9 @@
 // Aktivitäten-Zentrale: alle Minispiele an einem Ort, statt vieler Knöpfe quer über den Laden verteilt.
 import { PantryIcon } from './Pantry';
 import { PANTRY_ITEMS } from '../game/pantry';
+import { harborUnlocked, waitingTrips } from '../game/expeditions';
+import { notify } from '../store';
+import { ui } from './uistate';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   FISH_UNLOCK_EARNED, PIRATE_UNLOCK_EARNED, WEEDS_UNLOCK_EARNED,
@@ -9,12 +12,15 @@ import {
   piratesAlarm, piratesCooldownLeft, piratesUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
 import { FishArt } from './Fishing';
+import { ShipArt } from './Expeditions';
 import { game } from '../store';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal, openModal } from './uistate';
 import { PlaceIntro } from './Intro';
+import { ContestCard } from './Contest';
+import { contestWaiting } from '../game/contest';
 
 export type ActId = 'cups' | 'garden' | 'weeds' | 'fishing' | 'bakery' | 'pirates';
 const ORDER: ActId[] = ['pirates', 'fishing', 'bakery', 'cups', 'garden', 'weeds'];
@@ -35,7 +41,7 @@ export function activities(): ActStatus[] {
 }
 
 export function readyActivities(): number {
-  return activities().filter((a) => a.unlocked && a.ready).length;
+  return activities().filter((a) => a.unlocked && a.ready).length + (contestWaiting(game) ? 1 : 0);
 }
 
 export function openActivity(id: ActId): void {
@@ -115,6 +121,12 @@ export function ActivitiesModal() {
           <FishArt id="carp" class="pt-ico" /> {L.vorrat.lexicon.title} · {Object.keys(game.fishing.caught).length}/{FISH.length}
         </button>
       )}
+      {harborUnlocked(game) && (
+        <button type="button" class="btn small pt-open dex-open" onClick={() => { closeModal(); ui.place = 'harbor'; notify(); }}>
+          <svg class="pt-ico" viewBox="-60 -50 120 100" aria-hidden="true"><ShipArt id="saucer" /></svg> {L.expe.title}{waitingTrips(game, Date.now()) > 0 ? ` · ${fill(L.expe.returnedBadge, { n: waitingTrips(game, Date.now()) })}` : ''}
+        </button>
+      )}
+      <ContestCard />
       <ul class="act-grid">
         {list.map((a) => (
           <li key={a.id} class={`act-card card ${a.unlocked ? '' : 'locked'} ${a.unlocked && a.ready ? 'ready' : ''} act-${a.id}`}>

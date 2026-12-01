@@ -14,11 +14,17 @@ import { nebenbeiEn } from './nebenbei.en';
 import { kritikEn } from './kritik.en';
 import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
+import { dexEn } from './dex.en';
 import { orientEn } from './orient.en';
 import { komfortEn } from './komfort.en';
 import { rueckEn } from './rueck.en';
+import { zugangEn } from './zugang.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { festeEn } from './feste.en';
+import { bondsEn } from './bonds.en';
+import { contestEn } from './contest.en';
+import { expeEn } from './expe.en';
 import { festEn } from './fest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
@@ -41,12 +47,16 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  contest: contestEn,
+  expe: expeEn,
   fest: festEn,
   memories: albumEn,
   vorrat: vorratEn,
+  dex: dexEn,
   orient: orientEn,
   komfort: komfortEn,
   rueck: rueckEn,
+  zugang: zugangEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
@@ -279,8 +289,8 @@ export const en: Dict = {
     hat: 'Hat',
     patterns: { plain: 'Plain', dots: 'Dots', stripes: 'Stripes', checks: 'Checks', hearts: 'Hearts', stars: 'Stars', waves: 'Waves', moons: 'Moons' },
     faces: { smile: 'Smile', happy: 'Cheerful', sleepy: 'Sleepy', cat: 'Cat' },
-    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', party: 'Party hat', flower: 'Flower', crown: 'Crown', chef: 'Chef’s hat', antenna: 'Antennae' },
-    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal', bakery: 'Bake 3 shifts in the cookie bakery', fishing: 'Go fishing 3 times', mastery: 'Reach mastery 3 in a minigame', achievements20: 'Collect 20 achievements' },
+    hats: { none: 'None', bow: 'Bow', beanie: 'Beanie', party: 'Party hat', flower: 'Flower', crown: 'Crown', chef: 'Chef’s hat', antenna: 'Antennae', mortar: 'Graduation cap' },
+    locks: { stars5: 'Catch 5 shooting stars', garden: 'Play a round in the herb garden', lumids: 'Welcome the Lumids', goal: 'Reach the prototype goal', bakery: 'Bake 3 shifts in the cookie bakery', fishing: 'Go fishing 3 times', mastery: 'Reach mastery 3 in a minigame', achievements20: 'Collect 20 achievements', dex: 'Complete all four collection books' },
     locked: 'Locked: {how}',
     reset: 'Back to default',
     color: 'Colour {n}',
@@ -397,6 +407,10 @@ export const en: Dict = {
     ink_berry: 'Ink berry',
     nebula_foam: 'Nebula foam',
     tide_pepper: 'Tide pepper',
+    kluntje: 'Kluntje rock sugar',
+    tea_bud: 'Tea bud',
+    stardust: 'Stardust',
+    osmanthus: 'Osmanthus blossom',
   },
   bases: { green: 'Green tea', black: 'Black tea', white: 'White tea' },
   temps: { iced: 'iced', warm: 'warm', hot: 'hot', boiling: 'boiling' },
@@ -429,6 +443,8 @@ export const en: Dict = {
     deep_current: { name: 'Deep Current', hint: 'Black, ice-cold, with tides and berries.', blurb: 'For guests with eight arms and big feelings.' },
     eight_arms: { name: 'Eight Arms', hint: 'Green, ice-cold, with nebula and tide pepper.', blurb: 'Traditionally drunk with all arms at once.' },
   },
+  feste: festeEn,
+  bonds: bondsEn,
   stories: storiesEn,
   finale: finaleEn,
 };
