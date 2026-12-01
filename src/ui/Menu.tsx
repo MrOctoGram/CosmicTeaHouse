@@ -409,9 +409,9 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
   );
 }
 
-export function RecipeBook() {
+export function RecipeBook({ page: start }: { page?: 'sigs' | 'masters' | 'pairs' }) {
   const { L } = useL();
-  const [page, setPage] = useState<'sigs' | 'masters' | 'pairs'>('sigs');
+  const [page, setPage] = useState<'sigs' | 'masters' | 'pairs'>(start ?? 'sigs');
   const showMasters = hasTrioPot(game) || game.far.found.length > 0;
   const pages = showMasters ? (['sigs', 'masters', 'pairs'] as const) : (['sigs', 'pairs'] as const);
   const names = { sigs: L.ferne.pageSigs, masters: L.ferne.pageMasters, pairs: L.ferne.pagePairs };

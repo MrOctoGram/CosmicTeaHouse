@@ -267,7 +267,7 @@ export function checkNotes(s: GameState): MasterId[] {
   return got;
 }
 
-/** Punkte für den Teeduft (jede Entdeckung zählt). */
+/** Punkte für den Teeduft: Meisterrezepte und Traumpaare (Stempel belohnen schon mit dem Sektorschatz). */
 export function farScentPoints(s: GameState): number {
-  return (s.far?.found.length ?? 0) + (s.far?.pairs.length ?? 0) + (s.far?.stamps.length ?? 0);
+  return (s.far?.found.length ?? 0) + (s.far?.pairs.length ?? 0);
 }

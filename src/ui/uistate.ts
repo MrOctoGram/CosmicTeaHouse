@@ -6,7 +6,7 @@ import type { FishId } from '../game/engine';
 export type ModalState =
   | { kind: 'none' }
   | { kind: 'brewing'; slot?: number; serve?: ServeTarget }
-  | { kind: 'book' }
+  | { kind: 'book'; page?: 'sigs' | 'masters' | 'pairs' }
   | { kind: 'stats' }
   | { kind: 'settings' }
   | { kind: 'story'; species: SpeciesId; chapter: number }
@@ -30,7 +30,7 @@ export type ModalState =
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
-  | { kind: 'journey' }
+  | { kind: 'journey'; tab?: 'go' | 'book' | 'map' | 'far' }
   | { kind: 'activities' }
   | { kind: 'fishing' }
   | { kind: 'bakery' }

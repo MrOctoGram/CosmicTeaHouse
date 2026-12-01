@@ -258,7 +258,7 @@ function Modals() {
   const m = ui.modal;
   switch (m.kind) {
     case 'brewing': return <Brewing slot={m.slot} serve={m.serve} />;
-    case 'book': return <RecipeBook />;
+    case 'book': return <RecipeBook key={m.page ?? 'sigs'} page={m.page} />;
     case 'stats': return <Stats />;
     case 'settings': return <SettingsPanel />;
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
@@ -282,7 +282,7 @@ function Modals() {
     case 'cellar': return <CellarModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
-    case 'journey': return <JourneyModal />;
+    case 'journey': return <JourneyModal key={m.tab ?? 'go'} tab={m.tab} />;
     case 'activities': return <ActivitiesModal />;
     case 'fishing': return <FishingGame />;
     case 'bakery': return <BakeryGame />;

@@ -209,9 +209,9 @@ function MapTab() {
   );
 }
 
-export function JourneyModal() {
+export function JourneyModal({ tab: start }: { tab?: 'go' | 'book' | 'map' | 'far' }) {
   const { L, fill, pct } = useL();
-  const [tab, setTab] = useState<'go' | 'book' | 'map' | 'far'>('go');
+  const [tab, setTab] = useState<'go' | 'book' | 'map' | 'far'>(start ?? 'go');
   const j = game.journey;
   return (
     <Modal title={L.journey.title} wide>
