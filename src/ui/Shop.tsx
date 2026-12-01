@@ -12,6 +12,7 @@ import { useL } from './hooks';
 import { toast } from './uistate';
 import type { Dict } from '../i18n';
 import type { UpgradeView } from '../game/engine';
+import { NextBuy } from './Komfort';
 import { potReact } from './PotMind';
 
 const AMOUNTS: Settings['buyAmount'][] = [1, 10, 100, 'max'];
@@ -71,6 +72,7 @@ export function Buildings() {
         </div>
       </div>
 
+      <NextBuy />
       {game.undo && game.undo.until > game.time && (
         <button type="button" class="undo" onClick={() => { if (undoPurchase(game)) { play('page'); notify(); } }}>
           {fill(L.ui.undo, { s: Math.ceil(game.undo.until - game.time) })} · {fill(L.ui.bought, { n: game.undo.count, name: L.buildings[game.undo.buildingId].name })}

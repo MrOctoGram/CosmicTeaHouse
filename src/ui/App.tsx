@@ -25,7 +25,7 @@ import { albumNews, initSeen, newIn } from './collections';
 import { PlaceIntro } from './Intro';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
-import { AtlasModal, ExpeditionModal, HarborScene, PostcardModal } from './Expeditions';
+import { AtlasModal, ExpeditionModal, HarborScene, TripcardModal } from './Expeditions';
 import { harborUnlocked, waitingTrips } from '../game/expeditions';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
@@ -50,6 +50,7 @@ import { maybeNotifyReady, startNebenbei } from './nebenbei';
 import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact';
 import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
+import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -95,6 +96,7 @@ function MoreMenu() {
           {fishingUnlocked(game) && <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'fishdex' }))}><TopIcon name="book" />{L.vorrat.lexicon.title}<span class="news-tag">{Object.keys(game.fishing.caught).length}/{FISH.length}</span></button>}
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
+          <button type="button" role="menuitem" class="more-keys" onClick={pick(() => openModal({ kind: 'keys' }))}><TopIcon name="news" />{L.komfort.keys.open}<span class="news-tag">?</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
         </div>
       )}
@@ -104,7 +106,7 @@ function MoreMenu() {
 
 /** Teeblätter-Zähler, der zwischen den Spielschritten flüssig mitzählt (mit der eingestellten Bildrate). */
 function LiveCoins({ title }: { title: string }) {
-  const { f } = useL();
+  const { f, fill, L } = useL();
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef('');
   const draw = () => {
@@ -116,7 +118,7 @@ function LiveCoins({ title }: { title: string }) {
   };
   useLayoutEffect(draw);
   useFrame(draw, true);
-  return <span class="coins" title={title} ref={ref} />;
+  return <span class="coins" title={`${title} · ${fill(L.komfort.exact, { n: exactNumber(game.coins) })}`} ref={ref} />;
 }
 
 function Header() {
@@ -278,9 +280,11 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
+    case 'postcard': return <PostcardModal species={m.species} />;
+    case 'keys': return <KeysModal />;
     case 'cellar': return <CellarModal />;
     case 'expedition': return <ExpeditionModal planet={m.planet} />;
-    case 'postcard': return <PostcardModal key={`${m.planet}-${m.card}`} planet={m.planet} card={m.card} result={m.result} />;
+    case 'tripcard': return <TripcardModal key={`${m.planet}-${m.card}`} planet={m.planet} card={m.card} result={m.result} />;
     case 'atlas': return <AtlasModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
@@ -346,6 +350,7 @@ function Tabs() {
 
 export function App() {
   useTick();
+  useShortcuts();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 

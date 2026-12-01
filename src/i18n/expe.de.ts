@@ -4,6 +4,7 @@ export const expeDe = {
   place: 'Hafen',
   title: 'Sternenhafen',
   unlockedToast: 'Z’ix schenkt dir ihre alte fliegende Untertasse. Der Sternenhafen ist offen!',
+  welcomeBack: '{n} Expeditionen sind zurück und warten im Sternenhafen.',
   level: 'Stufe {n} von {max}',
   levelNames: ['Kleiner Steg', 'Laternensteg', 'Werft', 'Leuchtfeuer', 'Sternenhafen'],
   nextWhat: ['Untertasse und Crew bis 2 Gäste', 'Crew bis 3 Gäste', 'zweites Schiff: das Milchkännchen', 'alle Reisen 15 % kürzer', 'drittes Schiff: die Zuckerdose'],

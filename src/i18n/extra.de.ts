@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Tee-Expeditionen',
         items: [
@@ -21,7 +21,20 @@ export const extraDe = {
           'Zwölf Planeten mit 36 Postkarten. Drei sind gleich erreichbar, jeder Sektor der Sternenreise deckt zwei weitere auf. Wer im passenden Sektor ist, hat Heimvorteil. Und ganz am Ende fliegt dich Käpt’n Bitterblatt zu einem besonderen Ort.',
           'Fernzutaten: Im Teekeller veredeln sie Tee (reift doppelt so schnell, bringt 25 % mehr), in der Vorratskammer werden sie zum Fernaufguss, und jede wirkt anders.',
           'Sternatlas: alle Planeten, Postkarten und Fernzutaten. Jeder entdeckte Planet gibt dauerhaft +1 % Produktion. Dazu vier neue Erfolge.',
+          'Zurückgekehrte Expeditionen stehen in der Rückkehr-Zusammenfassung, und Taste 4 öffnet den Sternenhafen.',
           'Teekeller im Dunkelmodus besser lesbar.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Mehr Komfort',
+        items: [
+          'Die Postkarten am Tresen lassen sich jetzt antippen: Jeder Stammgast schreibt dir einen kleinen Gruß, der mit der Geschichte wächst, und einmal am Tag liegt ein Trinkgeld bei. Ein gelber Punkt zeigt neue Post. Auch Fischfoto, Wimpel, Medaille und Ticket führen jetzt zur passenden Stelle.',
+          'Rückkehr-Zusammenfassung: Nach einer Pause siehst du, was inzwischen gereift, bereit oder neu ist, mit Knopf zum Hingehen. „Alles einsammeln“ liest alle Postkarten und verkostet legendäre Tees auf einmal.',
+          'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
+          'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
+          '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
         ],
       },
       {

@@ -5,6 +5,7 @@ export const expeEn: typeof expeDe = {
   place: 'Harbour',
   title: 'Star Harbour',
   unlockedToast: 'Z’ix gives you her old flying saucer. The Star Harbour is open!',
+  welcomeBack: '{n} expeditions are back and waiting at the Star Harbour.',
   level: 'Level {n} of {max}',
   levelNames: ['Little Jetty', 'Lantern Jetty', 'Shipyard', 'Beacon', 'Star Harbour'],
   nextWhat: ['Saucer and a crew of up to 2', 'crew of up to 3 guests', 'second ship: the Milk Jug', 'all trips 15% shorter', 'third ship: the Sugar Bowl'],

@@ -294,7 +294,7 @@ function collect(id: number) {
   play(r.firstVisit ? 'discover' : 'star');
   checkAchievements(game);
   notify();
-  openModal({ kind: 'postcard', planet: r.planet, card: r.card, result: r });
+  openModal({ kind: 'tripcard', planet: r.planet, card: r.card, result: r });
 }
 
 export function HarborScene() {
@@ -475,32 +475,32 @@ export function ExpeditionModal({ planet: initial }: { planet?: PlanetId }) {
 
 // ---------- Postkarte ----------
 
-export function PostcardModal({ planet, card, result }: { planet: PlanetId; card: number; result?: TripResult }) {
+export function TripcardModal({ planet, card, result }: { planet: PlanetId; card: number; result?: TripResult }) {
   const { L, f, fill } = useL();
   const T = L.expe;
   const p = planetDef(planet);
   const names = planet === 'garden' ? T.bitterSign : (result?.crew ?? []).map((sp) => L.species[sp].regular).join(T.and) || L.species.crew.regular;
   return (
     <Modal title={fill(T.cardTitle, { planet: T.planets[planet].name })} wide>
-      <div class="postcard">
-        <div class="pc-pic">
+      <div class="tripcard">
+        <div class="tc-pic">
           <svg viewBox="-80 -60 160 120" aria-hidden="true">
             <rect x="-80" y="-60" width="160" height="120" fill={SKY.night[0]} />
             <g fill="#FFF8D6">{[[-60, -40], [-20, -48], [40, -36], [62, 10], [-66, 30], [20, 44]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.5 : 2.5} />)}</g>
             <PlanetArt p={p} r={38} />
           </svg>
         </div>
-        <div class="pc-text">
-          <div class="pc-stamp" aria-hidden="true"><svg viewBox="-20 -20 40 40"><PlanetArt p={p} r={12} /></svg></div>
-          <small class="pc-n">{fill(T.cardN, { n: card + 1, max: CARDS_PER_PLANET })}</small>
-          <p class="pc-body">{T.planets[planet].cards[card]}</p>
-          <p class="pc-sign">{fill(T.cardFrom, { names })}</p>
-          {result && !result.newCard && <small class="pc-again">{T.cardAgain}</small>}
+        <div class="tc-text">
+          <div class="tc-stamp" aria-hidden="true"><svg viewBox="-20 -20 40 40"><PlanetArt p={p} r={12} /></svg></div>
+          <small class="tc-n">{fill(T.cardN, { n: card + 1, max: CARDS_PER_PLANET })}</small>
+          <p class="tc-body">{T.planets[planet].cards[card]}</p>
+          <p class="tc-sign">{fill(T.cardFrom, { names })}</p>
+          {result && !result.newCard && <small class="tc-again">{T.cardAgain}</small>}
         </div>
       </div>
       {result && (
-        <div class="pc-loot card">
-          <strong>{T.broughtBack}{result.lucky && <span class="chip on pc-lucky">{T.lucky}</span>}</strong>
+        <div class="tc-loot card">
+          <strong>{T.broughtBack}{result.lucky && <span class="chip on tc-lucky">{T.lucky}</span>}</strong>
           <ul>
             <li><FarIcon item={result.item} class="hb-ico" /> {fill(T.findsValue, { n: result.n, item: T.items[result.item].name })}</li>
             {result.coins > 0 && <li>+{f(result.coins)} {L.ui.coins}</li>}
@@ -528,7 +528,7 @@ export function AtlasModal() {
         <button type="button" class="link-btn small" onClick={() => setOpen(null)}>← {T.atlasBack}</button>
         {n === 0 && <p class="muted">{T.atlasNoCards}</p>}
         <ol class="atlas-cards">
-          {T.planets[open].cards.slice(0, n).map((c, i) => <li key={i} class="postcard mini"><p class="pc-body">{c}</p></li>)}
+          {T.planets[open].cards.slice(0, n).map((c, i) => <li key={i} class="tripcard mini"><p class="tc-body">{c}</p></li>)}
         </ol>
       </Modal>
     );

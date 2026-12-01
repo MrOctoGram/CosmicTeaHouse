@@ -26,9 +26,11 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
   | { kind: 'fishdex'; id?: FishId }
+  | { kind: 'postcard'; species: SpeciesId }
+  | { kind: 'keys' }
   | { kind: 'cellar' }
   | { kind: 'expedition'; planet?: import('../game/expeditions').PlanetId }
-  | { kind: 'postcard'; planet: import('../game/expeditions').PlanetId; card: number; result?: import('../game/expeditions').TripResult }
+  | { kind: 'tripcard'; planet: import('../game/expeditions').PlanetId; card: number; result?: import('../game/expeditions').TripResult }
   | { kind: 'atlas' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }

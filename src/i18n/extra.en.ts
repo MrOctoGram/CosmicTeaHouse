@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Tea Expeditions',
         items: [
@@ -22,7 +22,20 @@ export const extraEn: typeof extraDe = {
           'Twelve planets with 36 postcards. Three are in reach right away, each sector of the star journey reveals two more. Being in the matching sector gives a home advantage. And at the very end, Captain Bitterleaf flies you somewhere special.',
           'Far ingredients: in the tea cellar they refine tea (matures twice as fast, worth 25% more), in the pantry they become a far brew, and each one works differently.',
           'Star atlas: all planets, postcards and far ingredients. Every planet you discover gives +1% production for good. Plus four new achievements.',
+          'Returned expeditions show up in the return summary, and key 4 opens the Star Harbour.',
           'Tea cellar easier to read in dark mode.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'More comfort',
+        items: [
+          'The postcards at the counter can now be tapped: every regular writes you a little note that grows with their story, and once a day a tip is tucked inside. A yellow dot shows new post. The fish photo, pennant, medal and ticket now lead to the right place too.',
+          'Return summary: after a break you see what has matured, become ready or is new in the meantime, with a button to go there. “Collect everything” reads all postcards and tastes legendary teas in one go.',
+          'In the tea cellar, one button tastes all legendary teas at once.',
+          'Keyboard shortcuts on PC: 1/2/3 for the places, Space brews tea, B, S, T, G, V, L, K, R, A and E open the recipe book, collection, talents, games and more. Press ? (or use the ⋯ menu) for an overview.',
+          '“Up next” above the buildings shows which building you can afford next and when. Hover over your coins to see the exact number.',
         ],
       },
       {
