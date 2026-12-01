@@ -12,6 +12,7 @@ import { useL } from './hooks';
 import { clock } from './Minigames';
 import { Spark, starPath } from './stageArt';
 import { openModal, toast } from './uistate';
+import { cellarNews, cellarUnlocked } from '../game/cellar';
 
 const INK = '#3B2A2F';
 const thin = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -267,6 +268,7 @@ export function KitchenScene() {
     }
   };
   const canWash = cupsUnlocked(game);
+  const news = cellarUnlocked(game) ? cellarNews(game, Date.now()) : 0;
   const ready = cupsAvailable(game);
   return (
     <section class={`card greenhouse kitchen ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.kitchen.title}>
@@ -287,6 +289,9 @@ export function KitchenScene() {
                 {ready ? L.kitchen.wash : fill(L.kitchen.rest, { t: clock(cupsCooldownLeft(game)) })}
               </button>
             : <span class="small-text muted">{L.kitchen.washLocked}</span>}
+          {cellarUnlocked(game)
+            ? <button type="button" class={`btn small cellar-btn ${news > 0 ? 'has-news' : ''}`} onClick={() => openModal({ kind: 'cellar' })}>{news > 0 ? fill(L.keller.buttonNews, { n: news }) : L.keller.button}</button>
+            : <span class="small-text muted">{L.keller.locked}</span>}
           <button type="button" class="btn small ghost" onClick={() => openModal({ kind: 'kitchenDecor' })}>{L.kitchen.decorate}</button>
         </div>
       </div>
