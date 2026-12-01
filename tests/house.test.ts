@@ -17,9 +17,11 @@ describe('Teehaus-Ausbau', () => {
     expect(s.coins).toBe(0);
     expect(houseMultiplier(s)).toBeCloseTo(1.05);
   });
-  it('hält in Teil 1 bei Stufe 4 an', () => {
+  it('endet bei Stufe 10', () => {
     const s = newGame(0);
-    s.house = 4;
+    s.house = 9;
+    expect(houseNext(s)?.stage).toBe(10);
+    s.house = 10;
     expect(houseNext(s)).toBeNull();
   });
   it('übernimmt die Stufe beim Laden und repariert Unsinn', () => {
@@ -40,5 +42,15 @@ describe('Teehaus-Ausbau', () => {
     const p = worldPct(3, 400, 420);
     expect(p.left).toBeCloseTo(50);
     expect(p.top).toBeCloseTo(100);
+  });
+});
+
+describe('Ausbau Teil 2', () => {
+  it('hat für jede der zehn Stufen einen Zoom, der stetig wächst', async () => {
+    const { HOUSE_MAX } = await import('../src/game/engine');
+    const { HOUSE_ZOOM } = await import('../src/ui/houseZoom');
+    expect(HOUSE_ZOOM.length).toBe(HOUSE_MAX);
+    for (let i = 1; i < HOUSE_ZOOM.length; i++) expect(HOUSE_ZOOM[i]).toBeGreaterThan(HOUSE_ZOOM[i - 1]);
+    expect(HOUSE_ZOOM[HOUSE_MAX - 1]).toBeLessThanOrEqual(2.7);
   });
 });

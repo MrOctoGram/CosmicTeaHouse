@@ -1,5 +1,6 @@
 // Ladengestaltung und Einrichtung: Wand, Fensterblick, sichtbare Einrichtungs-Upgrades
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
+import { worldBox } from './houseZoom';
 import type { JSX } from 'preact';
 import type { BuildingId, SpeciesId } from '../game/data';
 import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, CurtainStyle, FACADE_COLORS, RunnerStyle, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
@@ -490,6 +491,34 @@ export interface OutsideProps {
 }
 
 /** Der Laden von außen: Fassade, Markise, Schild, Vorplatz und ein paar Gäste. */
+/** Stationsring hinter dem Teehaus (7), mit Bahn (8). */
+function OutsideRing({ house, ob }: { house: number; ob: { x: number; y: number; w: number; h: number } }) {
+  return (
+    <g stroke={INK} stroke-linejoin="round">
+      <ellipse cx="400" cy="250" rx={ob.w / 2 - 20} ry="150" fill="none" stroke="#9AA3B5" stroke-width="26" />
+      <ellipse cx="400" cy="250" rx={ob.w / 2 - 20} ry="150" fill="none" stroke-width="3" opacity="0.5" />
+      {house >= 8 && [[20, 130, 110], [670, 110, 120]].map(([x, top, w], i) => (
+        <g key={i}>
+          <rect x={x} y={top} width={w} height={400 - top} rx="18" fill={i ? '#7F8AA3' : '#8C96AD'} stroke-width="4" />
+          {Array.from({ length: 12 }, (_, k) => <rect key={k} x={x + 16 + (k % 3) * ((w - 32) / 3)} y={top + 24 + Math.floor(k / 3) * 46} width="18" height="22" rx="5" fill={(k * 7 + i) % 4 ? '#FFF3B0' : '#5B6680'} stroke-width="2" />)}
+        </g>
+      ))}
+      {house >= 10 && (
+        <g>
+          <path d="M370 140 V-120 q30 -50 60 0 V140 Z" fill="#8C96AD" stroke-width="4" />
+          {[-80, -30, 20, 70].map((y) => <circle key={y} cx="400" cy={y} r="9" fill="#FFF3B0" stroke-width="2" />)}
+          <path d="M400 -140 v-40" stroke-width="3" /><circle class="ov-beacon" cx="400" cy="-184" r="7" fill="#F2B5B0" stroke-width="2" />
+        </g>
+      )}
+      {house >= 8 && (
+        <g class="ov-train">
+          {[0, 1, 2].map((i) => <rect key={i} x={ob.x + 40 + i * 46} y="88" width="42" height="24" rx="8" fill={['#F2B5B0', '#A9D8E0', '#FFE08A'][i]} stroke-width="3" />)}
+        </g>
+      )}
+    </g>
+  );
+}
+
 export function OutsideView({ shop, name, guests, buildings, teapot, weeds, house = 1 }: OutsideProps) {
   const facade = FACADE_COLORS[shop.facade] ?? FACADE_COLORS[0];
   const awning = AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0];
@@ -498,14 +527,18 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds, hous
   const wall = WALL_COLORS[shop.wall] ?? WALL_COLORS[0];
   const drones = Math.min(3, buildings.drone);
   const shown = guests.slice(-4);
+  // v1.34 Ab Stufe 2 zoomt auch die Außenansicht etwas heraus (weniger als drinnen).
+  const ob = worldBox(house, 800, 480, 0.55);
   return (
-    <svg class="outside-view" viewBox="0 0 800 480" aria-hidden="true">
+    <svg class="outside-view" viewBox={`${ob.x} ${ob.y} ${ob.w} ${ob.h}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
         <clipPath id="ov-win"><circle cx="300" cy="262" r="62" /></clipPath>
         <clipPath id="ov-door"><path d="M470 360 v-90 q0 -34 40 -34 q40 0 40 34 v90 z" /></clipPath>
       </defs>
       {/* Weltraum */}
-      <rect width="800" height="480" fill="#232650" />
+      <rect x={ob.x} y={ob.y} width={ob.w} height={ob.h} fill="#232650" />
+      {house >= 2 && <g fill="#FFF8D6">{[[-60, 60], [-140, 180], [880, 40], [930, 200], [200, -40], [600, -70], [-200, -60], [1000, -30], [400, -150]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 2 : 3} />)}</g>}
+      {house >= 7 && <OutsideRing house={house} ob={ob} />}
       <g fill="#FFF8D6">
         {[[40, 40], [120, 90], [210, 30], [660, 60], [740, 120], [590, 26], [90, 200], [720, 220], [380, 30], [480, 70]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 2 : 3} />)}
       </g>
@@ -518,8 +551,8 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds, hous
         </g>
       )}
       {/* Stationsring als Boden */}
-      <path d="M-20 400 Q400 340 820 400 V480 H-20 Z" fill="#9AA3B5" stroke={INK} stroke-width="5" />
-      <path d="M-20 430 Q400 375 820 430" fill="none" stroke={INK} stroke-width="2" opacity="0.4" />
+      <path d={`M${ob.x - 20} 400 Q400 340 ${ob.x + ob.w + 20} 400 V480 H${ob.x - 20} Z`} fill="#9AA3B5" stroke={INK} stroke-width="5" />
+      <path d={`M${ob.x - 20} 430 Q400 375 ${ob.x + ob.w + 20} 430`} fill="none" stroke={INK} stroke-width="2" opacity="0.4" />
       {/* Gebäude */}
       <g {...ink}>
         {buildings.kettle > 0 && (<>
@@ -543,10 +576,41 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds, hous
           <circle cx="126" cy="292" r="20" fill="#FFF3B0" /><circle cx="674" cy="292" r="20" fill="#FFF3B0" />
           <path d="M96 340 h60 M644 340 h60" stroke-width="3" />
         </>)}
+        {house >= 5 && (<>
+          <path d="M92 232 V196 q0 -14 14 -14 h56 q14 0 14 14 v36 Z" fill={shade(facade, -0.16)} />
+          <path d="M708 232 V196 q0 -14 -14 -14 h-56 q-14 0 -14 14 v36 Z" fill={shade(facade, -0.16)} />
+          <circle cx="134" cy="208" r="10" fill="#FFF3B0" /><circle cx="666" cy="208" r="10" fill="#FFF3B0" />
+        </>)}
+        {house >= 6 && (<>
+          <path d={`M${Math.max(ob.x + 10, -130)} 384 V300 l40 -30 l40 30 V384 Z`} fill="#A9D8E0" />
+          <rect x={Math.max(ob.x + 10, -130) + 26} y="330" width="28" height="54" rx="4" fill="#8A5A3C" />
+          <path d={`M${Math.min(ob.x + ob.w - 90, 850)} 384 V296 h80 V384 Z`} fill="#FFE08A" />
+          <path d={`M${Math.min(ob.x + ob.w - 90, 850) - 6} 296 h92 l-8 -20 h-76 z`} fill="#F2B5B0" />
+          <circle cx={Math.min(ob.x + ob.w - 90, 850) + 40} cy="330" r="14" fill="#FFF3B0" />
+        </>)}
         {house >= 4 && (<>
           <path d="M110 232 v-46" stroke-width="3" /><circle class="ov-beacon" cx="110" cy="182" r="6" fill="#F2B5B0" />
           <ellipse cx="676" cy="228" rx="42" ry="8" fill="#9AA3B5" />
           <path d="M650 214 q4 -14 22 -14 h10 l10 10 l-10 10 h-10 q-18 0 -22 -6 z" fill="#A99BD6" stroke-width="3" />
+        </>)}
+        {house >= 9 && (<>
+          <circle cx={ob.x + 90} cy={ob.y + 90} r="44" fill="#E9E4D0" />
+          <circle cx={ob.x + 74} cy={ob.y + 80} r="8" fill="#D2CBB0" stroke-width="2" />
+          <path d={`M${ob.x + ob.w - 200} ${ob.y + 140} q8 -40 60 -40 h30 l30 24 l-30 24 h-30 q-52 0 -60 -8 z`} fill="#F2B5B0" />
+          <path d={`M${ob.x + ob.w - 120} ${ob.y + 150} L700 228`} stroke-width="3" stroke-dasharray="8 8" />
+        </>)}
+        {house >= 10 && (<>
+          <g transform="translate(400 -18) scale(0.55)">
+            <circle r="40" fill="#FFD447" />
+            <path d="M-36 -6 q-30 -4 -32 22 q14 -4 32 -2" fill="#FFD447" />
+            <path d="M36 -2 q22 0 26 -20" fill="none" stroke-width="8" />
+            <circle cx="-13" cy="0" r="4" fill={INK} /><circle cx="13" cy="0" r="4" fill={INK} />
+          </g>
+          {[[ob.x + 160, ob.y + 70, '#F2B5B0'], [ob.x + ob.w - 160, ob.y + 60, '#A9D8E0'], [200, ob.y + 40, '#FFE08A']].map(([x, y, c], i) => (
+            <g key={i} class="hw-firework" style={{ animationDelay: `${i * 0.8}s` }} stroke={c as string} stroke-width="4" stroke-linecap="round">
+              {Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return <path key={k} d={`M${(x as number) + Math.cos(a) * 8} ${(y as number) + Math.sin(a) * 8} L${(x as number) + Math.cos(a) * 26} ${(y as number) + Math.sin(a) * 26}`} />; })}
+            </g>
+          ))}
         </>)}
         <path d="M170 380 V170 Q400 120 630 170 V380 Z" fill={facade} />
         <path d="M170 170 Q400 120 630 170" fill="none" stroke-width="5" />

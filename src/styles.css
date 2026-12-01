@@ -2379,3 +2379,15 @@ kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6
 .house-steps li.next { background: repeating-linear-gradient(45deg, var(--amber) 0 4px, var(--card) 4px 8px); }
 .house-buy { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ov-beacon { animation: twinkle 1.6s ease-in-out infinite; } .calm .ov-beacon { animation: none; }
+/* v1.34 Ausbau Teil 2: Bewegung in der großen Station */
+.house-world .hw-train { animation: hw-train 22s linear infinite; }
+@keyframes hw-train { from { transform: translateX(-700px); } to { transform: translateX(1900px); } }
+.house-world .hw-capsules { animation: hw-capsules 9s linear infinite; }
+@keyframes hw-capsules { from { transform: translateX(0); } to { transform: translateX(var(--step, 200px)); } }
+.house-world .hw-lift { animation: hw-lift 10s ease-in-out infinite alternate; }
+@keyframes hw-lift { from { transform: translateY(300px); } to { transform: translateY(-260px); } }
+.house-world .hw-firework { transform-box: fill-box; transform-origin: center; animation: hw-firework 2.8s ease-out infinite; }
+@keyframes hw-firework { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 70% { transform: scale(1.1); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+.house-world .hw-drone { animation: hover 3s ease-in-out infinite; }
+.house-world .hw-bob { animation: bob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.ov-train { animation: hw-train 18s linear infinite; } .calm .ov-train, .calm .hw-firework { animation: none !important; }

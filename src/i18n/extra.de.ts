@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.34.0',
+        date: '01.12.2026',
+        title: 'Bis zur riesigen Station',
+        items: [
+          'Der Teehaus-Ausbau geht weiter: Stufe 5 bis 10, vom Obergeschoss über ein eigenes Viertel, Stationsring und Teebahn bis zum Mondhafen und der riesigen Station.',
+          'Ab Stufe 5 zoomt die Ansicht sanfter heraus, damit die Kanne gut antippbar bleibt.',
+          'Teeküche und Gewächshaus wachsen bis zum Ende mit: Lieferdrohnen, Braukessel, Förderband, Riesen-Samowar, Wasserfall, Bienen, Mondblume und ein Teebaum.',
+          'Auch von außen wird es eine Station: Nachbarhäuser, Stationsring mit Bahn, Türme, Mondhafen und Feuerwerk.',
+        ],
+      },
+      {
         version: '1.33.0',
         date: '01.12.2026',
         title: 'Das Teehaus wächst',

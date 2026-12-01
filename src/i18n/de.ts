@@ -53,7 +53,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.33.0',
+    version: 'Prototyp v1.34.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

@@ -2767,8 +2767,8 @@ export const HOUSE_COSTS = [0, 250_000, 25_000_000, 2_500_000_000, 250e9, 25e12,
 /** Wie viele Gebäude insgesamt stehen müssen, bevor die Stufe möglich ist. */
 export const HOUSE_NEEDS = [0, 25, 80, 160, 260, 380, 520, 680, 860, 1060];
 export const HOUSE_MAX = HOUSE_COSTS.length;
-/** Bis hierher gibt es schon Bilder (Teil 1: Stufen 1–4). */
-export const HOUSE_BUILT = 4;
+/** Bis hierher gibt es Bilder (alle zehn Stufen). */
+export const HOUSE_BUILT = 10;
 
 /** Jede Ausbaustufe über der ersten: +5 % Produktion. */
 export function houseMultiplier(s: GameState): number {

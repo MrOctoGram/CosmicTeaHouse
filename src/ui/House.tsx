@@ -45,7 +45,7 @@ export function HouseCard() {
             {!can && total >= next.need && <AffordBar cost={next.cost} />}
           </div>
         </>
-      ) : <p class="small-text muted">{H.soon}</p>}
+      ) : <p class="small-text good"><strong>{stage >= HOUSE_MAX ? H.done : H.soon}</strong></p>}
       {stage > 1 && <p class="small-text muted">{fill(H.bonus, { pct: `+${pct(houseMultiplier(game) - 1)}` })}</p>}
     </section>
   );
