@@ -4,6 +4,8 @@ import type { BuildingId, SpeciesId } from '../game/data';
 import { DEFAULT_TEAPOT, TEAPOT_ACCENTS, TEAPOT_BODIES, TEAPOT_LIDS } from '../game/engine';
 import type { SectorId, TeapotAcc, TeapotFace, TeapotHat, TeapotPattern, TeapotStyle } from '../game/engine';
 import { Spark, starPath } from './stageArt';
+import type { PotMood, PotOutfit } from '../game/potmind';
+import { MoodFace, OutfitExtra, OutfitHead } from './potArt';
 
 const INK = '#3B2A2F';
 const ink = { stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -12,7 +14,8 @@ type SvgProps = JSX.SVGAttributes<SVGSVGElement>;
 
 const BODY_PATH = 'M50 140 Q50 80 150 80 Q250 80 250 140 L250 200 Q250 245 150 245 Q50 245 50 200 Z';
 
-export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
+/** mood: kurze Reaktion statt des gewählten Gesichts; outfit: Saison-Outfit (v1.20). */
+export function Teapot({ look, mood, outfit, ...props }: SvgProps & { look?: TeapotStyle; mood?: PotMood | null; outfit?: PotOutfit | null }) {
   const t = look ?? DEFAULT_TEAPOT;
   const body = TEAPOT_BODIES[t.body] ?? TEAPOT_BODIES[0];
   const lid = TEAPOT_LIDS[t.lid] ?? TEAPOT_LIDS[0];
@@ -38,9 +41,11 @@ export function Teapot({ look, ...props }: SvgProps & { look?: TeapotStyle }) {
         <path d="M72 132 Q78 106 102 96" fill="none" stroke="#FFFFFF" />
         <ellipse cx="102" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
         <ellipse cx="198" cy="226" rx="10" ry="5" fill="#F2B5B0" stroke="none" />
-        <PotFace kind={t.face} />
+        {outfit && <OutfitExtra outfit={outfit} />}
+        <g class="pot-gaze">{mood ? <MoodFace mood={mood} cat={t.face === 'cat'} /> : <PotFace kind={t.face} />}</g>
         <PotAcc kind={t.acc ?? 'none'} />
         <PotHat kind={t.hat} />
+        {outfit && t.hat === 'none' && <OutfitHead outfit={outfit} />}
       </g>
     </svg>
   );
