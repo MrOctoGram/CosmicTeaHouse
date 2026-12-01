@@ -213,7 +213,7 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
         </g>
       )}
       {has('starmap') && (
-        <g {...thin} transform="translate(30 102)">
+        <g {...thin} transform="translate(30 150) scale(0.85)">
           <rect width="92" height="62" rx="4" fill={map.bg} />
           <rect x="5" y="5" width="82" height="52" rx="2" fill="none" stroke={map.line} />
           <path d="M18 44 L34 22 L52 32 L72 14" fill="none" stroke="#FFF8D6" stroke-width="1.5" stroke-dasharray="3 3" />
@@ -221,7 +221,7 @@ export function WallDecor({ has, label, v = () => 0 }: { has: (id: AnyDecor) => 
         </g>
       )}
       {has('neon') && (
-        <g class="neon" transform="translate(606 124) scale(0.9)">
+        <g class="neon" transform="translate(606 180) scale(0.9)">
           <rect x="-8" y="-30" width="160" height="44" rx="12" fill="#2E2F5B" stroke={INK} stroke-width="3" />
           <text x="72" y="2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size={Math.min(26, 230 / Math.max(1, label.length))} fill={neon.fill} stroke={neon.glow} stroke-width="1.2">{label}</text>
         </g>
