@@ -16,6 +16,7 @@ import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { festDe } from './fest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -34,6 +35,7 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  fest: festDe,
   memories: albumDe,
   vorrat: vorratDe,
   meta: {

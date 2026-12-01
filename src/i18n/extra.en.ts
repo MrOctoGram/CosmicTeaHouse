@@ -589,7 +589,7 @@ export const extraEn: typeof extraDe = {
     outside: 'Forecourt',
     outsideItems: { plants: 'Flower tubs', bench: 'Bench', lanterns: 'Lanterns', banner: 'Bunting', telescope: 'Telescope', robot: 'Robo-cat', fountain: 'Ice fountain', snow: 'Star snow' },
     music: 'Music track',
-    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz' },
+    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz', festwalzer: 'Festival Waltz' },
     trackHint: 'You can change the volume in the settings.',
     locked: 'Locked: {how}',
     lockUpgrade: 'Buy “{name}”',

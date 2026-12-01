@@ -15,6 +15,7 @@ import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { festEn } from './fest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -35,6 +36,7 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  fest: festEn,
   memories: albumEn,
   vorrat: vorratEn,
   meta: {

@@ -588,7 +588,7 @@ export const extraDe = {
     outside: 'Vorplatz',
     outsideItems: { plants: 'Blumenkübel', bench: 'Bank', lanterns: 'Laternen', banner: 'Wimpel', telescope: 'Teleskop', robot: 'Robo-Katze', fountain: 'Eisbrunnen', snow: 'Sternenschnee' },
     music: 'Musikstück',
-    tracks: { teatime: 'Teezeit', rain: 'Regen auf Glas', waltz: 'Sternenwalzer', jazz: 'Kosmischer Jazz' },
+    tracks: { teatime: 'Teezeit', rain: 'Regen auf Glas', waltz: 'Sternenwalzer', jazz: 'Kosmischer Jazz', festwalzer: 'Festwalzer' },
     trackHint: 'Die Lautstärke stellst du in den Einstellungen ein.',
     locked: 'Gesperrt: {how}',
     lockUpgrade: 'Kaufe „{name}“',

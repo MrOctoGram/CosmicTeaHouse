@@ -27,6 +27,8 @@ export function lockText(lock: ShopLock | undefined, L: Texts, fill: Fill): stri
   else if (lock.building) how = fill(L.shop.lockBuilding, { name: L.buildings[lock.building].name });
   else if (lock.achievements) how = fill(L.shop.lockAchievements, { n: lock.achievements });
   else if (lock.stars) how = fill(L.shop.lockStars, { n: lock.stars });
+  else if (lock.aufguss) how = fill(L.fest.lockAufguss, { n: lock.aufguss });
+  else if (lock.fest) how = L.fest.lockFest;
   return fill(L.shop.locked, { how });
 }
 
@@ -156,8 +158,8 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
             )}
           </>)}
           {tab === 'outside' && (<>
-            <fieldset><legend>{L.shop.facade}</legend><Swatches colors={FACADE_COLORS} value={s.facade} label={L.shop.facade} onPick={(facade) => apply({ facade })} /></fieldset>
-            <fieldset><legend>{L.shop.awning}</legend><Swatches colors={AWNING_COLORS} value={s.awning} label={L.shop.awning} onPick={(awning) => apply({ awning })} /></fieldset>
+            <fieldset><legend>{L.shop.facade}</legend><Swatches colors={FACADE_COLORS} value={s.facade} lockPrefix="facade" label={L.shop.facade} onPick={(facade) => apply({ facade })} /></fieldset>
+            <fieldset><legend>{L.shop.awning}</legend><Swatches colors={AWNING_COLORS} value={s.awning} lockPrefix="awning" label={L.shop.awning} onPick={(awning) => apply({ awning })} /></fieldset>
             <fieldset><legend>{L.shop.sign}</legend><Choices ids={SIGN_STYLES} value={s.sign} names={L.shop.signs} lockKey={(id) => (id === 'stars' ? 'sign-stars' : id)} onPick={(sign) => apply({ sign })} />
               <label class="text-label">{L.shop.signLabel}
                 <input class="text-input" type="text" maxLength={SIGN_TEXT_MAX} value={s.signText ?? ''} placeholder={L.meta.title}

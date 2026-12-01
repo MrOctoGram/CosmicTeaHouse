@@ -3,6 +3,7 @@
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
+import { FestState, InviteId, migrateFest, newFest, rebaseBitter, steepMultiplier, tickFest } from './finale';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -242,6 +243,8 @@ export interface GameState {
   pantry: PantryState;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
+  /** v1.20: Das Große Fest, Neuer Aufguss und Krümels Lehrjahr (bleibt über alle Reisen erhalten). */
+  fest: FestState;
 }
 
 export type GameEvent =
@@ -271,7 +274,10 @@ export type GameEvent =
   | { type: 'record'; exp: number }
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
-  | { type: 'finale' };
+  | { type: 'finale' }
+  | { type: 'festInvites' }
+  | { type: 'inviteDone'; id: InviteId }
+  | { type: 'kruemelReady'; chapter: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -319,6 +325,7 @@ export function newGame(now = Date.now()): GameState {
     talents: newTalents(),
     pantry: newPantry(),
     cellar: newCellar(),
+    fest: newFest(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -848,7 +855,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * steepMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1248,6 +1255,7 @@ function tickAuto(s: GameState, dt: number, rng: Rng, events: GameEvent[]): void
     s.journey = { ...s.journey, finale: true };
     events.push({ type: 'finale' });
   }
+  tickFest(s, events);
 }
 
 // ---------- Offline-Fortschritt ----------
@@ -1319,6 +1327,7 @@ export function deserialize(json: string): GameState {
     album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
+    fest: migrateFest(raw.fest),
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -1399,10 +1408,11 @@ export function debugNextSpecies(s: GameState): void {
 
 // ---------- Laden gestalten (innen, außen, Musik) ----------
 
-export const WALL_COLORS = ['#F6E3C4', '#E3EEDB', '#DDE6F3', '#F3DDE3', '#EAE1F4', '#FBF0C8', '#2E2F5B'];
-export const COUNTER_COLORS = ['#C8693F', '#8A5A3C', '#5B7DB8', '#6B7F5A', '#A99BD6', '#3B2A2F'];
-export const FACADE_COLORS = ['#F2B5B0', '#A9D8E0', '#9CC08B', '#FFE08A', '#A99BD6', '#FBF4E6'];
-export const AWNING_COLORS = ['#C8693F', '#E9A23B', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6'];
+// v1.20: ab Index 7 (Wand), 6 (Tresen, Fassade, Markise) je eine Farbe der Aufguss-Paletten Abendrot, Mondtau, Kirschblüte, Sternengold.
+export const WALL_COLORS = ['#F6E3C4', '#E3EEDB', '#DDE6F3', '#F3DDE3', '#EAE1F4', '#FBF0C8', '#2E2F5B', '#F6D5C3', '#DCE9EC', '#FBE4EA', '#1F2A4D'];
+export const COUNTER_COLORS = ['#C8693F', '#8A5A3C', '#5B7DB8', '#6B7F5A', '#A99BD6', '#3B2A2F', '#9C4A2F', '#7E97A6', '#6E2F3A', '#C9A13B'];
+export const FACADE_COLORS = ['#F2B5B0', '#A9D8E0', '#9CC08B', '#FFE08A', '#A99BD6', '#FBF4E6', '#E8A27C', '#BFE3D6', '#F6C9D6', '#3A4775'];
+export const AWNING_COLORS = ['#C8693F', '#E9A23B', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6', '#B5523B', '#6E8FA8', '#D9708F', '#E0B84A'];
 export type WallPattern = 'dots' | 'plain' | 'stripes' | 'stars' | 'tiles';
 export const WALL_PATTERNS: WallPattern[] = ['dots', 'plain', 'stripes', 'stars', 'tiles'];
 export type WindowView = 'ringed' | 'moon' | 'blue' | 'nebula' | 'twins';
@@ -1425,8 +1435,8 @@ export type CurtainStyle = 'none' | 'lace' | 'linen' | 'velvet' | 'stars' | 'bea
 export const CURTAIN_STYLES: CurtainStyle[] = ['none', 'lace', 'linen', 'velvet', 'stars', 'beads'];
 export type RunnerStyle = 'none' | 'lace' | 'checks' | 'scallop';
 export const RUNNER_STYLES: RunnerStyle[] = ['none', 'lace', 'checks', 'scallop'];
-export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz';
-export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz'];
+export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz' | 'festwalzer';
+export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz', 'festwalzer'];
 
 export interface ShopStyle {
   wall: number;
@@ -1449,7 +1459,7 @@ export interface ShopStyle {
 export const DEFAULT_SHOP: ShopStyle = { wall: 0, pattern: 'dots', counter: 0, view: 'ringed', light: 'day', facade: 0, awning: 0, sign: 'wood', outside: ['plants'] };
 
 /** Freischaltbedingungen für Gestaltungsteile (ohne Eintrag: sofort frei). */
-export type ShopLock = { upgrade?: string; species?: SpeciesId; building?: BuildingId; achievements?: number; stars?: number };
+export type ShopLock = { upgrade?: string; species?: SpeciesId; building?: BuildingId; achievements?: number; stars?: number; aufguss?: number; fest?: number };
 export const SHOP_LOCKS: Record<string, ShopLock> = {
   stars: { upgrade: 'fairy' },
   tiles: { upgrade: 'mosaic' },
@@ -1475,6 +1485,12 @@ export const SHOP_LOCKS: Record<string, ShopLock> = {
   'curtain-stars': { upgrade: 'starmap' },
   'curtain-beads': { species: 'squids' },
   'runner-scallop': { achievements: 10 },
+  // v1.20: Musik vom Großen Fest und die Aufguss-Paletten.
+  festwalzer: { fest: 1 },
+  'wall-7': { aufguss: 2 }, 'counter-6': { aufguss: 2 }, 'facade-6': { aufguss: 2 }, 'awning-6': { aufguss: 2 },
+  'wall-8': { aufguss: 3 }, 'counter-7': { aufguss: 3 }, 'facade-7': { aufguss: 3 }, 'awning-7': { aufguss: 3 },
+  'wall-9': { aufguss: 4 }, 'counter-8': { aufguss: 4 }, 'facade-8': { aufguss: 4 }, 'awning-8': { aufguss: 4 },
+  'wall-10': { aufguss: 5 }, 'counter-9': { aufguss: 5 }, 'facade-9': { aufguss: 5 }, 'awning-9': { aufguss: 5 },
 };
 
 export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
@@ -1484,6 +1500,8 @@ export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
   if (lock.building && !(s.buildings[lock.building] > 0)) return false;
   if (lock.achievements && s.achievements.length < lock.achievements) return false;
   if (lock.stars && s.starsCaught < lock.stars) return false;
+  if (lock.aufguss && (s.fest?.aufguss ?? 1) < lock.aufguss) return false;
+  if (lock.fest && (s.fest?.celebrated ?? 0) < lock.fest) return false;
   return true;
 }
 
@@ -1506,8 +1524,8 @@ export function setShop(s: GameState, style: ShopStyle): boolean {
   const u = (key: string, same: boolean) => same || shopUnlocked(s, key);
   const ok = style.wall >= 0 && style.wall < WALL_COLORS.length && u(`wall-${style.wall}`, style.wall === cur.wall)
     && style.counter >= 0 && style.counter < COUNTER_COLORS.length && u(`counter-${style.counter}`, style.counter === cur.counter)
-    && style.facade >= 0 && style.facade < FACADE_COLORS.length
-    && style.awning >= 0 && style.awning < AWNING_COLORS.length
+    && style.facade >= 0 && style.facade < FACADE_COLORS.length && u(`facade-${style.facade}`, style.facade === cur.facade)
+    && style.awning >= 0 && style.awning < AWNING_COLORS.length && u(`awning-${style.awning}`, style.awning === cur.awning)
     && WALL_PATTERNS.includes(style.pattern) && u(style.pattern, style.pattern === cur.pattern)
     && WINDOW_VIEWS.includes(style.view) && u(style.view, style.view === cur.view)
     && SHOP_LIGHTS.includes(style.light) && u(style.light, style.light === cur.light)
@@ -1965,8 +1983,8 @@ export function setJourneyKeep(s: GameState, keep: Partial<JourneyKeep>): void {
  * Aufbrechen: Der Laden reist in einen neuen Sektor. Münzen, Gebäude, Upgrades und Fortschritt des Durchlaufs
  * beginnen neu; Erfolge, Geschichten, Tagebuch und Souvenirs bleiben. Kosmetik nur, wenn der Spieler es möchte.
  */
-export function embark(s: GameState, sector: SectorId): GameState | null {
-  if (!journeyAvailable(s) || !SECTORS.includes(sector)) return null;
+export function embark(s: GameState, sector: SectorId, force = false): GameState | null {
+  if ((!force && !journeyAvailable(s)) || !SECTORS.includes(sector)) return null;
   const marks = journeyMarks(s);
   const keep = s.journey.keep;
   const perks = s.journey.perks;
@@ -1999,6 +2017,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.fest = migrateFest(s.fest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
@@ -2673,6 +2692,7 @@ export function questFor(s: GameState, sp: SpeciesId): QuestView {
 /** Piratenalarm umgeschaltet: laufende Piraten-Bitten neu starten, damit der Zähler zur neuen Aufgabe passt. */
 export function setPiratesOff(s: GameState, off: boolean): void {
   s.pirates = { ...s.pirates, off };
+  rebaseBitter(s);
   for (const q of QUESTS) {
     const e = s.story.quests[q.id];
     if (q.metric === 'pirates' && e?.st === 'active') s.story.quests[q.id] = { ...e, base: questMetric(s, q) };

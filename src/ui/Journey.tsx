@@ -8,6 +8,7 @@ import {
 import { game, notify, replaceGame } from '../store';
 import { play } from '../audio';
 import { Modal } from './Modal';
+import { FestJourneyBox } from './Festival';
 import { useL } from './hooks';
 import { closeModal, toast, ui } from './uistate';
 
@@ -60,6 +61,7 @@ function GoTab() {
       <p>{L.journey.intro}</p>
       <p class="muted small-text">{fill(L.journey.current, { name: L.journey.sectors[j.sector].name })}</p>
       <MarkMeter />
+      <FestJourneyBox />
       {!can && <p class="garden-wait">{fill(L.journey.locked, { n: f(JOURNEY_UNLOCK), have: f(game.totalEarned) })}</p>}
       {can && (<>
         <p><strong>{fill(L.journey.gain, { n: marks })}</strong> <span class="muted small-text">{L.journey.gainHint}</span></p>
