@@ -2321,3 +2321,26 @@ kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6
   .link-btn { padding: 8px 10px; }
   .goals-more { padding: 6px 14px; }
 }
+
+/* ---------- v1.25 Barrierefreiheit: Textgröße, Farbenblind-Modus, Speicherstatus ---------- */
+/* Textgröße: vergrößert die textlastigen Bereiche (Listen, Ziele, Fenster, Hinweise), nicht die Szenen und Vollbild-Minispiele. */
+:root.ts-l :is(.panel, .goals, .toasts, .more-menu, .modal:not(.full):not(.dock) .modal-body, .modal:not(.full):not(.dock) .modal-head h2) { zoom: 1.15; }
+:root.ts-xl :is(.panel, .goals, .toasts, .more-menu, .modal:not(.full):not(.dock) .modal-body, .modal:not(.full):not(.dock) .modal-head h2) { zoom: 1.3; }
+.ts-chip-l { font-size: 15.5px; } .ts-chip-xl { font-size: 17px; }
+.set-hint { display: block; margin: 2px 0 0 !important; font-weight: 600; }
+
+/* Farbenblind-Modus: Blau statt Grün für „gut“, Orange statt Rot für „schlecht“ (Okabe-Ito-Farben). */
+:root.cb { --good: #1D5C9E; --good-bg: #DCEAF8; }
+:root.cb .bad { color: #A64B00; }
+@media (prefers-color-scheme: dark) {
+  :root.cb:not([data-theme="light"]) { --good: #9DCBF5; --good-bg: #1E2C3E; }
+  :root.cb:not([data-theme="light"]) .bad { color: #FFB46B; }
+}
+
+.save-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; color: var(--muted); }
+.save-status.good { color: var(--good); }
+.save-status.bad { color: #B3422E; }
+@media (prefers-color-scheme: dark) { .save-status.bad { color: #FF9C8A; } }
+.more-menu .more-save { border-top: 2px dashed var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; padding-top: 10px; }
+.more-menu .more-save .save-status { font-size: 12.5px; }
+.settings-group label:not(.check) small { display: block; margin: 2px 0 4px; }

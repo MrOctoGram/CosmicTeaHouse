@@ -50,6 +50,7 @@ import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
 import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
 import { SwipeDots, useSwipeTabs } from './Handy';
+import { SaveStatus, useAccessClasses } from './Zugang';
 import { celebrate } from './Juice';
 import { useHistorySampler } from './Rueckmeldung';
 
@@ -99,6 +100,7 @@ function MoreMenu() {
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
           <button type="button" role="menuitem" class="more-keys" onClick={pick(() => openModal({ kind: 'keys' }))}><TopIcon name="news" />{L.komfort.keys.open}<span class="news-tag">?</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
+          <button type="button" role="menuitem" class="more-save" onClick={pick(() => openModal({ kind: cloudAvailable() ? 'cloud' : 'settings' }))}><SaveStatus /></button>
         </div>
       )}
     </div>
@@ -352,6 +354,7 @@ export function App() {
   useShortcuts();
   useHistorySampler();
   useSwipeTabs();
+  useAccessClasses();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 

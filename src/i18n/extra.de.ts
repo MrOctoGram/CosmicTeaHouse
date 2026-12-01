@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.30.0',
+        date: '01.12.2026',
+        title: 'Für alle gut spielbar',
+        items: [
+          'Neue Einstellung Textgröße (Normal, Groß, Sehr groß) für Listen, Ziele und Fenster.',
+          'Farbenblind-Modus: Blau und Orange statt Grün und Rot.',
+          'Eigener Lautstärkeregler für Hintergrundgeräusche, getrennt von Musik und Effekten.',
+          'Speicherstatus im Mehr-Menü und in den Einstellungen: wann zuletzt lokal oder in der Cloud gesichert wurde.',
+          'Die Einstellungen sind übersichtlich in Ton, Darstellung und Spiel gegliedert.',
+        ],
+      },
+      {
         version: '1.24.0',
         date: '01.12.2026',
         title: 'Für den Daumen',

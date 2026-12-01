@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.30.0',
+        date: '01.12.2026',
+        title: 'Comfortable for everyone',
+        items: [
+          'New text size setting (Normal, Large, Extra large) for lists, goals and windows.',
+          'Colour-blind mode: blue and orange instead of green and red.',
+          'Separate volume slider for ambience, apart from music and effects.',
+          'Save status in the more menu and in the settings: when your game was last saved locally or to the cloud.',
+          'Settings are now neatly grouped into sound, display and game.',
+        ],
+      },
+      {
         version: '1.24.0',
         date: '01.12.2026',
         title: 'Made for thumbs',

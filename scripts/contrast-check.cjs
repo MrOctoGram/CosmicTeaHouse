@@ -1,6 +1,7 @@
 // Automatischer Kontrast-Check: alle Texte in vielen Fenstern, Hell/Dunkel × PC/Handy × Skizzenbuch an/aus.
 // Aufruf: npm run build && npx vite preview --port 4173, dann: npm run contrast (optional: Ansichten kommagetrennt, z. B. talents,album).
 // Prüft alle sichtbaren Texte gegen WCAG AA (4,5:1, große Schrift und Symbole 3:1) in Hell/Dunkel × PC/Handy × Skizzenbuch an/aus.
+// Der Durchgang „Skizzenbuch aus“ prüft zugleich Farbenblind-Modus und große Schrift.
 // Beendet sich mit Fehlercode, wenn etwas zu schwach ist.
 const { chromium } = require('playwright'); const fs = require('fs');
 const VIEWS = [
@@ -19,7 +20,7 @@ const only = process.argv[2] ? process.argv[2].split(',') : null;
   for (const scheme of ['light', 'dark']) for (const [dev, w, h] of [['pc', 1280, 800], ['mobile', 390, 844]]) for (const plain of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
-    await p.addInitScript(([s, plain]) => { localStorage.setItem('orbit-oolong-save-v1', s); localStorage.setItem('orbit-oolong-settings-v1', JSON.stringify({ lang: 'de', seenVersion: '9.9.9', welcomed: true, plainArt: plain, reduceMotion: true, introsSeen: [], collSeen: {} })); }, [sv, plain]);
+    await p.addInitScript(([s, plain]) => { localStorage.setItem('orbit-oolong-save-v1', s); localStorage.setItem('orbit-oolong-settings-v1', JSON.stringify({ lang: 'de', seenVersion: '9.9.9', welcomed: true, plainArt: plain, colorblind: plain, textSize: plain ? 'l' : 'm', reduceMotion: true, introsSeen: [], collSeen: {} })); }, [sv, plain]);
     await p.goto('' + (process.env.URL ?? 'http://localhost:4173/') + '?debug'); await p.waitForTimeout(1800);
     for (const [name, modal] of VIEWS) {
       if (only && !only.includes(name)) continue;

@@ -563,6 +563,12 @@ function clink(t: number): void {
   if (Math.random() < 0.4) tone(f * 0.92, t + 0.09, 0.14, 'sine', 0.012, sfxGain);
 }
 
+/** Lautstärke der Hintergrundgeräusche (früher nur an/aus). */
+export function ambienceVolume(s: { ambience?: boolean; ambienceVol?: number }): number {
+  if (typeof s.ambienceVol === 'number') return Math.max(0, Math.min(1, s.ambienceVol));
+  return s.ambience === false ? 0 : 1;
+}
+
 function startAmbience(): void {
   if (!ctx || ambTimer !== undefined) return;
   murmur = noiseBed('bandpass', 420, 0.7);
@@ -571,12 +577,13 @@ function startAmbience(): void {
   ambTimer = window.setInterval(() => {
     if (!ctx || !murmur || !rain) return;
     const t = ctx.currentTime;
-    const on = settings.ambience !== false && !settings.muted && settings.sfx > 0 && document.visibilityState === 'visible' && !mood;
-    const crowd = on ? Math.min(0.05, 0.006 + ambGuests * 0.0055) * (0.85 + Math.random() * 0.3) : 0;
+    const vol = ambienceVolume(settings);
+    const on = vol > 0 && !settings.muted && document.visibilityState === 'visible' && !mood;
+    const crowd = on ? vol * Math.min(0.05, 0.006 + ambGuests * 0.0055) * (0.85 + Math.random() * 0.3) : 0;
     murmur.gain.gain.setTargetAtTime(crowd, t, 0.8);
-    rain.gain.gain.setTargetAtTime(on && rainyDay(new Date()) ? 0.03 : 0, t, 1.5);
+    rain.gain.gain.setTargetAtTime(on && rainyDay(new Date()) ? 0.03 * vol : 0, t, 1.5);
     if (!on) return;
-    if (Math.random() < 0.03 + ambGuests * 0.02) clink(t + Math.random() * 0.8);
+    if (Math.random() < (0.03 + ambGuests * 0.02) * vol) clink(t + Math.random() * 0.8);
     if (t > nextKettle) {
       kettle(t);
       nextKettle = t + 180 + Math.random() * 240;
