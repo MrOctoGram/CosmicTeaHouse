@@ -69,17 +69,27 @@ function FlowerArch() {
 /** Die Szene des Gewächshauses (800×420 wie der Laden). */
 /** Earl, die Gewächshausschnecke, kriecht gemächlich über den Boden. */
 function Snail() {
+  // Comic-Schnecke: großes Spiralhaus, Fühler mit Kulleraugen, Lächeln und eine glänzende Schleimspur.
   return (
-    <g transform="translate(480 384)"><g class="gh-snail">
-      <g {...thin} stroke-width="2.5">
-        <path d="M-4 0 q-4 -10 6 -12 h38 q8 0 10 -8 l3 -12 M48 -20 l7 -10" fill="#B5CF8E" />
-        <circle cx="50" cy="-33" r="2.5" fill={INK} stroke="none" /><circle cx="56" cy="-31" r="2.5" fill={INK} stroke="none" />
-        <path d="M-6 0 h52 q4 0 4 -4" fill="none" />
-        <circle cx="16" cy="-20" r="18" fill="#E9A23B" />
-        <path d="M16 -20 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6" fill="none" stroke-width="2" />
-        <circle cx="42" cy="-14" r="1.6" fill={INK} stroke="none" />
+    <g transform="translate(470 386)"><g class="gh-snail">
+      <path d="M-58 1 q20 3 44 0" stroke="#CFEFF5" stroke-width="5" stroke-linecap="round" opacity="0.75" fill="none" />
+      <path d="M-50 -1 h14 M-28 0 h8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+      <g {...thin} stroke-width="2.6">
+        {/* Fuß und Kopf */}
+        <path d="M-14 0 q-6 -9 4 -11 h44 q10 0 14 -10 q4 -12 14 -12 q12 0 12 14 q0 14 -14 18 q-8 1 -12 1 z" fill="#C7E39A" />
+        <path d="M-6 -4 h40" fill="none" stroke-width="1.5" opacity="0.4" />
+        {/* Fühler mit Augen */}
+        <path d="M56 -30 q-4 -12 -10 -20 M66 -30 q2 -12 8 -20" fill="none" />
+        <circle cx="45" cy="-52" r="6.5" fill="#FFFFFF" /><circle cx="75" cy="-52" r="6.5" fill="#FFFFFF" />
+        <circle cx="46.5" cy="-51" r="3" fill={INK} stroke="none" /><circle cx="76.5" cy="-51" r="3" fill={INK} stroke="none" />
+        <circle cx="47.5" cy="-52.5" r="1" fill="#FFFFFF" stroke="none" /><circle cx="77.5" cy="-52.5" r="1" fill="#FFFFFF" stroke="none" />
+        <path d="M62 -14 q5 4 10 0" fill="none" stroke-width="2" />
+        <ellipse cx="72" cy="-19" rx="3" ry="2" fill="#F2B5B0" stroke="none" opacity="0.8" />
+        {/* Schneckenhaus mit deutlicher Spirale */}
+        <circle cx="14" cy="-30" r="24" fill="#E9A23B" />
+        <path d="M14 -30 m0 -16 a16 16 0 1 1 -16 16 a11 11 0 0 1 11 -11 a7 7 0 1 1 -7 7 a3.5 3.5 0 0 1 3.5 -3.5" fill="none" stroke-width="2.6" />
+        <path d="M-2 -46 q8 -6 16 -6" fill="none" stroke="#FFF3D6" stroke-width="2.5" opacity="0.8" />
       </g>
-      <path d="M-40 2 h34" stroke="#E6F7FA" stroke-width="3" stroke-linecap="round" opacity="0.6" />
     </g></g>
   );
 }
@@ -285,7 +295,7 @@ export function GreenhouseScene() {
     <section class={`card greenhouse ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.green.title}>
       <RoomStage light={life.light} pages={L.life.rooms.pagesGreen}
         art={<GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} />}
-        pets={g.level >= 2 ? [{ x: 460, y: 340, w: 200, h: 60, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines, onPoke: () => { recordEarl(game, life.weather === 'rain'); notify(); } }] : []} />
+        pets={g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines, onPoke: () => { recordEarl(game, life.weather === 'rain'); notify(); } }] : []} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.green.levelNames[g.level - 1]}</strong>

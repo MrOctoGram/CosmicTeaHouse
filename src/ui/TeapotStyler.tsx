@@ -8,6 +8,37 @@ import { play } from '../audio';
 import { Teapot } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
+import { POT_OUTFITS, PotOutfitChoice, calendarOutfit, outfitKey } from '../game/potmind';
+import { potOutfitNow } from './PotMind';
+
+/** v1.20: Saison-Kleiderschrank. Einmal getragene Outfits bleiben wählbar, kommende sind nur angedeutet. */
+function Wardrobe({ choice, apply }: { choice: PotOutfitChoice; apply: (c: Partial<TeapotStyle>) => void }) {
+  const { L, fill } = useL();
+  const K = L.kanne;
+  const seen = game.journey.unlocked ?? [];
+  const today = calendarOutfit(new Date());
+  const chip = (id: PotOutfitChoice, label: string, open = true, title?: string) => (
+    <button key={id} type="button" class={`chip ${choice === id ? 'on' : ''} ${open ? '' : 'locked-chip'}`} aria-pressed={choice === id}
+      disabled={!open} title={title} onClick={() => apply({ outfit: id })}>
+      {!open && <svg class="lock-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor" /><path d="M5 7 V5 a3 3 0 0 1 6 0 V7" fill="none" stroke="currentColor" stroke-width="2" /></svg>}
+      {label}{!open && title && <span class="sr-only"> · {title}</span>}
+    </button>
+  );
+  return (
+    <fieldset>
+      <legend>{K.wardrobe}</legend>
+      <div class="chips outfit-chips">
+        {chip('auto', K.outfitAuto)}
+        {chip('off', K.outfitOff)}
+        {POT_OUTFITS.map((o) => {
+          const open = seen.includes(outfitKey(o)) || o === today;
+          return chip(o, K.outfits[o], open, open ? undefined : fill(K.outfitLocked, { when: K.outfitWhen[o] }));
+        })}
+      </div>
+      <small class="muted">{K.wardrobeHint}</small>
+    </fieldset>
+  );
+}
 
 // Eigene Komponente außerhalb von TeapotStyler: als innere Funktion würde sie bei jedem
 // Spiel-Tick neu erzeugt, die Knöpfe würden ständig neu eingehängt und Klicks gingen verloren.
@@ -50,7 +81,7 @@ export function TeapotStyler() {
     <Modal title={L.pot.title} wide>
       <p class="muted">{L.pot.intro}</p>
       <div class="styler">
-        <div class="styler-preview"><Teapot look={t} />{t.name && <span class="pot-name in-preview">{t.name}</span>}</div>
+        <div class="styler-preview"><Teapot look={t} outfit={potOutfitNow()} />{t.name && <span class="pot-name in-preview">{t.name}</span>}</div>
         <div class="styler-options">
           <fieldset>
             <legend>{L.meins.name}</legend>
@@ -88,12 +119,13 @@ export function TeapotStyler() {
           <fieldset><legend>{L.pot.face}</legend><Options t={t} apply={apply} field="face" ids={TEAPOT_FACES} names={L.pot.faces} /></fieldset>
           <fieldset><legend>{L.pot.hat}</legend><Options t={t} apply={apply} field="hat" ids={TEAPOT_HATS} names={L.pot.hats} /></fieldset>
           <fieldset><legend>{L.meins.acc}</legend><Options t={t} apply={apply} field="acc" ids={TEAPOT_ACCS} names={L.meins.accs} /></fieldset>
+          <Wardrobe choice={t.outfit ?? 'auto'} apply={apply} />
           {lockedHints.length > 0 && (
             <ul class="lock-list small-text muted">
               {lockedHints.map((id) => <li key={id}>{fill(L.pot.locked, { how: L.pot.locks[TEAPOT_LOCKS[id]!] })}</li>)}
             </ul>
           )}
-          <button type="button" class="btn ghost" onClick={() => apply({ ...DEFAULT_TEAPOT, name: t.name })}>{L.pot.reset}</button>
+          <button type="button" class="btn ghost" onClick={() => apply({ ...DEFAULT_TEAPOT, name: t.name, outfit: t.outfit })}>{L.pot.reset}</button>
         </div>
       </div>
     </Modal>

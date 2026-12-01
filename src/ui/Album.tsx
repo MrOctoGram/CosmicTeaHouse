@@ -1,8 +1,8 @@
 // Sammlung: die vier Sammelbücher (v1.20), Erinnerungen und Erfolge in einem Fenster.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { SPECIES } from '../game/data';
 import { ACHIEVEMENTS, DOUGHS, FISH, SECTORS, SHAPES } from '../game/engine';
-import { BookId, bookNews, bookProgress } from '../game/dex';
+import { BOOKS, BookId } from '../game/dex';
 import { game } from '../store';
 import { play } from '../audio';
 import { Modal } from './Modal';
@@ -10,9 +10,13 @@ import { useL } from './hooks';
 import { AchievementList } from './Extras';
 import { DexBook } from './Dex';
 import { MementoAlbum } from './Mementos';
-import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
+import { PlaceIntro } from './Intro';
+import { ALBUM_KEYS, albumNews, collectionCounts, markSeen, newIn } from './collections';
+import { closeModal, openModal } from './uistate';
+import { CELLAR_BOOK_SIZE, cellarLegends, cellarUnlocked } from '../game/cellar';
 
 type Tab = 'guests' | 'cookies' | 'plants' | 'fish' | 'memories' | 'ach';
+const isBook = (t: Tab): t is BookId => (BOOKS as string[]).includes(t);
 
 /** Zählt alle Sammelstücke für die Anzeige im Kopf. */
 export function collectionCount(): { n: number; total: number } {
@@ -22,25 +26,36 @@ export function collectionCount(): { n: number; total: number } {
   return { n: fish + cookies + gear + game.achievements.length, total: FISH.length + DOUGHS.length * SHAPES.length + SPECIES.length * SECTORS.length + ACHIEVEMENTS.length };
 }
 
-export function AlbumModal({ tab: initial }: { tab?: Tab }) {
-  const { L } = useL();
-  const [tab, setTab] = useState<Tab>(initial ?? 'guests');
-  const bp = (b: BookId): [number, number] => { const p = bookProgress(game, b); return [p.got, p.total]; };
-  const counts: Record<Tab, [number, number]> = {
-    guests: bp('guests'), cookies: bp('cookies'), plants: bp('plants'), fish: bp('fish'),
-    memories: [giftsOwned(game) + photosOwned(game), GIFT_COUNT + PHOTO_COUNT],
-    ach: [game.achievements.length, ACHIEVEMENTS.length],
-  };
+export function AlbumModal({ tab: initial, id }: { tab?: Tab; id?: string }) {
+  const { L, fill } = useL();
+  const counts = collectionCounts();
+  // Ohne Wunsch-Reiter öffnet die Sammlung dort, wo es Neues gibt.
+  const [tab, setTab] = useState<Tab>(initial ?? (ALBUM_KEYS.find((k) => newIn(k, counts) > 0) as Tab | undefined) ?? 'guests');
+  // Der offene Reiter gilt als gesehen (auch wenn währenddessen Neues dazukommt).
+  useEffect(() => { if (!isBook(tab)) markSeen(tab); }, [tab, counts[tab][0]]);
+  const news = albumNews(counts);
+  const hub = (kind: 'book' | 'storybook' | 'cellar') => () => { play('page'); closeModal(); openModal({ kind }); };
   return (
     <Modal title={L.v1.album.title} wide>
+      <PlaceIntro id="album" help={false} />
+      <div class="hub-row">
+        <span class="hub-label">{L.orient.hub}:</span>
+        <button type="button" class="btn small ghost" onClick={hub('book')}>{L.orient.recipes} <small>{counts.recipes[0]}/{counts.recipes[1]}</small>{newIn('recipes', counts) > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}</button>
+        <button type="button" class="btn small ghost" onClick={hub('storybook')}>{L.orient.stories}</button>
+        {cellarUnlocked(game) && <button type="button" class="btn small ghost" onClick={hub('cellar')}>{L.orient.cellarBook} <small>{cellarLegends(game)}/{CELLAR_BOOK_SIZE}</small></button>}
+        <span class="spacer" />
+        {news > 0 && <button type="button" class="btn small" onClick={() => { play('page'); markSeen(...ALBUM_KEYS); }}>{L.orient.allSeen}</button>}
+      </div>
       <div class="chips album-tabs" role="tablist">
-        {(['guests', 'cookies', 'plants', 'fish', 'memories', 'ach'] as Tab[]).map((t) => (
+        {ALBUM_KEYS.map((k) => k as Tab).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => { setTab(t); play('page'); }}>
-            {t === 'memories' ? L.memories.tab : t === 'ach' ? L.v1.album.tabs.ach : L.dex.books[t].title} <small>{counts[t][0]}/{counts[t][1]}</small>{t !== 'memories' && t !== 'ach' && bookNews(game, t) > 0 && <span class="news-tag">{bookNews(game, t)}</span>}
+            {isBook(t) ? L.dex.books[t].title : t === 'memories' ? L.memories.tab : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
+            {tab !== t && newIn(t, counts) > 0 && <span class="new-tag">{fill(L.orient.newCount, { n: newIn(t, counts) })}</span>}
           </button>
         ))}
       </div>
-      {tab !== 'memories' && tab !== 'ach' && <DexBook key={tab} book={tab} />}
+      {tab === 'fish' && <PlaceIntro id="fishdex" help={false} />}
+      {isBook(tab) && <DexBook key={tab} book={tab} initial={tab === initial ? id : undefined} />}
       {tab === 'memories' && <MementoAlbum />}
       {tab === 'ach' && <AchievementList />}
     </Modal>
