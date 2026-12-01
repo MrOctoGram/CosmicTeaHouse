@@ -1,4 +1,5 @@
 // Texts for v1.18 “Memories”: gifts from regulars and snapshots.
+import { ferneGiftsEn, fernePhotosEn } from './ferne.en';
 
 export const albumEn = {
   tab: 'Memories',
@@ -16,6 +17,7 @@ export const albumEn = {
   ledge: 'Picture ledge',
   ledgeHint: 'Choose what stands here in the album under “Memories”.',
   giftNames: {
+    ...ferneGiftsEn,
     mug: { name: 'Station mug', desc: 'Coffee ring inside, tea ring outside. Ada swears both are on purpose.' },
     patch: { name: 'Mission patch', desc: '“Tea house mission, day 1”. The crew stitched one just for you.' },
     rocket: { name: 'Rocket model', desc: 'A model of the old ferry the crew first came on. The hatch really opens.' },
@@ -36,6 +38,7 @@ export const albumEn = {
     kite: { name: 'Star kite', desc: 'A kite for solar wind. The Inklings fly it between the asteroids.' },
   },
   photoNames: {
+    ...fernePhotosEn,
     arrive_crew: 'The first day at the tea house',
     arrive_glorbs: 'The Glorbs’ first visit',
     arrive_vexari: 'Visitors from the Ember Cloud',
@@ -48,6 +51,9 @@ export const albumEn = {
     critic: 'Monsieur Infusé is pleased',
     pirates: 'The Black Kettle turns away',
     journey: 'Setting off on a star journey',
+    group: 'Everyone together: the group photo',
+    wedding: 'The tea wedding',
+    stammtisch: 'All the regulars together',
   },
   photoHints: {
     arrive: 'Arrives once these guests visit for the first time.',
@@ -57,5 +63,8 @@ export const albumEn = {
     critic: 'Win over the critic once.',
     pirates: 'Win a pirate defence mission.',
     journey: 'Set off on your first star journey.',
+    group: 'Complete the guest book.',
+    wedding: 'Celebrate Quartz and Twinkle’s wedding.',
+    stammtisch: 'Share every moment of all six friendships.',
   },
 };

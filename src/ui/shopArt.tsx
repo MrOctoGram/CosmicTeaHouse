@@ -2,10 +2,16 @@
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
 import { worldBox } from './houseZoom';
 import type { JSX } from 'preact';
+import { FestOutside } from './Festivals';
 import type { BuildingId, SpeciesId } from '../game/data';
 import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, CurtainStyle, FACADE_COLORS, RunnerStyle, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
 import { GUESTS } from './art';
 import { Spark, starPath } from './stageArt';
+import { bookComplete } from '../game/dex';
+import { game } from '../store';
+
+/** v1.20: Belohnung fürs volle Angel-Lexikon. */
+const goldKoi = () => !!game.dex && bookComplete(game, 'fish');
 
 const INK = '#3B2A2F';
 const ink = { stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -312,6 +318,7 @@ function Aquarium({ v }: V) {
         <path d="M4 44 q36 -6 72 0 v4 q0 4 -6 4 h-60 q-6 0 -6 -4 z" fill="#E9C46A" />
         <path d="M18 46 q-4 -14 2 -24 M22 46 q6 -10 2 -18" fill="none" stroke="#6B8F4E" stroke-width="3" />
         <g class="fish"><path d="M44 26 q8 -8 16 0 q-8 8 -16 0 z l-6 -5 v10 z" fill={w.fish} stroke-width="2" /></g>
+        {goldKoi() && <g class="fish gold-koi"><path d="M26 34 q6 -6 12 0 q-6 6 -12 0 z l-5 -4 v8 z" fill="#FFD34D" stroke-width="2" /><circle cx="34" cy="33" r="1.2" fill="#3B2A2F" stroke="none" /></g>}
         <circle cx="58" cy="18" r="2.5" fill="#FFFFFF" stroke-width="1.5" /><circle cx="62" cy="12" r="1.8" fill="#FFFFFF" stroke-width="1.5" />
         <rect x="2" y="4" width="76" height="6" rx="3" fill="#5B7DB8" />
       </g>
@@ -733,6 +740,7 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds, hous
           {Array.from({ length: 24 }, (_, i) => <path key={i} class={`flake f${i % 4}`} d={starPath((i * 97) % 800, (i * 61) % 380, 4 + (i % 3))} />)}
         </g>
       )}
+      <FestOutside />
     </svg>
   );
 }

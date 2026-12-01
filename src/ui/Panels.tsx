@@ -9,7 +9,8 @@ import {
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
-import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
+import { debugBondNow } from '../game/bonds';
+import { applyFestSetting, debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
@@ -238,6 +239,10 @@ export function SettingsPanel() {
       </fieldset>
       <fieldset class="settings-group">
         <legend>{Z.sections.play}</legend>
+        <label class="check" title={L.feste.settingHint}>
+          <input type="checkbox" checked={settings.festivals !== false} onChange={(e) => { set('festivals', (e.target as HTMLInputElement).checked); applyFestSetting(); notify(); }} />
+          <span>{L.feste.settingLabel}</span>
+        </label>
         <label class="check">
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
@@ -398,6 +403,7 @@ export function Arrival({ species }: { species: SpeciesId }) {
         <div>
           <p><strong>{fill(L.ui.newIngredients, { list: sp.ingredients.map((i) => L.ingredients[i]).join(', ') })}</strong></p>
           {species === 'glorbs' && <p>{L.ui.arrivalMenu}</p>}
+          {sp.sector && <p class="far-arrival"><strong>{fill(L.ferne.farFrom, { sector: L.journey.sectors[sp.sector].name })}</strong><br />{fill(L.ferne.arrivalFarSub, { ing: L.ingredients[sp.ingredients[0]] })}</p>}
           <p class="muted">{L.species[species].bonus}</p>
         </div>
       </div>
@@ -434,7 +440,7 @@ export function GrandFinale() {
     <Modal title={fin.title} wide>
       <div class="finale">
         <div class="finale-guests" aria-hidden="true">
-          {SPECIES.map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
+          {SPECIES.filter((sp) => !sp.sector || game.far.met.includes(sp.id)).map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
         </div>
         {fin.text.map((t, i) => <p key={i}>{t}</p>)}
         <p><strong>{fin.thanks}</strong></p>
@@ -458,6 +464,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
       <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; game.cupsGame.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
+      <button type="button" class="chip" onClick={() => { debugBondNow(game); notify(); }}>{L.bonds.ui.debugNow}</button>
     </div>
   );
 }

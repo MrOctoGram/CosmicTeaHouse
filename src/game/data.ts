@@ -4,14 +4,20 @@
 export type Aroma = 'sweet' | 'herb' | 'spicy' | 'floral' | 'mineral' | 'cosmic';
 export type Temp = 'iced' | 'warm' | 'hot' | 'boiling';
 export type BaseTea = 'green' | 'black' | 'white';
-export type SpeciesId = 'crew' | 'glorbs' | 'vexari' | 'lumids' | 'pebbles' | 'squids';
+export type SpeciesId = 'crew' | 'glorbs' | 'vexari' | 'lumids' | 'pebbles' | 'squids' | FarSpeciesId;
+/** v1.20 Ferne Gäste: je ein Gast pro Reiseziel. */
+export type FarSpeciesId = 'moths' | 'tardis' | 'newts' | 'whales';
+export type FarSector = 'nebula' | 'frost' | 'ember' | 'quiet';
 export type IngredientId =
   | 'honey' | 'lemon' | 'mint'
   | 'comet_ice' | 'jelly_pearls' | 'moon_sugar'
   | 'ember_pepper' | 'amber_resin' | 'roast_spores'
   | 'star_blossom' | 'photon_nectar' | 'aurora_dew'
   | 'geode_salt' | 'moss_milk' | 'cave_honey'
-  | 'ink_berry' | 'nebula_foam' | 'tide_pepper';
+  | 'ink_berry' | 'nebula_foam' | 'tide_pepper'
+  | 'lantern_pollen' | 'glacier_mint' | 'smoke_vanilla' | 'hum_lavender'
+  // v1.20 Festzutaten (nur während ihres Fests im Brühtisch)
+  | 'kluntje' | 'tea_bud' | 'stardust' | 'osmanthus';
 export type BuildingId = 'kettle' | 'drone' | 'garden' | 'lounge' | 'asteroid' | 'caravan' | 'icewell' | 'observatory' | 'portal';
 
 export interface BuildingDef {
@@ -46,6 +52,9 @@ export const BUILDING_EXTRA_MULT = 1.5;
 /** Preis einer Zwischen-Verbesserung: so viele Gebäude-Preise zu dem Zeitpunkt, an dem sie erscheint. */
 export const BUILDING_EXTRA_PRICE = 60;
 
+/** v1.20: Ab so viel verdientem Geld im Durchlauf kommen Sektorgäste. */
+export const FAR_THRESHOLD = 50_000_000;
+
 export interface SpeciesDef {
   id: SpeciesId;
   threshold: number; // insgesamt verdiente SM in diesem Durchlauf
@@ -55,6 +64,10 @@ export interface SpeciesDef {
   ingredients: IngredientId[];
   color: string;
   tint: string;
+  /** v1.20: Sektorgast, der nur in diesem Reiseziel lebt (bis er befreundet ist). */
+  sector?: FarSector;
+  /** v1.20: so viele Reisemarken insgesamt, bevor sich der Laden bis zu ihm herumgesprochen hat. */
+  marks?: number;
 }
 
 export const SPECIES: SpeciesDef[] = [
@@ -64,7 +77,18 @@ export const SPECIES: SpeciesDef[] = [
   { id: 'lumids', threshold: 2_000_000, temp: 'hot', likes: ['floral', 'cosmic'], dislikes: ['herb'], ingredients: ['star_blossom', 'photon_nectar', 'aurora_dew'], color: '#B07A12', tint: '#FFF4CF' },
   { id: 'pebbles', threshold: 80_000_000, temp: 'warm', likes: ['mineral', 'herb'], dislikes: ['cosmic'], ingredients: ['geode_salt', 'moss_milk', 'cave_honey'], color: '#6B7F5A', tint: '#E7EEDC' },
   { id: 'squids', threshold: 1_500_000_000, temp: 'iced', likes: ['cosmic', 'spicy'], dislikes: ['herb'], ingredients: ['ink_berry', 'nebula_foam', 'tide_pepper'], color: '#3D5A9E', tint: '#DFE6F7' },
+  // v1.20 Ferne Gäste: kommen nur in ihrem Sektor, ab einer Zahl Reisemarken und 50 Mio. im Durchlauf.
+  { id: 'moths', threshold: FAR_THRESHOLD, sector: 'nebula', marks: 5, temp: 'warm', likes: ['floral', 'sweet'], dislikes: ['spicy'], ingredients: ['lantern_pollen'], color: '#9A4F7E', tint: '#F7E3EE' },
+  { id: 'tardis', threshold: FAR_THRESHOLD, sector: 'frost', marks: 20, temp: 'boiling', likes: ['herb', 'cosmic'], dislikes: ['floral'], ingredients: ['glacier_mint'], color: '#3E7598', tint: '#DFEDF5' },
+  { id: 'newts', threshold: FAR_THRESHOLD, sector: 'ember', marks: 50, temp: 'iced', likes: ['spicy', 'sweet'], dislikes: ['mineral'], ingredients: ['smoke_vanilla'], color: '#B04A22', tint: '#FBE3D6' },
+  { id: 'whales', threshold: FAR_THRESHOLD, sector: 'quiet', marks: 120, temp: 'warm', likes: ['floral', 'mineral'], dislikes: ['spicy'], ingredients: ['hum_lavender'], color: '#2F7A74', tint: '#DDF0EE' },
 ];
+
+/** Die sechs Gästearten der Station (ohne Sektorgäste). */
+export const CORE_SPECIES = SPECIES.filter((sp) => !sp.sector);
+/** v1.20: die vier Sektorgäste. */
+export const FAR_SPECIES = SPECIES.filter((sp) => !!sp.sector);
+export const isFarSpecies = (id: SpeciesId) => !!SPECIES.find((sp) => sp.id === id)?.sector;
 
 /** Ende des Prototyps: das Sternenfest. */
 export const PROTOTYPE_GOAL = 10_000_000_000;
@@ -88,6 +112,14 @@ export const INGREDIENTS: Record<IngredientId, { aromas: Aroma[] }> = {
   ink_berry: { aromas: ['sweet', 'cosmic'] },
   nebula_foam: { aromas: ['floral', 'cosmic'] },
   tide_pepper: { aromas: ['spicy', 'mineral'] },
+  lantern_pollen: { aromas: ['floral', 'sweet'] },
+  glacier_mint: { aromas: ['herb', 'cosmic'] },
+  smoke_vanilla: { aromas: ['sweet', 'spicy'] },
+  hum_lavender: { aromas: ['floral', 'herb'] },
+  kluntje: { aromas: ['sweet', 'mineral'] },
+  tea_bud: { aromas: ['floral', 'herb'] },
+  stardust: { aromas: ['cosmic', 'sweet'] },
+  osmanthus: { aromas: ['floral', 'sweet'] },
 };
 
 export const BASES: Record<BaseTea, { aroma: Aroma }> = {
@@ -136,6 +168,19 @@ export const SIGNATURES: SignatureDef[] = [
   { id: 'nebula_float', species: 'squids', base: 'white', temp: 'iced', ingredients: ['nebula_foam'] },
   { id: 'deep_current', species: 'squids', base: 'black', temp: 'iced', ingredients: ['tide_pepper', 'ink_berry'] },
   { id: 'eight_arms', species: 'squids', base: 'green', temp: 'iced', ingredients: ['nebula_foam', 'tide_pepper'] },
+  // v1.20 Ferne Gäste
+  { id: 'lantern_glow', species: 'moths', base: 'white', temp: 'warm', ingredients: ['lantern_pollen'] },
+  { id: 'moth_milk', species: 'moths', base: 'green', temp: 'warm', ingredients: ['honey', 'lantern_pollen'] },
+  { id: 'fog_lullaby', species: 'moths', base: 'white', temp: 'warm', ingredients: ['lantern_pollen', 'star_blossom'] },
+  { id: 'thaw_brew', species: 'tardis', base: 'green', temp: 'boiling', ingredients: ['glacier_mint'] },
+  { id: 'deep_freeze', species: 'tardis', base: 'black', temp: 'boiling', ingredients: ['comet_ice', 'glacier_mint'] },
+  { id: 'water_bear', species: 'tardis', base: 'green', temp: 'boiling', ingredients: ['glacier_mint', 'moss_milk'] },
+  { id: 'cool_ember', species: 'newts', base: 'black', temp: 'iced', ingredients: ['smoke_vanilla'] },
+  { id: 'spark_float', species: 'newts', base: 'white', temp: 'iced', ingredients: ['jelly_pearls', 'smoke_vanilla'] },
+  { id: 'salamander_sip', species: 'newts', base: 'green', temp: 'iced', ingredients: ['ember_pepper', 'smoke_vanilla'] },
+  { id: 'hum_tea', species: 'whales', base: 'white', temp: 'warm', ingredients: ['hum_lavender'] },
+  { id: 'whale_song', species: 'whales', base: 'green', temp: 'warm', ingredients: ['geode_salt', 'hum_lavender'] },
+  { id: 'slow_tide', species: 'whales', base: 'white', temp: 'warm', ingredients: ['hum_lavender', 'nebula_foam'] },
 ];
 
 /** Kapitel pro Stammgast; jedes endet mit einer Antwortwahl. */

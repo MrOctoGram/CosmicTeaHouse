@@ -11,6 +11,8 @@ import { play } from '../audio';
 import { GUESTS } from './art';
 import { Bitterblatt, Kruemel, OpaOolong } from './characters';
 import { Modal } from './Modal';
+import { BondsBook } from './Bonds';
+import { FestStorySection } from './Festival';
 import { useL } from './hooks';
 import { closeModal, openModal } from './uistate';
 
@@ -317,6 +319,8 @@ export function StoryBook() {
         {main >= MAIN_CHAPTERS ? <p class="book-hint done">{T.ui.finished}</p>
           : !ready && hint && <p class="book-hint"><strong>{T.ui.nextHint}</strong> {T.hints[hint]}</p>}
       </section>
+      <BondsBook />
+      <FestStorySection />
       <section class="book-sec">
         <h3>{T.ui.questsHead}</h3>
         <QuestList />

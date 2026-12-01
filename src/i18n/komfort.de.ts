@@ -40,6 +40,26 @@ export const komfortDe = {
         'Wir haben eure Kanne nachgemalt. In Tinte. Auf einer Muschel. Sie hängt jetzt in unserer Höhle und alle bewundern sie.',
         'Kleiner Tipp vom Meeresgrund: Wer beim Angeln summt, fängt öfter etwas. Ich habe es nie bewiesen, aber es macht gute Laune.',
       ],
+      moths: [
+        'Fussel hier! Im Nebelhafen ist es heute so dicht, dass ich meine eigenen Fühler nicht sehe. Aber euren Laternenschein finde ich immer.',
+        'Ich habe eine Laterne nach euch benannt. Sie flackert ein bisschen, wenn sie sich freut. Genau wie ich, wenn es Tee gibt.',
+        'Kleine Nachtfalter-Weisheit: Man muss nicht wissen, wohin man fliegt. Man muss nur wissen, wo es warm ist. Bei euch.',
+      ],
+      tardis: [
+        'Tilda grüßt aus dem Frostring. Ich habe heute nur elf Stunden geschlafen, ein Rekord! Danach gleich einen kochenden Tee. Herrlich.',
+        'Im Eis habe ich einen Kieselstein gefunden, der seit tausend Jahren dort liegt. Er sah ein bisschen einsam aus. Ich habe ihm von euch erzählt.',
+        'Wenn ich wieder einfriere, weckt mich bitte mit Firnminze. Das ist der schönste Wecker, den ich kenne.',
+      ],
+      newts: [
+        'ZISCH! Entschuldigung, die Karte ist an einer Ecke angekokelt. Ich habe mich beim Schreiben zu sehr gefreut.',
+        'Auf der Glutstation gibt es jetzt einen Eistee-Tag. Rate mal, wer den erfunden hat. Kleiner Tipp: Er ist orange und funkt.',
+        'Mein Schwanz leuchtet heute besonders hell. Meine Oma sagt, das kommt von gutem Tee und guten Freunden. Also von euch!',
+      ],
+      whales: [
+        'Liebe Teestube, Tante Melodie summt euch eine Strophe durchs All. Wenn es heute leise brummt, war ich das.',
+        'Auf der Stillen Bahn ist es so ruhig, dass man den Tee ziehen hört. Ich habe mir vorgestellt, ich sitze bei euch am Fenster.',
+        'Ein altes Walsprichwort: Wer langsam schwimmt, sieht mehr Sterne. Wer langsam trinkt, schmeckt mehr Tee.',
+      ],
     },
   },
   welcome: {
@@ -66,7 +86,7 @@ export const komfortDe = {
     open: 'Tastenkürzel',
     intro: 'Am PC geht vieles schneller mit der Tastatur. Die Kürzel wirken, solange kein Textfeld aktiv ist.',
     list: [
-      ['1 / 2 / 3', 'Teeladen, Teeküche, Gewächshaus'],
+      ['1 / 2 / 3 / 4', 'Teeladen, Teeküche, Gewächshaus, Sternenhafen'],
       ['Leertaste', 'Tee brühen (im Laden)'],
       ['B', 'Rezeptbuch'],
       ['S', 'Sammlung'],

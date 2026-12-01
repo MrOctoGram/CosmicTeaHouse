@@ -1,4 +1,5 @@
 // Texte für v1.18 „Erinnerungen“: Geschenke der Stammgäste und Schnappschüsse.
+import { ferneGiftsDe, fernePhotosDe } from './ferne.de';
 
 export const albumDe = {
   tab: 'Erinnerungen',
@@ -16,6 +17,7 @@ export const albumDe = {
   ledge: 'Bilderleiste',
   ledgeHint: 'Im Album unter „Erinnerungen“ kannst du aussuchen, was hier steht.',
   giftNames: {
+    ...ferneGiftsDe,
     mug: { name: 'Stationstasse', desc: 'Mit Kaffeerand innen und Teerand außen. Ada schwört, beides sei Absicht.' },
     patch: { name: 'Missions-Aufnäher', desc: '„Teehaus-Mission, Tag 1“. Die Crew hat für dich einen eigenen gestickt.' },
     rocket: { name: 'Raketenmodell', desc: 'Ein Modell der alten Fähre, mit der die Crew zum ersten Mal kam. Die Tür lässt sich öffnen.' },
@@ -36,6 +38,7 @@ export const albumDe = {
     kite: { name: 'Sternendrachen', desc: 'Ein Drachen für Sonnenwind. Die Tintlinge lassen ihn zwischen den Asteroiden steigen.' },
   },
   photoNames: {
+    ...fernePhotosDe,
     arrive_crew: 'Der erste Tag im Teehaus',
     arrive_glorbs: 'Die Glorbs zum ersten Mal da',
     arrive_vexari: 'Besuch aus der Glutwolke',
@@ -48,6 +51,9 @@ export const albumDe = {
     critic: 'Monsieur Infusé ist zufrieden',
     pirates: 'Die Schwarze Kanne dreht ab',
     journey: 'Aufbruch zur Sternenreise',
+    group: 'Alle zusammen: das Gruppenfoto',
+    wedding: 'Die Teehochzeit',
+    stammtisch: 'Der ganze Stammtisch',
   },
   photoHints: {
     arrive: 'Kommt, sobald diese Gäste zum ersten Mal da sind.',
@@ -57,5 +63,8 @@ export const albumDe = {
     critic: 'Überzeuge den Kritiker einmal.',
     pirates: 'Gewinne einen Einsatz der Piratenabwehr.',
     journey: 'Brich zu deiner ersten Sternenreise auf.',
+    group: 'Fülle das Gästebuch ganz.',
+    wedding: 'Feiere die Hochzeit von Quarz und Funkel.',
+    stammtisch: 'Erlebe alle Momente aller sechs Freundschaften.',
   },
 };

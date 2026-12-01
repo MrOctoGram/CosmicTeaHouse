@@ -1,5 +1,6 @@
 // v1.3 „Lebendiger Laden“: Tagestafel, echte Teekultur, Gäste mit Erinnerung, Spuren der Zeit.
 import { SPECIES, STORY_CHAPTERS, SpeciesId } from '../game/data';
+import { festBoard } from './Festivals';
 import { FISH, FishId, regularPresent, speciesDef } from '../game/engine';
 import { TEA_FACTS } from '../game/tea';
 import type { Dict } from '../i18n';
@@ -41,11 +42,12 @@ export function DayBoard() {
   const now = new Date();
   const phase = dayPhase(now);
   const special = dailySpecial(now, game.discovered);
-  const tags = [T[phase], isSunday(now) ? T.sunday : '', rainyDay(now) ? T.rainy : '', starShowerDay(now) ? L.life.rooms.weatherStars : ''].filter(Boolean);
+  const fb = festBoard(L, (n) => boardIndex(now, n));
+  const tags = [fb.tag ?? '', T[phase], isSunday(now) ? T.sunday : '', rainyDay(now) ? T.rainy : '', starShowerDay(now) ? L.life.rooms.weatherStars : ''].filter(Boolean);
   return (
     <div class="dayboard" aria-label={T.board}>
       <span class="dayboard-tags">{tags.join(' · ')}</span>
-      <span class="dayboard-line">„{T.lines[boardIndex(now, T.lines.length)]}“</span>
+      <span class="dayboard-line">„{fb.line ?? T.lines[boardIndex(now, T.lines.length)]}“</span>
       {special && <span class="dayboard-special">{fill(T.special, { tea: sigText(special, L).name })}</span>}
     </div>
   );

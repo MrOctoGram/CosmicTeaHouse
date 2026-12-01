@@ -15,6 +15,7 @@ import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
+import { dexDe } from './dex.de';
 import { orientDe } from './orient.de';
 import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
@@ -23,7 +24,13 @@ import { eggsDe } from './eggs.de';
 import { houseDe } from './house.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { festeDe } from './feste.de';
+import { bondsDe } from './bonds.de';
+import { contestDe } from './contest.de';
+import { expeDe } from './expe.de';
+import { festDe } from './fest.de';
 import { finaleDe, storiesDe } from './stories.de';
+import { ferneDe, ferneSpeciesDe, ferneIngredientsDe, ferneSignaturesDe } from './ferne.de';
 
 export const de = {
   ...extraDe,
@@ -42,8 +49,12 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  contest: contestDe,
+  expe: expeDe,
+  fest: festDe,
   memories: albumDe,
   vorrat: vorratDe,
+  dex: dexDe,
   orient: orientDe,
   komfort: komfortDe,
   rueck: rueckDe,
@@ -53,7 +64,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.34.0',
+    version: 'Prototyp v1.35.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -282,8 +293,8 @@ export const de = {
     hat: 'Hut',
     patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', checks: 'Karos', hearts: 'Herzen', stars: 'Sterne', waves: 'Wellen', moons: 'Monde' },
     faces: { smile: 'Lächeln', happy: 'Fröhlich', sleepy: 'Verschlafen', cat: 'Katze' },
-    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen' },
-    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge' },
+    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen', mortar: 'Doktorhut' },
+    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge', dex: 'Fülle alle vier Sammelbücher' },
     locked: 'Gesperrt: {how}',
     reset: 'Zurück zum Standard',
     color: 'Farbe {n}',
@@ -373,7 +384,9 @@ export const de = {
     candle4: { name: 'Duftkerze Kometenblüte', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
     candle5: { name: 'Duftkerze Sternennacht', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
   },
+  ferne: ferneDe,
   species: {
+    ...ferneSpeciesDe,
     crew: { name: 'Stationscrew', regular: 'Kapitänin Ada', bonus: '+2 % Klickwert je Gunst-Stufe, +5 % je Kapitel' },
     glorbs: { name: 'Glorbs', regular: 'Blubb', bonus: '+3 % Offline-Ertrag je Gunst-Stufe, +5 % je Kapitel' },
     vexari: { name: 'Vexari', regular: 'Z’ix die Händlerin', bonus: 'Gebäude 1 % günstiger je Gunst-Stufe, 2 % je Kapitel' },
@@ -382,6 +395,7 @@ export const de = {
     squids: { name: 'Tintlinge', regular: 'Ink', bonus: 'Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel' },
   },
   ingredients: {
+    ...ferneIngredientsDe,
     honey: 'Honig',
     lemon: 'Zitrone',
     mint: 'Minze',
@@ -400,6 +414,10 @@ export const de = {
     ink_berry: 'Tintenbeere',
     nebula_foam: 'Nebelschaum',
     tide_pepper: 'Gezeitenpfeffer',
+    kluntje: 'Kluntje',
+    tea_bud: 'Teeknospe',
+    stardust: 'Sternenstaub',
+    osmanthus: 'Osmanthusblüte',
   },
   bases: { green: 'Grüntee', black: 'Schwarztee', white: 'Weißtee' },
   temps: { iced: 'eiskalt', warm: 'warm', hot: 'heiß', boiling: 'kochend' },
@@ -407,6 +425,7 @@ export const de = {
   recipeWith: '{base} mit {list}',
   listJoin: ' & ',
   signatures: {
+    ...ferneSignaturesDe,
     honey_white: { name: 'Honig-Weißer', hint: 'Heiß, hell und ein Löffel von etwas Goldenem.', blurb: 'Schmeckt nach dem ersten Morgen auf der Station.' },
     mint_morning: { name: 'Minz-Morgenrunde', hint: 'Grün, heiß und frisch wie ein kühler Gang.', blurb: 'Weckt auch die müdeste Nachtschicht.' },
     lemon_sun: { name: 'Zitronen-Sonnentee', hint: 'Nur warm, hell und ein Spritzer Sonne.', blurb: 'Für Pausen, die länger dauern sollten.' },
@@ -432,6 +451,8 @@ export const de = {
     deep_current: { name: 'Tiefenströmung', hint: 'Schwarz, eiskalt, mit Gezeiten und Beeren.', blurb: 'Für Gäste mit acht Armen und großen Gefühlen.' },
     eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
+  feste: festeDe,
+  bonds: bondsDe,
   stories: storiesDe,
   finale: finaleDe,
 };

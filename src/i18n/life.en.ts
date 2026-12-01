@@ -1,5 +1,6 @@
 // Texts for v1.3 "Living shop": real tea culture, daily rhythm, guest memories, traces of time.
 import type { lifeDe } from './life.de';
+import { ferneOriginsEn } from './ferne.en';
 
 export const lifeEn: typeof lifeDe = {
   tea: {
@@ -11,6 +12,7 @@ export const lifeEn: typeof lifeDe = {
     steepCold: '{a}–{b} h cold',
     steepColdOne: 'about {a} h on ice',
     origin: {
+      ...ferneOriginsEn,
       honey_white: 'The “white peony” from Fujian: young buds with two leaves, gentle and honey-sweet.',
       mint_morning: 'In Morocco, green gunpowder tea with fresh nana mint is poured into glasses from high up so it foams.',
       lemon_sun: '“Silver needles”: only the downy buds, picked by hand in Fuding in spring.',
