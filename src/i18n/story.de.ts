@@ -271,6 +271,7 @@ export const storyDe = {
     pebbles2: {
       title: 'Ruhe für ein Nickerchen',
       goal: 'Gewinne {n}-mal in der Piratenabwehr.',
+      goalCalm: 'Fange {n} Sternschnuppe, solange draußen Ruhe ist.',
       ask: [{ who: 'pebbles', text: 'Diese Piraten machen so einen Lärm. Ich möchte ein Nickerchen machen. Ein kurzes. Nur ein paar Wochen.' }],
       thanks: [{ who: 'pebbles', text: 'Herrlich still. Ich lege mich jetzt kurz hin. Weck mich, wenn der Tee kalt ist.' }],
     },

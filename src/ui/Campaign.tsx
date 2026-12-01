@@ -348,7 +348,7 @@ function QuestList() {
             <G class="book-face small" />
             <div>
               <strong>{T.quests[q.id].title}</strong>
-              <span class="muted small-text">{fill(T.quests[q.id].goal, { n: q.n })}</span>
+              <span class="muted small-text">{fill(q.metric === 'pirates' && game.pirates.off ? (T.quests[q.id] as { goalCalm?: string; goal: string }).goalCalm ?? T.quests[q.id].goal : T.quests[q.id].goal, { n: q.n })}</span>
               {st === 'active' && <QuestBar n={questProgress(game, q.id)} total={q.n} />}
             </div>
             {canOpen ? (

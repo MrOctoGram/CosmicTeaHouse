@@ -1970,3 +1970,16 @@ html.resting .pop { display: none; }
 .mm-card.on { box-shadow: 0 0 0 3px var(--amber, #E9A23B), 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); }
 .mm-card .btn { margin-top: auto; }
 @media (max-width: 900px) { .mm-ledge { top: 25%; height: 12%; } }
+/* v1.15.1 Piraten: Pause und Anlagen-Rollen */
+.td-role { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: #FFD447; line-height: 1.2; }
+.tower-legend .td-role { display: inline; }
+.td-use { display: block; color: #BFE7FF; }
+p.td-use { font-size: 12.5px; }
+.td-menu.dock-top .td-desc.td-use, .td-menu.dock-bottom .td-desc.td-use { display: block; }
+.td-stage.paused svg { filter: saturate(0.6) brightness(0.85); }
+.td-paused { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: min(440px, 86%); padding: 8px 14px; border-radius: 12px; background: rgba(18, 14, 24, 0.88); border: 2px solid #FFD447; color: #EDE7F6; text-align: center; font-size: 13px; pointer-events: none; z-index: 3; }
+.td-paused strong { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFD447; }
+.td-pause[aria-pressed="true"] { background: #FFD447; color: #1A1424; border-color: #FFD447; }
+html.plain .td-paused { border-width: 1px; }
+.td-paused.low { top: auto; bottom: 12px; }
+.td-stage.portrait .td-paused span { display: none; }
