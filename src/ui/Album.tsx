@@ -12,8 +12,10 @@ import { AchievementList } from './Extras';
 import { FishArt } from './Fishing';
 import { CookieArt } from './Bakery';
 import { FishLexicon } from './Pantry';
+import { MementoAlbum } from './Mementos';
+import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
 
-type Tab = 'guests' | 'fish' | 'cookies' | 'ach';
+type Tab = 'guests' | 'memories' | 'fish' | 'cookies' | 'ach';
 
 /** Rendert die Kinder mit der Ausrüstung eines bestimmten Sektors (Preact rendert der Reihe nach, Tiefe zuerst). */
 function GearScope({ sector, children }: { sector: SectorId; children?: ComponentChildren }) {
@@ -112,6 +114,7 @@ export function AlbumModal({ tab: initial }: { tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial ?? 'guests');
   const counts: Record<Tab, [number, number]> = {
     guests: [game.album.gear.length, SPECIES.length * SECTORS.length],
+    memories: [giftsOwned(game) + photosOwned(game), GIFT_COUNT + PHOTO_COUNT],
     fish: [Object.keys(game.fishing.caught).length, FISH.length],
     cookies: [game.bakery.baked.length, DOUGHS.length * SHAPES.length],
     ach: [game.achievements.length, ACHIEVEMENTS.length],
@@ -119,14 +122,15 @@ export function AlbumModal({ tab: initial }: { tab?: Tab }) {
   return (
     <Modal title={L.v1.album.title} wide>
       <div class="chips album-tabs" role="tablist">
-        {(['guests', 'fish', 'cookies', 'ach'] as Tab[]).map((t) => (
+        {(['guests', 'memories', 'fish', 'cookies', 'ach'] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => { setTab(t); play('page'); }}>
-            {t === 'fish' ? L.vorrat.lexicon.title : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
+            {t === 'fish' ? L.vorrat.lexicon.title : t === 'memories' ? L.memories.tab : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
           </button>
         ))}
       </div>
-      {tab !== 'ach' && <p class="muted">{fill(L.v1.album.progress, { n: counts[tab][0], total: counts[tab][1] })}</p>}
+      {tab !== 'ach' && tab !== 'memories' && <p class="muted">{fill(L.v1.album.progress, { n: counts[tab][0], total: counts[tab][1] })}</p>}
       {tab === 'guests' && <Guests />}
+      {tab === 'memories' && <MementoAlbum />}
       {tab === 'fish' && <Fish />}
       {tab === 'cookies' && <Cookies />}
       {tab === 'ach' && <AchievementList />}

@@ -13,6 +13,8 @@ import { nebenbeiEn } from './nebenbei.en';
 import { kritikEn } from './kritik.en';
 import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
+import { albumEn } from './album.en';
+import { kellerEn } from './keller.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -32,6 +34,8 @@ export const en: Dict = {
   nebenbei: nebenbeiEn,
   kritik: kritikEn,
   talente: talenteEn,
+  keller: kellerEn,
+  memories: albumEn,
   vorrat: vorratEn,
   meta: {
     title: 'Orbit & Oolong',
