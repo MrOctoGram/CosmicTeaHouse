@@ -25,6 +25,7 @@ import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
 import { WelcomeSummary } from './Komfort';
+import { StatsCurve, StatsRecords } from './Rueckmeldung';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -57,6 +58,8 @@ export function Stats() {
           <tr><th scope="row">{L.ui.statsPlaytime}</th><td>{ft(game.time)}</td></tr>
         </tbody>
       </table>
+      <StatsCurve />
+      <StatsRecords />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (

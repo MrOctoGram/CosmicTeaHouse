@@ -16,6 +16,7 @@ import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
 import { orientEn } from './orient.en';
 import { komfortEn } from './komfort.en';
+import { rueckEn } from './rueck.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
 import { bondsEn } from './bonds.en';
@@ -46,10 +47,11 @@ export const en: Dict = {
   vorrat: vorratEn,
   orient: orientEn,
   komfort: komfortEn,
+  rueck: rueckEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.24.0',
+    version: 'Prototype v1.25.0',
   },
   ui: {
     updateReady: 'A new version is available.',
