@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Tea Cup of the Galaxy',
         items: [
@@ -20,6 +20,18 @@ export const extraEn: typeof extraDe = {
           'The special rules bring in the tea cellar, the cookie jars and the pantry. Ticks while you get ready show what pleases the jury; after the show you see exactly what cost points.',
           'Losing costs nothing, and you can try again right away. Wins earn bronze, silver or gold trophies for the picture ledges in your shop and lasting trophy shine (up to +24% production, kept across journeys). After the final, Silvio invites you to a tea evening now and then.',
           'The Tea Cup lives under “Activities”. Three new achievements.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'More comfort',
+        items: [
+          'The postcards at the counter can now be tapped: every regular writes you a little note that grows with their story, and once a day a tip is tucked inside. A yellow dot shows new post. The fish photo, pennant, medal and ticket now lead to the right place too.',
+          'Return summary: after a break you see what has matured, become ready or is new in the meantime, with a button to go there. “Collect everything” reads all postcards and tastes legendary teas in one go.',
+          'In the tea cellar, one button tastes all legendary teas at once.',
+          'Keyboard shortcuts on PC: 1/2/3 for the places, Space brews tea, B, S, T, G, V, L, K, R, A and E open the recipe book, collection, talents, games and more. Press ? (or use the ⋯ menu) for an overview.',
+          '“Up next” above the buildings shows which building you can afford next and when. Hover over your coins to see the exact number.',
         ],
       },
       {

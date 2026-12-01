@@ -1,4 +1,4 @@
-// v1.20 Teepokal: Silvio Samowar, sein Dampfwölkchen Puff, Pokale und Punktekarten im Tusche-&-Tee-Stil.
+// v1.23 Teepokal: Silvio Samowar, sein Dampfwölkchen Puff, Pokale und Punktekarten im Tusche-&-Tee-Stil.
 import type { JSX } from 'preact';
 
 const INK = '#3B2A2F';

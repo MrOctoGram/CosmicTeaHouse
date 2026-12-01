@@ -1,4 +1,4 @@
-// v1.20 Teepokal der Galaxis: acht Runden gegen Silvio Samowar vom Teehaus „Silberdampf“.
+// v1.23 Teepokal der Galaxis: acht Runden gegen Silvio Samowar vom Teehaus „Silberdampf“.
 // Reine Logik ohne Texte. Die Wertung ist fest berechnet (kein Zufall), damit Nochmal-Antreten ein Rätsel bleibt.
 // Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
 import type { Dough, GameState, Rng } from './engine';

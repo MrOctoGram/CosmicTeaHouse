@@ -1,4 +1,4 @@
-// v1.20 Teepokal der Galaxis: Übersicht, Plakat, Vorbereitung, Eingießen auf der Bühne und die Jury-Show.
+// v1.23 Teepokal der Galaxis: Übersicht, Plakat, Vorbereitung, Eingießen auf der Bühne und die Jury-Show.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SPECIES, SignatureDef, SpeciesId } from '../game/data';
 import { DOUGHS, Dough, isBestPair, jarFor, lifetimeTotal, marksForLifetime, pourAccuracy, speciesDef } from '../game/engine';

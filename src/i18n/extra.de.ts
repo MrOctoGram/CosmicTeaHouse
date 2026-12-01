@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Teepokal der Galaxis',
         items: [
@@ -19,6 +19,18 @@ export const extraDe = {
           'Die Sonderregeln holen Teekeller, Keksdosen und Vorratskammer mit ins Spiel. Haken in der Vorbereitung zeigen, was die Jury freut; nach der Show steht genau da, was Punkte gekostet hat.',
           'Verlieren kostet nichts, du kannst sofort nochmal antreten. Siege bringen Bronze-, Silber- oder Gold-Pokale für die Bilderleisten im Laden und dauerhaften Pokalglanz (bis +24 % Produktion, bleibt über Reisen). Nach dem Finale lädt Silvio ab und zu zum Teeabend ein.',
           'Der Teepokal steht unter „Aktivitäten“. Drei neue Erfolge.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Mehr Komfort',
+        items: [
+          'Die Postkarten am Tresen lassen sich jetzt antippen: Jeder Stammgast schreibt dir einen kleinen Gruß, der mit der Geschichte wächst, und einmal am Tag liegt ein Trinkgeld bei. Ein gelber Punkt zeigt neue Post. Auch Fischfoto, Wimpel, Medaille und Ticket führen jetzt zur passenden Stelle.',
+          'Rückkehr-Zusammenfassung: Nach einer Pause siehst du, was inzwischen gereift, bereit oder neu ist, mit Knopf zum Hingehen. „Alles einsammeln“ liest alle Postkarten und verkostet legendäre Tees auf einmal.',
+          'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
+          'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
+          '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
         ],
       },
       {
