@@ -11,6 +11,7 @@ import { kekseDe } from './kekse.de';
 import { dekoDe } from './deko.de';
 import { meinsDe } from './meins.de';
 import { nebenbeiDe } from './nebenbei.de';
+import { kritikDe } from './kritik.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -26,10 +27,11 @@ export const de = {
   deko: dekoDe,
   meins: meinsDe,
   nebenbei: nebenbeiDe,
+  kritik: kritikDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.12.0',
+    version: 'Prototyp v1.13.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -137,12 +139,12 @@ export const de = {
     buffRush: 'Ansturm ×7',
     buffCeremony: 'Teezeremonie ×40',
     buffHerbs: 'Frische Kräuter {pct}',
-    critic: 'Gourmet-Kritiker',
+    critic: 'Monsieur Infusé (Teekritiker)',
     criticWants: 'Wünscht sich einen Tee: {temp} und {aroma}.',
     criticTime: 'Noch {time}',
-    criticSuccess: 'Der Kritiker ist begeistert! +1 Kritikerstern (+1 % Produktion).',
-    criticGone: 'Der Kritiker ist weitergezogen. Er kommt bestimmt wieder.',
-    criticArrived: 'Ein Gourmet-Kritiker ist da! Schau auf die Tageskarte.',
+    criticSuccess: 'Monsieur Infusé ist begeistert! +1 Kritikerstern (+1 % Produktion).',
+    criticGone: 'Monsieur Infusé ist weitergezogen. Er kommt bestimmt wieder.',
+    criticArrived: 'Monsieur Infusé spaziert herein! Der Teekritiker hat einen Wunsch.',
     chapterReady: '{name} möchte dir etwas erzählen.',
     chapterOf: 'Kapitel {n}',
     yourAnswer: 'Deine Antwort',

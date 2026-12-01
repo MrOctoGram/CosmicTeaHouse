@@ -33,7 +33,7 @@ import { AlbumModal } from './Album';
 import { CloudModal, CloudOverlay } from './Cloud';
 import { TasksModal } from './Tasks';
 import { cloudAvailable, startCloud, takeSyncLink } from '../cloud';
-import { openModal, toast, ui } from './uistate';
+import { criticLeaves, openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
 import { reloadNow, update } from '../update';
@@ -238,7 +238,7 @@ function AchStamp() {
 function Modals() {
   const m = ui.modal;
   switch (m.kind) {
-    case 'brewing': return <Brewing slot={m.slot} />;
+    case 'brewing': return <Brewing slot={m.slot} serve={m.serve} />;
     case 'book': return <RecipeBook />;
     case 'stats': return <Stats />;
     case 'settings': return <SettingsPanel />;
@@ -374,10 +374,12 @@ export function App() {
           toast(Lx.ui.criticArrived);
           break;
         case 'criticSuccess':
+          criticLeaves('happy');
           play('discover');
           toast(Lx.ui.criticSuccess, 'good');
           break;
         case 'criticGone':
+          criticLeaves('sad');
           toast(Lx.ui.criticGone);
           break;
         case 'gardenReady':

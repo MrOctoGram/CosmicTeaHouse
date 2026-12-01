@@ -1,0 +1,26 @@
+// Texts for v1.13 "Monsieur Infusé": fulfil wishes right at the brewing table, the critic as a special species.
+
+export const kritikEn = {
+  toBrew: 'To the brewing table',
+  serveFor: 'For {name}',
+  wantsLine: 'Wish: {want}',
+  fits: 'That fits! You can serve it.',
+  notYet: 'Not quite yet: {missing}',
+  serve: 'Serve',
+  serveCritic: 'Serve Monsieur Infusé',
+  fromBook: 'Matching recipes from your recipe book',
+  noneFit: 'No matching recipe in your book yet. Just mix one fresh.',
+  allRecipes: 'All recipes',
+  fitMark: 'fits',
+  load: 'Load',
+  criticName: 'Monsieur Infusé',
+  criticSpecies: 'Teabagling',
+  criticAbout: 'A teabagling, a very rare special species. They say he has steeped in every tea house in the galaxy.',
+  criticWish: '{temp}, {aroma}',
+  criticBubble: 'Monsieur Infusé’s wish',
+  criticHappy: 'Exquisite!',
+  criticSad: 'Hmph.',
+  criticMissing: 'a tea that is {temp} and tastes {aroma}',
+  servedCritic: 'Monsieur Infusé notes: exquisite! +1 critic star.',
+  wrongCritic: 'That doesn’t suit his taste yet.',
+};

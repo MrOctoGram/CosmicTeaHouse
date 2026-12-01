@@ -1,0 +1,26 @@
+// Texte für v1.13 „Monsieur Infusé“: Wünsche direkt am Brühtisch erfüllen, Kritiker als Sonderspezies.
+
+export const kritikDe = {
+  toBrew: 'Zum Brühtisch',
+  serveFor: 'Für {name}',
+  wantsLine: 'Wunsch: {want}',
+  fits: 'Passt! Du kannst servieren.',
+  notYet: 'Passt noch nicht: {missing}',
+  serve: 'Servieren',
+  serveCritic: 'Monsieur Infusé servieren',
+  fromBook: 'Passende Rezepte aus deinem Rezeptbuch',
+  noneFit: 'Noch kein passendes Rezept im Buch. Misch einfach frisch.',
+  allRecipes: 'Alle Rezepte',
+  fitMark: 'passt',
+  load: 'Laden',
+  criticName: 'Monsieur Infusé',
+  criticSpecies: 'Teebeutling',
+  criticAbout: 'Ein Teebeutling, eine sehr seltene Sonderspezies. Man sagt, er habe in jedem Teehaus der Galaxis schon einmal gezogen.',
+  criticWish: '{temp}, {aroma}',
+  criticBubble: 'Wunsch von Monsieur Infusé',
+  criticHappy: 'Exquisit!',
+  criticSad: 'Hmpf.',
+  criticMissing: 'einen Tee, der {temp} ist und {aroma} schmeckt',
+  servedCritic: 'Monsieur Infusé notiert: exquisit! +1 Kritikerstern.',
+  wrongCritic: 'Das trifft seinen Geschmack noch nicht.',
+};

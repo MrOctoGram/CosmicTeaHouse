@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.13.0',
+        date: '01.12.2026',
+        title: 'Monsieur Infusé',
+        items: [
+          'Teewünsche von Stammgästen und dem Kritiker musst du nicht mehr auf die Tageskarte setzen. „Zum Brühtisch“ bringt dich direkt hin: frisch mischen oder ein passendes Rezept aus dem Rezeptbuch laden, dann servieren.',
+          'Am Brühtisch siehst du jetzt die Eigenschaften aller bekannten Rezepte (Temperatur und Aromen), und passende Rezepte sind markiert.',
+          'Der Kritiker hat ein Gesicht: Monsieur Infusé, ein Teebeutling. Die sehr seltene Sonderspezies spaziert in den Laden, wartet mit Notizblock am Tresen und zeigt seinen Wunsch in einer Sprechblase. Ist er begeistert, hüpft er glücklich davon.',
+        ],
+      },
+      {
         version: '1.12.0',
         date: '01.12.2026',
         title: 'Nebenbei',
