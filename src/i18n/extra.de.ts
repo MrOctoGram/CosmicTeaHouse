@@ -1,4 +1,3 @@
-import { ferneAchievementsDe } from './ferne.de';
 // Zusätzliche Texte ab v0.6 (Deutsch): Changelog, Erfolge, Laden gestalten, Tassen-Minispiel.
 
 export const extraDe = {
@@ -11,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.29.0',
+        version: '1.33.0',
         date: '01.12.2026',
         title: 'Ferne Gäste',
         items: [
@@ -22,6 +21,52 @@ export const extraDe = {
           'Acht Traumpaare: Tee und Lieblingskeks zusammen auf einem Platz der Tageskarte. Ein entdecktes Paar verdoppelt den Keksbonus.',
           'Reisepass mit 15 Stempeln, drei je Sektor, ganz ohne Zeitlimit. Drei Stempel ergeben einen Sektorschatz, der danach überall gilt.',
           'Neu in der Sternenreise: der Reiter „Ferne & Pass“ mit Gerüchten und Reisepass. Im Rezeptbuch gibt es Seiten für Meisterrezepte und Traumpaare. Dazu acht neue Erfolge und vier neue Postkartenschreiber.',
+        ],
+      },
+      {
+        version: '1.32.0',
+        date: '01.12.2026',
+        title: 'Feinschliff und kleine Geheimnisse',
+        items: [
+          'Beim Laden zeigt ein kleiner Bildschirm einen Teetipp oder eine Mini-Geschichte aus dem Teehaus. Antippen blendet ihn aus.',
+          'Uhrzeiten, Daten, Prozente und Kommazahlen sehen jetzt überall gleich aus.',
+          'Alle deutschen und englischen Texte durchgesehen: Platzhalter, Schreibweisen und Anführungszeichen sind einheitlich.',
+          'Im Teehaus verstecken sich ein paar Kleinigkeiten. Wer genau hinschaut, findet sie.',
+        ],
+      },
+      {
+        version: '1.31.0',
+        date: '01.12.2026',
+        title: 'Das Große Fest',
+        items: [
+          'Ab 1.000 Reisemarken findet Ada eine leere Seite in Opas Rezeptbuch: Neun Einladungen zum Großen Fest gehen hinaus. Wer zusagt, bringt ein Geschenk und einen Trinkspruch mit.',
+          'Bei 2.000 Reisemarken steigt das Fest in fünf Akten: Ankunft aller Stammgäste, der Große Aufguss zum Selbstgießen, Trinksprüche mit deiner eigenen Wahl, ein Sternenlicht-Feuerwerk zum Antippen und ein Festfoto, das du als Bild speichern kannst.',
+          'Dazu ein eigener Festwalzer in vier Fassungen und ein Abspann als blätterndes Rezeptbuch mit deinen Zahlen, allen Gästen und einem Dank an die Tester.',
+          'Danach: Neuer Aufguss. Der Laden beginnt neu, Tagebuch, Talente, Sammlungen und Kosmetik bleiben, jedes gefeierte Fest gibt dauerhaft +400 % Produktion. Das nächste Fest wartet bei 6.000 Reisemarken.',
+          'Mit jedem Aufguss öffnet sich eine neue Farbpalette (Abendrot, Mondtau, Kirschblüte, Sternengold), und Krümel geht bei dir in die Lehre: sechs kleine Kapitel mit eigenen Entscheidungen.',
+        ],
+      },
+      {
+        version: '1.30.0',
+        date: '01.12.2026',
+        title: 'Für alle gut spielbar',
+        items: [
+          'Neue Einstellung Textgröße (Normal, Groß, Sehr groß) für Listen, Ziele und Fenster.',
+          'Farbenblind-Modus: Blau und Orange statt Grün und Rot.',
+          'Eigener Lautstärkeregler für Hintergrundgeräusche, getrennt von Musik und Effekten.',
+          'Speicherstatus im Mehr-Menü und in den Einstellungen: wann zuletzt lokal oder in der Cloud gesichert wurde.',
+          'Die Einstellungen sind übersichtlich in Ton, Darstellung und Spiel gegliedert.',
+        ],
+      },
+      {
+        version: '1.29.0',
+        date: '01.12.2026',
+        title: 'Für den Daumen',
+        items: [
+          'Auf dem Handy wischst du jetzt seitlich zwischen Laden, Gebäuden, Upgrades und Karte. Kleine Punkte über der Leiste zeigen, wo du bist.',
+          'Teeladen, Teeküche und Gewächshaus sitzen auf dem Handy unter der Szene, gut erreichbar mit dem Daumen.',
+          'Alle Knöpfe sind auf Touch-Geräten mindestens fingerbreit groß.',
+          'Kurze Vibration beim Sternefangen, Kaufen und bei Erfolgen. Abschaltbar in den Einstellungen.',
         ],
       },
       {
@@ -703,7 +748,6 @@ export const extraDe = {
       cup30: { name: 'Volle Punktzahl', desc: 'Hol in einem Wettbewerb alle 30 Punkte der Jury.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
-      ...ferneAchievementsDe,
       exp1: { name: 'Leinen los', desc: 'Hol deine erste Expedition im Sternenhafen ab.' },
       expAll: { name: 'Weit gereist', desc: 'Entdecke alle elf Planeten der Sternkarte.' },
       expSecret: { name: 'Zwei Tassen, nie nur eine', desc: 'Besuche mit Käpt’n Bitterblatt Opas ersten Teegarten.' },
@@ -735,7 +779,7 @@ export const extraDe = {
     outside: 'Vorplatz',
     outsideItems: { plants: 'Blumenkübel', bench: 'Bank', lanterns: 'Laternen', banner: 'Wimpel', telescope: 'Teleskop', robot: 'Robo-Katze', fountain: 'Eisbrunnen', snow: 'Sternenschnee' },
     music: 'Musikstück',
-    tracks: { teatime: 'Teezeit', rain: 'Regen auf Glas', waltz: 'Sternenwalzer', jazz: 'Kosmischer Jazz' },
+    tracks: { teatime: 'Teezeit', rain: 'Regen auf Glas', waltz: 'Sternenwalzer', jazz: 'Kosmischer Jazz', festwalzer: 'Festwalzer' },
     trackHint: 'Die Lautstärke stellst du in den Einstellungen ein.',
     locked: 'Gesperrt: {how}',
     lockUpgrade: 'Kaufe „{name}“',

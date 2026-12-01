@@ -1,6 +1,5 @@
 // Additional texts from v0.6 (English). Same structure as extra.de.ts.
 import type { extraDe } from './extra.de';
-import { ferneAchievementsEn } from './ferne.en';
 
 export const extraEn: typeof extraDe = {
   changelog: {
@@ -12,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.29.0',
+        version: '1.33.0',
         date: '01.12.2026',
         title: 'Faraway Guests',
         items: [
@@ -23,6 +22,52 @@ export const extraEn: typeof extraDe = {
           'Eight dream pairings: a tea and its favourite cookie together in one menu slot. A discovered pairing doubles the cookie bonus.',
           'A travel passport with 15 stamps, three per sector, with no time limit. Three stamps make a sector treasure that then works everywhere.',
           'New in the Star Journey: the “Far & Passport” tab with rumours and the passport. The recipe book has pages for master recipes and dream pairings. Plus eight new achievements and four new postcard writers.',
+        ],
+      },
+      {
+        version: '1.32.0',
+        date: '01.12.2026',
+        title: 'Polish and little secrets',
+        items: [
+          'While loading, a small screen shows a tea tip or a tiny story from the tea house. Tap to skip it.',
+          'Times, dates, percentages and decimals now look the same everywhere.',
+          'All German and English texts reviewed: placeholders, spelling and quotation marks are consistent.',
+          'A few little things are hidden around the tea house. Look closely and you might find them.',
+        ],
+      },
+      {
+        version: '1.31.0',
+        date: '01.12.2026',
+        title: 'The Grand Festival',
+        items: [
+          'At 1,000 travel stamps Ada finds an empty page in Grandpa’s recipe book: nine invitations to the Grand Festival go out. Everyone who accepts brings a gift and a toast.',
+          'At 2,000 travel stamps the festival begins, in five acts: all your regulars arrive, you pour the Grand Steep yourself, raise a toast of your choice, set off starlight fireworks with a tap and take a festival photo you can save as an image.',
+          'With its own festival waltz in four versions, and credits as a page-turning recipe book with your numbers, every guest and a thank-you to the testers.',
+          'Afterwards: New Steep. The shop starts over while journal, talents, collections and cosmetics stay, and every festival celebrated gives a permanent +400% production. The next festival waits at 6,000 travel stamps.',
+          'Each steep unlocks a new colour palette (Sunset, Moondew, Cherry Blossom, Stargold), and Crumb becomes your apprentice: six small chapters with choices of your own.',
+        ],
+      },
+      {
+        version: '1.30.0',
+        date: '01.12.2026',
+        title: 'Comfortable for everyone',
+        items: [
+          'New text size setting (Normal, Large, Extra large) for lists, goals and windows.',
+          'Colour-blind mode: blue and orange instead of green and red.',
+          'Separate volume slider for ambience, apart from music and effects.',
+          'Save status in the more menu and in the settings: when your game was last saved locally or to the cloud.',
+          'Settings are now neatly grouped into sound, display and game.',
+        ],
+      },
+      {
+        version: '1.29.0',
+        date: '01.12.2026',
+        title: 'Made for thumbs',
+        items: [
+          'On phones you can now swipe sideways between Shop, Buildings, Upgrades and Map. Small dots above the bar show where you are.',
+          'Tea shop, tea kitchen and greenhouse now sit below the scene on phones, right where your thumb is.',
+          'Every button on touch devices is at least a fingertip wide.',
+          'A short buzz when catching stars, buying and earning achievements. You can turn it off in the settings.',
         ],
       },
       {
@@ -205,10 +250,10 @@ export const extraEn: typeof extraDe = {
         title: 'Pirates at your pace',
         items: [
           'The pirate alarm can now be turned off, in the settings (under “On the side”) or right in the pirate briefing. Then there’s no alarm, no red light and no reminders.',
-          'You can still play the pirate defense whenever you like. The main story continues without the pirate missions, and Grandpa Gneiss asks for a shooting star instead of a victory.',
-          'New in the pirate defense: a pause button (or Space/P). Time stands still, while building, upgrading and range views keep working.',
-          'The defense now has its own sea shanty. In the briefing and while paused it plays softly as a music box, in battle it swells with every wave.',
-          'Every defense now shows its job at a glance (for example “chain lightning” or “slows, reveals”) and explains what it’s good for and what it struggles against.',
+          'You can still play the pirate defence whenever you like. The main story continues without the pirate missions, and Grandpa Gneiss asks for a shooting star instead of a victory.',
+          'New in the pirate defence: a pause button (or Space/P). Time stands still, while building, upgrading and range views keep working.',
+          'The defence now has its own sea shanty. In the briefing and while paused it plays softly as a music box, in battle it swells with every wave.',
+          'Every defence now shows its job at a glance (for example “chain lightning” or “slows, reveals”) and explains what it’s good for and what it struggles against.',
         ],
       },
       {
@@ -216,7 +261,7 @@ export const extraEn: typeof extraDe = {
         date: '01.12.2026',
         title: 'Talent tree',
         items: [
-          'New: the talent tree with three trees for the tea house, minigames and pirate defense. You’ll find it at the top under “Talents” (in the More menu on phones).',
+          'New: the talent tree with three trees for the tea house, minigames and pirate defence. You’ll find it at the top under “Talents” (in the More menu on phones).',
           'You earn talent points in each area by playing: coins earned, achievements, guests, orders and recipes for the tea house; mastery, fishing and baking for the minigames; missions, victories and endless waves for the pirates.',
           'Points are never lost, not even on a star journey, and you can reassign them for free at any time.',
           'The minigame tree also shows all mastery tools. Pirate talents give more starting leaves, shield, discounts, bounty and damage.',
@@ -227,8 +272,8 @@ export const extraEn: typeof extraDe = {
         date: '01.12.2026',
         title: 'Full alert',
         items: [
-          'Pirate defense has grown: three new defenses (spark kettle with chain lightning, spoon harpoon with huge range, and a samovar that boosts nearby defenses), each with two upgrade paths.',
-          'Four new ship types: privateer swarms, armored cruisers, patch-up ships and ember cutters. Armor weakens small hits, and some ships can hardly be slowed.',
+          'Pirate defence has grown: three new defences (spark kettle with chain lightning, spoon harpoon with huge range, and a samovar that boosts nearby defences), each with two upgrade paths.',
+          'Four new ship types: privateer swarms, armoured cruisers, patch-up ships and ember cutters. Armor weakens small hits, and some ships can hardly be slowed.',
           'Four maps: tea house harbor, asteroid belt, ring station and the two-lane twin nebula. After the campaign you pick the map for patrol and endless mode yourself.',
           'Stats you can see: when building and upgrading, the range shows as a circle on the map, along with damage, shots per second, damage per second and more, with old → new when upgrading. A button shows all ranges.',
           'Balancing: the steam thrower reaches further and covers the lane from every build spot. Frost steam slows a lot but barely deals damage, so it can no longer win alone. The briefing shows which ships are coming.',
@@ -461,12 +506,12 @@ export const extraEn: typeof extraDe = {
           "New: Activities. All minigames are now in one place, behind the “Activities” button at the bottom of the shop. A number shows how many are ready. The separate minigame buttons are gone from the shop.",
           "New: Star fishing. The Milky Way flows behind the shop. Cast, wait for the bite and keep the line taut. Eight kinds of fish, some only far out, some mostly in certain sectors.",
           "New: Cookie bakery. Pick a dough and a shape and take the trays out at the golden moment. The cookies go into the cookie jar on the counter. While there are cookies inside, they give a bonus: butter for production, chocolate for tapping, matcha for friendship. Nine kinds of cookies to collect.",
-          "New and surprisingly serious: Pirate defense. Now and then the station watch sounds a pirate alarm. Place teapot cannons, steam throwers and sugar mortars and stop six waves, including Captain Bitterleaf. Losing costs nothing in the shop.",
-          "New: Orders. Regulars sometimes wish for something specific, like an iced sweet tea, one of their favorite recipes or cookies. Grant the wish for a tip and lots of friendship. Wishes show up as speech bubbles in the shop and on the daily menu.",
+          "New and surprisingly serious: Pirate defence. Now and then the station watch sounds a pirate alarm. Place teapot cannons, steam throwers and sugar mortars and stop six waves, including Captain Bitterleaf. Losing costs nothing in the shop.",
+          "New: Orders. Regulars sometimes wish for something specific, like an iced sweet tea, one of their favourite recipes or cookies. Grant the wish for a tip and lots of friendship. Wishes show up as speech bubbles in the shop and on the daily menu.",
           "New: Collection. The trophy button now opens the guest album (with every sector outfit you have seen), the fish log, the cookie recipes and the achievements.",
           "Calmer layout: only the most important goal is shown at the top (the rest on tap or via a setting). Shop, inventory, teapot and outside view live in the “Design” menu. The upgrade list shows five entries at first.",
-          "Music: every sector has its own sound layer, from the fog horn in Nebula Harbour to the singing bowl on Quiet Lane. Fishing, baking and pirate defense have their own music. Plus lots of new sounds.",
-          "Phones: a short vibration in minigames (can be turned off), pirate defense rotates to fit portrait mode, and as an installed app the icon shows how many activities are ready.",
+          "Music: every sector has its own sound layer, from the fog horn in Nebula Harbour to the singing bowl on Quiet Lane. Fishing, baking and pirate defence have their own music. Plus lots of new sounds.",
+          "Phones: a short vibration in minigames (can be turned off), pirate defence rotates to fit portrait mode, and as an installed app the icon shows how many activities are ready.",
           "Nine new achievements.",
         ],
       },
@@ -704,7 +749,6 @@ export const extraEn: typeof extraDe = {
       cup30: { name: 'Perfect Score', desc: 'Get all 30 points from the jury in a contest.' },
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
-      ...ferneAchievementsEn,
       exp1: { name: 'Cast Off', desc: 'Collect your first expedition at the Star Harbour.' },
       expAll: { name: 'Well Travelled', desc: 'Discover all eleven planets on the star chart.' },
       expSecret: { name: 'Two Cups, Never Just One', desc: 'Visit Grandpa’s first tea garden with Captain Bitterleaf.' },
@@ -736,7 +780,7 @@ export const extraEn: typeof extraDe = {
     outside: 'Forecourt',
     outsideItems: { plants: 'Flower tubs', bench: 'Bench', lanterns: 'Lanterns', banner: 'Bunting', telescope: 'Telescope', robot: 'Robo-cat', fountain: 'Ice fountain', snow: 'Star snow' },
     music: 'Music track',
-    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz' },
+    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz', festwalzer: 'Festival Waltz' },
     trackHint: 'You can change the volume in the settings.',
     locked: 'Locked: {how}',
     lockUpgrade: 'Buy “{name}”',

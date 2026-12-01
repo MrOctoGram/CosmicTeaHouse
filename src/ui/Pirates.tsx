@@ -19,6 +19,7 @@ import { closeModal } from './uistate';
 import { Bitterblatt } from './characters';
 import { dict } from '../i18n';
 import { pirateTalents } from '../game/talents';
+import { fmtDecimal } from '../i18n/numbers';
 
 const INK = '#1A1424';
 type PT = ReturnType<typeof dict>['v1']['pirates'];
@@ -316,7 +317,7 @@ function MiniMap({ map }: { map: MapDef }) {
 
 // ---------- Werte-Anzeige ----------
 
-const num = (n: number, lang: string, d = 0) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const num = (n: number, lang: string, d = 0) => fmtDecimal(n, lang, d);
 
 interface Row { key: string; label: string; val: string; old?: string; up?: boolean }
 function statRows(T: PT, lang: string, kind: TowerKind, st: Stats, prev?: Stats): Row[] {

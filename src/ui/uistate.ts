@@ -13,6 +13,10 @@ export type ModalState =
   | { kind: 'welcome'; seconds: number; coins: number; away?: number; capped?: boolean }
   | { kind: 'goal' }
   | { kind: 'finale' }
+  | { kind: 'festPrep' }
+  | { kind: 'festival'; replay?: boolean }
+  | { kind: 'steep' }
+  | { kind: 'kruemel'; chapter: number }
   | { kind: 'arrival'; species: SpeciesId }
   | { kind: 'trio' }
   | { kind: 'garden' }

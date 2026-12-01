@@ -19,12 +19,15 @@ import { dexDe } from './dex.de';
 import { orientDe } from './orient.de';
 import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
+import { zugangDe } from './zugang.de';
+import { eggsDe } from './eggs.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { festeDe } from './feste.de';
 import { bondsDe } from './bonds.de';
 import { contestDe } from './contest.de';
 import { expeDe } from './expe.de';
+import { festDe } from './fest.de';
 import { finaleDe, storiesDe } from './stories.de';
 import { ferneDe, ferneSpeciesDe, ferneIngredientsDe, ferneSignaturesDe } from './ferne.de';
 
@@ -47,16 +50,19 @@ export const de = {
   keller: kellerDe,
   contest: contestDe,
   expe: expeDe,
+  fest: festDe,
   memories: albumDe,
   vorrat: vorratDe,
   dex: dexDe,
   orient: orientDe,
   komfort: komfortDe,
   rueck: rueckDe,
+  zugang: zugangDe,
+  eggs: eggsDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.29.0',
+    version: 'Prototyp v1.33.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

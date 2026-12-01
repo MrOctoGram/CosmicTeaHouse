@@ -18,12 +18,15 @@ import { dexEn } from './dex.en';
 import { orientEn } from './orient.en';
 import { komfortEn } from './komfort.en';
 import { rueckEn } from './rueck.en';
+import { zugangEn } from './zugang.en';
+import { eggsEn } from './eggs.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
 import { festeEn } from './feste.en';
 import { bondsEn } from './bonds.en';
 import { contestEn } from './contest.en';
 import { expeEn } from './expe.en';
+import { festEn } from './fest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 import { ferneEn, ferneSpeciesEn, ferneIngredientsEn, ferneSignaturesEn } from './ferne.en';
@@ -48,16 +51,19 @@ export const en: Dict = {
   keller: kellerEn,
   contest: contestEn,
   expe: expeEn,
+  fest: festEn,
   memories: albumEn,
   vorrat: vorratEn,
   dex: dexEn,
   orient: orientEn,
   komfort: komfortEn,
   rueck: rueckEn,
+  zugang: zugangEn,
+  eggs: eggsEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.29.0',
+    version: 'Prototype v1.33.0',
   },
   ui: {
     updateReady: 'A new version is available.',

@@ -14,7 +14,9 @@ import { applyFestSetting, debug, game, notify, replaceGame, rng, saveSettings, 
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
-import { applyVolumes, play } from '../audio';
+import { ambienceVolume, applyVolumes, play } from '../audio';
+import { SaveStatus, TEXT_SIZES } from './Zugang';
+import { EggsLine } from './Eggs';
 import { GUESTS } from './art';
 import { canPromptInstall, isStandalone, platform, promptInstall } from '../install';
 import { Modal } from './Modal';
@@ -26,10 +28,11 @@ import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
 import { WelcomeSummary } from './Komfort';
 import { StatsCurve, StatsRecords } from './Rueckmeldung';
+import { fmtDecimal } from '../i18n/numbers';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
-  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
+  const x = (n: number) => `×${fmtDecimal(n, lang, 2, 2)}`;
   return (
     <Modal title={L.ui.stats}>
       <table class="stats">
@@ -60,6 +63,7 @@ export function Stats() {
       </table>
       <StatsCurve />
       <StatsRecords />
+      <EggsLine />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (
@@ -158,6 +162,7 @@ function NebenbeiSettings() {
 
 export function SettingsPanel() {
   const { L, pct } = useL();
+  const Z = L.zugang;
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -182,6 +187,9 @@ export function SettingsPanel() {
             {FORMATS.map((fm) => <option key={fm.id} value={fm.id}>{L.ui[fm.key]}</option>)}
           </select>
         </label>
+      </div>
+      <fieldset class="settings-group">
+        <legend>{Z.sections.sound}</legend>
         <label>
           <span>{L.ui.music} ({pct(settings.music)})</span>
           <input type="range" min="0" max="1" step="0.05" value={settings.music} onInput={(e) => set('music', Number((e.target as HTMLInputElement).value))} />
@@ -190,29 +198,47 @@ export function SettingsPanel() {
           <span>{L.ui.effects} ({pct(settings.sfx)})</span>
           <input type="range" min="0" max="1" step="0.05" value={settings.sfx} onInput={(e) => set('sfx', Number((e.target as HTMLInputElement).value))} onChange={() => play('click')} />
         </label>
-        <FpsSlider />
-        <label class="check">
-          <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => set('reduceMotion', (e.target as HTMLInputElement).checked)} />
-          <span>{L.ui.reduceMotion}</span>
-        </label>
-        <label class="check">
-          <input type="checkbox" checked={!settings.plainArt} onChange={(e) => set('plainArt', !(e.target as HTMLInputElement).checked)} />
-          <span>{L.mastery.inkLook}</span>
-        </label>
-        <label class="check">
-          <input type="checkbox" checked={settings.ambience !== false} onChange={(e) => set('ambience', (e.target as HTMLInputElement).checked)} />
-          <span>{L.life.settings.ambience}</span>
+        <label>
+          <span>{Z.ambienceVol} ({pct(ambienceVolume(settings))})</span>
+          <input type="range" min="0" max="1" step="0.05" value={ambienceVolume(settings)} onInput={(e) => { const v = Number((e.target as HTMLInputElement).value); settings.ambience = v > 0; set('ambienceVol', v); }} />
         </label>
         <label class="check">
           <input type="checkbox" checked={settings.sectorSound !== false} onChange={(e) => set('sectorSound', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.sectorSound}</span>
         </label>
+      </fieldset>
+      <fieldset class="settings-group">
+        <legend>{Z.sections.look}</legend>
+        <label>
+          <span>{Z.textSize}</span>
+          <div class="chips" role="radiogroup" aria-label={Z.textSize}>
+            {TEXT_SIZES.map((t) => (
+              <button key={t} type="button" role="radio" aria-checked={(settings.textSize ?? 'm') === t} class={`chip ts-chip-${t} ${(settings.textSize ?? 'm') === t ? 'on' : ''}`} onClick={() => set('textSize', t)}>{Z.sizes[t]}</button>
+            ))}
+          </div>
+        </label>
+        <label class="check">
+          <input type="checkbox" checked={!!settings.colorblind} onChange={(e) => set('colorblind', (e.target as HTMLInputElement).checked)} />
+          <span>{Z.colorblind}</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => set('reduceMotion', (e.target as HTMLInputElement).checked)} />
+          <span>{L.ui.reduceMotion}<small class="muted set-hint">{Z.reduceMotionHint}</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" checked={!settings.plainArt} onChange={(e) => set('plainArt', !(e.target as HTMLInputElement).checked)} />
+          <span>{L.mastery.inkLook}</span>
+        </label>
+        <FpsSlider />
         {'vibrate' in navigator && (
           <label class="check">
             <input type="checkbox" checked={settings.haptics !== false} onChange={(e) => set('haptics', (e.target as HTMLInputElement).checked)} />
             <span>{L.v1.settings.haptics}</span>
           </label>
         )}
+      </fieldset>
+      <fieldset class="settings-group">
+        <legend>{Z.sections.play}</legend>
         <label class="check" title={L.feste.settingHint}>
           <input type="checkbox" checked={settings.festivals !== false} onChange={(e) => { set('festivals', (e.target as HTMLInputElement).checked); applyFestSetting(); notify(); }} />
           <span>{L.feste.settingLabel}</span>
@@ -228,8 +254,8 @@ export function SettingsPanel() {
           </select>
           <small class="muted">{L.kanne.rateHint}</small>
         </label>
-        <NebenbeiSettings />
-      </div>
+      </fieldset>
+      <NebenbeiSettings />
 
       <div class="row">
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
@@ -245,6 +271,7 @@ export function SettingsPanel() {
       {cloudAvailable() && <CloudBox />}
 
       <h3>{L.ui.saveSection}</h3>
+      <p><SaveStatus /></p>
       <div class="form">
         <label>
           <span class="muted">{L.ui.exportHint} / {L.ui.importHint}</span>

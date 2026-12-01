@@ -16,6 +16,7 @@ import { toast } from './uistate';
 import { FAR_ITEMS, FarItem } from '../game/expeditions';
 import { FarIcon } from './Expeditions';
 import { PlaceIntro } from './Intro';
+import { fmtPercent } from '../i18n/numbers';
 
 const INK = '#3B2A2F';
 const CLAY = ['#C8693F', '#B07A4A', '#8A5A3C', '#A99BD6', '#5B7DB8'];
@@ -52,7 +53,7 @@ function Jar({ slot, stage, i }: { slot: CellarSlot | null; stage: number; i: nu
 
 export function CellarModal() {
   const { L, f, fill, lang } = useL();
-  const pct = (x: number) => `${(x * 100).toLocaleString(lang, { maximumFractionDigits: 1 })}${lang === 'de' ? '\u202f%' : '%'}`;
+  const pct = (x: number) => fmtPercent(x, lang, 1);
   const T = L.keller;
   const [now, setNow] = useState(() => Date.now());
   const [picking, setPicking] = useState<number | null>(null);

@@ -23,6 +23,7 @@ import { potReact } from './PotMind';
 import { MasterId, farHeard, hasTrioPot } from '../game/far';
 import { MastersPage, PairsPage } from './Far';
 import type { Dict } from '../i18n';
+import { fmtDecimal } from '../i18n/numbers';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -43,7 +44,7 @@ export function MenuPanel() {
     <section class="card panel menu-panel" aria-labelledby="menu-title">
       <div class="panel-head">
         <h2 id="menu-title">{L.ui.menu}</h2>
-        <span class="good-text">{fill(L.ui.menuBonus, { n: k.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) })}</span>
+        <span class="good-text">{fill(L.ui.menuBonus, { n: fmtDecimal(k, lang, 2, 2) })}</span>
         {pairingMultiplier(game) > 1 && <span class="good-text">{fill(L.kekse.pairTotal, { pct: pct(pairingMultiplier(game) - 1) })}</span>}
         <button type="button" class="btn small" onClick={() => openModal({ kind: 'brewing' })}>{L.ui.toBrewing}</button>
       </div>

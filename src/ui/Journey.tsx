@@ -1,17 +1,19 @@
 // Sternenreise (Prestige): aufbrechen in einen neuen Sektor, Reisetagebuch mit Vorteilen, Sektoren und Souvenirs.
 import { useState } from 'preact/hooks';
 import {
-  GRAND_GOAL_MARKS, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
+  grandGoal, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
   buyTreasure, embark, hasPerk, journeyAvailable, journeyMarks, journeyMultiplier, lifetimeTotal, marksForLifetime, nextMarkIn, perkOpen,
   setJourneyAuto, setJourneyKeep, treasureCost,
 } from '../game/engine';
 import { game, notify, replaceGame } from '../store';
 import { play } from '../audio';
 import { Modal } from './Modal';
+import { FestJourneyBox } from './Festival';
 import { useL } from './hooks';
 import { closeModal, toast, ui } from './uistate';
 import { PlaceIntro } from './Intro';
 import { FarTab } from './Far';
+import { fmtDecimal } from '../i18n/numbers';
 
 const INK = '#3B2A2F';
 const SECTOR_COLORS: Record<SectorId, [string, string]> = {
@@ -62,6 +64,7 @@ function GoTab() {
       <p>{L.journey.intro}</p>
       <p class="muted small-text">{fill(L.journey.current, { name: L.journey.sectors[j.sector].name })}</p>
       <MarkMeter />
+      <FestJourneyBox />
       {!can && <p class="garden-wait">{fill(L.journey.locked, { n: f(JOURNEY_UNLOCK), have: f(game.totalEarned) })}</p>}
       {can && (<>
         <p><strong>{fill(L.journey.gain, { n: marks })}</strong> <span class="muted small-text">{L.journey.gainHint}</span></p>
@@ -122,8 +125,8 @@ function MarkMeter() {
         <span class="muted">{fill(L.reise.nextMark, { n: f(nextMarkIn(game)) })}</span>
       </p>
       <div class="goal-line">
-        <span class="small-text">{fill(L.reise.goal, { n: Math.min(reach, GRAND_GOAL_MARKS), goal: GRAND_GOAL_MARKS })}</span>
-        <span class="stage-bar wide"><span style={{ width: `${Math.min(1, reach / GRAND_GOAL_MARKS) * 100}%` }} /></span>
+        <span class="small-text">{fill(L.reise.goal, { n: Math.min(reach, grandGoal(game)), goal: grandGoal(game) })}</span>
+        <span class="stage-bar wide"><span style={{ width: `${Math.min(1, reach / grandGoal(game)) * 100}%` }} /></span>
       </div>
     </div>
   );
@@ -132,7 +135,7 @@ function MarkMeter() {
 function BookTab() {
   const { L, fill, lang } = useL();
   const j = game.journey;
-  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2 })}`;
+  const x = (n: number) => `×${fmtDecimal(n, lang)}`;
   const auto = (['buy', 'stars', 'orders'] as const).filter((k) => hasPerk(game, k === 'buy' ? 'autobuy' : k === 'stars' ? 'starnet' : 'butler'));
   const tCost = treasureCost(j.treasure);
   return (

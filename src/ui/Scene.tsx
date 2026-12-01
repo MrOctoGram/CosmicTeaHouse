@@ -1,3 +1,4 @@
+import { ShopEggs } from './Eggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId, isFarSpecies } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
@@ -84,6 +85,7 @@ export function Scene() {
     unlockAudio();
     const r = catchStar(game, rng);
     play('catch');
+    buzz([12, 30, 18]);
     potReact(r.kind === 'comet' || r.kind === 'shower' ? 'comet' : 'star');
     const secs = (base: number) => Math.round(base * buffDuration(game));
     if (r.kind === 'tip') toast(fill(L.ui.starTip, { n: f(r.amount) }), 'good');
@@ -271,6 +273,7 @@ export function Scene() {
       <FestFront />
       <CounterTraces />
       <BondsCounter />
+      <ShopEggs />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />

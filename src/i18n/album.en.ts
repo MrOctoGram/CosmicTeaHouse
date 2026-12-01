@@ -61,7 +61,7 @@ export const albumEn = {
     fish: 'Catch your first fish.',
     cookie: 'Bake your first tray of cookies.',
     critic: 'Win over the critic once.',
-    pirates: 'Win a pirate defense mission.',
+    pirates: 'Win a pirate defence mission.',
     journey: 'Set off on your first star journey.',
     group: 'Complete the guest book.',
     wedding: 'Celebrate Quartz and Twinkle’s wedding.',
