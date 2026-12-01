@@ -15,6 +15,7 @@ import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { bondsEn } from './bonds.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -419,6 +420,7 @@ export const en: Dict = {
     deep_current: { name: 'Deep Current', hint: 'Black, ice-cold, with tides and berries.', blurb: 'For guests with eight arms and big feelings.' },
     eight_arms: { name: 'Eight Arms', hint: 'Green, ice-cold, with nebula and tide pepper.', blurb: 'Traditionally drunk with all arms at once.' },
   },
+  bonds: bondsEn,
   stories: storiesEn,
   finale: finaleEn,
 };

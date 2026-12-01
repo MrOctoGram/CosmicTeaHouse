@@ -566,6 +566,10 @@ export const extraDe = {
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
+      friends1: { name: 'Gute Nachbarn', desc: 'Erlebe den ersten Moment zwischen zwei Stammgästen.' },
+      peacemaker: { name: 'Friedensstifter', desc: 'Schlichte in jeder Freundschaft den Zank oder hilf durch die Prüfung.' },
+      friendsAll: { name: 'Ein Herz und eine Kanne', desc: 'Erlebe alle Momente aller sechs Freundschaften.' },
+      wedding: { name: 'Teehochzeit', desc: 'Feiere die Hochzeit von Quarz und Funkel.' },
     },
   },
   shop: {

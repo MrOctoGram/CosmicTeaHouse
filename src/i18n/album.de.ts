@@ -48,6 +48,8 @@ export const albumDe = {
     critic: 'Monsieur Infusé ist zufrieden',
     pirates: 'Die Schwarze Kanne dreht ab',
     journey: 'Aufbruch zur Sternenreise',
+    wedding: 'Die Teehochzeit',
+    stammtisch: 'Der ganze Stammtisch',
   },
   photoHints: {
     arrive: 'Kommt, sobald diese Gäste zum ersten Mal da sind.',
@@ -57,5 +59,7 @@ export const albumDe = {
     critic: 'Überzeuge den Kritiker einmal.',
     pirates: 'Gewinne einen Einsatz der Piratenabwehr.',
     journey: 'Brich zu deiner ersten Sternenreise auf.',
+    wedding: 'Feiere die Hochzeit von Quarz und Funkel.',
+    stammtisch: 'Erlebe alle Momente aller sechs Freundschaften.',
   },
 };

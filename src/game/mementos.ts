@@ -19,7 +19,7 @@ export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
   squids: ['shell', 'inkwell', 'kite'],
 };
 
-export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden';
+export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden' | 'wedding' | 'stammtisch';
 export const SPECIAL_PHOTOS = ['garden', 'fish', 'cookie', 'critic', 'pirates', 'journey'] as const;
 
 export interface MementoDef { id: string; kind: 'gift' | 'photo'; species?: SpeciesId; gift?: GiftKind; photo?: PhotoId; check: (s: GameState) => boolean }
@@ -36,6 +36,9 @@ export const MEMENTOS: MementoDef[] = [
   { id: 'photo:critic', kind: 'photo', photo: 'critic', check: (s) => s.criticStars >= 1 },
   { id: 'photo:pirates', kind: 'photo', photo: 'pirates', check: (s) => s.pirates.wins >= 1 },
   { id: 'photo:journey', kind: 'photo', photo: 'journey', check: (s) => s.journey.count >= 1 },
+  // v1.20: Teehochzeit von Quarz und Funkel, alle sechs Freundschaften geschlossen.
+  { id: 'photo:wedding', kind: 'photo', photo: 'wedding', check: (s) => (s.bonds?.love ?? 0) >= 5 },
+  { id: 'photo:stammtisch', kind: 'photo', photo: 'stammtisch', check: (s) => Object.values(s.bonds?.steps ?? {}).filter((n) => (n ?? 0) >= 3).length >= 6 },
 ];
 
 export const GIFT_COUNT = MEMENTOS.filter((m) => m.kind === 'gift').length;

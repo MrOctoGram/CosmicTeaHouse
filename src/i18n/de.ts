@@ -16,6 +16,7 @@ import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { bondsDe } from './bonds.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -418,6 +419,7 @@ export const de = {
     deep_current: { name: 'Tiefenströmung', hint: 'Schwarz, eiskalt, mit Gezeiten und Beeren.', blurb: 'Für Gäste mit acht Armen und großen Gefühlen.' },
     eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
+  bonds: bondsDe,
   stories: storiesDe,
   finale: finaleDe,
 };

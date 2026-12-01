@@ -3,6 +3,7 @@
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
+import { BondState, newBonds, migrateBonds, tickBonds, bondMoments, pairsComplete, quarrelsSettled, BOND_STEPS, LOVE_WEDDING, PAIRS } from './bonds';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -242,6 +243,8 @@ export interface GameState {
   pantry: PantryState;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
+  /** v1.20: Freundschaften der Stammgäste und die Liebesgeschichte (bleibt über alle Reisen erhalten). */
+  bonds?: BondState;
 }
 
 export type GameEvent =
@@ -271,7 +274,9 @@ export type GameEvent =
   | { type: 'record'; exp: number }
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
-  | { type: 'finale' };
+  | { type: 'finale' }
+  | { type: 'bond'; pair: import('./bonds').PairId }
+  | { type: 'love'; step: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -319,6 +324,7 @@ export function newGame(now = Date.now()): GameState {
     talents: newTalents(),
     pantry: newPantry(),
     cellar: newCellar(),
+    bonds: newBonds(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -1205,6 +1211,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
+  tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
@@ -1320,6 +1327,7 @@ export function deserialize(json: string): GameState {
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
     story: migrateStory(raw.story),
+    bonds: migrateBonds(raw.bonds),
     version: 1,
   };
   if (s.journey.count > 0 && !raw.journey?.unlocked) {
@@ -1921,7 +1929,7 @@ export function setJourneyAuto(s: GameState, auto: Partial<JourneyState['auto']>
 /** Teeduft: alles, was man über alle Reisen hinweg gesammelt hat. Duftkerzen machen daraus Produktion. */
 export function teeduftPoints(s: GameState): number {
   const chapters = Object.values(s.readChapters).reduce((a, b) => a + b, 0);
-  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main;
+  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + bondMoments(s);
 }
 
 export function scentMultiplier(s: GameState): number {
@@ -2003,6 +2011,8 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
+  // Freundschaften und die Liebesgeschichte bleiben, nur der Abstand zur nächsten Szene beginnt neu.
+  n.bonds = { ...migrateBonds(JSON.parse(JSON.stringify(s.bonds ?? newBonds()))), nextAt: 0 };
   // Freiwillig (Kosmetik).
   if (keep.inventory) n.shopDecor = { hidden: [...s.shopDecor.hidden], variant: { ...s.shopDecor.variant } };
   if (keep.recipeDecor) n.decor = JSON.parse(JSON.stringify(s.decor));
@@ -2118,6 +2128,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  { id: 'friends1', check: (s) => bondMoments(s) - (s.bonds?.love ?? 0) >= 1 },
+  { id: 'peacemaker', check: (s) => quarrelsSettled(s) >= PAIRS.length },
+  { id: 'friendsAll', check: (s) => pairsComplete(s) >= PAIRS.length && PAIRS.length * BOND_STEPS > 0 },
+  { id: 'wedding', check: (s) => (s.bonds?.love ?? 0) > LOVE_WEDDING },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

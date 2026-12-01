@@ -567,6 +567,10 @@ export const extraEn: typeof extraDe = {
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
+      friends1: { name: 'Good Neighbours', desc: 'Share the first moment between two regulars.' },
+      peacemaker: { name: 'Peacemaker', desc: 'Settle the quarrel or see them through the test in every friendship.' },
+      friendsAll: { name: 'One Heart, One Teapot', desc: 'Share every moment of all six friendships.' },
+      wedding: { name: 'Tea Wedding', desc: 'Celebrate Quartz and Twinkle’s wedding.' },
     },
   },
   shop: {
