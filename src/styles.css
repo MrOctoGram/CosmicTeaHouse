@@ -1246,7 +1246,7 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .album-q { width: 40px; height: 50px; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-size: 24px; opacity: 0.4; }
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .album-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 10px; box-shadow: none; }
-.album-item.unknown { opacity: 0.7; }
+.album-item.unknown > svg { opacity: 0.7; }
 .album-item.r3 { box-shadow: 0 0 0 2px #A99BD6; }
 .album-item.r4 { box-shadow: 0 0 0 3px #E9A23B; }
 .album-fish { width: 96px; height: 74px; }
@@ -2385,3 +2385,5 @@ html.plain .td-paused { border-width: 1px; }
   .teapot .pot-gaze { transition: none; }
 }
 /* Kleiderschrank im Kannen-Gestalter */
+.dex-cell .dex-no { background: var(--card); color: var(--ink); border-radius: 6px; padding: 0 4px; top: 3px; left: 5px; }
+.pl-pot.locked { opacity: 1; }

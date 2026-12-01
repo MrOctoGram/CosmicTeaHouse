@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const VIEWS = [
   ['shop', null], ['kitchen', null], ['greenhouse', null],
-  ['talents', { kind: 'talents' }], ['album', { kind: 'album' }], ['album-fish', { kind: 'album', tab: 'fish' }], ['album-mem', { kind: 'album', tab: 'memories' }], ['album-ach', { kind: 'album', tab: 'ach' }],
+  ['talents', { kind: 'talents' }], ['album', { kind: 'album' }], ['album-guests', { kind: 'album', tab: 'guests' }], ['album-cookies', { kind: 'album', tab: 'cookies' }], ['album-plants', { kind: 'album', tab: 'plants' }], ['album-fish', { kind: 'album', tab: 'fish' }], ['planter', { kind: 'planter' }], ['dex-entry', { kind: 'dex', book: 'cookies', id: 'cookies:butter-star' }], ['album-mem', { kind: 'album', tab: 'memories' }], ['album-ach', { kind: 'album', tab: 'ach' }],
   ['book', { kind: 'book' }], ['settings', { kind: 'settings' }], ['stats', { kind: 'stats' }], ['changelog', { kind: 'changelog' }],
   ['activities', { kind: 'activities' }], ['pantry', { kind: 'pantry' }], ['cellar', { kind: 'cellar' }], ['journey', { kind: 'journey' }],
   ['shopstyle', { kind: 'shop' }], ['teapot', { kind: 'teapot' }], ['inventory', { kind: 'inventory' }], ['tasks', { kind: 'tasks' }], ['storybook', { kind: 'storybook' }],
