@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.8.1',
+        date: '01.12.2026',
+        title: 'The teapot goes fishing',
+        items: [
+          'In star fishing your own teapot now sits on the jetty, rod tucked into its spout and dressed in your teapot design. Captain Ada used to sit there, which made it look as if you were playing someone else.',
+          'The teapot wobbles excitedly when something bites, strains while reeling in and hops for joy at a catch.',
+          'Captain Ada is still the one who buys your fish.',
+        ],
+      },
+      {
         version: '1.8.0',
         date: '30.11.2026',
         title: 'Ink & Tea',

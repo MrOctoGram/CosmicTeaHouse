@@ -53,7 +53,7 @@ export const v1En: typeof v1De = {
   upgrades: { showAll: 'Show all {n}', showLess: 'Show less' },
   fishing: {
     title: 'Star fishing',
-    intro: 'Behind the shop the Milky Way flows past, full of the strangest fish. You have {n} baits.',
+    intro: 'Behind the shop the Milky Way flows past, full of the strangest fish. Your teapot has tucked a rod into its spout and is waiting on the jetty. You have {n} baits.',
     how1: '1. Cast: hold the button and let go when the power is right. Long casts lure rare fish.',
     how2: '2. Bite: when the float twitches, tap quickly.',
     how3: '3. Reel: holding reels in, letting go gives slack. Stay in the green zone or the line snaps or the fish escapes.',

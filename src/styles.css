@@ -1715,3 +1715,15 @@ html:not(.plain) .counter:not(.mosaic)::after {
   background: repeating-linear-gradient(-50deg, rgba(59, 42, 47, 0.16) 0 1.6px, transparent 1.6px 8px);
   -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 100%); mask-image: linear-gradient(to bottom, transparent 30%, #000 100%);
 }
+
+/* v1.8 Angeln: Die Kanne angelt selbst. */
+.pot-angler { transform-box: fill-box; transform-origin: 50% 100%; animation: pot-idle 3.2s ease-in-out infinite; }
+.pot-angler.bite { animation: pot-bite 0.18s ease-in-out infinite; }
+.pot-angler.reel { animation: pot-reel 0.5s ease-in-out infinite; }
+.pot-angler.cheer { animation: pot-cheer 0.5s cubic-bezier(.3, 1.6, .5, 1) 2; }
+.pot-alert { animation: pop-in 0.25s ease-out; }
+@keyframes pot-idle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-2deg) translateY(-1px); } }
+@keyframes pot-bite { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes pot-reel { 0%, 100% { transform: rotate(4deg) scaleY(0.98); } 50% { transform: rotate(7deg) scaleY(1.02); } }
+@keyframes pot-cheer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.calm .pot-angler, .calm .pot-alert { animation: none !important; }
