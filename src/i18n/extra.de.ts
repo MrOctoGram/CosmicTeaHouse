@@ -10,6 +10,15 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.19.1',
+        date: '01.12.2026',
+        title: 'Angel-Lexikon',
+        items: [
+          'Das Angel-Lexikon ist jetzt ein eigenes Sammelbuch: alle Fische im Raster mit Nummer, noch nicht gefangene als Silhouette, und für jeden Fisch eine eigene Seite mit Größe, Rekord, Seltenheit, Fundort auf der Seekarte, Tipps und was er für die Vorratskammer bringt.',
+          'Zu finden im Menü „Mehr“ (⋯ oben rechts), im Spiele-Fenster neben der Vorratskammer, direkt beim Angeln vor und nach der Runde und in der Sammlung (Pokal-Knopf).',
+        ],
+      },
+      {
         version: '1.19.0',
         date: '01.12.2026',
         title: 'Alles hängt zusammen',

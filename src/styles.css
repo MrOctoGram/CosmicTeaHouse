@@ -2090,3 +2090,47 @@ p.td-use { font-size: 12.5px; }
 html.plain .td-paused { border-width: 1px; }
 .td-paused.low { top: auto; bottom: 12px; }
 .td-stage.portrait .td-paused span { display: none; }
+
+/* ---------- v1.19.1 Angel-Lexikon als eigenes Sammelbuch ---------- */
+.fish-sil { filter: brightness(0); opacity: 0.22; }
+.dex { display: flex; flex-direction: column; gap: 10px; }
+.dex-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dex-bar { flex: 1 1 120px; height: 10px; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; background: var(--paper, #FFF8EC); }
+.dex-bar i { display: block; height: 100%; background: #5B7DB8; }
+.dex-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.dex-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.dex-cell { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 6px; border: 2.5px solid var(--ink); border-radius: 14px;
+  background: #E7F0F7; cursor: pointer; font: inherit; color: var(--ink); transition: transform 0.12s; }
+.dex-cell:hover { transform: translateY(-2px); }
+.dex-cell.on { background: #FFF3B0; box-shadow: 3px 3px 0 var(--ink); }
+.dex-cell.unknown { background: #EEE8DF; }
+.dex-cell.r3.got { outline: 2px solid #A99BD6; outline-offset: 2px; }
+.dex-cell.r4.got { outline: 3px solid #E9A23B; outline-offset: 2px; }
+.dex-no { font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: 0.6; }
+.dex-cell .dex-no { position: absolute; top: 4px; left: 8px; }
+.dex-fish { width: 78px; height: 58px; }
+.dex-name { font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; min-height: 2.3em; display: flex; align-items: center; }
+.dex-page { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; position: sticky; top: 0; }
+.dex-pic { background: linear-gradient(#CFE3F2, #9DC0DE); border: 2.5px solid var(--ink); border-radius: 14px; display: flex; justify-content: center; padding: 6px; }
+.dex-page.unknown .dex-pic { background: linear-gradient(#E9E3DA, #D4CBBE); }
+.dex-big { width: 100%; max-width: 220px; height: 130px; }
+.dex-page.got .dex-big { animation: hover 4s ease-in-out infinite; }
+.dex-title h3 { margin: 0; }
+.dex-title .stars { color: #E9A23B; letter-spacing: 2px; }
+.dex-title .stars small { color: var(--ink); letter-spacing: 0; opacity: 0.7; }
+.dex-desc { margin: 0; font-style: italic; }
+.dex-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+.dex-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; }
+.dex-facts dt { font-weight: 800; }
+.dex-facts dd { margin: 0; }
+.dex-depth { display: block; width: 140px; height: 30px; }
+.dex-foot { justify-content: flex-end; margin-top: 10px; }
+.dex-open { margin-left: 6px; }
+@media (max-width: 700px) {
+  .dex-body { grid-template-columns: 1fr; }
+  .dex-page { position: static; order: -1; }
+  .dex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .dex-fish { width: 100%; height: 44px; }
+  .dex-name { font-size: 10px; }
+  .dex-big { height: 100px; }
+}

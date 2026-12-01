@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   FISH_UNLOCK_EARNED, PIRATE_UNLOCK_EARNED, WEEDS_UNLOCK_EARNED,
   bakeryAvailable, bakeryCooldownLeft, bakeryUnlocked, cupsAvailable, cupsCooldownLeft, cupsUnlocked,
-  fishingAvailable, fishingCooldownLeft, fishingUnlocked, gardenAvailable, gardenCooldownLeft,
+  FISH, fishingAvailable, fishingCooldownLeft, fishingUnlocked, gardenAvailable, gardenCooldownLeft,
   piratesAlarm, piratesCooldownLeft, piratesUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
+import { FishArt } from './Fishing';
 import { game } from '../store';
 import { Modal } from './Modal';
 import { useL } from './hooks';
@@ -107,6 +108,11 @@ export function ActivitiesModal() {
       <button type="button" class="btn small pt-open" onClick={() => { closeModal(); openModal({ kind: 'pantry' }); }}>
         <PantryIcon item="herbs" class="pt-ico" /> {L.vorrat.button} · {PANTRY_ITEMS.reduce((a, it) => a + game.pantry.items[it], 0)}
       </button>
+      {fishingUnlocked(game) && (
+        <button type="button" class="btn small pt-open dex-open" onClick={() => { closeModal(); openModal({ kind: 'fishdex' }); }}>
+          <FishArt id="carp" class="pt-ico" /> {L.vorrat.lexicon.title} · {Object.keys(game.fishing.caught).length}/{FISH.length}
+        </button>
+      )}
       <ul class="act-grid">
         {list.map((a) => (
           <li key={a.id} class={`act-card card ${a.unlocked ? '' : 'locked'} ${a.unlocked && a.ready ? 'ready' : ''} act-${a.id}`}>

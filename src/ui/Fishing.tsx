@@ -7,7 +7,7 @@ import { buzz, play, setMood, setMoodLevel, unlockAudio } from '../audio';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
-import { closeModal } from './uistate';
+import { closeModal, openModal } from './uistate';
 import { Teapot } from './art';
 import { frameGap } from './frames';
 
@@ -106,10 +106,11 @@ export function FishShape({ id }: { id: FishId }) {
   }
 }
 
-export function FishArt({ id, class: cls, unknown }: { id: FishId; class?: string; unknown?: boolean }) {
+export function FishArt({ id, class: cls, unknown, silhouette }: { id: FishId; class?: string; unknown?: boolean; silhouette?: boolean }) {
   return (
     <svg class={cls} viewBox="-34 -28 72 56" aria-hidden="true">
-      {unknown ? <path d="M-26 0 q14 -18 40 -6 l12 -8 v28 l-12 -8 q-26 12 -40 -6 z" fill={INK} opacity="0.22" /> : <FishShape id={id} />}
+      {unknown ? <path d="M-26 0 q14 -18 40 -6 l12 -8 v28 l-12 -8 q-26 12 -40 -6 z" fill={INK} opacity="0.22" />
+        : silhouette ? <g class="fish-sil"><FishShape id={id} /></g> : <FishShape id={id} />}
     </svg>
   );
 }
@@ -457,6 +458,7 @@ export function FishingGame() {
             <div class="row">
               <button type="button" class="btn primary" disabled={!fishingAvailable(game)} onClick={start}>{L.v1.fishing.start}</button>
               <button type="button" class="btn ghost" onClick={closeModal}>{L.v1.fishing.later}</button>
+              <button type="button" class="btn ghost" onClick={() => openModal({ kind: 'fishdex' })}>{L.vorrat.lexicon.open}</button>
             </div>
           </div>
         </div>
@@ -588,7 +590,10 @@ export function FishingGame() {
             </ul>
             <p>{result.coins > 0 ? fill(L.v1.fishing.reward, { n: f(result.coins) }) : L.v1.fishing.noReward}</p>
             <p class="muted">{fill(L.v1.fishing.again, { t: clock(fishingCooldownLeft(game)) })}</p>
-            <button type="button" class="btn primary" onClick={closeModal}>{L.v1.fishing.finish}</button>
+            <div class="row">
+              <button type="button" class="btn primary" onClick={closeModal}>{L.v1.fishing.finish}</button>
+              <button type="button" class="btn ghost" onClick={() => openModal({ kind: 'fishdex' })}>{L.vorrat.lexicon.open}</button>
+            </div>
           </div>
         </div>
       )}
