@@ -263,6 +263,7 @@ export const storyEn: typeof storyDe = {
     pebbles2: {
       title: 'Peace for a Nap',
       goal: 'Win {n} time in Pirate Defence.',
+      goalCalm: 'Catch {n} shooting star while all is quiet outside.',
       ask: [{ who: 'pebbles', text: 'Those pirates make such a racket. I’d like a nap. A short one. Just a few weeks.' }],
       thanks: [{ who: 'pebbles', text: 'Wonderfully quiet. I’ll lie down for a bit. Wake me when the tea’s gone cold.' }],
     },
