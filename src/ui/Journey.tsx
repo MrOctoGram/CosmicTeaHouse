@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { closeModal, toast, ui } from './uistate';
 import { PlaceIntro } from './Intro';
+import { fmtDecimal } from '../i18n/numbers';
 
 const INK = '#3B2A2F';
 const SECTOR_COLORS: Record<SectorId, [string, string]> = {
@@ -131,7 +132,7 @@ function MarkMeter() {
 function BookTab() {
   const { L, fill, lang } = useL();
   const j = game.journey;
-  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2 })}`;
+  const x = (n: number) => `×${fmtDecimal(n, lang)}`;
   const auto = (['buy', 'stars', 'orders'] as const).filter((k) => hasPerk(game, k === 'buy' ? 'autobuy' : k === 'stars' ? 'starnet' : 'butler'));
   const tCost = treasureCost(j.treasure);
   return (

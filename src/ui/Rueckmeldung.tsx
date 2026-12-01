@@ -8,10 +8,10 @@ import { HISTORY_STEP, Sample, loadHistory, recordSample, sparkPath } from './hi
 
 /** Wie viel vom Preis schon zusammen ist. */
 export function AffordBar({ cost }: { cost: number }) {
-  const { L, fill } = useL();
+  const { L, fill, pct } = useL();
   const p = Math.max(0, Math.min(1, game.coins / Math.max(1, cost)));
   return (
-    <span class="afford" title={fill(L.rueck.afford, { pct: Math.floor(p * 100) })}>
+    <span class="afford" title={fill(L.rueck.afford, { pct: pct(Math.floor(p * 100) / 100) })}>
       <span class="afford-bar" aria-hidden="true"><i style={{ width: `${p * 100}%` }} /></span>
     </span>
   );

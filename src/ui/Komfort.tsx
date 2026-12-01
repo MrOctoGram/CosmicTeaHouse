@@ -15,6 +15,7 @@ import { Postcard } from './Life';
 import { readyActivities } from './Activities';
 import { albumNews } from './collections';
 import { ModalState, closeModal, openModal, toast, ui } from './uistate';
+import { fmtDecimal } from '../i18n/numbers';
 
 const today = () => daySeed(new Date());
 
@@ -162,5 +163,5 @@ export function useShortcuts(): void {
 
 /** Genaue Zahl für Tooltips (mit Tausenderpunkten, ohne Kurzform). */
 export function exactNumber(n: number): string {
-  return Math.floor(n).toLocaleString(settings.lang === 'de' ? 'de-DE' : 'en-US');
+  return fmtDecimal(Math.floor(n), settings.lang, 0);
 }

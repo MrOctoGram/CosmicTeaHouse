@@ -11,6 +11,7 @@ import { game, notify } from '../store';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { closeModal, openModal, toast } from './uistate';
+import { fmtClock, fmtDate, fmtDateTime } from '../i18n/numbers';
 
 type View = 'main' | 'create' | 'password' | 'recover' | 'enterKey' | 'link';
 type T = ReturnType<typeof useL>['L']['cloud'];
@@ -58,7 +59,7 @@ export function CloudBox() {
 
 function SyncLine({ T }: { T: T }) {
   const { fill, lang } = useL();
-  const time = cs.syncedAt ? new Date(cs.syncedAt).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
+  const time = cs.syncedAt ? fmtClock(cs.syncedAt, lang) : '';
   const text = cloud.status === 'syncing' ? T.syncing : cloud.status === 'error' ? (T.errors as Record<string, string>)[cloud.error] ?? T.errors.server
     : time ? fill(T.synced, { time }) : T.neverSynced;
   return (
@@ -280,7 +281,7 @@ function AccountView({ T }: { T: T }) {
   const a = useAction(T);
   const reload = () => accountInfo().then(setInfo, () => undefined);
   useEffect(() => { void reload(); }, []);
-  const day = (t: number) => new Date(t).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB');
+  const day = (t: number) => fmtDate(t, lang);
   const nudge = info && passkeySupported() && cloud.viaHybrid;
   return (
     <div class="form">
@@ -367,7 +368,7 @@ function Conflict({ T }: { T: T }) {
   }
   const local = summarize(game);
   const best = remote ? recommend(local, remote) : 'local';
-  const when = (t: number) => new Date(t).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  const when = (t: number) => fmtDateTime(t, lang);
   const col = (title: string, s: typeof local | null, which: 'local' | 'remote') => (
     <div class={`cloud-side ${best === which ? 'best' : ''}`}>
       <h3>{title}</h3>

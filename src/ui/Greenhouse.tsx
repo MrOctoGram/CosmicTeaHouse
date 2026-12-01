@@ -1,5 +1,6 @@
 // Das Gewächshaus: zweiter Ort neben dem Teeladen. Sechs Ausbaustufen, die man deutlich sieht,
 // dazu kosmetische Deko. Von hier aus startet auch die Gartenrunde.
+import { RoomEggArt } from './Eggs';
 import {
   GARDEN_BONUS_MAX, GREEN_DECOR, GREEN_FRAMES, GREENHOUSE_MAX, GreenDecor, buildingStage, gardenAvailable, gardenCooldown,
   gardenCooldownLeft, greenDecorUnlocked, greenhouseMultiplier, greenhouseNextCost, herbBoostMax, setGreenFrame, toggleGreenDecor, upgradeGreenhouse,
@@ -269,8 +270,8 @@ export function GreenhouseScene() {
   return (
     <section class={`card greenhouse ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.green.title}>
       <RoomStage light={life.light} pages={L.life.rooms.pagesGreen}
-        art={<GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} />}
-        pets={g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines }] : []} />
+        art={<><GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} /><RoomEggArt id="gnome" /></>}
+        pets={[...(g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines }] : []), { x: 250, y: 288, w: 56, h: 66, label: L.eggs.gnome.label, lines: L.eggs.gnome.lines, egg: 'gnome' as const }]} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.green.levelNames[g.level - 1]}</strong>

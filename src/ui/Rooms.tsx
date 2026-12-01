@@ -1,5 +1,6 @@
 // v1.16 „Lebendige Räume“: gemeinsame Bausteine für Teeküche und Gewächshaus.
 // Wischen zwischen drei Seiten (Handy), Tageslicht wie im Laden, Wetter am Fenster und kleine Mitbewohner.
+import { EggId, pokeEgg } from './Eggs';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { effectiveLight } from '../game/engine';
@@ -105,7 +106,7 @@ function usePager() {
   return { ref, page, onScroll, goPage };
 }
 
-export interface Pet { x: number; y: number; w: number; h: number; label: string; lines: string[]; sleepy?: boolean }
+export interface Pet { x: number; y: number; w: number; h: number; label: string; lines: string[]; sleepy?: boolean; egg?: EggId }
 
 /** Ein Raum: Bild, Licht, Mitbewohner zum Antippen und (auf dem Handy) drei Seiten zum Wischen. */
 export function RoomStage({ cls, art, light, pages, pets = [] }: {
@@ -124,7 +125,7 @@ export function RoomStage({ cls, art, light, pages, pets = [] }: {
     const p = pets[i];
     const n = count.current++;
     setSay({ pet: i, text: p.lines[n % p.lines.length], id: n });
-    play('page');
+    if (p.egg) pokeEgg(p.egg); else play('page');
   };
   return (
     <div class={`gh-stage room-stage light-${light} ${cls ?? ''}`}>

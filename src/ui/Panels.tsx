@@ -15,6 +15,7 @@ import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
 import { ambienceVolume, applyVolumes, play } from '../audio';
 import { SaveStatus, TEXT_SIZES } from './Zugang';
+import { EggsLine } from './Eggs';
 import { GUESTS } from './art';
 import { canPromptInstall, isStandalone, platform, promptInstall } from '../install';
 import { Modal } from './Modal';
@@ -26,10 +27,11 @@ import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
 import { WelcomeSummary } from './Komfort';
 import { StatsCurve, StatsRecords } from './Rueckmeldung';
+import { fmtDecimal } from '../i18n/numbers';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
-  const x = (n: number) => `×${n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
+  const x = (n: number) => `×${fmtDecimal(n, lang, 2, 2)}`;
   return (
     <Modal title={L.ui.stats}>
       <table class="stats">
@@ -60,6 +62,7 @@ export function Stats() {
       </table>
       <StatsCurve />
       <StatsRecords />
+      <EggsLine />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (

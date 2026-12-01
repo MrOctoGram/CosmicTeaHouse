@@ -250,7 +250,7 @@ export const v1De = {
     guideTowers: 'Anlagen',
     guideShips: 'Schiffe in diesem Einsatz',
     legendStats: 'Reichweite {r} · {d} Schaden pro Sekunde',
-    legendSupport: 'Reichweite {r} · +{p} % Schaden für Anlagen in der Nähe',
+    legendSupport: 'Reichweite {r} · +{p} % Schaden für Anlagen in der Nähe',
     fresh: 'Neu',
     shipStats: 'Rumpf {hp} · Tempo {speed}',
     shipArmor: 'Panzerung {a}',

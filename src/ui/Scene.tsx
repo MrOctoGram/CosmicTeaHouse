@@ -1,3 +1,4 @@
+import { ShopEggs } from './Eggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
@@ -243,6 +244,7 @@ export function Scene() {
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <CounterTraces />
+      <ShopEggs />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />

@@ -7,7 +7,7 @@ export const talenteEn = {
   trees: {
     shop: { name: 'Tea house', desc: 'Points for coins earned, achievements, guests, orders and recipes.' },
     games: { name: 'Minigames', desc: 'Points for mastery, fishing and baking. The mastery tools are shown here too.' },
-    pirates: { name: 'Pirate defense', desc: 'Points for missions, victories and endless mode.' },
+    pirates: { name: 'Pirate defence', desc: 'Points for missions, victories and endless mode.' },
   },
   free: '{n} free',
   points: '{free} of {total} points free · {max} possible in total',
@@ -55,11 +55,11 @@ export const talenteEn = {
     mgXp: { name: 'Eager learner', desc: 'More mastery points per round.', fmt: '+{v} mastery' },
     mgCooldown: { name: 'Short breaks', desc: 'Minigames are ready again sooner.', fmt: '−{v} waiting time' },
     mgMaster: { name: 'Master’s touch', desc: 'Even more coins from all minigames.', fmt: '+{v} reward' },
-    pLeaves: { name: 'Pantry', desc: 'More tea leaves at the start of every defense.', fmt: '+{v} tea leaves' },
+    pLeaves: { name: 'Pantry', desc: 'More tea leaves at the start of every defence.', fmt: '+{v} tea leaves' },
     pShield: { name: 'Shield generator', desc: 'The shield can take more hits.', fmt: '+{v} shield' },
     pDiscount: { name: 'Shipyard discount', desc: 'Building and upgrading costs less.', fmt: '−{v} cost' },
     pBounty: { name: 'Bounty', desc: 'The watch pays more coins.', fmt: '+{v} coins' },
-    pVeteran: { name: 'Old hands', desc: 'All defenses deal more damage.', fmt: '+{v} damage' },
+    pVeteran: { name: 'Old hands', desc: 'All defences deal more damage.', fmt: '+{v} damage' },
   },
   toast: 'New talent point: {tree}',
 };

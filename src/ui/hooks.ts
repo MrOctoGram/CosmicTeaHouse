@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { game, settings, subscribe } from '../store';
 import { dict, fill } from '../i18n';
 import { formatNumber, formatTime } from '../i18n/numbers';
+import { fmtPercent } from '../i18n/numbers';
 
 export function useTick(): number {
   const [v, setV] = useState(0);
@@ -18,7 +19,7 @@ export function useL() {
     f: (n: number) => formatNumber(n, settings.numberFormat, settings.lang, L),
     ft: (s: number) => formatTime(s, L),
     fill,
-    pct: (x: number) => `${Math.round(x * 100)} %`.replace(' %', settings.lang === 'de' ? ' %' : '%'),
+    pct: (x: number) => fmtPercent(x, settings.lang),
   };
 }
 

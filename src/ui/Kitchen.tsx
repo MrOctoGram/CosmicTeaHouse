@@ -1,5 +1,6 @@
 // Die Teeküche: dritter Ort neben Laden und Gewächshaus. Sechs Ausbaustufen, die man sieht,
 // Fliesenfarbe und Deko zum Gestalten. Von hier aus geht es auch zum Tassen-Spülen.
+import { RoomEggArt } from './Eggs';
 import {
   KITCHEN_DECOR, KITCHEN_MAX, KITCHEN_TILES, KitchenDecor, cupsAvailable, cupsCooldown, cupsCooldownLeft, cupsUnlocked,
   kitchenClickMultiplier, kitchenDecorUnlocked, kitchenMultiplier, kitchenNextCost, kitchenTipMultiplier, setKitchenTiles,
@@ -334,8 +335,8 @@ export function KitchenScene() {
   return (
     <section class={`card greenhouse kitchen ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.kitchen.title}>
       <RoomStage cls="kt-stage" light={life.light} pages={L.life.rooms.pagesKitchen}
-        art={<KitchenArt level={k.level} tiles={k.tiles} decor={k.decor} calm={settings.reduceMotion} life={life} />}
-        pets={[{ x: 24, y: 330, w: 104, h: 84, label: L.life.rooms.cat, lines: life.light === 'night' ? [L.life.rooms.catNight, ...L.life.rooms.catLines] : L.life.rooms.catLines }]} />
+        art={<><KitchenArt level={k.level} tiles={k.tiles} decor={k.decor} calm={settings.reduceMotion} life={life} /><RoomEggArt id="note" /></>}
+        pets={[{ x: 24, y: 330, w: 104, h: 84, label: L.life.rooms.cat, lines: life.light === 'night' ? [L.life.rooms.catNight, ...L.life.rooms.catLines] : L.life.rooms.catLines }, { x: 500, y: 326, w: 56, h: 50, label: L.eggs.note.label, lines: L.eggs.note.lines, egg: 'note' }]} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.kitchen.levelNames[k.level - 1]}</strong>

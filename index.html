@@ -21,6 +21,60 @@
   </head>
   <body>
     <div id="app"></div>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 120 100" width="110" height="92">
+        <g class="sp-steam" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M48 22 q-6 -8 0 -16" /><path d="M62 20 q-6 -8 0 -16" /><path d="M76 22 q-6 -8 0 -16" /></g>
+        <path d="M22 44 h70 v14 q0 30 -35 30 q-35 0 -35 -30 z" fill="#9CC08B" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+        <path d="M92 50 q18 0 14 16 q-4 12 -18 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <path d="M30 36 h54" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <circle cx="45" cy="64" r="3.5" fill="#3B2A2F" /><circle cx="69" cy="64" r="3.5" fill="#3B2A2F" /><path d="M52 72 q5 5 10 0" fill="none" stroke="#3B2A2F" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <strong>Orbit &amp; Oolong</strong>
+      <p id="splash-tip"></p>
+    </div>
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: #FBF4E6; color: #3B2A2F; font-family: Nunito, system-ui, sans-serif; transition: opacity .35s ease; }
+      #splash strong { font-family: Fredoka, system-ui, sans-serif; font-size: 26px; font-weight: 700; }
+      #splash p { max-width: 34ch; margin: 0; font-size: 16px; line-height: 1.45; color: #6B5249; font-weight: 600; }
+      #splash .sp-steam { animation: sp-steam 1.6s ease-in-out infinite; }
+      #splash.gone { opacity: 0; pointer-events: none; }
+      @keyframes sp-steam { 50% { transform: translateY(-4px); opacity: .9; } }
+      @media (prefers-color-scheme: dark) { #splash { background: #1D1921; color: #F1E4D0; } #splash p { color: #C4B1A2; } }
+      @media (prefers-reduced-motion: reduce) { #splash .sp-steam { animation: none; } }
+    </style>
+    <script>
+      (function () {
+        var lang = (navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en';
+        try { var st = JSON.parse(localStorage.getItem('orbit-oolong-settings-v1') || '{}'); if (st.lang) lang = st.lang; } catch (e) {}
+        var tips = {
+          de: [
+            'Teetipp: Grüner Tee mag kein sprudelndes Wasser. Etwa 80 Grad, und er bleibt mild.',
+            'Teetipp: Schwarzer Tee darf kochendes Wasser haben, aber nicht länger als fünf Minuten ziehen.',
+            'Teetipp: Oolong kann man mehrmals aufgießen. Jeder Aufguss schmeckt ein bisschen anders.',
+            'Teetipp: Eine vorgewärmte Kanne hält den Tee länger heiß. Einfach kurz heiß ausspülen.',
+            'Teetipp: Pfefferminze ist eigentlich kein Tee, sondern ein Kräuteraufguss. Schmeckt trotzdem.',
+            'Aus dem Teehaus: Die Kanne summt nachts leise vor sich hin, wenn sie glaubt, dass keiner zuhört.',
+            'Aus dem Teehaus: Irgendwo auf der Station liegt ein Handtuch, das niemand vermisst. Noch nicht.',
+            'Aus dem Teehaus: Die Sterne am Fenster blinken ein kleines bisschen schneller, wenn Kekse im Ofen sind.',
+            'Aus dem Teehaus: Ein Stammgast behauptet, er habe den Tresen einmal lachen hören.',
+          ],
+          en: [
+            'Tea tip: green tea dislikes boiling water. Around 80 degrees keeps it mellow.',
+            'Tea tip: black tea can take boiling water, but don’t let it steep longer than five minutes.',
+            'Tea tip: oolong can be steeped several times. Every infusion tastes a little different.',
+            'Tea tip: a warmed pot keeps tea hot for longer. Just rinse it with hot water first.',
+            'Tea tip: peppermint isn’t really tea, it’s an herbal infusion. Still delicious.',
+            'From the tea house: the teapot hums quietly at night when it thinks nobody is listening.',
+            'From the tea house: somewhere on the station lies a towel nobody misses. Not yet, anyway.',
+            'From the tea house: the stars at the window twinkle a little faster when cookies are in the oven.',
+            'From the tea house: one regular swears they once heard the counter laugh.',
+          ],
+        };
+        var list = tips[lang] || tips.en;
+        document.getElementById('splash-tip').textContent = list[Math.floor(Math.random() * list.length)];
+        document.documentElement.lang = lang;
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
