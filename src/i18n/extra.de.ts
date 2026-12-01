@@ -10,6 +10,14 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.13.1',
+        date: '01.12.2026',
+        title: 'Ruhe beim Verlassen',
+        items: [
+          'Musik und Geräusche halten jetzt an, sobald du die App verlässt oder den Bildschirm sperrst, und laufen weiter, wenn du zurückkommst. Auf dem iPhone spielte der Ton seit dem Lautlos-Schalter-Fix im Hintergrund weiter.',
+        ],
+      },
+      {
         version: '1.13.0',
         date: '01.12.2026',
         title: 'Monsieur Infusé',

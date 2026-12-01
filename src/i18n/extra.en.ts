@@ -11,6 +11,14 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.13.1',
+        date: '01.12.2026',
+        title: 'Quiet when you leave',
+        items: [
+          'Music and sounds now stop as soon as you leave the app or lock the screen, and continue when you come back. Since the silent-switch fix, sound kept playing in the background on iPhone.',
+        ],
+      },
+      {
         version: '1.13.0',
         date: '01.12.2026',
         title: 'Monsieur Infusé',

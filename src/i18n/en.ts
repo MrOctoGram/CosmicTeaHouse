@@ -32,7 +32,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.13.0',
+    version: 'Prototype v1.13.1',
   },
   ui: {
     updateReady: 'A new version is available.',

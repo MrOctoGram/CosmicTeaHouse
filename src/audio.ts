@@ -42,7 +42,7 @@ export function applyVolumes(): void {
 /** Muss nach einer Nutzeraktion aufgerufen werden (Autoplay-Regeln der Browser). */
 export function unlockAudio(): void {
   const c = ensure();
-  if (!c) return;
+  if (!c || hiddenPause) return;
   // iPhone: nach dem Wechsel in den Hintergrund steht der Kontext auf „interrupted“, nicht nur „suspended“.
   if (c.state !== 'running') {
     void c.resume().catch(() => undefined);
@@ -61,7 +61,43 @@ export function unlockAudio(): void {
 
 /** Bei jeder Berührung: entsperrt den Ton erneut, falls iOS ihn angehalten hat (z. B. nach App-Wechsel). */
 export function wakeAudio(): void {
+  if (hiddenPause) return;
   if (!ctx || ctx.state !== 'running') unlockAudio();
+}
+
+// ---------- App verlassen: Ton anhalten ----------
+// Mit audioSession „playback“ (nötig, damit der Lautlos-Schalter den Ton nicht stummschaltet) behandelt iOS
+// das Spiel wie eine Musik-App und spielt im Hintergrund weiter. Deshalb halten wir den Ton beim Verlassen
+// selbst an und setzen ihn beim Zurückkommen fort.
+let hiddenPause = false;
+
+function setSessionType(type: 'playback' | 'auto'): void {
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) { try { session.type = type; } catch { /* ältere Geräte */ } }
+}
+
+/** Seite unsichtbar (App gewechselt, Tab im Hintergrund, Bildschirm aus): Ton sofort anhalten. */
+export function pauseForHidden(): void {
+  hiddenPause = true;
+  if (!ctx) return;
+  setSessionType('auto');
+  if (ctx.state === 'running') void ctx.suspend().catch(() => undefined);
+}
+
+/** Wieder sichtbar: Ton fortsetzen. Klappt das ohne Berührung nicht (iOS), übernimmt die nächste Berührung. */
+export function resumeAfterHidden(): void {
+  if (!hiddenPause) return;
+  hiddenPause = false;
+  if (!ctx) return;
+  setSessionType('playback');
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  applyVolumes();
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pauseForHidden(); else resumeAfterHidden(); });
+  window.addEventListener('pagehide', pauseForHidden);
+  window.addEventListener('pageshow', () => { if (document.visibilityState === 'visible') resumeAfterHidden(); });
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType, vol: number, dest: AudioNode, glideTo?: number): void {
