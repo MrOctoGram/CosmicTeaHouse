@@ -5,6 +5,7 @@ import {
   BAKE_SECONDS, DOUGHS, DOUGH_AROMAS, DOUGH_UNLOCK, Dough, JAR_MAX, JAR_SLOTS, SHAPES, Shape, bakeryAvailable, bakeryCooldownLeft, doughUnlocked, finishBaking, jarInterval,
 } from '../game/engine';
 import { game, notify } from '../store';
+import { HERB_UNLOCK } from '../game/pantry';
 import { buzz, play, setMood, unlockAudio } from '../audio';
 import { Modal } from './Modal';
 import { useFrame } from './frames';
@@ -240,7 +241,7 @@ export function BakeryGame() {
               const open = doughUnlocked(game, d);
               return (
                 <button key={d} type="button" role="radio" aria-checked={dough === d} disabled={!open} class={`chip bake-chip ${dough === d ? 'on' : ''} ${open ? '' : 'locked-chip'}`} onClick={() => { setDough(d); play('page'); }}>
-                  <CookieArt dough={d} shape={shape} class="chip-cookie" /><span><strong>{L.v1.bakery.doughs[d].name}</strong><small>{open ? L.v1.bakery.doughs[d].effect : fill(L.kekse.doughLocked, { n: DOUGH_UNLOCK[d] })}</small></span>
+                  <CookieArt dough={d} shape={shape} class="chip-cookie" /><span><strong>{L.v1.bakery.doughs[d].name}</strong><small>{open ? L.v1.bakery.doughs[d].effect : (HERB_UNLOCK[d] > 0 ? fill(L.vorrat.doughHerbs, { n: DOUGH_UNLOCK[d], h: HERB_UNLOCK[d] }) : fill(L.kekse.doughLocked, { n: DOUGH_UNLOCK[d] }))}</small></span>
                 </button>
               );
             })}
@@ -254,6 +255,7 @@ export function BakeryGame() {
             ))}
           </div>
           <p class="muted">{L.v1.bakery.how}</p>
+          {game.pantry.items.herbs >= 2 && game.pantry.herbsOn && <p class="pt-status">{fill(L.vorrat.herbsStatus, { n: game.pantry.items.herbs })}</p>}
           <p class="garden-stats">{game.bakery.rounds ? fill(L.v1.bakery.stats, { n: game.bakery.baked.length, total: DOUGHS.length * SHAPES.length, total2: game.bakery.total }) : L.v1.bakery.first}</p>
           <h3>{L.kekse.shelf}</h3>
           <p class="muted small-text">{L.kekse.shelfHint}</p>

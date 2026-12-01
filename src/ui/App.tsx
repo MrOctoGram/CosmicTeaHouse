@@ -19,6 +19,7 @@ import { OutsideModal, ShopStyler } from './ShopStyler';
 import { CupsGame } from './CupsGame';
 import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
+import { PantryModal } from './Pantry';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
@@ -128,7 +129,7 @@ function Header() {
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${b.prodMult.toLocaleString(settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
@@ -267,6 +268,7 @@ function Modals() {
     case 'achievements': return <Achievements />;
     case 'greenDecor': return <GreenDecorModal />;
     case 'kitchenDecor': return <KitchenDecorModal />;
+    case 'pantry': return <PantryModal />;
     case 'cellar': return <CellarModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
@@ -451,6 +453,9 @@ export function App() {
         case 'record':
           play('discover');
           toast(fill(Lx.sog.record, { n: formatNumber(Math.pow(10, e.exp), settings.numberFormat, settings.lang, Lx) }), 'good', 'record');
+          break;
+        case 'pantry':
+          toast(fill(Lx.vorrat.gained, { n: e.n, item: Lx.vorrat.items[e.item].name }), 'info', `pantry-${e.item}`);
           break;
         case 'memento':
           play('discover');

@@ -11,6 +11,7 @@ import { useL } from './hooks';
 import { AchievementList } from './Extras';
 import { FishArt } from './Fishing';
 import { CookieArt } from './Bakery';
+import { FishLexicon } from './Pantry';
 import { MementoAlbum } from './Mementos';
 import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
 
@@ -81,7 +82,7 @@ function Fish() {
             <span class="stars" aria-hidden="true">{'★'.repeat(fd.rarity)}</span>
             {c && <span class="small-text muted">{L.v1.fishing.fish[fd.id].desc}</span>}
             {c && <span class="small-text">{fill(L.v1.album.fishBest, { n: c.best, c: c.n })}</span>}
-            {fd.sector && <span class="small-text good">{fill(L.v1.album.fishSector, { name: L.journey.sectors[fd.sector].name })}</span>}
+            <FishLexicon id={fd.id} known={!!c} />
           </li>
         );
       })}
@@ -123,7 +124,7 @@ export function AlbumModal({ tab: initial }: { tab?: Tab }) {
       <div class="chips album-tabs" role="tablist">
         {(['guests', 'memories', 'fish', 'cookies', 'ach'] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => { setTab(t); play('page'); }}>
-            {t === 'memories' ? L.memories.tab : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
+            {t === 'fish' ? L.vorrat.lexicon.title : t === 'memories' ? L.memories.tab : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
           </button>
         ))}
       </div>

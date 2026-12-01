@@ -23,6 +23,7 @@ export type ModalState =
   | { kind: 'achievements' }
   | { kind: 'greenDecor' }
   | { kind: 'kitchenDecor' }
+  | { kind: 'pantry' }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
