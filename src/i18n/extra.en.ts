@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'A Teapot with Heart',
+        items: [
+          'The teapot now sometimes thinks out loud: small thought bubbles that fit the time of day, the weather, the sector, your guests and its look. Sometimes it is just a little picture. Choose how often in the settings (often, sometimes, off).',
+          'It reacts with its own expressions: amazed by shooting stars, stage fright when the critic comes, proud of achievements, worried during pirate alarms, a wink when you serve. Tap too fast and it gets dizzy.',
+          'Its eyes follow your mouse pointer or finger. When the shop dozes, the teapot falls asleep too and wakes up with a little hop.',
+          'Seasonal outfits by the real calendar: winter, spring, summer, autumn, plus Christmas, New Year’s Eve and Halloween. Your own hat stays on. Every outfit it has worn once stays in the new seasonal wardrobe when styling the teapot.',
+        ],
+      },
+      {
         version: '1.19.2',
         date: '01.12.2026',
         title: 'Easy to read, day and night',

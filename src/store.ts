@@ -39,6 +39,8 @@ export interface Settings {
   tabStats?: boolean;
   notifyReady?: boolean;
   compact?: boolean;
+  /** v1.20: Wie oft die Kanne laut denkt (Standard: manchmal). */
+  potThoughts?: 'often' | 'some' | 'off';
 }
 
 function defaultSettings(): Settings {
