@@ -427,7 +427,7 @@ export function RecipeBook() {
       {groups.length === 0 && <p class="muted">{L.orient.noHits}</p>}
       {groups.map((sp) => (
         <div key={sp.id} class="book-group">
-          <h3 style={{ color: sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
+          <h3 class="sp-head" style={{ '--sp': sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
           <ul class="book">
             {SIGNATURES.filter((s) => s.species === sp.id && visible(s.id, sp.id)).map((s) => {
               const known = game.discovered.includes(s.id);

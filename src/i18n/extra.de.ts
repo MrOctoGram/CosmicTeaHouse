@@ -21,6 +21,18 @@ export const extraDe = {
         ],
       },
       {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Gut lesbar, Tag und Nacht',
+        items: [
+          'Alle Texte sind jetzt im hellen und im dunklen Modus gut lesbar, auf PC und Handy, mit und ohne Skizzenbuch-Look. Besonders die Talente waren im Dunkelmodus schwer zu erkennen.',
+          'Gesperrtes und Ausgegrautes (Talente, Werkzeuge, Ausstattung, Kapitel, gesperrte Knöpfe) wird nicht mehr blass, sondern bleibt lesbar und ist an gestrichelten Rändern und gedämpften Bildern zu erkennen.',
+          'Das Neonschild und die Sternenkarte hängen jetzt etwas tiefer, damit die Bilderleisten mit deinen Erinnerungen sie nicht mehr verdecken (vor allem auf dem Handy).',
+          'Earl ist jetzt eindeutig eine Schnecke: großes Spiralhaus, Fühler mit Kulleraugen und eine glänzende Schleimspur.',
+          'Der Kochtopf in der Teeküche hat einen echten Deckel bekommen, der hüpft und klappert, während darunter Dampf entweicht.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Angel-Lexikon',

@@ -63,6 +63,32 @@
   :root .fit { opacity: 0.85; }
 }
 
+/* ---------- v1.19.2 Lesbarkeit: alle Texte in Hell und Dunkel gut lesbar (geprüft mit automatischem Kontrast-Check) ----------
+   Gesperrtes und Ausgegrautes wird nicht mehr über Deckkraft abgeschwächt (das macht die Schrift unlesbar),
+   sondern über gestrichelte Ränder, gedämpfte Bilder und die ruhige Schriftfarbe. :root sorgt dafür, dass diese Regeln gewinnen. */
+:root .btn:disabled, :root .pour-btn:disabled, :root .td-opt:disabled { opacity: 1; background: var(--paper); background-image: none; color: var(--muted); border-style: dashed; box-shadow: none; }
+:root .locked-chip, :root .inv-row.locked, :root .act-card.locked, :root .book-chapters li.locked, :root .talent-tier.locked, :root .building.locked, :root .locked-swatch,
+:root .tool:not(.own):not(.next), :root .tool-row li { opacity: 1; color: var(--muted); }
+:root .locked-chip svg, :root .locked-chip img, :root .inv-row.locked svg, :root .act-card.locked .act-icon, :root .talent-tier.locked .talent-icon,
+:root .building.locked .b-icon-wrap, :root .tool-row li:not(.own) svg { opacity: 0.5; }
+:root .tool-row li { filter: none; }
+:root .tool-row li:not(.own) svg { filter: grayscale(1); }
+:root .talent-tier.locked .talent-body strong, :root .inv-row.locked strong, :root .act-card.locked strong, :root .tool:not(.own):not(.next) b, :root .locked-chip strong { color: var(--muted); }
+:root .talent-tier.locked .talent-body small, :root .tool-text small, :root .album-tabs small { opacity: 1; }
+:root .album-q { opacity: 1; color: var(--muted); }
+:root .cellar-stars .dim { color: var(--muted); }
+:root .talent-tag, :root .talent-free { background: #3E7A2E; color: #FFFFFF; }
+:root .mastery-level { color: #A04F28; }
+:root .talent-body .talent-eff, :root .talent-max { color: var(--good); }
+:root .sp-head { color: color-mix(in srgb, var(--sp) 55%, var(--ink)); }
+/* Helle Flächen behalten im Dunkelmodus dunkle Schrift, dunkle Flächen bekommen helle. */
+:root .talent-tab[aria-selected='true'], :root .talent-icon, :root .pt-step.item, :root .pt-status, :root .pt-count { color: #3B2A2F; }
+@media (prefers-color-scheme: dark) {
+  :root .talent.maxed { background: var(--good-bg); }
+  :root .cellar-slot.free { background: var(--card); }
+  :root .mastery-level { color: #F0A57E; }
+}
+
 * { box-sizing: border-box; touch-action: manipulation; }
 /* iPhone: schnelles Mehrfachtippen soll keinen Text markieren und kein „Kopieren“-Bläschen öffnen. */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -2039,7 +2065,10 @@ html.resting .pop { display: none; }
 .kt-steam path { animation: steam 2.4s ease-in-out infinite; transform-box: fill-box; }
 .kt-steam path + path { animation-delay: -1.2s; }
 .kt-lid { animation: kt-rattle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes kt-rattle { 0%, 70%, 100% { transform: none; } 74% { transform: translateY(-3px) rotate(-3deg); } 78% { transform: translateY(-1px) rotate(2deg); } 82% { transform: translateY(-3px) rotate(-1deg); } 86% { transform: none; } }
+@keyframes kt-rattle { 0%, 62%, 100% { transform: none; } 66% { transform: translateY(-8px) rotate(-7deg); } 70% { transform: translateY(-2px) rotate(4deg); } 74% { transform: translateY(-9px) rotate(5deg); } 78% { transform: translateY(-1px) rotate(-3deg); } 82% { transform: translateY(-5px) rotate(-2deg); } 86% { transform: none; } }
+.kt-puff { animation: kt-puff 3.2s ease-out infinite; }
+@keyframes kt-puff { 0%, 63% { opacity: 0; transform: translateY(0); } 68% { opacity: 0.9; } 90% { opacity: 0; transform: translateY(-16px); } 100% { opacity: 0; } }
+.calm .kt-lid, .calm .kt-puff { animation: none; }
 .kt-bubble { animation: kt-bubble 2.2s ease-out infinite; opacity: 0; transform-box: fill-box; }
 .kt-bubble.b1 { animation-delay: -0.7s; } .kt-bubble.b2 { animation-delay: -1.5s; }
 @keyframes kt-bubble { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-46px) scale(1.2); opacity: 0; } }
@@ -2106,7 +2135,9 @@ html.plain .td-paused { border-width: 1px; }
 .dex-cell.unknown { background: #EEE8DF; }
 .dex-cell.r3.got { outline: 2px solid #A99BD6; outline-offset: 2px; }
 .dex-cell.r4.got { outline: 3px solid #E9A23B; outline-offset: 2px; }
-.dex-no { font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: 0.6; }
+.dex-no { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--muted); }
+.dex-cell, .dex-cell .dex-no { color: #3B2A2F; }
+.dex-cell .dex-no { color: #5E4840; }
 .dex-cell .dex-no { position: absolute; top: 4px; left: 8px; }
 .dex-fish { width: 78px; height: 58px; }
 .dex-name { font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; min-height: 2.3em; display: flex; align-items: center; }
@@ -2116,7 +2147,8 @@ html.plain .td-paused { border-width: 1px; }
 .dex-big { width: 100%; max-width: 220px; height: 130px; }
 .dex-page.got .dex-big { animation: hover 4s ease-in-out infinite; }
 .dex-title h3 { margin: 0; }
-.dex-title .stars { color: #E9A23B; letter-spacing: 2px; }
+.dex-title .stars { color: #B06E0E; letter-spacing: 2px; }
+@media (prefers-color-scheme: dark) { .dex-title .stars { color: #F0B44E; } }
 .dex-title .stars small { color: var(--ink); letter-spacing: 0; opacity: 0.7; }
 .dex-desc { margin: 0; font-style: italic; }
 .dex-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }

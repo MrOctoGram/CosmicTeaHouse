@@ -22,6 +22,18 @@ export const extraEn: typeof extraDe = {
         ],
       },
       {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Easy to read, day and night',
+        items: [
+          'All text is now easy to read in light and dark mode, on PC and phone, with and without the sketchbook look. The talents in particular were hard to read in dark mode.',
+          'Locked and greyed-out things (talents, tools, decorations, chapters, disabled buttons) no longer fade out. They stay readable and are marked by dashed borders and muted pictures.',
+          'The neon sign and the star map now hang a little lower, so the picture ledges with your memories no longer cover them (especially on phones).',
+          'Earl is now clearly a snail: a big spiral shell, eye stalks with googly eyes and a shiny slime trail.',
+          'The pot in the tea kitchen now has a real lid that hops and rattles while steam escapes underneath.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Fishing lexicon',
