@@ -35,6 +35,12 @@ function hash(n: number): number {
 /** Ungefähr jeder vierte Tag ist ein Regentag. */
 export const rainyDay = (d: Date) => hash(daySeed(d)) % 100 < 26;
 
+/** Ungefähr jeder sechste trockene Tag ist ein Sternenregen-Tag: Sternschnuppen ziehen an allen Fenstern vorbei. */
+export const starShowerDay = (d: Date) => !rainyDay(d) && hash(daySeed(d) * 17 + 5) % 100 < 18;
+
+export type Weather = 'clear' | 'rain' | 'stars';
+export const weatherOf = (d: Date): Weather => (rainyDay(d) ? 'rain' : starShowerDay(d) ? 'stars' : 'clear');
+
 /** Index des Tafelspruchs für heute. */
 export const boardIndex = (d: Date, n: number) => (n > 0 ? hash(daySeed(d) * 7 + 3) % n : 0);
 
