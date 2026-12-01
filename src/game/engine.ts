@@ -3,6 +3,7 @@
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
+import { ContestState, newContest, migrateContest, contestMultiplier, tickContest, wonCount, contestDone } from './contest';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -242,6 +243,8 @@ export interface GameState {
   pantry: PantryState;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
+  /** v1.20: Teepokal gegen Silvio Samowar (bleibt über alle Reisen erhalten). */
+  contest: ContestState;
 }
 
 export type GameEvent =
@@ -271,7 +274,8 @@ export type GameEvent =
   | { type: 'record'; exp: number }
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
-  | { type: 'finale' };
+  | { type: 'finale' }
+  | { type: 'contest'; round: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -319,6 +323,7 @@ export function newGame(now = Date.now()): GameState {
     talents: newTalents(),
     pantry: newPantry(),
     cellar: newCellar(),
+    contest: newContest(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -848,7 +853,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * contestMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1206,6 +1211,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
@@ -1319,6 +1325,7 @@ export function deserialize(json: string): GameState {
     album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
+    contest: migrateContest(raw.contest),
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -1999,6 +2006,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.contest = migrateContest(s.contest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
@@ -2118,6 +2126,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  { id: 'cup1', check: (s) => wonCount(s) >= 1 },
+  { id: 'cupAll', check: (s) => contestDone(s) },
+  { id: 'cup30', check: (s) => !!s.contest.perfect },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

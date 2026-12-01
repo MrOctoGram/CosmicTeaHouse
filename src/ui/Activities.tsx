@@ -14,6 +14,8 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal, openModal } from './uistate';
+import { ContestCard } from './Contest';
+import { contestWaiting } from '../game/contest';
 
 export type ActId = 'cups' | 'garden' | 'weeds' | 'fishing' | 'bakery' | 'pirates';
 const ORDER: ActId[] = ['pirates', 'fishing', 'bakery', 'cups', 'garden', 'weeds'];
@@ -34,7 +36,7 @@ export function activities(): ActStatus[] {
 }
 
 export function readyActivities(): number {
-  return activities().filter((a) => a.unlocked && a.ready).length;
+  return activities().filter((a) => a.unlocked && a.ready).length + (contestWaiting(game) ? 1 : 0);
 }
 
 export function openActivity(id: ActId): void {
@@ -113,6 +115,7 @@ export function ActivitiesModal() {
           <FishArt id="carp" class="pt-ico" /> {L.vorrat.lexicon.title} · {Object.keys(game.fishing.caught).length}/{FISH.length}
         </button>
       )}
+      <ContestCard />
       <ul class="act-grid">
         {list.map((a) => (
           <li key={a.id} class={`act-card card ${a.unlocked ? '' : 'locked'} ${a.unlocked && a.ready ? 'ready' : ''} act-${a.id}`}>

@@ -23,6 +23,7 @@ import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
+import { ContestModal, contestToast } from './Contest';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
@@ -273,6 +274,7 @@ function Modals() {
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
     case 'cellar': return <CellarModal />;
+    case 'contest': return <ContestModal key={`${m.round}-${m.view}`} round={m.round} view={m.view} />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -460,7 +462,12 @@ export function App() {
         case 'pantry':
           toast(fill(Lx.vorrat.gained, { n: e.n, item: Lx.vorrat.items[e.item].name }), 'info', `pantry-${e.item}`);
           break;
+        case 'contest':
+          play('critic');
+          contestToast(e.round, Lx, fill);
+          break;
         case 'memento':
+          if (e.id.startsWith('trophy:')) break;
           play('discover');
           mementoToast(e.id, Lx, fill);
           break;

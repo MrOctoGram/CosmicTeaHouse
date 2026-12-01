@@ -10,6 +10,7 @@ const VIEWS = [
   ['activities', { kind: 'activities' }], ['pantry', { kind: 'pantry' }], ['cellar', { kind: 'cellar' }], ['journey', { kind: 'journey' }],
   ['shopstyle', { kind: 'shop' }], ['teapot', { kind: 'teapot' }], ['inventory', { kind: 'inventory' }], ['tasks', { kind: 'tasks' }], ['storybook', { kind: 'storybook' }],
   ['fishdex', { kind: 'fishdex' }], ['fishing', { kind: 'fishing' }], ['bakery', { kind: 'bakery' }], ['garden', { kind: 'garden' }], ['cups', { kind: 'cups' }], ['weeds', { kind: 'weeds' }], ['pirates', { kind: 'pirates' }], ['brewing', { kind: 'brewing' }], ['orders', { kind: 'orders' }], ['cloud', { kind: 'cloud' }],
+  ['contest', { kind: 'contest' }], ['contest-poster', { kind: 'contest', round: 0, view: 'poster' }], ['contest-prep', { kind: 'contest', round: 0, view: 'prep' }],
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 (async () => {
