@@ -20,6 +20,8 @@ import { CupsGame } from './CupsGame';
 import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { mementoToast } from './Mementos';
+import { CellarModal } from './Cellar';
+import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
 import { JourneyModal } from './Journey';
@@ -265,6 +267,7 @@ function Modals() {
     case 'achievements': return <Achievements />;
     case 'greenDecor': return <GreenDecorModal />;
     case 'kitchenDecor': return <KitchenDecorModal />;
+    case 'cellar': return <CellarModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -290,7 +293,7 @@ function Places() {
   const { L } = useL();
   const places = (['shop', 'kitchen', 'greenhouse'] as const).filter((p) => p === 'shop' || (p === 'kitchen' ? kitchenUnlocked(game) : greenhouseUnlocked(game)));
   const place = places.includes(ui.place) ? ui.place : 'shop';
-  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && cupsAvailable(game));
+  const dot = (p: string) => (p === 'greenhouse' && gardenAvailable(game)) || (p === 'kitchen' && (cupsAvailable(game) || (cellarUnlocked(game) && cellarNews(game, Date.now()) > 0)));
   return (
     <>
       {places.length > 1 && (
