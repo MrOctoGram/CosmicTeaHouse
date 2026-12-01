@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.21.0',
+        version: '1.22.0',
         date: '01.12.2026',
         title: 'Mehr Komfort',
         items: [
@@ -19,6 +19,17 @@ export const extraDe = {
           'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
           'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
           '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
+        ],
+      },
+      {
+        version: '1.21.0',
+        date: '01.12.2026',
+        title: 'Kanne mit Herz',
+        items: [
+          'Die Kanne denkt jetzt manchmal laut: kleine Gedankenblasen, passend zu Tageszeit, Wetter, Sektor, Gästen und ihrem Aussehen. Manchmal ist es nur ein kleines Bild. Wie oft, stellst du in den Einstellungen ein (oft, manchmal, aus).',
+          'Sie reagiert mit eigener Mimik: Staunen bei Sternschnuppen, Lampenfieber beim Kritiker, Stolz bei Erfolgen, Sorgen beim Piratenalarm, ein Zwinkern beim Servieren. Wer zu schnell klickt, macht sie schwindelig.',
+          'Ihre Augen folgen dem Mauszeiger oder deinem Finger. Döst der Laden, schläft auch die Kanne und wacht mit einem Hopser wieder auf.',
+          'Saison-Outfits nach echtem Kalender: Winter, Frühling, Sommer, Herbst, dazu Weihnachten, Silvester und Halloween. Ein eigener Hut bleibt auf. Jedes einmal getragene Outfit bleibt im neuen Saison-Kleiderschrank beim Kannen-Gestalten.',
         ],
       },
       {

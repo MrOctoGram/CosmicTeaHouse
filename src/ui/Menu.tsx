@@ -19,6 +19,7 @@ import { OrdersStrip, orderText } from './Orders';
 import { CookieArt, JarStatus } from './Bakery';
 import { DayBoard, TeaFactLine } from './Life';
 import { markSeen, matches } from './collections';
+import { potReact } from './PotMind';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -281,6 +282,7 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
       if (!res || !o) return;
       brewed = res.brewed;
       play('serve');
+      potReact('served');
       buzz([20, 40, 20]);
       toast(fill(L.v1.orders.served, { name: L.species[o.species].regular, c: f(res.coins) }), 'good');
     }

@@ -213,6 +213,13 @@ export function SettingsPanel() {
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
         </label>
+        <label>
+          <span>{L.kanne.rate}</span>
+          <select value={settings.potThoughts ?? 'some'} onChange={(e) => set('potThoughts', (e.target as HTMLSelectElement).value as 'often' | 'some' | 'off')}>
+            {(['often', 'some', 'off'] as const).map((r) => <option key={r} value={r}>{L.kanne.rates[r]}</option>)}
+          </select>
+          <small class="muted">{L.kanne.rateHint}</small>
+        </label>
         <NebenbeiSettings />
       </div>
 
