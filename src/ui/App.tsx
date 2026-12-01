@@ -26,6 +26,7 @@ import { albumNews, initSeen, newIn } from './collections';
 import { PlaceIntro } from './Intro';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
+import { ContestModal, contestToast } from './Contest';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
@@ -36,6 +37,8 @@ import { FishingGame } from './Fishing';
 import { BakeryGame } from './Bakery';
 import { PiratesGame } from './Pirates';
 import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
+import { BirthdayModal, BondSceneModal } from './Bonds';
+import { pairDef } from '../game/bonds';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
 import { CloudModal, CloudOverlay } from './Cloud';
@@ -49,6 +52,9 @@ import { maybeNotifyReady, startNebenbei } from './nebenbei';
 import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact';
 import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
+import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
+import { celebrate } from './Juice';
+import { useHistorySampler } from './Rueckmeldung';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -94,6 +100,7 @@ function MoreMenu() {
           {fishingUnlocked(game) && <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'fishdex' }))}><TopIcon name="book" />{L.vorrat.lexicon.title}<span class="news-tag">{Object.keys(game.fishing.caught).length}/{FISH.length}</span></button>}
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
+          <button type="button" role="menuitem" class="more-keys" onClick={pick(() => openModal({ kind: 'keys' }))}><TopIcon name="news" />{L.komfort.keys.open}<span class="news-tag">?</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
         </div>
       )}
@@ -103,7 +110,7 @@ function MoreMenu() {
 
 /** Teeblätter-Zähler, der zwischen den Spielschritten flüssig mitzählt (mit der eingestellten Bildrate). */
 function LiveCoins({ title }: { title: string }) {
-  const { f } = useL();
+  const { f, fill, L } = useL();
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef('');
   const draw = () => {
@@ -115,7 +122,7 @@ function LiveCoins({ title }: { title: string }) {
   };
   useLayoutEffect(draw);
   useFrame(draw, true);
-  return <span class="coins" title={title} ref={ref} />;
+  return <span class="coins" title={`${title} · ${fill(L.komfort.exact, { n: exactNumber(game.coins) })}`} ref={ref} />;
 }
 
 function Header() {
@@ -277,10 +284,13 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
+    case 'postcard': return <PostcardModal species={m.species} />;
+    case 'keys': return <KeysModal />;
     case 'cellar': return <CellarModal />;
     case 'fest': return <FestCalendar />;
     case 'festVisit': return <FestVisit />;
     case 'festHoliday': return <FestHoliday id={m.id} />;
+    case 'contest': return <ContestModal key={`${m.round}-${m.view}`} round={m.round} view={m.view} />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -291,6 +301,8 @@ function Modals() {
     case 'campaign': return <MainChapterModal key={m.chapter} chapter={m.chapter} />;
     case 'quest': return <QuestModal key={m.species} species={m.species} />;
     case 'chat': return <ChatModal key={m.species} species={m.species} />;
+    case 'bond': return <BondSceneModal key={`${m.pair}${m.love}${m.step}${m.replay}`} pair={m.pair} love={m.love} step={m.step} replay={m.replay} />;
+    case 'birthday': return <BirthdayModal key={m.species} species={m.species} />;
     case 'storybook': return <StoryBook />;
     case 'cloud': return <CloudModal link={m.link} />;
     case 'tasks': return <TasksModal />;
@@ -345,6 +357,8 @@ function Tabs() {
 
 export function App() {
   useTick();
+  useShortcuts();
+  useHistorySampler();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 
@@ -383,7 +397,7 @@ export function App() {
           // Auf späteren Reisen kennt man die Gäste schon: nur eine kurze Meldung statt der Vorstellung.
           const known = game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
           if (known) toast(fill(Lx.journey.welcomeBack, { name: Lx.species[e.species].name }), 'good');
-          else openModal({ kind: 'arrival', species: e.species });
+          else { openModal({ kind: 'arrival', species: e.species }); celebrate('big'); }
           break;
         }
         case 'chapter':
@@ -443,6 +457,15 @@ export function App() {
           play('discover');
           toast(fill(Lx.story.ui.questReadyToast, { name: Lx.species[e.species].regular }), 'good', `quest-${e.species}`);
           break;
+        case 'bond': {
+          const p = pairDef(e.pair);
+          toast(fill(Lx.bonds.ui.toastPair, { a: Lx.species[p.a].regular, b: Lx.species[p.b].regular }), 'info', 'bond');
+          break;
+        }
+        case 'love':
+          if (e.step === 4) play('discover');
+          toast(e.step === 4 ? Lx.bonds.ui.toastWedding : Lx.bonds.ui.toastLove, e.step === 4 ? 'good' : 'info', 'bond');
+          break;
         case 'chat':
           toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
           break;
@@ -473,13 +496,19 @@ export function App() {
         case 'fest':
           handleFestEvent(e, Lx);
           break;
+        case 'contest':
+          play('critic');
+          contestToast(e.round, Lx, fill);
+          break;
         case 'memento':
+          if (e.id.startsWith('trophy:')) break;
           play('discover');
           mementoToast(e.id, Lx, fill);
           break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
+          celebrate('small');
           toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'ach');
           break;
         }

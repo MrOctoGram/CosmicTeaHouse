@@ -4,6 +4,8 @@ import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHer
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
+import { BondState, newBonds, migrateBonds, tickBonds, bondMoments, pairsComplete, quarrelsSettled, BOND_STEPS, LOVE_WEDDING, PAIRS } from './bonds';
+import { ContestState, newContest, migrateContest, contestMultiplier, tickContest, wonCount, contestDone } from './contest';
 import {
   FestState, newFest, migrateFest, festTick, festOffline, festProdMult, festStarMult, festClickMult, festIngredient, festOrderGapMult,
   festOrderRewardMult, festOrderSpecies, festGardenMult, festRareFishMult, festFishMult, festNibbleMult, festPairMult, festCriticGapMult, festFavorMult,
@@ -249,10 +251,16 @@ export interface GameState {
   talents: TalentState;
   /** v1.19: Vorratskammer, verbindet die Minispiele (bleibt über Reisen erhalten). */
   pantry: PantryState;
+  /** v1.21: Postkarten am Tresen: Tag (daySeed), an dem die Karte eines Volks zuletzt gelesen wurde. */
+  postcards: Record<string, number>;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
   /** v1.20: Feste und Wochenereignisse (bleibt über alle Reisen erhalten). */
   fest: FestState;
+  /** v1.20: Freundschaften der Stammgäste und die Liebesgeschichte (bleibt über alle Reisen erhalten). */
+  bonds?: BondState;
+  /** v1.20: Teepokal gegen Silvio Samowar (bleibt über alle Reisen erhalten). */
+  contest: ContestState;
 }
 
 export type GameEvent =
@@ -283,7 +291,10 @@ export type GameEvent =
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
   | { type: 'finale' }
-  | { type: 'fest'; kind: 'start' | 'visit' | 'holiday' | 'week' | 'weekDone'; id: string };
+  | { type: 'fest'; kind: 'start' | 'visit' | 'holiday' | 'week' | 'weekDone'; id: string }
+  | { type: 'bond'; pair: import('./bonds').PairId }
+  | { type: 'love'; step: number }
+  | { type: 'contest'; round: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -330,8 +341,11 @@ export function newGame(now = Date.now()): GameState {
     mastery: { garden: 0, cups: 0, weeds: 0 },
     talents: newTalents(),
     pantry: newPantry(),
+    postcards: {},
     cellar: newCellar(),
     fest: newFest(now),
+    bonds: newBonds(),
+    contest: newContest(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -863,7 +877,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * festProdMult();
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * contestMultiplier(s) * festProdMult();
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1221,7 +1235,9 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
   festTick(s, dt, rng, visible, events);
+  tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
@@ -1337,7 +1353,10 @@ export function deserialize(json: string): GameState {
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
     fest: migrateFest(raw.fest),
+    postcards: { ...(raw.postcards ?? {}) },
+    contest: migrateContest(raw.contest),
     story: migrateStory(raw.story),
+    bonds: migrateBonds(raw.bonds),
     version: 1,
   };
   if (s.journey.count > 0 && !raw.journey?.unlocked) {
@@ -1939,7 +1958,7 @@ export function setJourneyAuto(s: GameState, auto: Partial<JourneyState['auto']>
 /** Teeduft: alles, was man über alle Reisen hinweg gesammelt hat. Duftkerzen machen daraus Produktion. */
 export function teeduftPoints(s: GameState): number {
   const chapters = Object.values(s.readChapters).reduce((a, b) => a + b, 0);
-  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main;
+  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + bondMoments(s);
 }
 
 export function scentMultiplier(s: GameState): number {
@@ -2020,10 +2039,14 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.fest = migrateFest(JSON.parse(JSON.stringify(s.fest)));
   n.fest.drift = null;
   n.fest.nextDriftAt = s.time + 60;
+  n.contest = migrateContest(s.contest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
+  n.postcards = { ...s.postcards };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
+  // Freundschaften und die Liebesgeschichte bleiben, nur der Abstand zur nächsten Szene beginnt neu.
+  n.bonds = { ...migrateBonds(JSON.parse(JSON.stringify(s.bonds ?? newBonds()))), nextAt: 0 };
   // Freiwillig (Kosmetik).
   if (keep.inventory) n.shopDecor = { hidden: [...s.shopDecor.hidden], variant: { ...s.shopDecor.variant } };
   if (keep.recipeDecor) n.decor = JSON.parse(JSON.stringify(s.decor));
@@ -2139,6 +2162,13 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  { id: 'friends1', check: (s) => bondMoments(s) - (s.bonds?.love ?? 0) >= 1 },
+  { id: 'peacemaker', check: (s) => quarrelsSettled(s) >= PAIRS.length },
+  { id: 'friendsAll', check: (s) => pairsComplete(s) >= PAIRS.length && PAIRS.length * BOND_STEPS > 0 },
+  { id: 'wedding', check: (s) => (s.bonds?.love ?? 0) > LOVE_WEDDING },
+  { id: 'cup1', check: (s) => wonCount(s) >= 1 },
+  { id: 'cupAll', check: (s) => contestDone(s) },
+  { id: 'cup30', check: (s) => !!s.contest.perfect },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

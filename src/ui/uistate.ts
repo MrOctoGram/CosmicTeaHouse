@@ -26,6 +26,8 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
   | { kind: 'fishdex'; id?: FishId }
+  | { kind: 'postcard'; species: SpeciesId }
+  | { kind: 'keys' }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
@@ -38,10 +40,13 @@ export type ModalState =
   | { kind: 'campaign'; chapter: number }
   | { kind: 'quest'; species: SpeciesId }
   | { kind: 'chat'; species: SpeciesId }
+  | { kind: 'bond'; pair?: import('../game/bonds').PairId; love?: boolean; step: number; replay?: boolean }
+  | { kind: 'birthday'; species: SpeciesId }
   | { kind: 'storybook' }
   | { kind: 'cloud'; link?: string }
   | { kind: 'tasks' }
   | { kind: 'talents'; tree?: import('../game/talents').TalentTree }
+  | { kind: 'contest'; round?: number; view?: 'poster' | 'prep' }
   | { kind: 'album'; tab?: 'guests' | 'memories' | 'fish' | 'cookies' | 'ach' }
   | { kind: 'fest' }
   | { kind: 'festVisit' }

@@ -4,7 +4,10 @@ import { festBoard } from './Festivals';
 import { FISH, FishId, regularPresent, speciesDef } from '../game/engine';
 import { TEA_FACTS } from '../game/tea';
 import type { Dict } from '../i18n';
-import { dailySpecial, dayPhase, dayPick, isSunday, rainyDay, boardIndex, starShowerDay } from '../life';
+import { dailySpecial, dayPhase, dayPick, daySeed, isSunday, rainyDay, boardIndex, starShowerDay } from '../life';
+import { postcardReady } from '../game/postcards';
+import { play } from '../audio';
+import { openModal } from './uistate';
 import { game } from '../store';
 import { useL } from './hooks';
 import { sigText } from './text';
@@ -92,7 +95,7 @@ export function SpeechBubble({ text, edge }: { text: string; edge?: 'l' | 'r' })
 
 const INK = '#3B2A2F';
 
-function Postcard({ sp, tilt }: { sp: SpeciesId; tilt: number }) {
+export function Postcard({ sp, tilt }: { sp: SpeciesId; tilt: number }) {
   const def = speciesDef(sp);
   return (
     <svg class="trace postcard" viewBox="0 0 44 32" style={{ transform: `rotate(${tilt}deg)` }}>
@@ -158,18 +161,26 @@ export function CounterTraces() {
   const journeys = game.journey.count;
   if (!cards.length && !biggest && !pirateWins && !cookies && !journeys) return null;
   const tilts = [-6, 4, -2, 7, -5, 3];
+  const day = daySeed(new Date());
+  // v1.21: Alle Stücke lassen sich antippen. Postkarten öffnen einen Gruß (mit Trinkgeld einmal am Tag), der Rest führt zur passenden Sammlung.
+  const go = (m: Parameters<typeof openModal>[0]) => () => { play('page'); openModal(m); };
   return (
-    <div class="traces" aria-hidden="true">
+    <div class="traces">
       <div class="traces-left">
-        {cards.map((sp, i) => (
-          <span key={sp} title={fill(T.postcard, { name: L.species[sp].regular })}><Postcard sp={sp} tilt={tilts[i % tilts.length]} /></span>
-        ))}
+        {cards.map((sp, i) => {
+          const label = fill(T.postcard, { name: L.species[sp].regular });
+          return (
+            <button key={sp} type="button" class={`trace-btn ${postcardReady(game, sp, day) ? 'fresh' : ''}`} title={label} aria-label={label} onClick={go({ kind: 'postcard', species: sp })}>
+              <Postcard sp={sp} tilt={tilts[i % tilts.length]} />
+            </button>
+          );
+        })}
       </div>
       <div class="traces-right">
-        {biggest && <span title={fill(T.fish, { fish: L.v1.fishing.fish[biggest].name })}><FishPhoto fish={biggest} tilt={-4} /></span>}
-        {pirateWins > 0 && <span title={fill(T.pirates, { n: pirateWins })}><Pennant tilt={5} /></span>}
-        {cookies > 0 && <span title={fill(T.cookies, { n: cookies })}><Medal tilt={-3} /></span>}
-        {journeys > 0 && <span title={fill(T.journey, { n: journeys })}><Ticket tilt={6} /></span>}
+        {biggest && <button type="button" class="trace-btn" title={fill(T.fish, { fish: L.v1.fishing.fish[biggest].name })} aria-label={fill(T.fish, { fish: L.v1.fishing.fish[biggest].name })} onClick={go({ kind: 'fishdex', id: biggest })}><FishPhoto fish={biggest} tilt={-4} /></button>}
+        {pirateWins > 0 && <button type="button" class="trace-btn" title={fill(T.pirates, { n: pirateWins })} aria-label={fill(T.pirates, { n: pirateWins })} onClick={go({ kind: 'pirates' })}><Pennant tilt={5} /></button>}
+        {cookies > 0 && <button type="button" class="trace-btn" title={fill(T.cookies, { n: cookies })} aria-label={fill(T.cookies, { n: cookies })} onClick={go({ kind: 'album', tab: 'cookies' })}><Medal tilt={-3} /></button>}
+        {journeys > 0 && <button type="button" class="trace-btn" title={fill(T.journey, { n: journeys })} aria-label={fill(T.journey, { n: journeys })} onClick={go({ kind: 'journey' })}><Ticket tilt={6} /></button>}
       </div>
     </div>
   );

@@ -15,9 +15,13 @@ import { kritikEn } from './kritik.en';
 import { talenteEn } from './talente.en';
 import { vorratEn } from './vorrat.en';
 import { orientEn } from './orient.en';
+import { komfortEn } from './komfort.en';
+import { rueckEn } from './rueck.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
 import { festeEn } from './feste.en';
+import { bondsEn } from './bonds.en';
+import { contestEn } from './contest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -39,13 +43,16 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  contest: contestEn,
   memories: albumEn,
   vorrat: vorratEn,
   orient: orientEn,
+  komfort: komfortEn,
+  rueck: rueckEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.22.0',
+    version: 'Prototype v1.26.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -429,6 +436,7 @@ export const en: Dict = {
     eight_arms: { name: 'Eight Arms', hint: 'Green, ice-cold, with nebula and tide pepper.', blurb: 'Traditionally drunk with all arms at once.' },
   },
   feste: festeEn,
+  bonds: bondsEn,
   stories: storiesEn,
   finale: finaleEn,
 };

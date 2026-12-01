@@ -9,11 +9,14 @@ const VIEWS = [
   ['book', { kind: 'book' }], ['settings', { kind: 'settings' }], ['stats', { kind: 'stats' }], ['changelog', { kind: 'changelog' }],
   ['activities', { kind: 'activities' }], ['pantry', { kind: 'pantry' }], ['cellar', { kind: 'cellar' }], ['journey', { kind: 'journey' }],
   ['shopstyle', { kind: 'shop' }], ['teapot', { kind: 'teapot' }], ['inventory', { kind: 'inventory' }], ['tasks', { kind: 'tasks' }], ['storybook', { kind: 'storybook' }],
-  ['fishdex', { kind: 'fishdex' }], ['fishing', { kind: 'fishing' }], ['bakery', { kind: 'bakery' }], ['garden', { kind: 'garden' }], ['cups', { kind: 'cups' }], ['weeds', { kind: 'weeds' }], ['pirates', { kind: 'pirates' }], ['brewing', { kind: 'brewing' }], ['orders', { kind: 'orders' }], ['cloud', { kind: 'cloud' }], ['festcal', { kind: 'fest' }], ['festvisit', { kind: 'festVisit' }], ['festholiday', { kind: 'festHoliday', id: 'newyear' }],
+  ['fishdex', { kind: 'fishdex' }], ['fishing', { kind: 'fishing' }], ['bakery', { kind: 'bakery' }], ['garden', { kind: 'garden' }], ['cups', { kind: 'cups' }], ['weeds', { kind: 'weeds' }], ['pirates', { kind: 'pirates' }], ['brewing', { kind: 'brewing' }], ['orders', { kind: 'orders' }], ['cloud', { kind: 'cloud' }], ['postcard', { kind: 'postcard', species: 'crew' }], ['keys', { kind: 'keys' }], ['welcome', { kind: 'welcome', seconds: 3600, coins: 123456 }],
+  ['contest', { kind: 'contest' }], ['contest-poster', { kind: 'contest', round: 0, view: 'poster' }], ['contest-prep', { kind: 'contest', round: 0, view: 'prep' }], ['contest-prep2', { kind: 'contest', round: 1, view: 'prep' }], ['contest-poster2', { kind: 'contest', round: 1, view: 'poster' }],
+  ['bond', { kind: 'bond', pair: 'blubb_eins', step: 1, replay: true }], ['bond-love', { kind: 'bond', love: true, step: 0, replay: true }], ['birthday', { kind: 'birthday', species: 'crew' }],
+  ['festcal', { kind: 'fest' }], ['festvisit', { kind: 'festVisit' }], ['festholiday', { kind: 'festHoliday', id: 'newyear' }],
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 (async () => {
-  const sv = fs.readFileSync('scripts/fixtures/contrast-save.json', 'utf8').trim();
+  const sv = fs.readFileSync(process.env.SAVE ?? 'scripts/fixtures/contrast-save.json', 'utf8').trim();
   const b = await chromium.launch();
   const report = [];
   for (const scheme of ['light', 'dark']) for (const [dev, w, h] of [['pc', 1280, 800], ['mobile', 390, 844]]) for (const plain of [false, true]) {

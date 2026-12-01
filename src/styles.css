@@ -1246,7 +1246,8 @@ input[type='range'] { accent-color: var(--copper); min-height: 32px; }
 .album-q { width: 40px; height: 50px; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-size: 24px; opacity: 0.4; }
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .album-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 10px; box-shadow: none; }
-.album-item.unknown { opacity: 0.7; }
+.album-item.unknown { border-style: dashed; }
+.album-item.unknown > :not(strong):not(.small-text) { opacity: 0.55; }
 .album-item.r3 { box-shadow: 0 0 0 2px #A99BD6; }
 .album-item.r4 { box-shadow: 0 0 0 3px #E9A23B; }
 .album-fish { width: 96px; height: 74px; }
@@ -2167,6 +2168,91 @@ html.plain .td-paused { border-width: 1px; }
   .dex-big { height: 100px; }
 }
 
+/* ---------- v1.20 Am Tresen verbandelt ---------- */
+.guest.bond-anchor { animation: none; pointer-events: none; z-index: 12; }
+.bubble.cue-bond { animation: cue-bob 2.4s ease-in-out infinite; }
+.bubble.cue-birthday { animation: cue-bob 2.8s ease-in-out infinite; }
+.party-hat { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.guest.clink-l .held-cup { animation: clink-l 1.6s var(--ease-out, ease-out) both; }
+.guest.clink-r .held-cup { animation: clink-r 1.6s var(--ease-out, ease-out) both; }
+@keyframes clink-l { 0%, 100% { transform: none; } 35%, 55% { transform: translate(22%, -26%) rotate(16deg); } }
+@keyframes clink-r { 0%, 100% { transform: none; } 35%, 55% { transform: translate(-30%, -26%) rotate(-16deg); } }
+.clink-spark { position: absolute; bottom: 34%; width: 22%; aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; z-index: 3;
+  background: radial-gradient(circle, #FFF8D6 0 18%, rgba(255, 248, 214, 0) 60%); animation: clink-spark 1.6s ease-out both; }
+.clink-spark::before, .clink-spark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 70%; height: 3px; border-radius: 2px; background: #FFE08A; transform: translate(-50%, -50%) rotate(45deg); }
+.clink-spark::after { transform: translate(-50%, -50%) rotate(-45deg); }
+@keyframes clink-spark { 0%, 30% { opacity: 0; transform: translateX(-50%) scale(0.3); } 45% { opacity: 1; transform: translateX(-50%) scale(1.1); } 100% { opacity: 0; transform: translateX(-50%) scale(1.4); } }
+
+/* Quarz und Funkel am Fensterplatz (rechts hinter der Kanne). */
+.window-couple { position: absolute; left: 80%; bottom: 23%; width: 19%; aspect-ratio: 300 / 200; pointer-events: none; }
+.window-couple .bubble { left: 50%; top: -48%; transform: translateX(-50%); }
+.window-couple > span { position: absolute; bottom: 0; width: 56%; aspect-ratio: 200 / 230; transition: left 1.2s var(--ease-out, ease-out); }
+.wc-quarz { left: 0; }
+.wc-funkel { left: 44%; }
+.window-couple:not(.close) .wc-quarz { left: -6%; }
+.window-couple:not(.close) .wc-funkel { left: 50%; }
+.wc-quarz .guest-art { animation-delay: -0.8s; }
+.wc-glimmer { left: 34% !important; width: 26% !important; aspect-ratio: 1 !important; bottom: -4% !important; }
+.wc-glimmer svg { width: 100%; height: 100%; animation: bob 2.4s ease-in-out infinite; }
+.wc-heart { position: absolute; left: 41%; top: -6%; width: 16%; animation: heart-float 4s ease-in-out infinite; }
+@keyframes heart-float { 0%, 100% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(-14%); opacity: 1; } }
+
+/* Dinge auf dem Tresen. */
+.bonds-counter { position: absolute; left: 0; right: 0; bottom: 25.5%; height: 0; z-index: 6; pointer-events: none; }
+.bc-item { position: absolute; bottom: 0; background: none; border: 0; padding: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.bc-item svg { display: block; width: 100%; height: auto; }
+.bc-item:focus-visible { outline: 3px dashed var(--amber); outline-offset: 2px; border-radius: 8px; }
+.bc-cake { left: 64%; width: 6.5%; }
+.bc-dice { left: 30.5%; width: 5.4%; }
+.bc-chess { left: 29%; width: 7%; }
+.bc-dice + .bc-chess { left: 21%; }
+
+/* Hochzeitsschmuck. */
+.wedding-garland { position: absolute; left: 0; top: 0; width: 100%; height: 10%; pointer-events: none; z-index: 2; }
+.wedding-petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.wedding-petals span { position: absolute; top: -4%; width: 1.1%; aspect-ratio: 1 / 1.4; border-radius: 60% 0 60% 0; background: #F2B5B0; border: 1.5px solid #3B2A2F; animation: petal-fall 9s linear infinite; }
+.wedding-petals span:nth-child(3n) { background: #FFF8D6; }
+@keyframes petal-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 100% { transform: translate(-3vw, 46vw) rotate(320deg); opacity: 0; } }
+.calm .wedding-petals, .calm .wc-heart, .calm .clink-spark { display: none; }
+.calm .party-hat, .calm .wc-glimmer svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .wedding-petals, .clink-spark { display: none; } .party-hat, .wc-heart, .wc-glimmer svg { animation: none; } }
+
+/* Szenen. */
+.glimmer-face { display: inline-flex; align-items: flex-end; justify-content: center; }
+.glimmer-face svg { width: 70%; }
+.talk-row.who-quarz .talk-bubble, .talk-row.who-funkel .talk-bubble, .talk-row.who-glimmer .talk-bubble { background: #F6F0FF; --ink: #3B2A2F; --muted: #5E4A6B; color: var(--ink); }
+.birthday-cake { display: block; width: 92px; margin: 0 auto 8px; }
+
+/* Geschichtenbuch: Wer mit wem. */
+.bond-net { display: block; width: min(100%, 340px); margin: 6px auto 4px; }
+.net-line line { stroke: var(--ink); opacity: 0.35; }
+.net-line.st1 line, .net-line.st2 line, .net-line.st3 line { stroke: #E8826F; opacity: 0.9; }
+.net-line.waiting line { stroke: var(--amber); opacity: 1; }
+.net-pulse { stroke: var(--amber); animation: net-pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes net-pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+.calm .net-pulse { animation: none; }
+.bond-pairs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.bond-pair { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+.bond-pair > div { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bond-pair.love { background: color-mix(in srgb, var(--card) 85%, #F2B5B0); }
+.bond-faces { display: flex; flex-shrink: 0; }
+.bond-faces .book-face + .book-face { margin-left: -14px; }
+.bond-steps { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip.bond-chip { font-size: 12px; padding: 3px 9px; min-height: 28px; }
+.chip.bond-chip.done { color: var(--ink); }
+.chip.bond-chip.now { background: var(--amber); color: #3B2A2F; border-color: #3B2A2F; font-weight: 800; }
+.chip.bond-chip.locked { opacity: 0.75; color: var(--muted); cursor: default; }
+.bonds-book h4 { margin: 12px 0 6px; font-family: Fredoka, sans-serif; }
+.bond-birthdays { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bond-birthdays li { display: grid; grid-template-columns: 1fr auto 7.5em; gap: 10px; padding: 3px 0; border-bottom: 1px dashed color-mix(in srgb, var(--line) 35%, transparent); }
+.bond-birthdays em { text-align: right; color: var(--muted); font-style: normal; }
+.bond-birthdays em.today { color: var(--good); font-weight: 800; }
+@media (max-width: 600px) {
+  .bond-pair { align-items: flex-start; }
+  .bond-faces .book-face.small { width: 36px; height: 42px; }
+  .bond-birthdays li { grid-template-columns: 1fr auto; }
+  .bond-birthdays em { grid-column: 2; }
+}
 /* ---------- v1.20 Orientierung: Einführungen, Neu-Punkte, Sammlungen, Suche ---------- */
 .intro-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--hi); color: var(--ink); box-shadow: 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); animation: pop-in 0.25s ease-out; }
 .intro-card p { margin: 2px 0 0; font-size: 14px; }
@@ -2186,6 +2272,34 @@ html.plain .td-paused { border-width: 1px; }
 .search-input { flex: 1 1 180px; min-width: 0; padding: 7px 12px; border: 2.5px solid var(--ink); border-radius: 99px; font: inherit; background: var(--paper, #FFF8EC); color: var(--ink); }
 .search-input:focus-visible { outline: 3px dashed var(--amber, #E9A23B); outline-offset: 2px; }
 .dex-none { grid-column: 1 / -1; padding: 12px; }
+
+/* ---------- v1.21 Komfort: Postkarten, Rückkehr-Zusammenfassung, Tastenkürzel ---------- */
+.traces { pointer-events: none; }
+.trace-btn { pointer-events: auto; display: block; height: 100%; background: none; border: none; padding: 0; cursor: pointer; position: relative; transition: transform 0.15s; }
+.trace-btn:hover { transform: translateY(-3px) rotate(-2deg); }
+.trace-btn:focus-visible { outline: 3px dashed var(--amber, #E9A23B); outline-offset: 2px; border-radius: 4px; }
+.trace-btn.fresh::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #FFD447; border: 2px solid #3B2A2F; animation: pulse 1.6s ease-in-out infinite; }
+.calm .trace-btn.fresh::after { animation: none; }
+.pc-card { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0; border: 3px solid #3B2A2F; border-radius: 8px; overflow: hidden; background: #FFFDF6; color: #3B2A2F; box-shadow: 4px 4px 0 var(--drop, rgba(0,0,0,0.3)); transform: rotate(-1deg); margin: 4px 4px 14px; }
+.pc-front { background: var(--tint); display: flex; align-items: flex-end; justify-content: center; position: relative; padding: 10px; border-right: 2px dashed #3B2A2F; min-height: 150px; }
+.pc-guest { width: 70%; max-width: 130px; height: auto; }
+.pc-front .postcard { position: absolute; top: 8px; right: 8px; width: 46px; height: auto; }
+.pc-back { padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(59, 42, 47, 0.14) 27px, rgba(59, 42, 47, 0.14) 28px); }
+.pc-msg { margin: 0; font-family: var(--hand, cursive); font-size: 17px; line-height: 28px; }
+.pc-from { margin: 0; font-family: var(--hand, cursive); text-align: right; font-size: 16px; color: #5E4840; }
+@media (max-width: 600px) { .pc-card { grid-template-columns: 1fr; } .pc-front { border-right: none; border-bottom: 2px dashed #3B2A2F; min-height: 120px; } }
+.welcome-sum { border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 10px 0; background: var(--card); }
+.welcome-sum h3 { margin: 0 0 6px; font-size: 16px; }
+.welcome-sum ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.welcome-sum li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.next-buy { margin: 0 0 8px; color: var(--muted); }
+.next-buy strong { color: var(--ink); }
+.cellar-all { margin: 0 0 10px; }
+.keys-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 0 0 14px; }
+.keys-list dd { margin: 0; }
+kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 6px; background: var(--paper); color: var(--ink); font: 700 13px/1.4 Nunito, system-ui, sans-serif; }
+@media (hover: none) { .more-menu .more-keys { display: none; } }
 /* ---------- v1.20 Kanne mit Herz: Gedankenblasen, Mimik, Blick, Saison-Outfits ---------- */
 .pot-mind { position: absolute; left: 50%; bottom: 14%; width: 30%; aspect-ratio: 320 / 280; transform: translateX(-50%); pointer-events: none; z-index: 12; }
 .pot-thought { position: absolute; left: 68%; bottom: 95%; transform-origin: 0 100%; animation: pot-think-in 0.5s var(--ease-spring, ease-out) both; }
@@ -2354,3 +2468,29 @@ html.plain .td-paused { border-width: 1px; }
   .fest-pips span.on, .fest-week .bar span { background: #E9A23B; }
 }
 .fest-item-lock { text-align: right; max-width: 160px; }
+/* ---------- v1.23 Rückmeldung: Spar-Balken, Feier-Momente, Verlauf, Rekorde ---------- */
+.afford { display: block; margin-top: 3px; }
+.afford-bar { display: block; height: 6px; max-width: 200px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--paper); overflow: hidden; }
+.afford-bar i { display: block; height: 100%; background: var(--amber); transition: width 0.4s; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.confetti i { position: fixed; width: 9px; height: 5px; border-radius: 1px; animation: confetti-fly 1.5s cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes confetti-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * 0.7), var(--dy)) rotate(calc(var(--r) * 0.5)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) * -0.6 + 160px)) rotate(var(--r)); opacity: 0; }
+}
+.juice-zoom { animation: juice-zoom 0.6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes juice-zoom { 0% { transform: scale(1); } 35% { transform: scale(1.025); } 100% { transform: scale(1); } }
+.juice-glow { animation: juice-glow 0.9s ease-out; }
+@keyframes juice-glow { 0% { box-shadow: 0 0 0 0 rgba(255, 212, 71, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(255, 212, 71, 0); } }
+.stats-curve, .stats-records { margin-top: 14px; }
+.stats-curve h3, .stats-records h3 { margin: 0 0 6px; }
+.spark { width: 100%; max-width: 520px; height: auto; display: block; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+.spark-line { fill: none; stroke: #3F6FB0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-fill { fill: rgba(91, 125, 184, 0.18); stroke: none; }
+@media (prefers-color-scheme: dark) { .spark-line { stroke: #9CC4FF; } .spark-fill { fill: rgba(156, 196, 255, 0.16); } }
+.spark-labels { display: flex; justify-content: space-between; max-width: 520px; margin: 4px 0; }
+.stats-records dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 14px; margin: 0; }
+.stats-records dl > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+.stats-records dt { color: var(--muted); }
+.stats-records dd { margin: 0; font-weight: 800; }

@@ -9,6 +9,7 @@ import {
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
+import { debugBondNow } from '../game/bonds';
 import { applyFestSetting, debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
@@ -23,6 +24,8 @@ import { CloudBox } from './Cloud';
 import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
+import { WelcomeSummary } from './Komfort';
+import { StatsCurve, StatsRecords } from './Rueckmeldung';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -55,6 +58,8 @@ export function Stats() {
           <tr><th scope="row">{L.ui.statsPlaytime}</th><td>{ft(game.time)}</td></tr>
         </tbody>
       </table>
+      <StatsCurve />
+      <StatsRecords />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (
@@ -354,6 +359,7 @@ export function Welcome({ seconds, coins, away, capped }: { seconds: number; coi
       <p><strong>{fill(L.ui.earnedAway, { n: f(coins) })}</strong></p>
       <p class="muted small-text">{fill(L.offline.info, { h: offlineCapHours(game), pct: pct(offlineEfficiency(game)) })}</p>
       {capped && <p class="offline-capped">{fill(L.offline.capped, { time: ft(seconds) })}</p>}
+      <WelcomeSummary />
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
     </Modal>
   );
@@ -430,6 +436,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
       <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; game.cupsGame.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
+      <button type="button" class="chip" onClick={() => { debugBondNow(game); notify(); }}>{L.bonds.ui.debugNow}</button>
     </div>
   );
 }

@@ -16,9 +16,13 @@ import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
 import { orientDe } from './orient.de';
+import { komfortDe } from './komfort.de';
+import { rueckDe } from './rueck.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { festeDe } from './feste.de';
+import { bondsDe } from './bonds.de';
+import { contestDe } from './contest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -38,13 +42,16 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  contest: contestDe,
   memories: albumDe,
   vorrat: vorratDe,
   orient: orientDe,
+  komfort: komfortDe,
+  rueck: rueckDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.22.0',
+    version: 'Prototyp v1.26.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -428,6 +435,7 @@ export const de = {
     eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
   feste: festeDe,
+  bonds: bondsDe,
   stories: storiesDe,
   finale: finaleDe,
 };
