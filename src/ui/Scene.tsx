@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
-import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
+import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
 import { Critic as CriticArt, GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
@@ -157,7 +157,7 @@ export function Scene() {
   return (
     <section class={`scene-wrap card ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.ui.tabShop}>
     <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
-    <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''} ${piratesAvailable(game) ? 'alarm' : ''}`}>
+    <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''} ${piratesAlarm(game) ? 'alarm' : ''}`}>
       <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -236,7 +236,7 @@ export function Scene() {
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <CounterTraces />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
-      {piratesAvailable(game) && <span class="alarm-light" aria-hidden="true" />}
+      {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />
       {game.journey.sector !== 'home' && <SectorFx sector={game.journey.sector} />}
 

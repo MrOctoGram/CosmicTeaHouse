@@ -4,7 +4,7 @@
 // v1.1: Kampagne mit fünf Einsätzen gegen Käpt'n Bitterblatt, Ausbaupfade, Patrouille und Endlosmodus.
 // v1.14: Spiellogik in game/pirates.ts, sechs Anlagen, zehn Schiffstypen, vier Karten, Werte und Reichweiten sichtbar.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaignDone, piratesAvailable, piratesCooldownLeft } from '../game/engine';
+import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaignDone, piratesAvailable, piratesCooldownLeft, setPiratesOff } from '../game/engine';
 import {
   COZY_SHIELDS, ENEMIES, EnemyKind, LH, LW, MAPS, MAP_IDS, MISSIONS, MapDef, MapId, Mod, RAID_LEAVES, SHIELDS, Sim, SimEvent, Stats, TOWERS, TOWER_KINDS,
   TowerKind, Wave, baseStats, buildCost, upCost, buildTower, dps, enemiesIn, enemyPos, liveStats, newSim, posAt, raidWaves, sellTower, sellValue, step, upgradeTower, visible,
@@ -404,6 +404,7 @@ export function PiratesGame() {
   const [pick, setPick] = useState<TowerKind | null>(null);
   const [bpick, setBpick] = useState<0 | 1 | null>(null);
   const [ranges, setRanges] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [portrait] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.1);
   const done = pirateCampaignDone(game);
@@ -437,9 +438,27 @@ export function PiratesGame() {
     notify();
   };
 
+  const battleLevel = () => Math.max(0.1, Math.min(1, s.wave / Math.min(s.total, 8)));
+  // Pause: Die Zeit steht, Bauen, Verbessern und Reichweiten gehen weiter. Musik wird ruhig.
+  const togglePause = (on = !paused) => {
+    setPaused(on);
+    setMoodLevel(on ? 0 : battleLevel());
+    play('page');
+  };
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const kd = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      if (e.key === ' ' || e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePause(); }
+    };
+    window.addEventListener('keydown', kd);
+    return () => window.removeEventListener('keydown', kd);
+  });
+
   const onEvent = (e: SimEvent) => {
     switch (e) {
-      case 'wave': setMoodLevel(Math.min(1, s.wave / Math.min(s.total, 8))); break;
+      case 'wave': setMoodLevel(battleLevel()); break;
       case 'boss': play('alarm'); buzz([60, 60, 60]); break;
       case 'alarm': play('alarm'); break;
       case 'snap': play('snap'); break;
@@ -455,7 +474,7 @@ export function PiratesGame() {
   useFrame((real) => {
     for (let k = 0; k < s.speed; k++) step(s, real, onEvent);
     force((n) => n + 1);
-  }, phase === 'play', 0.1);
+  }, phase === 'play' && !paused, 0.1);
 
   const start = (pm: PirateMode) => {
     unlockAudio();
@@ -463,6 +482,8 @@ export function PiratesGame() {
     if (pm.kind !== 'mission') game.pirates.map = raidMap;
     sim.current = newSim({ ...setup(pm), cozy: game.pirates.cozy, bonus: pirateTalents(game) });
     closeMenu();
+    setPaused(false);
+    setMoodLevel(0.1);
     setPhase('play');
   };
 
@@ -557,14 +578,16 @@ export function PiratesGame() {
                 ))}
               </fieldset>
             )}
-            <details class="td-guide">
+            <details class="td-guide" open={game.pirates.rounds < 3}>
               <summary>{T.guideTowers}</summary>
+              <p class="muted small">{T.guideTowersIntro}</p>
               <ul class="tower-legend">
                 {TOWER_KINDS.map((k) => (
                   <li key={k}>
                     <svg viewBox="-26 -30 52 64" aria-hidden="true"><TowerArt kind={k} lvl={1} branch={-1} aim={0} /></svg>
                     <span>
-                      <strong>{T.towers[k].name}</strong> · 🍃 {TOWERS[k].cost}<br /><small>{T.towers[k].desc}</small>
+                      <strong>{T.towers[k].name}</strong> <em class="td-role">{T.towers[k].short}</em> · 🍃 {TOWERS[k].cost}<br /><small>{T.towers[k].desc}</small>
+                      <small class="td-use">{T.towers[k].use}</small>
                       <small class="td-legend-stats">{TOWERS[k].support
                         ? fill(T.legendSupport, { r: TOWERS[k].lv[0].range, p: Math.round((TOWERS[k].lv[0].buff ?? 0) * 100) })
                         : fill(T.legendStats, { r: TOWERS[k].lv[0].range, d: num(dps(TOWERS[k].lv[0]), lang, 1) })}</small>
@@ -581,6 +604,10 @@ export function PiratesGame() {
             <label class="check cozy-toggle">
               <input type="checkbox" checked={game.pirates.cozy} onChange={(e) => { game.pirates.cozy = (e.target as HTMLInputElement).checked; notify(); force((n) => n + 1); }} />
               <span><strong>{T.cozy}</strong> · {T.cozyHint}</span>
+            </label>
+            <label class="check cozy-toggle">
+              <input type="checkbox" checked={!game.pirates.off} onChange={(e) => { setPiratesOff(game, !(e.target as HTMLInputElement).checked); notify(); force((n) => n + 1); }} />
+              <span><strong>{T.alarmToggle}</strong> · {T.alarmToggleHint}</span>
             </label>
             <p class="garden-stats">{game.pirates.rounds ? fill(T.stats, { wins: game.pirates.wins, best: game.pirates.endless }) : T.first}</p>
             {wait > 0 && <p class="garden-wait" role="status">{fill(T.readyIn, { t: clock(wait) })}</p>}
@@ -606,9 +633,10 @@ export function PiratesGame() {
               </span>
               <span class="td-hud td-leaves"><span aria-hidden="true">🍃</span> {fill(T.leaves, { n: s.leaves })}</span>
               <button type="button" class="td-speed td-ranges" aria-pressed={ranges} onClick={() => setRanges(!ranges)}>{T.ranges}</button>
+              <button type="button" class="td-speed td-pause" aria-pressed={paused} aria-keyshortcuts="Space P" title={T.pauseKey} onClick={() => togglePause()}>{paused ? `▶ ${T.resume}` : `❚❚ ${T.pause}`}</button>
               <button type="button" class="td-speed" aria-pressed={s.speed === 2} onClick={() => { s.speed = s.speed === 1 ? 2 : 1; force((n) => n + 1); }}>{T.speed} ×{s.speed}</button>
             </div>
-            <div class={`td-stage ${portrait ? 'portrait' : ''} ${s.shake > 0 ? 'shake' : ''} ${s.shields <= 3 ? 'critical' : ''}`}>
+            <div class={`td-stage ${portrait ? 'portrait' : ''} ${paused ? 'paused' : ''} ${s.shake > 0 && !paused ? 'shake' : ''} ${s.shields <= 3 ? 'critical' : ''}`}>
               <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMenu(); }}>
                 <Defs />
                 <g transform={rot} pointer-events="none"><Backdrop map={map} fog={s.mod === 'fog'} /></g>
@@ -723,13 +751,14 @@ export function PiratesGame() {
                       {TOWER_KINDS.map((k) => (
                         <button key={k} type="button" class="td-opt" aria-pressed={pick === k} onClick={() => { setPick(k); play('page'); }}>
                           <svg viewBox="-26 -30 52 64" aria-hidden="true"><TowerArt kind={k} lvl={1} branch={-1} aim={0} /></svg>
-                          <span>{T.towers[k].name}<small class={s.leaves < buildCost(s, k) ? 'short' : ''}>🍃 {buildCost(s, k)}</small></span>
+                          <span>{T.towers[k].name}<em class="td-role">{T.towers[k].short}</em><small class={s.leaves < buildCost(s, k) ? 'short' : ''}>🍃 {buildCost(s, k)}</small></span>
                         </button>
                       ))}
                     </div>
                     {pick ? (<>
                       <button type="button" class="btn small primary" disabled={s.leaves < buildCost(s, pick)} onClick={() => build(menu, pick)}>{fill(T.build, { c: buildCost(s, pick) })}</button>
                       <p class="td-desc">{T.towers[pick].desc}</p>
+                      <p class="td-desc td-use">{T.towers[pick].use}</p>
                       <StatList T={T} lang={lang} kind={pick} st={{ ...TOWERS[pick].lv[0], range: TOWERS[pick].lv[0].range * s.rangeMult }} />
                     </>) : <p class="muted small">{T.pickHint}</p>}
                   </>)}
@@ -738,6 +767,7 @@ export function PiratesGame() {
                     const cur = baseStats(menuTower);
                     return (<>
                       <strong class="td-title">{menuTower.lvl >= 3 && menuTower.branch >= 0 ? T.branches[menuTower.kind][menuTower.branch].name : T.towers[menuTower.kind].name} {'★'.repeat(menuTower.lvl)}</strong>
+                      <p class="td-desc">{menuTower.lvl >= 3 && menuTower.branch >= 0 ? T.branches[menuTower.kind][menuTower.branch].desc : T.towers[menuTower.kind].desc}</p>
                       <StatList T={T} lang={lang} kind={menuTower.kind} st={liveStats(s, menuTower)} buff={menuTower.buff} />
                       {menuTower.lvl === 1 && (<>
                         <button type="button" class="btn small primary" disabled={s.leaves < upCost(s, menuTower.kind, 1)!} onClick={() => upgrade(menu)}>{fill(T.upgrade, { c: upCost(s, menuTower.kind, 1)! })}</button>
@@ -764,7 +794,8 @@ export function PiratesGame() {
                   <button type="button" class="link-btn small" onClick={closeMenu}>{T.cancel}</button>
                 </div>
               )}
-              {s.breakT > 0 && s.wave < s.total && (
+              {paused && <div class={`td-paused ${menu !== null && dock === 'top' ? 'low' : ''}`} role="status"><strong>{T.paused}</strong><span>{T.pausedHint}</span></div>}
+              {s.breakT > 0 && s.wave < s.total && !paused && (
                 <div class="td-next">
                   <span>{fill(T.waveIn, { n: s.wave + 1, s: Math.ceil(s.breakT) })}</span>
                   <button type="button" class="btn small danger" onClick={() => { s.breakT = 0.01; }}>{T.nextWave}</button>

@@ -6,7 +6,7 @@ import {
   FISH_UNLOCK_EARNED, PIRATE_UNLOCK_EARNED, WEEDS_UNLOCK_EARNED,
   bakeryAvailable, bakeryCooldownLeft, bakeryUnlocked, cupsAvailable, cupsCooldownLeft, cupsUnlocked,
   fishingAvailable, fishingCooldownLeft, fishingUnlocked, gardenAvailable, gardenCooldownLeft,
-  piratesAvailable, piratesCooldownLeft, piratesUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
+  piratesAlarm, piratesCooldownLeft, piratesUnlocked, weedsAvailable, weedsCooldownLeft, weedsUnlocked,
 } from '../game/engine';
 import { game } from '../store';
 import { Modal } from './Modal';
@@ -27,7 +27,7 @@ export function activities(): ActStatus[] {
     weeds: { id: 'weeds', unlocked: weedsUnlocked(g), ready: weedsAvailable(g), wait: weedsCooldownLeft(g) },
     fishing: { id: 'fishing', unlocked: fishingUnlocked(g), ready: fishingAvailable(g), wait: fishingCooldownLeft(g) },
     bakery: { id: 'bakery', unlocked: bakeryUnlocked(g), ready: bakeryAvailable(g), wait: bakeryCooldownLeft(g) },
-    pirates: { id: 'pirates', unlocked: piratesUnlocked(g), ready: piratesAvailable(g), wait: piratesCooldownLeft(g) },
+    pirates: { id: 'pirates', unlocked: piratesUnlocked(g), ready: piratesAlarm(g), wait: piratesCooldownLeft(g) },
   };
   return ORDER.map((id) => st[id]);
 }
@@ -115,7 +115,7 @@ export function ActivitiesModal() {
               <strong>{L.v1.activities.names[a.id]}</strong>
               <span class="act-blurb">{a.unlocked ? L.v1.activities.blurbs[a.id] : unlockText(a.id)}</span>
               <span class="act-state">
-                {!a.unlocked ? L.v1.activities.locked : a.ready ? (a.id === 'pirates' ? L.v1.activities.alarm : L.v1.activities.ready) : fill(L.v1.activities.rest, { t: clock(a.wait) })}
+                {!a.unlocked ? L.v1.activities.locked : a.id === 'pirates' && game.pirates.off ? L.v1.activities.alarmOff : a.ready ? (a.id === 'pirates' ? L.v1.activities.alarm : L.v1.activities.ready) : fill(L.v1.activities.rest, { t: clock(a.wait) })}
               </span>
             </div>
             {a.unlocked && (
@@ -134,7 +134,7 @@ export function ActivitiesModal() {
 export function ActivitiesButton() {
   const { L, fill } = useL();
   const n = readyActivities();
-  const alarm = piratesAvailable(game);
+  const alarm = piratesAlarm(game);
   return (
     <button type="button" class={`scene-btn act-btn ${n ? 'has-ready' : ''} ${alarm ? 'alarm' : ''}`} onClick={() => openModal({ kind: 'activities' })}
       aria-label={n ? `${L.v1.activities.button} · ${fill(L.v1.activities.readyN, { n })}` : L.v1.activities.button}>
