@@ -11,6 +11,15 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.19.1',
+        date: '01.12.2026',
+        title: 'Fishing lexicon',
+        items: [
+          'The fishing lexicon is now its own collection book: every fish in a numbered grid, uncaught ones as silhouettes, and a page for each fish with size, record, rarity, where it lives on a little sea map, tips and what it brings to the pantry.',
+          'Find it in the “More” menu (⋯ top right), in the games window next to the pantry, right in fishing before and after a round, and in the collection (trophy button).',
+        ],
+      },
+      {
         version: '1.19.0',
         date: '01.12.2026',
         title: 'It all connects',

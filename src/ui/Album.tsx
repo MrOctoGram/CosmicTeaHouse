@@ -9,9 +9,8 @@ import { GUESTS, setGuestGear } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { AchievementList } from './Extras';
-import { FishArt } from './Fishing';
 import { CookieArt } from './Bakery';
-import { FishLexicon } from './Pantry';
+import { FishDex } from './FishDex';
 import { MementoAlbum } from './Mementos';
 import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
 
@@ -69,27 +68,6 @@ function Guests() {
   );
 }
 
-function Fish() {
-  const { L, fill } = useL();
-  return (
-    <ul class="album-grid">
-      {FISH.map((fd) => {
-        const c = game.fishing.caught[fd.id];
-        return (
-          <li key={fd.id} class={`album-item card ${c ? '' : 'unknown'} r${fd.rarity}`}>
-            <FishArt id={fd.id} unknown={!c} class="album-fish" />
-            <strong>{c ? L.v1.fishing.fish[fd.id].name : L.v1.album.fishUnknown}</strong>
-            <span class="stars" aria-hidden="true">{'★'.repeat(fd.rarity)}</span>
-            {c && <span class="small-text muted">{L.v1.fishing.fish[fd.id].desc}</span>}
-            {c && <span class="small-text">{fill(L.v1.album.fishBest, { n: c.best, c: c.n })}</span>}
-            <FishLexicon id={fd.id} known={!!c} />
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 function Cookies() {
   const { L } = useL();
   return (
@@ -131,7 +109,7 @@ export function AlbumModal({ tab: initial }: { tab?: Tab }) {
       {tab !== 'ach' && tab !== 'memories' && <p class="muted">{fill(L.v1.album.progress, { n: counts[tab][0], total: counts[tab][1] })}</p>}
       {tab === 'guests' && <Guests />}
       {tab === 'memories' && <MementoAlbum />}
-      {tab === 'fish' && <Fish />}
+      {tab === 'fish' && <FishDex />}
       {tab === 'cookies' && <Cookies />}
       {tab === 'ach' && <AchievementList />}
     </Modal>

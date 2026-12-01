@@ -1,6 +1,7 @@
 // Zustand der Oberfläche (offene Fenster, Hinweise). Unabhängig vom Spielstand.
 import { notify } from '../store';
 import type { SpeciesId } from '../game/data';
+import type { FishId } from '../game/engine';
 
 export type ModalState =
   | { kind: 'none' }
@@ -24,6 +25,7 @@ export type ModalState =
   | { kind: 'greenDecor' }
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
+  | { kind: 'fishdex'; id?: FishId }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }

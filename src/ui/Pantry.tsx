@@ -1,7 +1,5 @@
 // v1.19 Vorratskammer: zeigt, wie die Minispiele ineinandergreifen, und den Meeresaufguss.
 import { PANTRY_ITEMS, PantryItem, SEA_ITEMS, SeaItem, brewSea } from '../game/pantry';
-import { FishId, fishDef } from '../game/engine';
-import { fishIngredient } from '../game/pantry';
 import { game, notify } from '../store';
 import { play } from '../audio';
 import { Modal } from './Modal';
@@ -80,22 +78,4 @@ export function PantryModal() {
   );
 }
 
-/** Angel-Lexikon: wo und wie man jeden Fisch findet (auch für noch unbekannte Fische). */
-export function FishLexicon({ id, known }: { id: FishId; known: boolean }) {
-  const { L, fill } = useL();
-  const X = L.vorrat.lexicon;
-  const d = fishDef(id);
-  const where = d.depth < 0.35 ? X.near : d.depth < 0.75 ? X.mid : X.far;
-  const how = d.pull < 0.4 ? X.gentle : d.pull < 0.7 ? X.strong : X.wild;
-  const ing = fishIngredient(id);
-  return (
-    <div class="fish-lex small-text">
-      <span><strong>{X.where}:</strong> {where}{d.sector && <> {fill(X.sector, { name: L.journey.sectors[d.sector].name })}</>}</span>
-      <span><strong>{X.how}:</strong> {how}</span>
-      {d.rarity >= 3 && <span class="muted">{X.nearRare}</span>}
-      {known && <em class="fish-tip">{X.tips[id]}</em>}
-      {ing && <span class="fish-gives"><PantryIcon item={ing} class="pt-ico" /> {fill(X.gives, { item: L.vorrat.items[ing].name })}</span>}
-    </div>
-  );
-}
 
