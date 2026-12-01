@@ -28,6 +28,8 @@ export type ModalState =
   | { kind: 'fishdex'; id?: FishId }
   | { kind: 'dex'; book?: import('../game/dex').BookId; id?: string }
   | { kind: 'planter' }
+  | { kind: 'postcard'; species: SpeciesId }
+  | { kind: 'keys' }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }

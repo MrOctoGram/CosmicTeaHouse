@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Collection books',
         items: [
@@ -20,6 +20,18 @@ export const extraEn: typeof extraDe = {
           'New planting table in the greenhouse: plant seeds from the garden round, weeding, regulars and the star journey. Everything grows in real time and nothing wilts. Blooming neighbours sometimes cross into five new varieties.',
           'Stardust guests: very rarely a guest arrives with a golden outline. Tap them to sketch them into the guest book.',
           'You can now tap Earl the greenhouse snail, and the cookie book knows the fortune cookie, charcoal cookie, golden cookie and wish cookie.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'More comfort',
+        items: [
+          'The postcards at the counter can now be tapped: every regular writes you a little note that grows with their story, and once a day a tip is tucked inside. A yellow dot shows new post. The fish photo, pennant, medal and ticket now lead to the right place too.',
+          'Return summary: after a break you see what has matured, become ready or is new in the meantime, with a button to go there. “Collect everything” reads all postcards and tastes legendary teas in one go.',
+          'In the tea cellar, one button tastes all legendary teas at once.',
+          'Keyboard shortcuts on PC: 1/2/3 for the places, Space brews tea, B, S, T, G, V, L, K, R, A and E open the recipe book, collection, talents, games and more. Press ? (or use the ⋯ menu) for an overview.',
+          '“Up next” above the buildings shows which building you can afford next and when. Hover over your coins to see the exact number.',
         ],
       },
       {

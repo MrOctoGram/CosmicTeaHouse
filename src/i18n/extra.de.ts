@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.23.0',
         date: '01.12.2026',
         title: 'Sammelbücher',
         items: [
@@ -19,6 +19,18 @@ export const extraDe = {
           'Neuer Pflanztisch im Gewächshaus: Samen aus Gartenrunde, Unkraut, von Stammgästen und von der Sternenreise pflanzen. Alles wächst in echter Zeit, nichts welkt. Blühende Nachbarn kreuzen sich manchmal zu fünf neuen Sorten.',
           'Sternenstaub-Gäste: Ganz selten kommt ein Gast mit goldener Kontur. Tippen, um ihn ins Gästebuch zu zeichnen.',
           'Earl die Gewächshausschnecke lässt sich jetzt antippen, und das Keksbuch kennt Glückskeks, Kohlekeks, Goldkeks und Wunschkeks.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Mehr Komfort',
+        items: [
+          'Die Postkarten am Tresen lassen sich jetzt antippen: Jeder Stammgast schreibt dir einen kleinen Gruß, der mit der Geschichte wächst, und einmal am Tag liegt ein Trinkgeld bei. Ein gelber Punkt zeigt neue Post. Auch Fischfoto, Wimpel, Medaille und Ticket führen jetzt zur passenden Stelle.',
+          'Rückkehr-Zusammenfassung: Nach einer Pause siehst du, was inzwischen gereift, bereit oder neu ist, mit Knopf zum Hingehen. „Alles einsammeln“ liest alle Postkarten und verkostet legendäre Tees auf einmal.',
+          'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
+          'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
+          '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
         ],
       },
       {

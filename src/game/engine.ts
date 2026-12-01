@@ -248,6 +248,8 @@ export interface GameState {
   talents: TalentState;
   /** v1.19: Vorratskammer, verbindet die Minispiele (bleibt über Reisen erhalten). */
   pantry: PantryState;
+  /** v1.21: Postkarten am Tresen: Tag (daySeed), an dem die Karte eines Volks zuletzt gelesen wurde. */
+  postcards: Record<string, number>;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
   /** v1.20: Sammelbücher (bleiben über alle Reisen erhalten). */
@@ -332,6 +334,7 @@ export function newGame(now = Date.now()): GameState {
     mastery: { garden: 0, cups: 0, weeds: 0 },
     talents: newTalents(),
     pantry: newPantry(),
+    postcards: {},
     cellar: newCellar(),
     dex: newDex(),
     plants: newPlants(),
@@ -1341,6 +1344,7 @@ export function deserialize(json: string): GameState {
     pantry: migratePantry(raw.pantry),
     dex: migrateDex(raw.dex),
     plants: migratePlants(raw.plants),
+    postcards: { ...(raw.postcards ?? {}) },
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -2027,6 +2031,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.dex = migrateDex(s.dex);
   n.plants = migratePlants(s.plants);
+  n.postcards = { ...s.postcards };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
