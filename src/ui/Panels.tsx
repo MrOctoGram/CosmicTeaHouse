@@ -22,6 +22,7 @@ import { useL } from './hooks';
 import { CloudBox } from './Cloud';
 import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
+import { resetIntros } from './collections';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -218,6 +219,7 @@ export function SettingsPanel() {
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'shop' }); }}>{L.shop.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'changelog' }); }}>{L.changelog.button}</button>
+        <button type="button" class="btn" onClick={() => { resetIntros(); toast(L.orient.introsResetDone, 'info', 'intros'); }}>{L.orient.introsReset}</button>
       </div>
 
       <h3>{L.install.title}</h3>

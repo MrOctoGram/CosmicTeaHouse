@@ -14,6 +14,7 @@ import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
+import { orientDe } from './orient.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { finaleDe, storiesDe } from './stories.de';
@@ -36,10 +37,11 @@ export const de = {
   keller: kellerDe,
   memories: albumDe,
   vorrat: vorratDe,
+  orient: orientDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.19.1',
+    version: 'Prototyp v1.20.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

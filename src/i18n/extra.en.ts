@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Finding your way',
+        items: [
+          'The collection (trophy button) is now the hub for everything you’ve collected: from there you can also open the recipe book, the story book and the cellar book.',
+          'New dots: a red dot on the trophy and recipe book buttons shows there’s something new. In the collection, each tab shows how much is new, and it opens right there. “Mark all as seen” clears every dot at once.',
+          'Short introductions on your first visit to the shop, kitchen, greenhouse, tea cellar, pantry, games, talents, star journey, collection and fishing lexicon. In the windows, “Quick guide” brings them back any time, and the settings can turn them all on again.',
+          'Search and filters (All, Discovered, Missing) in the recipe book and the fishing lexicon. Search finds names, ingredients, guests and hints.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Fishing lexicon',
