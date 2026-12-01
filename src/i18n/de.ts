@@ -18,6 +18,7 @@ import { vorratDe } from './vorrat.de';
 import { orientDe } from './orient.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { contestDe } from './contest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -37,6 +38,7 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  contest: contestDe,
   memories: albumDe,
   vorrat: vorratDe,
   orient: orientDe,

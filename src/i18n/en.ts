@@ -17,6 +17,7 @@ import { vorratEn } from './vorrat.en';
 import { orientEn } from './orient.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { contestEn } from './contest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -38,6 +39,7 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  contest: contestEn,
   memories: albumEn,
   vorrat: vorratEn,
   orient: orientEn,
