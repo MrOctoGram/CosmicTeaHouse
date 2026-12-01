@@ -49,6 +49,8 @@ export const albumEn = {
     pirates: 'The Black Kettle turns away',
     journey: 'Setting off on a star journey',
     group: 'Everyone together: the group photo',
+    wedding: 'The tea wedding',
+    stammtisch: 'All the regulars together',
   },
   photoHints: {
     arrive: 'Arrives once these guests visit for the first time.',
@@ -59,5 +61,7 @@ export const albumEn = {
     pirates: 'Win a pirate defense mission.',
     journey: 'Set off on your first star journey.',
     group: 'Complete the guest book.',
+    wedding: 'Celebrate Quartz and Twinkle’s wedding.',
+    stammtisch: 'Share every moment of all six friendships.',
   },
 };

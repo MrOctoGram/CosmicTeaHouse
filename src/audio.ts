@@ -1,5 +1,6 @@
 // Geräusche und Hintergrundmusik, komplett per Web Audio erzeugt (keine Audiodateien, keine Lizenzen).
 import { game, settings } from './store';
+import { activeFestival } from './game/festivals';
 import { MusicTrack, trackUnlocked } from './game/engine';
 import { rainyDay } from './life';
 
@@ -487,6 +488,31 @@ function sectorLayer(start: number, barLen: number, n: number): void {
   }
 }
 
+/** v1.20: Jedes Fest legt eine leise eigene Klangschicht über das Stück. */
+function festLayer(start: number, barLen: number, n: number): void {
+  const f = activeFestival();
+  if (!f) return;
+  switch (f.id) {
+    case 'winter':
+      // Wintermarkt: Schlittenglöckchen und eine Celesta-Tonleiter.
+      if (n % 2 === 0) for (let i = 0; i < 4; i++) noiseTo(start + i * (barLen / 4), 0.06, 0.012, 7000, 3, musicGain);
+      if (Math.random() < 0.6) [1318.51, 1567.98, 2093.0].forEach((fq, i) => tone(fq, start + barLen * 0.5 + i * 0.14, 0.9, 'sine', 0.018, musicGain));
+      break;
+    case 'blossom':
+      // Teeblütenfest: pentatonische Flöte.
+      if (Math.random() < 0.7) { const p = [587.33, 659.25, 783.99, 880.0, 1046.5]; tone(p[Math.floor(Math.random() * p.length)], start + Math.random() * barLen * 0.6, 1.1, 'triangle', 0.02, musicGain); }
+      break;
+    case 'meteor':
+      // Sternschnuppennacht: hohe Spieluhr-Tupfer.
+      for (let i = 0; i < 2; i++) if (Math.random() < 0.6) tone(1760 + Math.random() * 1200, start + Math.random() * barLen, 0.7, 'sine', 0.016, musicGain);
+      break;
+    case 'lantern':
+      // Laternenfest: gezupfte Saiten.
+      if (n % 2 === 1) [392.0, 440.0, 587.33].forEach((fq, i) => tone(fq * 2, start + i * 0.18, 0.5, 'triangle', 0.022, musicGain));
+      break;
+  }
+}
+
 let nextBarTime = 0;
 let bar = 0;
 let playing: MusicTrack | Mood = 'teatime';
@@ -512,7 +538,7 @@ function startMusic(): void {
     if (nextBarTime < ctx.currentTime) nextBarTime = ctx.currentTime + 0.1;
     while (nextBarTime < ctx.currentTime + 1.5) {
       const t = (MOODS as Record<string, Track>)[playing] ?? TRACKS[playing as MusicTrack];
-      if (!mood) sectorLayer(nextBarTime, t.beat * t.beats, bar);
+      if (!mood) { sectorLayer(nextBarTime, t.beat * t.beats, bar); festLayer(nextBarTime, t.beat * t.beats, bar); }
       t.bar(nextBarTime, t, bar++);
       nextBarTime += t.beat * t.beats;
     }

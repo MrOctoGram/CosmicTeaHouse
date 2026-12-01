@@ -6,6 +6,12 @@ import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import { allBooksComplete, DexState, DexEvent, newDex, migrateDex, syncDex, dexMultiplier, dexTeeduft, dexOrderMult, dexCookieMult, dexHerbMult, dexFishMult, recordBake, recordWish } from './dex';
 import { PlantState, PlantId, newPlants, migratePlants, syncPlantGifts, gardenSeeds, weedSeeds } from './herbarium';
+import { BondState, newBonds, migrateBonds, tickBonds, bondMoments, pairsComplete, quarrelsSettled, BOND_STEPS, LOVE_WEDDING, PAIRS } from './bonds';
+import { ContestState, newContest, migrateContest, contestMultiplier, tickContest, wonCount, contestDone } from './contest';
+import {
+  FestState, newFest, migrateFest, festTick, festOffline, festProdMult, festStarMult, festClickMult, festIngredient, festOrderGapMult,
+  festOrderRewardMult, festOrderSpecies, festGardenMult, festRareFishMult, festFishMult, festNibbleMult, festPairMult, festCriticGapMult, festFavorMult,
+} from './festivals';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -79,6 +85,7 @@ export const INGREDIENT_TOPPING: Record<IngredientId, ToppingKind> = {
   honey: 'honey', lemon: 'lemon', mint: 'leaf', comet_ice: 'ice', jelly_pearls: 'pearl', moon_sugar: 'moon',
   ember_pepper: 'ember', amber_resin: 'honey', roast_spores: 'spore', star_blossom: 'blossom', photon_nectar: 'sparkle', aurora_dew: 'star',
   geode_salt: 'crystal', moss_milk: 'moss', cave_honey: 'honey', ink_berry: 'berry', nebula_foam: 'cloud', tide_pepper: 'wave',
+  kluntje: 'crystal', tea_bud: 'leaf', stardust: 'sparkle', osmanthus: 'blossom',
 };
 /** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
 export const GARDEN_BONUS_MAX = 0.5;
@@ -256,6 +263,12 @@ export interface GameState {
   dex: DexState;
   /** v1.20: Pflanztisch und Herbarium (bleiben über alle Reisen erhalten, wachsen in echter Zeit). */
   plants: PlantState;
+  /** v1.20: Feste und Wochenereignisse (bleibt über alle Reisen erhalten). */
+  fest: FestState;
+  /** v1.20: Freundschaften der Stammgäste und die Liebesgeschichte (bleibt über alle Reisen erhalten). */
+  bonds?: BondState;
+  /** v1.20: Teepokal gegen Silvio Samowar (bleibt über alle Reisen erhalten). */
+  contest: ContestState;
 }
 
 export type GameEvent =
@@ -287,7 +300,11 @@ export type GameEvent =
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
   | { type: 'finale' }
   | { type: 'seeds'; plant: PlantId; n: number; from: string }
-  | DexEvent;
+  | DexEvent
+  | { type: 'fest'; kind: 'start' | 'visit' | 'holiday' | 'week' | 'weekDone'; id: string }
+  | { type: 'bond'; pair: import('./bonds').PairId }
+  | { type: 'love'; step: number }
+  | { type: 'contest'; round: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -338,6 +355,9 @@ export function newGame(now = Date.now()): GameState {
     cellar: newCellar(),
     dex: newDex(),
     plants: newPlants(),
+    fest: newFest(now),
+    bonds: newBonds(),
+    contest: newContest(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -391,7 +411,7 @@ export function buildingDiscount(s: GameState): number {
 }
 
 export function starFrequency(s: GameState): number {
-  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct')) * (hasPerk(s, 'compass') ? 1.4 : 1);
+  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct')) * (hasPerk(s, 'compass') ? 1.4 : 1) * festStarMult(s);
 }
 
 // ---------- Gebäude ----------
@@ -586,7 +606,9 @@ export function syncMenuSlots(s: GameState): void {
 }
 
 export function unlockedIngredients(s: GameState): IngredientId[] {
-  return SPECIES.filter((sp) => hasArrived(s, sp.id)).flatMap((sp) => sp.ingredients);
+  const fi = festIngredient();
+  const own = SPECIES.filter((sp) => hasArrived(s, sp.id)).flatMap((sp) => sp.ingredients);
+  return fi ? [...own, fi] : own;
 }
 
 export function speciesShares(s: GameState): PerSpecies<number> {
@@ -728,7 +750,7 @@ export function setGreenFrame(s: GameState, frame: number): boolean {
 
 /** Abklingzeit der Gartenrunde: je Stufe 8 % kürzer. */
 export function gardenCooldown(s: GameState): number {
-  return GARDEN_COOLDOWN * (1 - 0.08 * Math.max(0, s.greenhouse.level - 1)) * minigameCooldownMult(s);
+  return GARDEN_COOLDOWN * (1 - 0.08 * Math.max(0, s.greenhouse.level - 1)) * minigameCooldownMult(s) * festGardenMult(s);
 }
 
 /** Höchster Kräuter-Boost: je Stufe +10 %. */
@@ -868,7 +890,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult();
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -966,7 +988,7 @@ export function clickValue(s: GameState): number {
   const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
   const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
-  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s) * talentClickMult(s);
+  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s) * talentClickMult(s) * festClickMult(s);
 }
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
@@ -1171,7 +1193,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     const rate = cupsRate(s);
     for (const sp of SPECIES) {
       if (!hasArrived(s, sp.id)) continue;
-      s.cups[sp.id] += rate * shares[sp.id] * (1 + 2 * bestMatch(s, sp.id).score) * step;
+      s.cups[sp.id] += rate * shares[sp.id] * (1 + 2 * bestMatch(s, sp.id).score) * festFavorMult(s, sp.id) * step;
     }
     SPECIES.forEach((sp, i) => {
       // Nur melden, wenn das Kapitel noch ungelesen ist (nach einer Reise wächst die Freundschaft neu, gelesene Kapitel bleiben gelesen).
@@ -1216,7 +1238,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
         events.push({ type: 'criticSuccess' });
       } else if (c.until <= s.time) {
         s.critic = null;
-        s.nextCriticAt = s.time + 900 + rng() * 600;
+        s.nextCriticAt = s.time + (900 + rng() * 600) * festCriticGapMult(s);
         events.push({ type: 'criticGone' });
       }
     } else if (visible && s.time >= s.nextCriticAt && s.criticStars < CRITIC_STARS_MAX && spawnCritic(s, rng)) {
@@ -1225,7 +1247,10 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
+  festTick(s, dt, rng, visible, events);
+  tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   syncPlantGifts(s);
   for (const nw of s.plants.news.splice(0)) events.push({ type: 'seeds', plant: nw.plant, n: nw.n, from: nw.from });
@@ -1300,6 +1325,7 @@ export function applyOffline(s: GameState, now: number): { seconds: number; coin
   s.pirates.readyAt = Math.max(Math.min(s.pirates.readyAt, s.time), s.pirates.readyAt - seconds);
   const coins = steadyTps(s) * seconds * offlineEfficiency(s);
   earn(s, coins);
+  festOffline(s, seconds);
   return { seconds, coins, away: elapsed, capped: elapsed > seconds + 1 };
 }
 
@@ -1344,8 +1370,11 @@ export function deserialize(json: string): GameState {
     pantry: migratePantry(raw.pantry),
     dex: migrateDex(raw.dex),
     plants: migratePlants(raw.plants),
+    fest: migrateFest(raw.fest),
     postcards: { ...(raw.postcards ?? {}) },
+    contest: migrateContest(raw.contest),
     story: migrateStory(raw.story),
+    bonds: migrateBonds(raw.bonds),
     version: 1,
   };
   if (s.journey.count > 0 && !raw.journey?.unlocked) {
@@ -1681,7 +1710,7 @@ export function finishWeeds(s: GameState, pulled: number, flowers: number): numb
   const p = Math.max(0, Math.floor(pulled));
   const net = Math.max(0, p - 3 * Math.max(0, Math.floor(flowers)));
   const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s) * masteryRewardMult(s, 'weeds');
-  s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN * minigameCooldownMult(s), best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
+  s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN * minigameCooldownMult(s) * festGardenMult(s), best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
   addPantry(s, 'compost', weedsCompost(net));
   weedSeeds(s, p);
   if (coins > 0) earn(s, coins);
@@ -1950,7 +1979,7 @@ export function setJourneyAuto(s: GameState, auto: Partial<JourneyState['auto']>
 /** Teeduft: alles, was man über alle Reisen hinweg gesammelt hat. Duftkerzen machen daraus Produktion. */
 export function teeduftPoints(s: GameState): number {
   const chapters = Object.values(s.readChapters).reduce((a, b) => a + b, 0);
-  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + dexTeeduft(s);
+  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + dexTeeduft(s) + bondMoments(s);
 }
 
 export function scentMultiplier(s: GameState): number {
@@ -2028,6 +2057,10 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.fest = migrateFest(JSON.parse(JSON.stringify(s.fest)));
+  n.fest.drift = null;
+  n.fest.nextDriftAt = s.time + 60;
+  n.contest = migrateContest(s.contest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.dex = migrateDex(s.dex);
   n.plants = migratePlants(s.plants);
@@ -2035,6 +2068,8 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
+  // Freundschaften und die Liebesgeschichte bleiben, nur der Abstand zur nächsten Szene beginnt neu.
+  n.bonds = { ...migrateBonds(JSON.parse(JSON.stringify(s.bonds ?? newBonds()))), nextAt: 0 };
   // Freiwillig (Kosmetik).
   if (keep.inventory) n.shopDecor = { hidden: [...s.shopDecor.hidden], variant: { ...s.shopDecor.variant } };
   if (keep.recipeDecor) n.decor = JSON.parse(JSON.stringify(s.decor));
@@ -2150,6 +2185,13 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  { id: 'friends1', check: (s) => bondMoments(s) - (s.bonds?.love ?? 0) >= 1 },
+  { id: 'peacemaker', check: (s) => quarrelsSettled(s) >= PAIRS.length },
+  { id: 'friendsAll', check: (s) => pairsComplete(s) >= PAIRS.length && PAIRS.length * BOND_STEPS > 0 },
+  { id: 'wedding', check: (s) => (s.bonds?.love ?? 0) > LOVE_WEDDING },
+  { id: 'cup1', check: (s) => wonCount(s) >= 1 },
+  { id: 'cupAll', check: (s) => contestDone(s) },
+  { id: 'cup30', check: (s) => !!s.contest.perfect },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 
@@ -2201,7 +2243,7 @@ export function pickFish(s: GameState, distance: number, rng: Rng): { id: FishId
     let w = RARITY_WEIGHT[f.rarity] * (0.15 + near);
     if (f.sector && f.sector === s.journey.sector) w *= 3;
     if (f.rarity >= 3 && distance < 0.5) w *= 0.2;
-    if (f.rarity >= 3) w *= bait;
+    if (f.rarity >= 3) w *= bait * festRareFishMult(s);
     return w;
   });
   let r = rng() * weights.reduce((a, b) => a + b, 0);
@@ -2213,7 +2255,7 @@ export function pickFish(s: GameState, distance: number, rng: Rng): { id: FishId
 
 export function fishValue(s: GameState, id: FishId): number {
   const v = RARITY_VALUE[fishDef(id).rarity];
-  return Math.max(30 * v, steadyTps(s) * 15 * v) * minigameMultiplier(s);
+  return Math.max(30 * v, steadyTps(s) * 15 * v) * minigameMultiplier(s) * festFishMult(s);
 }
 
 export function finishFishing(s: GameState, catches: { id: FishId; size: number }[]): { coins: number; fresh: FishId[] } {
@@ -2280,7 +2322,7 @@ function migrateBakery(raw: (Partial<BakeryState> & { jar?: CookieJar | null; ni
 export function cookieInterval(shape: Shape): number { return shape === 'moon' ? 32 : 20; }
 /** Wie schnell aus dieser Dose genascht wird: Kekse zum Tee gehen schneller weg. */
 export function jarInterval(s: GameState, j: CookieJar): number {
-  return cookieInterval(j.shape) * dexCookieMult(s) / (1 + PAIR_NIBBLE * pairedSlots(s, j.dough));
+  return cookieInterval(j.shape) * dexCookieMult(s) / (1 + PAIR_NIBBLE * pairedSlots(s, j.dough)) * festNibbleMult(s);
 }
 /** Sternkekse wirken stärker. */
 function cookiePower(s: GameState, dough: Dough): number {
@@ -2318,7 +2360,7 @@ export function pairBonus(s: GameState, slot: number): number {
   const r = s.menu[slot];
   const d = s.menuCookies?.[slot];
   if (!r || !d || !jarFor(s, d)) return 0;
-  return isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS;
+  return (isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS) * festPairMult(s);
 }
 
 export function pairingMultiplier(s: GameState): number {
@@ -2444,7 +2486,8 @@ export function ordersUnlocked(s: GameState): boolean { return menuSlotCount(s) 
 export function spawnOrder(s: GameState, rng: Rng): Order | null {
   const arrived = SPECIES.filter((sp) => hasArrived(s, sp.id) && !s.orders.list.some((o) => o.species === sp.id));
   if (!arrived.length) return null;
-  const sp = arrived[Math.floor(rng() * arrived.length)];
+  const fav = festOrderSpecies(s, arrived.map((a) => a.id), rng);
+  const sp = (fav && arrived.find((a) => a.id === fav)) || arrived[Math.floor(rng() * arrived.length)];
   const sigs = SIGNATURES.filter((g) => g.species === sp.id && s.discovered.includes(g.id));
   const r = rng();
   let want: OrderWant;
@@ -2465,7 +2508,7 @@ export function orderSatisfied(s: GameState, o: Order): boolean {
 
 export function orderReward(s: GameState, o: Order): number {
   const k = o.want.kind === 'sig' ? 1.5 : o.want.kind === 'cookie' ? 1.25 : 1;
-  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1) * talentOrderMult(s) * dexOrderMult(s);
+  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1) * talentOrderMult(s) * dexOrderMult(s) * festOrderRewardMult(s);
 }
 
 /** v1.13: Passt ein frisch gebrühter Tee zu einem Teewunsch? (Kekswünsche nie.) */
@@ -2506,7 +2549,7 @@ export function serveCritic(s: GameState, recipe: Recipe, rng: Rng = Math.random
 function criticDelighted(s: GameState, rng: Rng): void {
   s.critic = null;
   s.criticStars = Math.min(CRITIC_STARS_MAX, s.criticStars + 1);
-  s.nextCriticAt = s.time + 1200 + rng() * 1200;
+  s.nextCriticAt = s.time + (1200 + rng() * 1200) * festCriticGapMult(s);
 }
 
 function completeOrder(s: GameState, o: Order): number {
@@ -2532,7 +2575,7 @@ function tickOrders(s: GameState, rng: Rng, visible: boolean, events: GameEvent[
   if (s.orders.list.some((o) => o.until <= s.time)) s.orders = { ...s.orders, list: s.orders.list.filter((o) => o.until > s.time) };
   if (!visible || !ordersUnlocked(s) || s.orders.list.length >= ORDER_MAX || s.time < s.orders.nextAt) return;
   const o = spawnOrder(s, rng);
-  s.orders.nextAt = s.time + 120 + rng() * 180;
+  s.orders.nextAt = s.time + (120 + rng() * 180) * festOrderGapMult(s);
   if (o) events.push({ type: 'order', species: o.species });
 }
 

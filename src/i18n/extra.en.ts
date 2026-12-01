@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.23.0',
+        version: '1.27.0',
         date: '01.12.2026',
         title: 'Collection books',
         items: [
@@ -20,6 +20,52 @@ export const extraEn: typeof extraDe = {
           'New planting table in the greenhouse: plant seeds from the garden round, weeding, regulars and the star journey. Everything grows in real time and nothing wilts. Blooming neighbours sometimes cross into five new varieties.',
           'Stardust guests: very rarely a guest arrives with a golden outline. Tap them to sketch them into the guest book.',
           'You can now tap Earl the greenhouse snail, and the cookie book knows the fortune cookie, charcoal cookie, golden cookie and wish cookie.',
+        ],
+      },
+      {
+        version: '1.26.0',
+        date: '01.12.2026',
+        title: 'Festivals at the Tea Shop',
+        items: [
+          'Four festivals by the real calendar: Winter Market (Dec 1 to Jan 6), Tea Blossom Festival (Mar 21 to Apr 21), Night of Shooting Stars (Aug 1 to 24) and Lantern Festival (Sep 8 to Oct 8). The shop dresses up, a stall appears outside, and the music changes a little.',
+          'Each festival brings its own ingredient, its own festival tea and a festival guest with a small story told over three visits. After the last visit, a gift stays on your wall.',
+          'You collect festival coins on the side: click floating finds, keep the festival tea on your menu, and get a few while you are away. Spend them at the festival stall on decorations that stay forever. Anything you like can be shown all year in the festival calendar.',
+          'Between festivals, each week brings a small weekly event, such as Comet Week or the Cookie Bazaar, with a gentle bonus and an optional weekly goal that earns a stamp.',
+          'New Year’s Day, International Tea Day and your shop’s birthday get a little celebration. Open the festival calendar from the wall calendar. Nothing runs away: missed pieces return next year. Everything can be turned off in the settings.',
+        ],
+      },
+      {
+        version: '1.25.0',
+        date: '01.12.2026',
+        title: 'Ties at the Counter',
+        items: [
+          'Your regulars now share their lives: six friendships with three small scenes each, from getting to know each other through a harmless quarrel to a lasting bond. A heart between two guests shows that something is happening. Your answers echo in later scenes.',
+          'Friends stand next to each other at the counter, clink cups now and then and talk about each other in their speech bubbles.',
+          'A love story: Quartz, Grandpa Gneiss’s impetuous great-grandson, and Twinkle, One-Who-Glows’s niece. From their first collision to the proposal, where you choose the tea, and the tea wedding in the decorated shop the next day. And afterwards, someone very small drops by.',
+          'Regulars’ birthdays follow the real calendar (with cake and party hats), there is a dice game on the counter every Sunday, and Ada and Grandpa Gneiss play slow-motion chess: one move per real day.',
+          'In the story book, “Who’s Who” shows the web of your regulars, every moment to reread, their birthdays and the state of the chess game. Every moment counts as tea scent. New: four achievements and two snapshots for the album.',
+        ],
+      },
+      {
+        version: '1.24.0',
+        date: '01.12.2026',
+        title: 'Tea Cup of the Galaxy',
+        items: [
+          'New: the Tea Cup of the Galaxy. Silvio Samovar from the neighbouring Silversteam tea house challenges you to eight rounds, spread across the whole game. His little steam cloud Puff brings the posters.',
+          'Every round has a theme, a special rule and a jury: Monsieur Infusé as the connoisseur, a regular with their own taste, and the audience. You enter a signature tea in your dressed-up cup, add a cookie and pour live in the spotlight.',
+          'The special rules bring in the tea cellar, the cookie jars and the pantry. Ticks while you get ready show what pleases the jury; after the show you see exactly what cost points.',
+          'Losing costs nothing, and you can try again right away. Wins earn bronze, silver or gold trophies for the picture ledges in your shop and lasting trophy shine (up to +24% production, kept across journeys). After the final, Silvio invites you to a tea evening now and then.',
+          'The Tea Cup lives under “Activities”. Three new achievements.',
+        ],
+      },
+      {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Feel your progress',
+        items: [
+          'Milestones now celebrate with you: new building stages, achievements and new guests bring a little burst of confetti, a quick zoom and a sound. With “Reduce motion” the scene just glows softly.',
+          'Buildings you can’t afford yet show a small savings bar with how much of the price you already have.',
+          'The stats now include a curve of your production over time (last 7 days, while the game is open) and a records board: highest production, biggest catch, best pirate wave, cookies, orders, legendary cellar teas, star journeys and shooting stars.',
         ],
       },
       {
@@ -622,9 +668,16 @@ export const extraEn: typeof extraDe = {
       giftsAll: { name: 'Full Display Case', desc: 'Receive every gift from your regulars.' },
       photosAll: { name: 'So Many Lovely Moments', desc: 'Collect every snapshot for the album.' },
       cellar1: { name: 'First Vintage', desc: 'Taste a matured tea from the tea cellar.' },
+      cup1: { name: 'First Trophy', desc: 'Win a round of the Tea Cup against Silvio Samovar.' },
+      cupAll: { name: 'Trophy Cabinet', desc: 'Win all eight rounds of the Tea Cup.' },
+      cup30: { name: 'Perfect Score', desc: 'Get all 30 points from the jury in a contest.' },
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
+      friends1: { name: 'Good Neighbours', desc: 'Share the first moment between two regulars.' },
+      peacemaker: { name: 'Peacemaker', desc: 'Settle the quarrel or see them through the test in every friendship.' },
+      friendsAll: { name: 'One Heart, One Teapot', desc: 'Share every moment of all six friendships.' },
+      wedding: { name: 'Tea Wedding', desc: 'Celebrate Quartz and Twinkle’s wedding.' },
     },
   },
   shop: {

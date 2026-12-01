@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.23.0',
+        version: '1.27.0',
         date: '01.12.2026',
         title: 'Sammelbücher',
         items: [
@@ -19,6 +19,52 @@ export const extraDe = {
           'Neuer Pflanztisch im Gewächshaus: Samen aus Gartenrunde, Unkraut, von Stammgästen und von der Sternenreise pflanzen. Alles wächst in echter Zeit, nichts welkt. Blühende Nachbarn kreuzen sich manchmal zu fünf neuen Sorten.',
           'Sternenstaub-Gäste: Ganz selten kommt ein Gast mit goldener Kontur. Tippen, um ihn ins Gästebuch zu zeichnen.',
           'Earl die Gewächshausschnecke lässt sich jetzt antippen, und das Keksbuch kennt Glückskeks, Kohlekeks, Goldkeks und Wunschkeks.',
+        ],
+      },
+      {
+        version: '1.26.0',
+        date: '01.12.2026',
+        title: 'Feste im Teeladen',
+        items: [
+          'Vier Feste nach echtem Kalender: Wintermarkt (1.12.–6.1.), Teeblütenfest (21.3.–21.4.), Sternschnuppennacht (1.–24.8.) und Laternenfest (8.9.–8.10.). Der Laden schmückt sich, draußen steht ein Stand, und es klingt ein wenig anders.',
+          'Jedes Fest bringt eine eigene Zutat, einen eigenen Festtee und einen Festgast mit einer kleinen Geschichte in drei Besuchen. Nach dem letzten Besuch bleibt ein Geschenk an der Wand.',
+          'Festmünzen sammelst du nebenbei: schwebende Fundstücke anklicken, Festtee auf der Karte haben, auch ein paar während du weg bist. Damit kaufst du in der Festbude Deko, die für immer bleibt. Was du magst, stellst du im Festkalender auch ganzjährig auf.',
+          'Außerhalb der Feste gibt es jede Woche ein kleines Wochenereignis, etwa die Kometenwoche oder den Keksbasar, mit einem sanften Bonus und einem freiwilligen Wochenziel für einen Stempel.',
+          'Neujahr, der Tag des Tees und der Geburtstag deines Ladens werden kurz gefeiert. Den Festkalender öffnest du am Wandkalender. Kein Fest läuft weg: verpasste Stücke kommen im nächsten Jahr wieder. In den Einstellungen lässt sich alles abschalten.',
+        ],
+      },
+      {
+        version: '1.25.0',
+        date: '01.12.2026',
+        title: 'Am Tresen verbandelt',
+        items: [
+          'Deine Stammgäste leben jetzt miteinander: sechs Freundschaften mit je drei kleinen Szenen, vom Kennenlernen über einen harmlosen Zank bis zum festen Band. Ein Herz zwischen zwei Gästen zeigt, dass gerade etwas passiert. Deine Antworten wirken in späteren Szenen nach.',
+          'Freunde stehen am Tresen nebeneinander, stoßen ab und zu mit den Tassen an und erzählen in ihren Sprechblasen voneinander.',
+          'Eine Liebesgeschichte: Quarz, Opa Gneis’ ungestümer Urenkel, und Funkel, die Nichte von Eins-das-Leuchtet. Vom ersten Zusammenstoß bis zum Antrag, bei dem du den Tee aussuchst, und zur Teehochzeit im geschmückten Laden am nächsten Tag. Und danach kommt noch jemand Kleines vorbei.',
+          'Geburtstage der Stammgäste nach echtem Kalender (mit Torte und Partyhütchen), sonntags eine Würfelrunde auf dem Tresen und eine Schachpartie von Ada und Opa Gneis in Zeitlupe: ein Zug pro echtem Tag.',
+          'Im Geschichtenbuch zeigt „Wer mit wem“ das Netz deiner Stammgäste, alle Momente zum Nachlesen, die Geburtstage und den Schachstand. Jeder Moment zählt als Teeduft. Neu: vier Erfolge und zwei Schnappschüsse fürs Album.',
+        ],
+      },
+      {
+        version: '1.24.0',
+        date: '01.12.2026',
+        title: 'Teepokal der Galaxis',
+        items: [
+          'Neu: der Teepokal der Galaxis. Silvio Samowar vom Nachbar-Teehaus Silberdampf fordert dich zu acht Runden heraus, verteilt über das ganze Spiel. Sein Dampfwölkchen Puff bringt die Plakate.',
+          'Jede Runde hat ein Thema, eine Sonderregel und eine Jury: Monsieur Infusé als Kenner, ein Stammgast mit eigenem Geschmack und das Publikum. Du reichst einen Signaturtee mit deiner angerichteten Tasse ein, legst einen Keks dazu und gießt live unter dem Scheinwerfer ein.',
+          'Die Sonderregeln holen Teekeller, Keksdosen und Vorratskammer mit ins Spiel. Haken in der Vorbereitung zeigen, was die Jury freut; nach der Show steht genau da, was Punkte gekostet hat.',
+          'Verlieren kostet nichts, du kannst sofort nochmal antreten. Siege bringen Bronze-, Silber- oder Gold-Pokale für die Bilderleisten im Laden und dauerhaften Pokalglanz (bis +24 % Produktion, bleibt über Reisen). Nach dem Finale lädt Silvio ab und zu zum Teeabend ein.',
+          'Der Teepokal steht unter „Aktivitäten“. Drei neue Erfolge.',
+        ],
+      },
+      {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Fortschritt spüren',
+        items: [
+          'Meilensteine feiern mit: Neue Gebäudestufen, Erfolge und neue Gäste bringen eine kleine Konfetti-Wolke, einen kurzen Zoom und einen Klang. Mit „Weniger Bewegung“ leuchtet die Szene nur sanft auf.',
+          'Gebäude, die du dir noch nicht leisten kannst, zeigen einen kleinen Spar-Balken, wie viel vom Preis schon zusammen ist.',
+          'In der Statistik gibt es jetzt eine Kurve deiner Produktion im Verlauf (letzte 7 Tage, solange das Spiel offen ist) und eine Rekord-Tafel: höchste Produktion, größter Fang, beste Piratenwelle, Kekse, Bestellungen, legendäre Kellertees, Sternenreisen und Sternschnuppen.',
         ],
       },
       {
@@ -621,9 +667,16 @@ export const extraDe = {
       giftsAll: { name: 'Volle Vitrine', desc: 'Bekomme alle Geschenke deiner Stammgäste.' },
       photosAll: { name: 'Lauter schöne Momente', desc: 'Sammle alle Schnappschüsse fürs Album.' },
       cellar1: { name: 'Erster Jahrgang', desc: 'Verkoste einen gereiften Tee aus dem Teekeller.' },
+      cup1: { name: 'Erster Pokal', desc: 'Gewinne eine Runde des Teepokals gegen Silvio Samowar.' },
+      cupAll: { name: 'Pokalsammlung', desc: 'Gewinne alle acht Runden des Teepokals.' },
+      cup30: { name: 'Volle Punktzahl', desc: 'Hol in einem Wettbewerb alle 30 Punkte der Jury.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
+      friends1: { name: 'Gute Nachbarn', desc: 'Erlebe den ersten Moment zwischen zwei Stammgästen.' },
+      peacemaker: { name: 'Friedensstifter', desc: 'Schlichte in jeder Freundschaft den Zank oder hilf durch die Prüfung.' },
+      friendsAll: { name: 'Ein Herz und eine Kanne', desc: 'Erlebe alle Momente aller sechs Freundschaften.' },
+      wedding: { name: 'Teehochzeit', desc: 'Feiere die Hochzeit von Quarz und Funkel.' },
     },
   },
   shop: {

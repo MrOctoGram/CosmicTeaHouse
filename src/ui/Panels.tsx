@@ -9,7 +9,8 @@ import {
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
-import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
+import { debugBondNow } from '../game/bonds';
+import { applyFestSetting, debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
@@ -24,6 +25,7 @@ import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
 import { WelcomeSummary } from './Komfort';
+import { StatsCurve, StatsRecords } from './Rueckmeldung';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -56,6 +58,8 @@ export function Stats() {
           <tr><th scope="row">{L.ui.statsPlaytime}</th><td>{ft(game.time)}</td></tr>
         </tbody>
       </table>
+      <StatsCurve />
+      <StatsRecords />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (
@@ -209,6 +213,10 @@ export function SettingsPanel() {
             <span>{L.v1.settings.haptics}</span>
           </label>
         )}
+        <label class="check" title={L.feste.settingHint}>
+          <input type="checkbox" checked={settings.festivals !== false} onChange={(e) => { set('festivals', (e.target as HTMLInputElement).checked); applyFestSetting(); notify(); }} />
+          <span>{L.feste.settingLabel}</span>
+        </label>
         <label class="check">
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
@@ -428,6 +436,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
       <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; game.cupsGame.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
+      <button type="button" class="chip" onClick={() => { debugBondNow(game); notify(); }}>{L.bonds.ui.debugNow}</button>
     </div>
   );
 }
