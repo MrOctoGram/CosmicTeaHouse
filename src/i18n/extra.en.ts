@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.12.0',
+        date: '01.12.2026',
+        title: 'On the side',
+        items: [
+          'Rest mode: when you’re not looking (window in the background or 90 seconds without input), the shop dozes. Animations pause and the display only updates once per second. This saves battery, and you keep earning tea leaves.',
+          'The tab title now shows your tea leaves and how many minigames are ready, so you can see it in the tab bar without switching.',
+          'Compact view for a small window next to your work: just the shop and ready minigames. The new button at the top right toggles it.',
+          'If you like, the browser gives a gentle notification when a minigame is ready: only while the game is in the background, at most every 10 minutes, without sound. Everything can be switched on and off in the settings under “On the side”.',
+        ],
+      },
+      {
         version: '1.11.0',
         date: '01.12.2026',
         title: 'All mine',

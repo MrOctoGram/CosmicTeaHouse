@@ -10,6 +10,8 @@ import {
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
 import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
+import { askNotifyPermission, recheckRest } from './nebenbei';
+import { setCompact } from './Compact';
 import { applyVolumes, play } from '../audio';
 import { GUESTS } from './art';
 import { canPromptInstall, isStandalone, platform, promptInstall } from '../install';
@@ -101,6 +103,45 @@ function FpsSlider() {
   );
 }
 
+/** v1.12: Einstellungen für das Spiel nebenbei (Ruhemodus, Tab-Titel, Hinweise, Kompaktansicht). */
+function NebenbeiSettings() {
+  const { L } = useL();
+  const T = L.nebenbei.settings;
+  const [note, setNote] = useState('');
+  const set = <K extends 'saver' | 'tabStats' | 'notifyReady'>(k: K, v: boolean) => { settings[k] = v; saveSettings(); recheckRest(); notify(); };
+  const toggleNotify = async (on: boolean) => {
+    setNote('');
+    if (!on) { set('notifyReady', false); return; }
+    if (typeof Notification === 'undefined') { setNote(T.notifyUnsupported); return; }
+    const ok = await askNotifyPermission();
+    if (ok) set('notifyReady', true);
+    else { setNote(T.notifyDenied); notify(); }
+  };
+  return (
+    <fieldset class="settings-group">
+      <legend>{T.title}</legend>
+      <label class="check">
+        <input type="checkbox" checked={settings.saver !== false} onChange={(e) => set('saver', (e.target as HTMLInputElement).checked)} />
+        <span>{T.saver}</span>
+      </label>
+      <small class="muted">{T.saverHint}</small>
+      <label class="check">
+        <input type="checkbox" checked={settings.tabStats !== false} onChange={(e) => set('tabStats', (e.target as HTMLInputElement).checked)} />
+        <span>{T.tabStats}</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" checked={!!settings.notifyReady} onChange={(e) => void toggleNotify((e.target as HTMLInputElement).checked)} />
+        <span>{T.notify}</span>
+      </label>
+      <small class="muted">{note || T.notifyHint}</small>
+      <label class="check">
+        <input type="checkbox" checked={!!settings.compact} onChange={(e) => setCompact((e.target as HTMLInputElement).checked)} />
+        <span>{T.compact}</span>
+      </label>
+    </fieldset>
+  );
+}
+
 export function SettingsPanel() {
   const { L, pct } = useL();
   const [code, setCode] = useState('');
@@ -162,6 +203,7 @@ export function SettingsPanel() {
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
         </label>
+        <NebenbeiSettings />
       </div>
 
       <div class="row">

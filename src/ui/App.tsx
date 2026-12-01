@@ -37,6 +37,8 @@ import { openModal, toast, ui } from './uistate';
 import { sigText } from './text';
 import { dict } from '../i18n';
 import { reloadNow, update } from '../update';
+import { maybeNotifyReady, startNebenbei } from './nebenbei';
+import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -134,6 +136,7 @@ function Header() {
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
         </button>
+        <CompactToggle />
         <button type="button" class="icon-btn sound-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
           onClick={() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); }}>
           <TopIcon name={settings.muted ? 'mute' : 'sound'} />
@@ -316,7 +319,7 @@ function Tabs() {
 
 export function App() {
   useTick();
-  const { L, fill } = useL();
+  const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 
   useEffect(() => {
@@ -342,6 +345,9 @@ export function App() {
     // iOS entsperrt Ton erst bei touchend/click, und hält ihn nach einem App-Wechsel wieder an: daher bei jeder Berührung prüfen.
     const unlock = () => wakeAudio();
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true });
+    // Nebenbei: Ruhemodus, solange kein Minispiel offen ist.
+    startNebenbei(() => (MINIGAME_MODALS as readonly string[]).includes(ui.modal.kind));
+    const offNotify = onGameEvent((e) => { maybeNotifyReady(e); });
     const offEvents = onGameEvent((e) => {
       const Lx = textsNow();
       switch (e.type) {
@@ -437,7 +443,7 @@ export function App() {
         }
       }
     });
-    return () => { offEvents(); offOffline(); };
+    return () => { offEvents(); offOffline(); offNotify(); };
   }, []);
 
   // PWA: Zahl der bereiten Aktivitäten als Abzeichen auf dem App-Symbol.
@@ -447,17 +453,18 @@ export function App() {
     try { if (ready > 0) void nav.setAppBadge?.(ready).catch(() => {}); else void nav.clearAppBadge?.().catch(() => {}); } catch { /* nicht unterstützt */ }
   }, [ready]);
 
-  useEffect(() => {
-    document.documentElement.lang = settings.lang;
-    document.title = `${L.meta.title} · ${L.meta.tagline}`;
-  }, [settings.lang]);
+  useEffect(() => { document.documentElement.lang = settings.lang; }, [settings.lang]);
+  // Nebenbei: Fortschritt im Tab-Titel, damit man ihn in der Tableiste sieht.
+  const title = tabTitle(L, f, ready);
+  useEffect(() => { if (document.title !== title) document.title = title; }, [title]);
 
   // Papier & Tusche lässt sich abschalten (Klasse am Wurzelelement, damit auch Hintergrund und Dialoge folgen).
   useEffect(() => { document.documentElement.classList.toggle('plain', !!settings.plainArt); });
   return (
-    <div class={`app ${settings.reduceMotion ? 'calm' : ''} ${game.undo && game.undo.until > game.time ? 'has-undo' : ''}`} data-tab={ui.tab}>
+    <div class={`app ${settings.compact ? 'compact' : ''} ${settings.reduceMotion ? 'calm' : ''} ${game.undo && game.undo.until > game.time ? 'has-undo' : ''}`} data-tab={ui.tab}>
       {debugEnabled && <DebugBar />}
       <Header />
+      {settings.compact && <CompactBar />}
       <Goals />
       <main class="layout">
         <div class="col-left">

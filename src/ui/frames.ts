@@ -1,13 +1,14 @@
 // Bildrate: Minispiele und der Teeblätter-Zähler laufen über requestAnimationFrame,
 // gedrosselt auf die eingestellte Bildrate. 0 = so schnell, wie der Bildschirm kann (nativ).
 import { useEffect, useRef } from 'preact/hooks';
-import { settings } from '../store';
+import { REST_REDRAW_MS, restState, settings } from '../store';
 
 export const FPS_STEPS = [30, 45, 60, 90, 120, 0] as const;
 export const DEFAULT_FPS = 60;
 
 /** Mindestabstand zwischen zwei Bildern in ms (0 = keine Drosselung). */
 export function frameGap(): number {
+  if (restState.on) return REST_REDRAW_MS;
   const fps = settings.fps ?? DEFAULT_FPS;
   return fps > 0 ? 1000 / fps : 0;
 }
