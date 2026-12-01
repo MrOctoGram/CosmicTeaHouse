@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.27.0',
+        date: '01.12.2026',
+        title: 'Sammelbücher',
+        items: [
+          'Neu in der Sammlung: Gästebuch, Keksbuch und Herbarium, dazu das Angel-Lexikon im gleichen Look. Graue Seiten verraten, wo du suchen musst. Für jeden Eintrag gibt es zusätzlich einen goldenen Stempel für Kenner.',
+          'Jedes Buch hat Meilensteine bei 25, 50 und 75 Prozent (je +1 % Produktion) und eine eigene Belohnung bei 100 Prozent: Gruppenfoto, goldenes Keksglas, Blumenbogen, goldener Koi. Alle vier Bücher voll ergeben einen Doktorhut für die Kanne.',
+          'Neuer Pflanztisch im Gewächshaus: Samen aus Gartenrunde, Unkraut, von Stammgästen und von der Sternenreise pflanzen. Alles wächst in echter Zeit, nichts welkt. Blühende Nachbarn kreuzen sich manchmal zu fünf neuen Sorten.',
+          'Sternenstaub-Gäste: Ganz selten kommt ein Gast mit goldener Kontur. Tippen, um ihn ins Gästebuch zu zeichnen.',
+          'Earl die Gewächshausschnecke lässt sich jetzt antippen, und das Keksbuch kennt Glückskeks, Kohlekeks, Goldkeks und Wunschkeks.',
+        ],
+      },
+      {
         version: '1.26.0',
         date: '01.12.2026',
         title: 'Feste im Teeladen',

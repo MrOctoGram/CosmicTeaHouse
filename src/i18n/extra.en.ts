@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.27.0',
+        date: '01.12.2026',
+        title: 'Collection books',
+        items: [
+          'New in the collection: guest book, cookie book and herbarium, plus the fishing guide in the same style. Grey pages tell you where to look. Every entry also has a gold stamp for connoisseurs.',
+          'Each book has milestones at 25, 50 and 75 percent (+1% production each) and its own reward at 100 percent: a group photo, a golden cookie jar, a flower arch, a golden koi. Fill all four books and the teapot gets a graduation cap.',
+          'New planting table in the greenhouse: plant seeds from the garden round, weeding, regulars and the star journey. Everything grows in real time and nothing wilts. Blooming neighbours sometimes cross into five new varieties.',
+          'Stardust guests: very rarely a guest arrives with a golden outline. Tap them to sketch them into the guest book.',
+          'You can now tap Earl the greenhouse snail, and the cookie book knows the fortune cookie, charcoal cookie, golden cookie and wish cookie.',
+        ],
+      },
+      {
         version: '1.26.0',
         date: '01.12.2026',
         title: 'Festivals at the Tea Shop',

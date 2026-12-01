@@ -15,6 +15,7 @@ import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
 import { vorratDe } from './vorrat.de';
+import { dexDe } from './dex.de';
 import { orientDe } from './orient.de';
 import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
@@ -45,13 +46,14 @@ export const de = {
   contest: contestDe,
   memories: albumDe,
   vorrat: vorratDe,
+  dex: dexDe,
   orient: orientDe,
   komfort: komfortDe,
   rueck: rueckDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.26.0',
+    version: 'Prototyp v1.27.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -280,8 +282,8 @@ export const de = {
     hat: 'Hut',
     patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', checks: 'Karos', hearts: 'Herzen', stars: 'Sterne', waves: 'Wellen', moons: 'Monde' },
     faces: { smile: 'Lächeln', happy: 'Fröhlich', sleepy: 'Verschlafen', cat: 'Katze' },
-    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen' },
-    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge' },
+    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen', mortar: 'Doktorhut' },
+    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge', dex: 'Fülle alle vier Sammelbücher' },
     locked: 'Gesperrt: {how}',
     reset: 'Zurück zum Standard',
     color: 'Farbe {n}',
