@@ -52,7 +52,7 @@ export const v1De = {
   upgrades: { showAll: 'Alle {n} zeigen', showLess: 'Weniger zeigen' },
   fishing: {
     title: 'Sternenangeln',
-    intro: 'Hinter dem Laden fließt die Milchstraße vorbei, und in ihr schwimmen die seltsamsten Fische. Du hast {n} Köder.',
+    intro: 'Hinter dem Laden fließt die Milchstraße vorbei, und in ihr schwimmen die seltsamsten Fische. Deine Kanne hat sich eine Angel in die Tülle gesteckt und wartet am Steg. Du hast {n} Köder.',
     how1: '1. Auswerfen: Halte den Knopf gedrückt und lass los, wenn die Kraft stimmt. Weite Würfe locken seltene Fische.',
     how2: '2. Biss: Wenn der Schwimmer zuckt, schnell tippen.',
     how3: '3. Drillen: Halten holt die Schnur ein, Loslassen gibt nach. Bleib im grünen Bereich, sonst reißt die Schnur oder der Fisch entwischt.',

@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.8.1',
+        date: '01.12.2026',
+        title: 'Die Kanne angelt',
+        items: [
+          'Beim Sternenangeln sitzt jetzt deine eigene Kanne am Steg, mit der Angel in der Tülle und in deinem Kannen-Design. Bisher saß dort Kapitänin Ada, und es sah so aus, als würdest du eine andere Figur spielen.',
+          'Die Kanne wackelt aufgeregt, wenn etwas anbeißt, ruckelt beim Einholen und hüpft vor Freude über einen Fang.',
+          'Kapitänin Ada bleibt die, die dir die Fische abkauft.',
+        ],
+      },
+      {
         version: '1.8.0',
         date: '30.11.2026',
         title: 'Tusche & Tee',

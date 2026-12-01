@@ -8,7 +8,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal } from './uistate';
-import { Ada } from './art';
+import { Teapot } from './art';
 import { frameGap } from './frames';
 
 const INK = '#3B2A2F';
@@ -129,12 +129,12 @@ interface Layout {
 }
 const LAND: Layout = {
   W: 480, H: 320, horizon: 150, near: [250, 282], far: [440, 168],
-  rodBase: [104, 222], rodTip: [196, 112], dockY: 252, dockX: 170, angler: [40, 150, 92],
+  rodBase: [104, 222], rodTip: [196, 112], dockY: 252, dockX: 170, angler: [11, 171, 96],
   moon: [400, 58], planet: [70, 48],
 };
 const PORT: Layout = {
   W: 320, H: 480, horizon: 186, near: [200, 410], far: [262, 206],
-  rodBase: [96, 352], rodTip: [176, 240], dockY: 392, dockX: 150, angler: [24, 276, 98],
+  rodBase: [96, 352], rodTip: [176, 240], dockY: 392, dockX: 150, angler: [-1, 303, 100],
   moon: [248, 62], planet: [62, 112],
 };
 
@@ -495,8 +495,20 @@ export function FishingGame() {
               )}
               {s.step === 'reel' && <ellipse cx={bobX} cy={bobY + 2} rx={12 * bobK} ry={3 * bobK} fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity={0.4 + s.burst * 0.5} />}
               <Dock G={G} t={s.t} caught={s.catches.length} />
-              {/* Ada sitzt am Ende des Stegs */}
-              <Ada x={ax} y={ay} width={aw} height={aw * 1.15} class="fish-angler" />
+              {/* Du bist die Kanne: Sie sitzt am Ende des Stegs, die Angel steckt in der Tülle.
+                  Gespiegelt, damit die Tülle zum Wasser zeigt. Äußere Gruppe positioniert, innere wird per CSS animiert. */}
+              <g transform={`translate(${ax + aw} ${ay}) scale(-1 1)`}>
+                <g class={`pot-angler ${s.step === 'bite' ? 'bite' : ''} ${caughtNow ? 'cheer' : ''} ${s.step === 'reel' ? 'reel' : ''}`}>
+                  <ellipse cx={aw * 0.5} cy={aw * 0.86} rx={aw * 0.42} ry={aw * 0.07} fill="#0E1030" opacity="0.35" />
+                  <Teapot look={game.teapot} x={0} y={0} width={aw} height={aw * 0.875} class="fish-angler" />
+                </g>
+              </g>
+              {s.step === 'bite' && (
+                <g class="pot-alert" transform={`translate(${ax + aw * 0.42} ${ay - 6})`}>
+                  <path d="M-9 -26 h18 l-3 18 h-12 z" fill="#FFE08A" stroke={INK} stroke-width="2.5" stroke-linejoin="round" />
+                  <text x="0" y="-11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill={INK}>!</text>
+                </g>
+              )}
               <g stroke={INK} stroke-linecap="round" stroke-linejoin="round">
                 {/* Rute mit Rolle */}
                 <path d={`M${rbx} ${rby} Q${ctrlX} ${ctrlY} ${tipX} ${tipY}`} fill="none" stroke-width="6" />
@@ -505,8 +517,6 @@ export function FishingGame() {
                 <path d={`M${rbx - 4} ${rby + 6} L${rbx + 10} ${rby - 8}`} stroke="#3B2A2F" stroke-width="4" />
                 <circle cx={rbx + 12} cy={rby + 2} r="6" fill="#A9D8E0" stroke-width="2.5" />
                 <path d={`M${rbx + 12} ${rby + 2} l${Math.cos(s.t * (s.step === 'reel' && s.holding ? 16 : 0)) * 7} ${Math.sin(s.t * (s.step === 'reel' && s.holding ? 16 : 0)) * 7}`} stroke-width="2.5" />
-                {/* Hand an der Rute */}
-                <circle cx={rbx + 6} cy={rby - 4} r="5.5" fill="#A8704C" stroke-width="2.5" />
               </g>
               <path d={lineD} fill="none" stroke="#FFF8EC" stroke-width={s.step === 'reel' ? 1.8 : 1.3} opacity="0.9" />
               {/* Schwimmer */}
