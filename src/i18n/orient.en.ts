@@ -1,0 +1,36 @@
+// Texts for v1.20 Orientation: collections, new markers, introductions, search.
+import type { orientDe } from './orient.de';
+
+export const orientEn: typeof orientDe = {
+  hub: 'All collections',
+  recipes: 'Recipe book',
+  stories: 'Story book',
+  cellarBook: 'Cellar book',
+  newTag: 'new',
+  allSeen: 'Mark all as seen',
+  newCount: '{n} new',
+  search: 'Search …',
+  searchRecipes: 'Search recipe, ingredient or guest …',
+  searchFish: 'Search fish …',
+  noHits: 'Nothing found.',
+  filterAll: 'All',
+  filterGot: 'Discovered',
+  filterMissing: 'Missing',
+  introsReset: 'Show introductions again',
+  introsResetDone: 'The introductions will show up again on your next visit.',
+  introGotIt: 'Got it',
+  introHelp: 'Quick guide',
+  intros: {
+    shop: { title: 'Your tea shop', text: 'Tap the teapot to brew tea. Spend the coins on helpers and upgrades on the right, and they keep brewing on their own.' },
+    kitchen: { title: 'The tea kitchen', text: 'Wash cups and upgrade the kitchen here. Every level makes kettles and teapots stronger. From level 2, the tea cellar waits downstairs.' },
+    greenhouse: { title: 'The greenhouse', text: 'Plant and harvest herbs for short production boosts. Pull weeds now and then, so everything grows better and you get compost.' },
+    cellar: { title: 'The tea cellar', text: 'Put one of your signature teas on the shelf and let it mature in real time. The longer it matures, the bigger the reward when you taste it.' },
+    pantry: { title: 'The pantry', text: 'Ingredients from the minigames collect here. Herbs help with baking, lure cookies help with fishing, and sea ingredients become a sea brew.' },
+    album: { title: 'Your collections', text: 'Everything you’ve collected lives here: guests, memories, fish, cookies and achievements. A dot shows where there’s something new.' },
+    activities: { title: 'Games', text: 'Little minigames for in between. Each one needs a rest afterwards, then it’s ready again. What you find there goes to the pantry.' },
+    talents: { title: 'Talents', text: 'You earn talent points with milestones. Spend them in the trees to boost your own play style. You can respec any time.' },
+    journey: { title: 'The star journey', text: 'Once you’ve earned enough, you can set off for a new sector. You start over, but with star charts that make everything faster.' },
+    harbor: { title: 'The Star Harbour', text: 'From here your regulars fly to faraway planets. Pick a destination and a crew; the rest runs on its own in real time. They bring back far ingredients for the tea cellar and the pantry, and a postcard.' },
+    fishdex: { title: 'The fishing lexicon', text: 'Every fish has its own page here. Even for fish you haven’t caught yet, the lexicon tells you where and how to find them.' },
+  },
+};

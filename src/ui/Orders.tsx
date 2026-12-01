@@ -11,6 +11,7 @@ import { closeModal, openModal, toast } from './uistate';
 import { sigText } from './text';
 import { CookieArt } from './Bakery';
 import type { Dict } from '../i18n';
+import { potReact } from './PotMind';
 
 export function orderText(o: Order, L: Dict, fill: (t: string, p: Record<string, string | number>) => string): { want: string; missing: string } {
   const w = o.want;
@@ -69,7 +70,7 @@ function OrderCard({ o }: { o: Order }) {
           onClick={() => {
             unlockAudio();
             const c = serveOrder(game, o.id);
-            if (c !== null) { play('serve'); buzz([20, 40, 20]); toast(fill(L.v1.orders.served, { name, c: f(c) }), 'good'); notify(); }
+            if (c !== null) { potReact('served'); play('serve'); buzz([20, 40, 20]); toast(fill(L.v1.orders.served, { name, c: f(c) }), 'good'); notify(); }
           }}>{L.v1.orders.serve}</button>}
         <button type="button" class="link-btn small" onClick={() => { dismissOrder(game, o.id); play('page'); notify(); }}>{L.v1.orders.later}</button>
       </div>

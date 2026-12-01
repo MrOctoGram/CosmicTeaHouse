@@ -18,6 +18,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal, openModal } from './uistate';
+import { PlaceIntro } from './Intro';
 
 export type ActId = 'cups' | 'garden' | 'weeds' | 'fishing' | 'bakery' | 'pirates';
 const ORDER: ActId[] = ['pirates', 'fishing', 'bakery', 'cups', 'garden', 'weeds'];
@@ -108,6 +109,7 @@ export function ActivitiesModal() {
   };
   return (
     <Modal title={L.v1.activities.title} wide>
+      <PlaceIntro id="activities" />
       <p class="muted">{L.v1.activities.intro}</p>
       <button type="button" class="btn small pt-open" onClick={() => { closeModal(); openModal({ kind: 'pantry' }); }}>
         <PantryIcon item="herbs" class="pt-ico" /> {L.vorrat.button} · {PANTRY_ITEMS.reduce((a, it) => a + game.pantry.items[it], 0)}

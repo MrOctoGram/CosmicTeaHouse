@@ -21,6 +21,8 @@ import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
+import { albumNews, initSeen, newIn } from './collections';
+import { PlaceIntro } from './Intro';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
 import { AtlasModal, ExpeditionModal, HarborScene, PostcardModal } from './Expeditions';
@@ -139,6 +141,7 @@ function Header() {
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
         <button type="button" class="btn pink top-btn" onClick={() => openModal({ kind: 'book' })} title={L.ui.recipeBook}>
           <TopIcon name="book" /><span class="top-label">{L.ui.recipeBook}</span><span class="top-label-short">{L.topbar.recipes}</span><span class="count">{game.discovered.length}/{SIGNATURES.length}</span>
+          {newIn('recipes') > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}
         </button>
         {journeyVisible(game) && (
           <button type="button" class={`btn journey-btn top-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })} title={L.journey.button}>
@@ -150,6 +153,7 @@ function Header() {
         </button>
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
+          {albumNews() > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}
         </button>
         <CompactToggle />
         <button type="button" class="icon-btn sound-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
@@ -317,6 +321,7 @@ function Places() {
           ))}
         </div>
       )}
+      <PlaceIntro key={place} id={place} help={false} />
       {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : place === 'harbor' ? <HarborScene /> : <Scene />}
     </>
   );
@@ -345,6 +350,7 @@ export function App() {
   setGuestGear(game.journey.sector);
 
   useEffect(() => {
+    initSeen();
     startLoop();
     if (cloudAvailable()) {
       const link = takeSyncLink();

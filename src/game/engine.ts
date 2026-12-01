@@ -2,6 +2,7 @@
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
+import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import { ExpeditionState, newExpeditions, migrateExpeditions, carryExpeditions, atlasMultiplier, syncHarbor, ATLAS_PLANETS, atlasComplete } from './expeditions';
 import {
@@ -132,6 +133,8 @@ export interface TeapotStyle {
   body: number; lid: number; pattern: TeapotPattern; face: TeapotFace; hat: TeapotHat;
   /** v1.11: Musterfarbe, Accessoire und ein eigener Name (alles optional für alte Spielstände). */
   accent?: number; acc?: TeapotAcc; name?: string;
+  /** v1.20: Saison-Outfit (automatisch nach Kalender, aus oder ein festes, schon gesehenes). */
+  outfit?: PotOutfitChoice;
 }
 
 export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', face: 'smile', hat: 'none', accent: 0, acc: 'none', name: '' };
@@ -173,6 +176,7 @@ export function setTeapot(s: GameState, style: TeapotStyle): boolean {
   if (!TEAPOT_PATTERNS.includes(style.pattern) || !TEAPOT_FACES.includes(style.face) || !TEAPOT_HATS.includes(style.hat) || !TEAPOT_ACCS.includes(acc)) return false;
   const accent = style.accent ?? 0;
   if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid] || accent < 0 || accent >= TEAPOT_ACCENTS.length) return false;
+  if (style.outfit !== undefined && !isOutfitChoice(style.outfit)) return false;
   s.teapot = { ...style, accent, acc, name: cleanSignText(style.name, TEAPOT_NAME_MAX) };
   return true;
 }

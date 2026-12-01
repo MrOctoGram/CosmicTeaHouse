@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.20.0',
+        version: '1.22.0',
         date: '01.12.2026',
         title: 'Tee-Expeditionen',
         items: [
@@ -22,6 +22,40 @@ export const extraDe = {
           'Fernzutaten: Im Teekeller veredeln sie Tee (reift doppelt so schnell, bringt 25 % mehr), in der Vorratskammer werden sie zum Fernaufguss, und jede wirkt anders.',
           'Sternatlas: alle Planeten, Postkarten und Fernzutaten. Jeder entdeckte Planet gibt dauerhaft +1 % Produktion. Dazu vier neue Erfolge.',
           'Teekeller im Dunkelmodus besser lesbar.',
+        ],
+      },
+      {
+        version: '1.21.0',
+        date: '01.12.2026',
+        title: 'Kanne mit Herz',
+        items: [
+          'Die Kanne denkt jetzt manchmal laut: kleine Gedankenblasen, passend zu Tageszeit, Wetter, Sektor, Gästen und ihrem Aussehen. Manchmal ist es nur ein kleines Bild. Wie oft, stellst du in den Einstellungen ein (oft, manchmal, aus).',
+          'Sie reagiert mit eigener Mimik: Staunen bei Sternschnuppen, Lampenfieber beim Kritiker, Stolz bei Erfolgen, Sorgen beim Piratenalarm, ein Zwinkern beim Servieren. Wer zu schnell klickt, macht sie schwindelig.',
+          'Ihre Augen folgen dem Mauszeiger oder deinem Finger. Döst der Laden, schläft auch die Kanne und wacht mit einem Hopser wieder auf.',
+          'Saison-Outfits nach echtem Kalender: Winter, Frühling, Sommer, Herbst, dazu Weihnachten, Silvester und Halloween. Ein eigener Hut bleibt auf. Jedes einmal getragene Outfit bleibt im neuen Saison-Kleiderschrank beim Kannen-Gestalten.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Besser zurechtfinden',
+        items: [
+          'Die Sammlung (Pokal-Knopf) ist jetzt die Zentrale für alles Gesammelte: Von dort geht es auch ins Rezeptbuch, ins Geschichtenbuch und ins Kellerbuch.',
+          'Neu-Punkte: Ein roter Punkt am Pokal- und Rezeptbuch-Knopf zeigt, dass es Neues gibt. In der Sammlung steht an jedem Reiter, wie viel neu ist, und sie öffnet direkt dort. Mit „Alles gesehen“ verschwinden alle Punkte auf einmal.',
+          'Kurze Einführungen beim ersten Besuch von Laden, Teeküche, Gewächshaus, Teekeller, Vorratskammer, Spielen, Talenten, Sternenreise, Sammlung und Angel-Lexikon. In den Fenstern holt „Kurz erklärt“ sie jederzeit zurück, in den Einstellungen lassen sich alle wieder einschalten.',
+          'Suche und Filter (Alle, Entdeckt, Fehlend) im Rezeptbuch und im Angel-Lexikon. Die Suche findet Namen, Zutaten, Gäste und Hinweise.',
+        ],
+      },
+      {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Gut lesbar, Tag und Nacht',
+        items: [
+          'Alle Texte sind jetzt im hellen und im dunklen Modus gut lesbar, auf PC und Handy, mit und ohne Skizzenbuch-Look. Besonders die Talente waren im Dunkelmodus schwer zu erkennen.',
+          'Gesperrtes und Ausgegrautes (Talente, Werkzeuge, Ausstattung, Kapitel, gesperrte Knöpfe) wird nicht mehr blass, sondern bleibt lesbar und ist an gestrichelten Rändern und gedämpften Bildern zu erkennen.',
+          'Das Neonschild und die Sternenkarte hängen jetzt etwas tiefer, damit die Bilderleisten mit deinen Erinnerungen sie nicht mehr verdecken (vor allem auf dem Handy).',
+          'Earl ist jetzt eindeutig eine Schnecke: großes Spiralhaus, Fühler mit Kulleraugen und eine glänzende Schleimspur.',
+          'Der Kochtopf in der Teeküche hat einen echten Deckel bekommen, der hüpft und klappert, während darunter Dampf entweicht.',
         ],
       },
       {

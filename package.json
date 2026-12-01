@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "sim": "vite-node scripts/sim.ts",
-    "sim:reise": "vite-node scripts/sim-reise.ts"
+    "sim:reise": "vite-node scripts/sim-reise.ts",
+    "contrast": "node scripts/contrast-check.cjs"
   },
   "dependencies": {
     "preact": "10.26.9",

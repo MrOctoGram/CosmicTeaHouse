@@ -1,6 +1,7 @@
 // Sammlung: Gästealbum, Fangbuch, Keksrezepte und Erfolge in einem Fenster.
+import { ATLAS_PLANETS, harborUnlocked } from '../game/expeditions';
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { SPECIES, STORY_CHAPTERS } from '../game/data';
 import { ACHIEVEMENTS, DOUGHS, FISH, SECTORS, SHAPES, SectorId, favorLevel, hasArrived } from '../game/engine';
 import { game } from '../store';
@@ -12,7 +13,10 @@ import { AchievementList } from './Extras';
 import { CookieArt } from './Bakery';
 import { FishDex } from './FishDex';
 import { MementoAlbum } from './Mementos';
-import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
+import { PlaceIntro } from './Intro';
+import { ALBUM_KEYS, albumNews, collectionCounts, markSeen, newIn } from './collections';
+import { closeModal, openModal } from './uistate';
+import { CELLAR_BOOK_SIZE, cellarLegends, cellarUnlocked } from '../game/cellar';
 
 type Tab = 'guests' | 'memories' | 'fish' | 'cookies' | 'ach';
 
@@ -89,20 +93,30 @@ function Cookies() {
 
 export function AlbumModal({ tab: initial }: { tab?: Tab }) {
   const { L, fill } = useL();
-  const [tab, setTab] = useState<Tab>(initial ?? 'guests');
-  const counts: Record<Tab, [number, number]> = {
-    guests: [game.album.gear.length, SPECIES.length * SECTORS.length],
-    memories: [giftsOwned(game) + photosOwned(game), GIFT_COUNT + PHOTO_COUNT],
-    fish: [Object.keys(game.fishing.caught).length, FISH.length],
-    cookies: [game.bakery.baked.length, DOUGHS.length * SHAPES.length],
-    ach: [game.achievements.length, ACHIEVEMENTS.length],
-  };
+  const counts = collectionCounts();
+  // Ohne Wunsch-Reiter öffnet die Sammlung dort, wo es Neues gibt.
+  const [tab, setTab] = useState<Tab>(initial ?? (ALBUM_KEYS.find((k) => newIn(k, counts) > 0) as Tab | undefined) ?? 'guests');
+  // Der offene Reiter gilt als gesehen (auch wenn währenddessen Neues dazukommt).
+  useEffect(() => { markSeen(tab); }, [tab, counts[tab][0]]);
+  const news = albumNews(counts);
+  const hub = (kind: 'book' | 'storybook' | 'cellar' | 'atlas') => () => { play('page'); closeModal(); openModal({ kind }); };
   return (
     <Modal title={L.v1.album.title} wide>
+      <PlaceIntro id="album" help={false} />
+      <div class="hub-row">
+        <span class="hub-label">{L.orient.hub}:</span>
+        <button type="button" class="btn small ghost" onClick={hub('book')}>{L.orient.recipes} <small>{counts.recipes[0]}/{counts.recipes[1]}</small>{newIn('recipes', counts) > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}</button>
+        <button type="button" class="btn small ghost" onClick={hub('storybook')}>{L.orient.stories}</button>
+        {cellarUnlocked(game) && <button type="button" class="btn small ghost" onClick={hub('cellar')}>{L.orient.cellarBook} <small>{cellarLegends(game)}/{CELLAR_BOOK_SIZE}</small></button>}
+        {harborUnlocked(game) && <button type="button" class="btn small ghost" onClick={hub('atlas')}>{L.expe.atlas} <small>{game.expeditions.planets.length}/{ATLAS_PLANETS}</small></button>}
+        <span class="spacer" />
+        {news > 0 && <button type="button" class="btn small" onClick={() => { play('page'); markSeen(...ALBUM_KEYS); }}>{L.orient.allSeen}</button>}
+      </div>
       <div class="chips album-tabs" role="tablist">
-        {(['guests', 'memories', 'fish', 'cookies', 'ach'] as Tab[]).map((t) => (
+        {ALBUM_KEYS.map((k) => k as Tab).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => { setTab(t); play('page'); }}>
             {t === 'fish' ? L.vorrat.lexicon.title : t === 'memories' ? L.memories.tab : L.v1.album.tabs[t]} <small>{counts[t][0]}/{counts[t][1]}</small>
+            {tab !== t && newIn(t, counts) > 0 && <span class="new-tag">{fill(L.orient.newCount, { n: newIn(t, counts) })}</span>}
           </button>
         ))}
       </div>

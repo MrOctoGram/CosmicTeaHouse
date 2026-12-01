@@ -15,6 +15,7 @@ import { TEA_COLORS } from './cups';
 import { toast } from './uistate';
 import { FAR_ITEMS, FarItem } from '../game/expeditions';
 import { FarIcon } from './Expeditions';
+import { PlaceIntro } from './Intro';
 
 const INK = '#3B2A2F';
 const CLAY = ['#C8693F', '#B07A4A', '#8A5A3C', '#A99BD6', '#5B7DB8'];
@@ -108,6 +109,7 @@ export function CellarModal() {
 
   return (
     <Modal title={T.title} wide>
+      <PlaceIntro id="cellar" />
       <p class="muted">{T.intro}</p>
       <p class="small-text muted">{T.stageTimes}</p>
       <div class="cellar-shelf">
