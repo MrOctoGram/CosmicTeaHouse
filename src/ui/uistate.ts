@@ -13,6 +13,10 @@ export type ModalState =
   | { kind: 'welcome'; seconds: number; coins: number; away?: number; capped?: boolean }
   | { kind: 'goal' }
   | { kind: 'finale' }
+  | { kind: 'festPrep' }
+  | { kind: 'festival'; replay?: boolean }
+  | { kind: 'steep' }
+  | { kind: 'kruemel'; chapter: number }
   | { kind: 'arrival'; species: SpeciesId }
   | { kind: 'garden' }
   | { kind: 'decorate'; sig: string }
@@ -26,9 +30,14 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
   | { kind: 'fishdex'; id?: FishId }
+  | { kind: 'dex'; book?: import('../game/dex').BookId; id?: string }
+  | { kind: 'planter' }
   | { kind: 'postcard'; species: SpeciesId }
   | { kind: 'keys' }
   | { kind: 'cellar' }
+  | { kind: 'expedition'; planet?: import('../game/expeditions').PlanetId }
+  | { kind: 'tripcard'; planet: import('../game/expeditions').PlanetId; card: number; result?: import('../game/expeditions').TripResult }
+  | { kind: 'atlas' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
   | { kind: 'journey' }
@@ -40,11 +49,17 @@ export type ModalState =
   | { kind: 'campaign'; chapter: number }
   | { kind: 'quest'; species: SpeciesId }
   | { kind: 'chat'; species: SpeciesId }
+  | { kind: 'bond'; pair?: import('../game/bonds').PairId; love?: boolean; step: number; replay?: boolean }
+  | { kind: 'birthday'; species: SpeciesId }
   | { kind: 'storybook' }
   | { kind: 'cloud'; link?: string }
   | { kind: 'tasks' }
   | { kind: 'talents'; tree?: import('../game/talents').TalentTree }
-  | { kind: 'album'; tab?: 'guests' | 'memories' | 'fish' | 'cookies' | 'ach' };
+  | { kind: 'contest'; round?: number; view?: 'poster' | 'prep' }
+  | { kind: 'album'; tab?: 'guests' | 'cookies' | 'plants' | 'fish' | 'memories' | 'ach' }
+  | { kind: 'fest' }
+  | { kind: 'festVisit' }
+  | { kind: 'festHoliday'; id: import('../game/festivals').HolidayId };
 
 export interface Toast {
   id: number;
@@ -69,7 +84,7 @@ export const ui = {
   toasts: [] as Toast[],
   tab: 'shop' as 'shop' | 'buildings' | 'upgrades' | 'menu',
   /** Welcher Ort in der Szene gezeigt wird: Teeladen oder Gewächshaus. */
-  place: 'shop' as 'shop' | 'greenhouse' | 'kitchen',
+  place: 'shop' as 'shop' | 'greenhouse' | 'kitchen' | 'harbor',
 };
 
 let toastId = 1;

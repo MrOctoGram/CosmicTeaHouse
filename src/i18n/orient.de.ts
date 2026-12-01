@@ -29,6 +29,7 @@ export const orientDe = {
     activities: { title: 'Spiele', text: 'Kleine Minispiele für zwischendurch. Jedes hat eine Pause, danach ist es wieder bereit. Was du dort findest, landet in der Vorratskammer.' },
     talents: { title: 'Talente', text: 'Talentpunkte verdienst du mit Meilensteinen. Verteil sie auf die Bäume, um deinen eigenen Spielstil zu stärken. Umverteilen geht jederzeit.' },
     journey: { title: 'Die Sternenreise', text: 'Wenn du genug verdient hast, kannst du zu einem neuen Sektor aufbrechen. Du fängst von vorn an, aber mit Sternkarten, die alles schneller machen.' },
+    harbor: { title: 'Der Sternenhafen', text: 'Von hier fliegen deine Stammgäste zu fernen Planeten. Wähl ein Ziel und eine Crew, der Rest läuft in echter Zeit von allein. Zurück kommen Fernzutaten für Teekeller und Vorratskammer und eine Postkarte.' },
     fishdex: { title: 'Das Angel-Lexikon', text: 'Jeder Fisch hat hier seine Seite. Auch für noch nicht gefangene Fische verrät das Lexikon, wo und wie du sie findest.' },
   },
 };

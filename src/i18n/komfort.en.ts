@@ -67,7 +67,7 @@ export const komfortEn: typeof komfortDe = {
     open: 'Keyboard shortcuts',
     intro: 'On PC, lots of things are quicker with the keyboard. Shortcuts work whenever no text field is active.',
     list: [
-      ['1 / 2 / 3', 'Tea shop, kitchen, greenhouse'],
+      ['1 / 2 / 3 / 4', 'Tea shop, kitchen, greenhouse, Star Harbour'],
       ['Space', 'Brew tea (in the shop)'],
       ['B', 'Recipe book'],
       ['S', 'Collection'],

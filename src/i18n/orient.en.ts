@@ -30,6 +30,7 @@ export const orientEn: typeof orientDe = {
     activities: { title: 'Games', text: 'Little minigames for in between. Each one needs a rest afterwards, then it’s ready again. What you find there goes to the pantry.' },
     talents: { title: 'Talents', text: 'You earn talent points with milestones. Spend them in the trees to boost your own play style. You can respec any time.' },
     journey: { title: 'The star journey', text: 'Once you’ve earned enough, you can set off for a new sector. You start over, but with star charts that make everything faster.' },
+    harbor: { title: 'The Star Harbour', text: 'From here your regulars fly to faraway planets. Pick a destination and a crew; the rest runs on its own in real time. They bring back far ingredients for the tea cellar and the pantry, and a postcard.' },
     fishdex: { title: 'The fishing lexicon', text: 'Every fish has its own page here. Even for fish you haven’t caught yet, the lexicon tells you where and how to find them.' },
   },
 };

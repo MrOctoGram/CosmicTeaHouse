@@ -14,6 +14,7 @@ import { GUESTS } from './art';
 import { Postcard } from './Life';
 import { readyActivities } from './Activities';
 import { albumNews } from './collections';
+import { harborUnlocked, waitingTrips } from '../game/expeditions';
 import { ModalState, closeModal, openModal, toast, ui } from './uistate';
 import { fmtDecimal } from '../i18n/numbers';
 
@@ -62,9 +63,11 @@ export function WelcomeSummary() {
   const games = readyActivities();
   const talents = TALENT_TREES.reduce((a, t) => a + Math.max(0, talentFree(game, t)), 0);
   const news = albumNews();
-  const rows: [string, ModalState | null][] = [];
+  const trips = waitingTrips(game, now);
+  const rows: [string, ModalState | 'harbor' | null][] = [];
   if (legends > 0) rows.push([fill(W.cellarLegend, { n: legends }), { kind: 'cellar' }]);
   else if (matured > 0) rows.push([fill(W.cellar, { n: matured }), { kind: 'cellar' }]);
+  if (trips > 0) rows.push([fill(L.expe.welcomeBack, { n: trips }), 'harbor']);
   if (cards.length > 0) rows.push([fill(W.postcards, { n: cards.length }), { kind: 'postcard', species: cards[0] }]);
   if (games > 0) rows.push([fill(W.games, { n: games }), { kind: 'activities' }]);
   if (talents > 0) rows.push([fill(W.talents, { n: talents }), { kind: 'talents' }]);
@@ -83,7 +86,7 @@ export function WelcomeSummary() {
       <h3>{W.meanwhile}</h3>
       <ul>
         {rows.map(([t, m]) => (
-          <li key={t}><span>{t}</span>{m && <button type="button" class="btn small ghost" onClick={() => { closeModal(); openModal(m); }}>{W.go}</button>}</li>
+          <li key={t}><span>{t}</span>{m && <button type="button" class="btn small ghost" onClick={() => { closeModal(); if (m === 'harbor') { ui.place = 'harbor'; notify(); } else openModal(m); }}>{W.go}</button>}</li>
         ))}
       </ul>
       {(cards.length > 0 || legends > 0) && <button type="button" class="btn small" onClick={collect}>{W.collectAll}</button>}
@@ -132,11 +135,12 @@ export function useShortcuts(): void {
       if (e.key === '?') { e.preventDefault(); openModal({ kind: 'keys' }); return; }
       if (open) return;
       const k = e.key.toLowerCase();
-      const place = (p: 'shop' | 'kitchen' | 'greenhouse') => { ui.place = p; notify(); };
+      const place = (p: 'shop' | 'kitchen' | 'greenhouse' | 'harbor') => { ui.place = p; notify(); };
       const map: Record<string, () => void> = {
         '1': () => place('shop'),
         '2': () => kitchenUnlocked(game) && place('kitchen'),
         '3': () => greenhouseUnlocked(game) && place('greenhouse'),
+        '4': () => harborUnlocked(game) && place('harbor'),
         b: () => openModal({ kind: 'book' }),
         s: () => openModal({ kind: 'album' }),
         t: () => openModal({ kind: 'talents' }),
