@@ -5,7 +5,8 @@ import { MusicTrack, trackUnlocked } from './game/engine';
 import { rainyDay } from './life';
 
 export type Sfx = 'zap' | 'harpoon' | 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page'
-  | 'splash' | 'bite' | 'reel' | 'snap' | 'ding' | 'burnt' | 'cannon' | 'boom' | 'alarm' | 'hit' | 'order' | 'serve';
+  | 'splash' | 'bite' | 'reel' | 'snap' | 'ding' | 'burnt' | 'cannon' | 'boom' | 'alarm' | 'hit' | 'order' | 'serve'
+  | 'pour' | 'launch' | 'burst' | 'flash' | 'knock';
 
 let ctx: AudioContext | null = null;
 let master: GainNode;
@@ -207,6 +208,28 @@ export function play(name: Sfx): void {
     case 'serve':
       [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * 0.07, 0.3, 'sine', 0.14, d));
       break;
+    // v1.20 Das Große Fest
+    case 'pour':
+      sfxNoise(t, 0.7, 0.12, 1400, 0.6);
+      tone(420, t + 0.05, 0.6, 'sine', 0.06, d, 780);
+      break;
+    case 'launch':
+      tone(300, t, 0.45, 'sine', 0.08, d, 1400);
+      sfxNoise(t, 0.4, 0.05, 4000, 1.2);
+      break;
+    case 'burst': {
+      sfxNoise(t, 0.6, 0.22, 500 + Math.random() * 300, 0.5);
+      tone(70, t, 0.4, 'sine', 0.22, d, 40);
+      for (let i = 0; i < 6; i++) tone(1800 + Math.random() * 2400, t + 0.15 + Math.random() * 0.6, 0.12, 'sine', 0.04, d);
+      break;
+    }
+    case 'flash':
+      tone(2400, t, 0.08, 'square', 0.04, d, 1200);
+      sfxNoise(t, 0.25, 0.1, 6000, 0.8);
+      break;
+    case 'knock':
+      [0, 0.22, 0.44].forEach((o) => { tone(150, t + o, 0.12, 'triangle', 0.3, d, 90); sfxNoise(t + o, 0.05, 0.1, 900, 1); });
+      break;
   }
 }
 
@@ -294,6 +317,11 @@ function noiseTo(start: number, dur: number, vol: number, freq: number, q: numbe
 }
 
 const TRACKS: Record<MusicTrack, Track> = {
+  // v1.20: der Festwalzer als ruhige Ladenfassung (nach dem Großen Fest freigeschaltet).
+  festwalzer: {
+    beat: 60 / 108, beats: 3, chords: [], bass: [], melody: [],
+    bar(start, t, n) { festBar(start, t.beat, n, 'shop'); },
+  },
   // Teestunde: ruhiger Lo-fi-Loop (das bisherige Stück).
   teatime: {
     beat: 60 / 70, beats: 4,
@@ -372,7 +400,7 @@ const TRACKS: Record<MusicTrack, Track> = {
 
 // ---------- Stimmungen für Minispiele und Klangfarbe der Sektoren ----------
 
-export type Mood = 'pirates' | 'fishing' | 'bakery';
+export type Mood = 'pirates' | 'fishing' | 'bakery' | 'festival';
 let mood: Mood | null = null;
 /** Minispiele können die Musik vorübergehend umstimmen (null = zurück zum gewählten Stück). */
 export function setMood(m: Mood | null): void {
@@ -395,6 +423,97 @@ const PIRATE_THEME: number[][] = [
   [587.33, 0, 783.99, 0, 987.77, 880.0, 783.99, 698.46],
   [659.25, 0, 0, 587.33, 493.88, 0, 415.3, 0],
 ];
+
+// ---------- v1.20 Der Festwalzer: Opa Oolongs Thema, 16 Takte im Dreivierteltakt in F-Dur ----------
+const N = { E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+/** Melodie je Takt als [Ton, Schläge]. */
+const FEST_MELODY: [number, number][][] = [
+  [[N.C5, 2], [N.A4, 1]], [[N.F5, 2], [N.E5, 0.5], [N.D5, 0.5]], [[N.D5, 2], [N.Bb4, 1]], [[N.A4, 3]],
+  [[N.G4, 1], [N.A4, 1], [N.Bb4, 1]], [[N.E5, 2], [N.D5, 1]], [[N.C5, 1], [N.A4, 1], [N.F4, 1]], [[N.G4, 3]],
+  [[N.C5, 2], [N.A4, 1]], [[N.F5, 2], [N.G5, 0.5], [N.F5, 0.5]], [[N.D5, 1.5], [N.E5, 0.5], [N.F5, 1]], [[N.G5, 2], [N.Bb4, 1]],
+  [[N.A4, 1], [N.C5, 1], [N.F5, 1]], [[N.E5, 2], [N.G4, 1]], [[N.C5, 1], [N.E4, 1], [N.G4, 1]], [[N.F4, 3]],
+];
+const CH = { F: [174.61, 220.0, 261.63], Bb: [233.08, 293.66, 349.23], C: [196.0, 261.63, 329.63], C7: [196.0, 233.08, 329.63], Gm: [196.0, 233.08, 293.66], F7: [174.61, 220.0, 311.13] };
+const FEST_CHORDS = [CH.F, CH.F, CH.Bb, CH.F, CH.C, CH.C, CH.F, CH.C7, CH.F, CH.F7, CH.Bb, CH.Gm, CH.F, CH.C7, CH.C7, CH.F];
+const FEST_BASS = [87.31, 87.31, 116.54, 87.31, 65.41, 65.41, 87.31, 65.41, 87.31, 87.31, 116.54, 98.0, 65.41, 65.41, 65.41, 87.31];
+
+/** Spieluhr-Ton: hell, kurz angeschlagen, mit Oberton. */
+function musicBox(f: number, start: number, dur: number, vol: number): void {
+  tone(f * 2, start, Math.max(0.6, dur * 1.6), 'sine', vol, musicGain);
+  tone(f * 4, start, 0.35, 'sine', vol * 0.25, musicGain);
+}
+
+/**
+ * Ein Takt des Festwalzers. Fassungen: 'box' Spieluhr (Ankunft, Abspann-Beginn), 'band' Festkapelle (Aufguss, Reden),
+ * 'fire' eine Tonart höher mit Pauken (Feuerwerk), 'credits' langsam mit weichen Flächen, 'shop' leise für den Laden.
+ */
+function festBar(start: number, beat: number, n: number, version: 'box' | 'band' | 'fire' | 'credits' | 'shop'): void {
+  const i = n % 16;
+  const up = version === 'fire' ? Math.pow(2, 2 / 12) : 1;
+  const chord = FEST_CHORDS[i].map((f) => f * up);
+  const root = FEST_BASS[i] * up;
+  const mel = FEST_MELODY[i];
+  let t0 = start;
+  if (version === 'box') {
+    for (const [f, b] of mel) { musicBox(f * up, t0, b * beat, 0.06); t0 += b * beat; }
+    if (n % 2 === 0) tone(root * 2, start, beat * 3, 'sine', 0.05, musicGain);
+    noise(start, beat * 3 + 0.2, 0.006, 3000, 0.4);
+    return;
+  }
+  if (version === 'credits') {
+    BAR_PADS(start, { beat, beats: 3, chords: [chord], bass: [root], melody: [], bar: () => {} }, 0, 0.045, 800);
+    tone(root, start, beat * 2.6, 'sine', 0.12, musicGain);
+    const box = Math.floor(n / 16) % 2 === 0;
+    for (const [f, b] of mel) {
+      if (box) musicBox(f, t0, b * beat, 0.05);
+      else tone(f, t0, b * beat * 1.3, 'triangle', 0.05, musicGain);
+      t0 += b * beat;
+    }
+    return;
+  }
+  const soft = version === 'shop' ? 0.7 : 1;
+  // Bass auf Eins, Akkordtupfer auf Zwei und Drei.
+  tone(root, start, beat * 1.1, 'sine', 0.18 * soft, musicGain);
+  tone(root * 2, start, beat * 0.5, 'triangle', 0.05 * soft, musicGain);
+  [1, 2].forEach((b) => chord.forEach((f) => tone(f * 2, start + b * beat, beat * 0.55, 'triangle', 0.028 * soft, musicGain)));
+  // Melodie: Sinus mit etwas Dreieck, damit sie singt.
+  for (const [f, b] of mel) {
+    tone(f * up, t0, b * beat * 0.95, 'sine', 0.07 * soft, musicGain);
+    tone(f * up, t0, b * beat * 0.6, 'triangle', 0.025 * soft, musicGain);
+    // Gegenstimme in der zweiten Hälfte: eine Terz darunter.
+    if (version !== 'shop' && Math.floor(n / 16) % 2 === 1) tone(f * up * 0.794, t0, b * beat * 0.9, 'sine', 0.03, musicGain);
+    t0 += b * beat;
+  }
+  if (version === 'shop') return;
+  // Schellenkranz auf Zwei und Drei.
+  [1, 2].forEach((b) => noise(start + b * beat, 0.08, 0.035, 7000, 1.4));
+  if (version === 'fire') {
+    tone(65, start, 0.5, 'sine', 0.28, musicGain, 45);
+    if (i % 4 === 3) for (let k = 0; k < 6; k++) tone(70, start + beat * 2 + k * beat / 6, 0.12, 'sine', 0.12 + k * 0.02, musicGain, 50);
+    chord.forEach((f) => tone(f * 4, start, beat * 2.8, 'triangle', 0.012, musicGain));
+  }
+}
+
+/** Welche Fassung gerade gespielt wird (das Fest stellt sie über setMoodLevel ein). */
+function festVersion(): 'box' | 'band' | 'fire' | 'credits' {
+  return moodLevel < 0.15 ? 'box' : moodLevel < 0.35 ? 'credits' : moodLevel < 0.75 ? 'band' : 'fire';
+}
+
+/** Bitterblatts Seemannslied, einmal in Dur: aus C, F, G werden Cis, Fis, Gis (A-Dur). */
+export function playShantyMajor(): void {
+  if (!ctx || settings.muted || settings.music === 0) return;
+  const sharp = (f: number) => {
+    const semis = Math.round(12 * Math.log2(f / 440));
+    const pc = ((semis % 12) + 12) % 12;
+    return [3, 8, 10].includes(pc) ? f * Math.pow(2, 1 / 12) : f;
+  };
+  const e8 = 60 / 140 / 2;
+  let t = ctx.currentTime + 0.1;
+  for (const bar of PIRATE_THEME.slice(0, 2)) {
+    bar.forEach((f, k) => { if (f) tone(sharp(f), t + k * e8, e8 * 0.9, 'triangle', 0.05, musicGain); });
+    t += e8 * 8;
+  }
+}
 
 const MOODS: Record<Mood, Track> = {
   // Piratenalarm: Moll, treibende Pauken, tiefe Bläser und ein eigenes Seemannslied als Leitmotiv.
@@ -428,6 +547,12 @@ const MOODS: Record<Mood, Track> = {
       if (moodLevel > 0.6) theme.forEach((f, i) => { if (f) tone(f * 2, start + i * e8, e8 * 0.6, 'triangle', 0.012, musicGain); });
       if (moodLevel > 0.85) tone(root / 2, start, t.beat * 4, 'sawtooth', 0.03, musicGain, 300);
     },
+  },
+  // v1.20 Das Große Fest: der Festwalzer, Fassung nach Stimmungsstufe. Das Tempo hängt an der Fassung.
+  festival: {
+    get beat() { const v = festVersion(); return v === 'box' ? 60 / 96 : v === 'credits' ? 60 / 84 : v === 'fire' ? 60 / 132 : 60 / 120; },
+    beats: 3, chords: [], bass: [], melody: [],
+    bar(start, t, n) { festBar(start, t.beat, n, festVersion()); },
   },
   // Am Steg: Wasser plätschert, langsame Gitarrentupfer.
   fishing: {

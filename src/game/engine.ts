@@ -13,6 +13,7 @@ import {
   FestState, newFest, migrateFest, festTick, festOffline, festProdMult, festStarMult, festClickMult, festIngredient, festOrderGapMult,
   festOrderRewardMult, festOrderSpecies, festGardenMult, festRareFishMult, festFishMult, festNibbleMult, festPairMult, festCriticGapMult, festFavorMult,
 } from './festivals';
+import { GrandState, InviteId, migrateGrand, newGrand, rebaseBitter, steepMultiplier, tickGrand } from './finale';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -272,6 +273,8 @@ export interface GameState {
   bonds?: BondState;
   /** v1.20: Teepokal gegen Silvio Samowar (bleibt über alle Reisen erhalten). */
   contest: ContestState;
+  /** v1.20: Das Große Fest, Neuer Aufguss und Krümels Lehrjahr (bleibt über alle Reisen erhalten). */
+  grand: GrandState;
 }
 
 export type GameEvent =
@@ -309,7 +312,10 @@ export type GameEvent =
   | { type: 'fest'; kind: 'start' | 'visit' | 'holiday' | 'week' | 'weekDone'; id: string }
   | { type: 'bond'; pair: import('./bonds').PairId }
   | { type: 'love'; step: number }
-  | { type: 'contest'; round: number };
+  | { type: 'contest'; round: number }
+  | { type: 'festInvites' }
+  | { type: 'inviteDone'; id: InviteId }
+  | { type: 'kruemelReady'; chapter: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -364,6 +370,7 @@ export function newGame(now = Date.now()): GameState {
     fest: newFest(now),
     bonds: newBonds(),
     contest: newContest(),
+    grand: newGrand(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -896,7 +903,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s) * steepMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1299,10 +1306,11 @@ function tickAuto(s: GameState, dt: number, rng: Rng, events: GameEvent[]): void
       if (coins !== null) events.push({ type: 'autoOrder', species: o.species, coins });
     }
   }
-  if (!s.journey.finale && marksForLifetime(lifetimeTotal(s), s) >= GRAND_GOAL_MARKS) {
+  if (!s.journey.finale && marksForLifetime(lifetimeTotal(s), s) >= grandGoal(s)) {
     s.journey = { ...s.journey, finale: true };
     events.push({ type: 'finale' });
   }
+  tickGrand(s, events);
 }
 
 // ---------- Offline-Fortschritt ----------
@@ -1379,6 +1387,7 @@ export function deserialize(json: string): GameState {
     dex: migrateDex(raw.dex),
     plants: migratePlants(raw.plants),
     fest: migrateFest(raw.fest),
+    grand: migrateGrand(raw.grand),
     postcards: { ...(raw.postcards ?? {}) },
     contest: migrateContest(raw.contest),
     story: migrateStory(raw.story),
@@ -1464,10 +1473,11 @@ export function debugNextSpecies(s: GameState): void {
 
 // ---------- Laden gestalten (innen, außen, Musik) ----------
 
-export const WALL_COLORS = ['#F6E3C4', '#E3EEDB', '#DDE6F3', '#F3DDE3', '#EAE1F4', '#FBF0C8', '#2E2F5B'];
-export const COUNTER_COLORS = ['#C8693F', '#8A5A3C', '#5B7DB8', '#6B7F5A', '#A99BD6', '#3B2A2F'];
-export const FACADE_COLORS = ['#F2B5B0', '#A9D8E0', '#9CC08B', '#FFE08A', '#A99BD6', '#FBF4E6'];
-export const AWNING_COLORS = ['#C8693F', '#E9A23B', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6'];
+// v1.20: ab Index 7 (Wand), 6 (Tresen, Fassade, Markise) je eine Farbe der Aufguss-Paletten Abendrot, Mondtau, Kirschblüte, Sternengold.
+export const WALL_COLORS = ['#F6E3C4', '#E3EEDB', '#DDE6F3', '#F3DDE3', '#EAE1F4', '#FBF0C8', '#2E2F5B', '#F6D5C3', '#DCE9EC', '#FBE4EA', '#1F2A4D'];
+export const COUNTER_COLORS = ['#C8693F', '#8A5A3C', '#5B7DB8', '#6B7F5A', '#A99BD6', '#3B2A2F', '#9C4A2F', '#7E97A6', '#6E2F3A', '#C9A13B'];
+export const FACADE_COLORS = ['#F2B5B0', '#A9D8E0', '#9CC08B', '#FFE08A', '#A99BD6', '#FBF4E6', '#E8A27C', '#BFE3D6', '#F6C9D6', '#3A4775'];
+export const AWNING_COLORS = ['#C8693F', '#E9A23B', '#5B7DB8', '#9CC08B', '#F2B5B0', '#A99BD6', '#B5523B', '#6E8FA8', '#D9708F', '#E0B84A'];
 export type WallPattern = 'dots' | 'plain' | 'stripes' | 'stars' | 'tiles';
 export const WALL_PATTERNS: WallPattern[] = ['dots', 'plain', 'stripes', 'stars', 'tiles'];
 export type WindowView = 'ringed' | 'moon' | 'blue' | 'nebula' | 'twins';
@@ -1490,8 +1500,8 @@ export type CurtainStyle = 'none' | 'lace' | 'linen' | 'velvet' | 'stars' | 'bea
 export const CURTAIN_STYLES: CurtainStyle[] = ['none', 'lace', 'linen', 'velvet', 'stars', 'beads'];
 export type RunnerStyle = 'none' | 'lace' | 'checks' | 'scallop';
 export const RUNNER_STYLES: RunnerStyle[] = ['none', 'lace', 'checks', 'scallop'];
-export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz';
-export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz'];
+export type MusicTrack = 'teatime' | 'rain' | 'waltz' | 'jazz' | 'festwalzer';
+export const MUSIC_TRACKS: MusicTrack[] = ['teatime', 'rain', 'waltz', 'jazz', 'festwalzer'];
 
 export interface ShopStyle {
   wall: number;
@@ -1514,7 +1524,7 @@ export interface ShopStyle {
 export const DEFAULT_SHOP: ShopStyle = { wall: 0, pattern: 'dots', counter: 0, view: 'ringed', light: 'day', facade: 0, awning: 0, sign: 'wood', outside: ['plants'] };
 
 /** Freischaltbedingungen für Gestaltungsteile (ohne Eintrag: sofort frei). */
-export type ShopLock = { upgrade?: string; species?: SpeciesId; building?: BuildingId; achievements?: number; stars?: number };
+export type ShopLock = { upgrade?: string; species?: SpeciesId; building?: BuildingId; achievements?: number; stars?: number; aufguss?: number; fest?: number };
 export const SHOP_LOCKS: Record<string, ShopLock> = {
   stars: { upgrade: 'fairy' },
   tiles: { upgrade: 'mosaic' },
@@ -1540,6 +1550,12 @@ export const SHOP_LOCKS: Record<string, ShopLock> = {
   'curtain-stars': { upgrade: 'starmap' },
   'curtain-beads': { species: 'squids' },
   'runner-scallop': { achievements: 10 },
+  // v1.20: Musik vom Großen Fest und die Aufguss-Paletten.
+  festwalzer: { fest: 1 },
+  'wall-7': { aufguss: 2 }, 'counter-6': { aufguss: 2 }, 'facade-6': { aufguss: 2 }, 'awning-6': { aufguss: 2 },
+  'wall-8': { aufguss: 3 }, 'counter-7': { aufguss: 3 }, 'facade-7': { aufguss: 3 }, 'awning-7': { aufguss: 3 },
+  'wall-9': { aufguss: 4 }, 'counter-8': { aufguss: 4 }, 'facade-8': { aufguss: 4 }, 'awning-8': { aufguss: 4 },
+  'wall-10': { aufguss: 5 }, 'counter-9': { aufguss: 5 }, 'facade-9': { aufguss: 5 }, 'awning-9': { aufguss: 5 },
 };
 
 export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
@@ -1549,6 +1565,8 @@ export function shopLockMet(s: GameState, lock: ShopLock | undefined): boolean {
   if (lock.building && !(s.buildings[lock.building] > 0)) return false;
   if (lock.achievements && s.achievements.length < lock.achievements) return false;
   if (lock.stars && s.starsCaught < lock.stars) return false;
+  if (lock.aufguss && (s.grand?.aufguss ?? 1) < lock.aufguss) return false;
+  if (lock.fest && (s.grand?.celebrated ?? 0) < lock.fest) return false;
   return true;
 }
 
@@ -1571,8 +1589,8 @@ export function setShop(s: GameState, style: ShopStyle): boolean {
   const u = (key: string, same: boolean) => same || shopUnlocked(s, key);
   const ok = style.wall >= 0 && style.wall < WALL_COLORS.length && u(`wall-${style.wall}`, style.wall === cur.wall)
     && style.counter >= 0 && style.counter < COUNTER_COLORS.length && u(`counter-${style.counter}`, style.counter === cur.counter)
-    && style.facade >= 0 && style.facade < FACADE_COLORS.length
-    && style.awning >= 0 && style.awning < AWNING_COLORS.length
+    && style.facade >= 0 && style.facade < FACADE_COLORS.length && u(`facade-${style.facade}`, style.facade === cur.facade)
+    && style.awning >= 0 && style.awning < AWNING_COLORS.length && u(`awning-${style.awning}`, style.awning === cur.awning)
     && WALL_PATTERNS.includes(style.pattern) && u(style.pattern, style.pattern === cur.pattern)
     && WINDOW_VIEWS.includes(style.view) && u(style.view, style.view === cur.view)
     && SHOP_LIGHTS.includes(style.light) && u(style.light, style.light === cur.light)
@@ -1902,6 +1920,12 @@ export function newJourney(): JourneyState {
 export const MARK_BONUS = 0.01;
 /** Ende des Spiels: das Große Teehaus der Galaxis. */
 export const GRAND_GOAL_MARKS = 2000;
+/** Jeder Neue Aufguss verlangt mehr Reichweite fürs nächste Fest (2000, 6000, 10000 …). */
+export const STEEP_GOAL_STEP = 2;
+export function grandGoal(s: GameState): number {
+  const a = s.grand?.aufguss ?? 1;
+  return Math.round(GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * (a - 1)));
+}
 
 /** Exponent der Markenformel: je kleiner, desto stärker flacht der Zuwachs ab. */
 export const MARK_EXP = 0.25;
@@ -2031,8 +2055,8 @@ export function setJourneyKeep(s: GameState, keep: Partial<JourneyKeep>): void {
  * Aufbrechen: Der Laden reist in einen neuen Sektor. Münzen, Gebäude, Upgrades und Fortschritt des Durchlaufs
  * beginnen neu; Erfolge, Geschichten, Tagebuch und Souvenirs bleiben. Kosmetik nur, wenn der Spieler es möchte.
  */
-export function embark(s: GameState, sector: SectorId): GameState | null {
-  if (!journeyAvailable(s) || !SECTORS.includes(sector)) return null;
+export function embark(s: GameState, sector: SectorId, force = false): GameState | null {
+  if ((!force && !journeyAvailable(s)) || !SECTORS.includes(sector)) return null;
   const marks = journeyMarks(s);
   const keep = s.journey.keep;
   const perks = s.journey.perks;
@@ -2070,6 +2094,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.fest.drift = null;
   n.fest.nextDriftAt = s.time + 60;
   n.contest = migrateContest(s.contest);
+  n.grand = migrateGrand(s.grand);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.dex = migrateDex(s.dex);
   n.plants = migratePlants(s.plants);
@@ -2763,6 +2788,7 @@ export function questFor(s: GameState, sp: SpeciesId): QuestView {
 /** Piratenalarm umgeschaltet: laufende Piraten-Bitten neu starten, damit der Zähler zur neuen Aufgabe passt. */
 export function setPiratesOff(s: GameState, off: boolean): void {
   s.pirates = { ...s.pirates, off };
+  rebaseBitter(s);
   for (const q of QUESTS) {
     const e = s.story.quests[q.id];
     if (q.metric === 'pirates' && e?.st === 'active') s.story.quests[q.id] = { ...e, base: questMetric(s, q) };

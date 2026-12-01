@@ -25,6 +25,7 @@ import { festeEn } from './feste.en';
 import { bondsEn } from './bonds.en';
 import { contestEn } from './contest.en';
 import { expeEn } from './expe.en';
+import { festEn } from './fest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -48,6 +49,7 @@ export const en: Dict = {
   keller: kellerEn,
   contest: contestEn,
   expe: expeEn,
+  fest: festEn,
   memories: albumEn,
   vorrat: vorratEn,
   dex: dexEn,
@@ -58,7 +60,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.30.0',
+    version: 'Prototype v1.31.0',
   },
   ui: {
     updateReady: 'A new version is available.',

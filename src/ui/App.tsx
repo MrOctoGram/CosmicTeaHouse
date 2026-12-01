@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FestCalendar, FestHoliday, FestVisit, handleFestEvent } from './Festivals';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, kitchenUnlocked, hasArrived, menuSlotCount, tps, grandGoal,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, buzz, play, unlockAudio, wakeAudio } from '../audio';
@@ -12,7 +12,10 @@ import { formatNumber } from '../i18n/numbers';
 import { useFrame } from './frames';
 import { Buildings, Upgrades, upgradeText } from './Shop';
 import { Brewing, MenuPanel, RecipeBook } from './Menu';
-import { Arrival, DebugBar, Goal, GrandFinale, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
+import { FestPrep, FestReady, FestivalStage, KruemelModal, SteepModal } from './Festival';
+import { inviteName } from './Mementos';
+import { INVITES, festReady, invitesDone, kruemelReady } from '../game/finale';
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
@@ -183,15 +186,18 @@ function Header() {
 function Goals() {
   const { L, f, ft, fill } = useL();
   const rate = tps(game);
-  const goals: { text: string; progress?: number; color: string; placeholder?: boolean }[] = [];
+  const goals: { text: string; progress?: number; color: string; placeholder?: boolean; onClick?: () => void }[] = [];
 
   const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
   if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
   else if (!game.goalSeen) goals.push({ text: fill(L.ui.goalPrototype, { n: f(PROTOTYPE_GOAL) }), progress: game.totalEarned / PROTOTYPE_GOAL, color: '#E9A23B' });
+  else if (festReady(game)) goals.push({ text: L.fest.ready.goal, progress: 1, color: '#E9A23B', onClick: () => openModal({ kind: 'finale' }) });
   else if (!game.journey.finale) {
     const reach = marksForLifetime(lifetimeTotal(game), game);
-    goals.push({ text: fill(L.reise.goal, { n: reach, goal: GRAND_GOAL_MARKS }), progress: reach / GRAND_GOAL_MARKS, color: '#A99BD6' });
+    goals.push({ text: fill(L.reise.goal, { n: reach, goal: grandGoal(game) }), progress: reach / grandGoal(game), color: '#A99BD6' });
+    if (game.grand.opened && invitesDone(game) < INVITES.length) goals.push({ text: fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length }), progress: invitesDone(game) / INVITES.length, color: '#F2B5B0', onClick: () => openModal({ kind: 'festPrep' }) });
   }
+  if (kruemelReady(game)) goals.unshift({ text: L.fest.kruemel.readyToast, progress: 1, color: '#E58C6A', onClick: () => openModal({ kind: 'kruemel', chapter: game.grand.kruemel }) });
 
   let cheapest: { text: string; cost: number } | null = null;
   BUILDINGS.forEach((b, i) => {
@@ -227,7 +233,9 @@ function Goals() {
     <section class={`goals ${all ? 'all' : 'one'}`} aria-label={L.ui.nextGoals}>
       <h2 class="goals-title">{L.ui.nextGoals}</h2>
       {shown.map((g, i) => (
-        <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}>
+        <div key={i} class={`goal card ${g.placeholder ? 'placeholder' : ''} ${g.onClick ? 'clickable' : ''}`} aria-hidden={g.placeholder ? 'true' : undefined}
+          role={g.onClick ? 'button' : undefined} tabIndex={g.onClick ? 0 : undefined} onClick={g.onClick}
+          onKeyDown={g.onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onClick!(); } } : undefined}>
           <span class="goal-text">{g.text}</span>
           {g.progress !== undefined && (
             <span class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, g.progress) * 100)}>
@@ -278,7 +286,11 @@ function Modals() {
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
     case 'welcome': return <Welcome seconds={m.seconds} coins={m.coins} away={m.away} capped={m.capped} />;
     case 'goal': return <Goal />;
-    case 'finale': return <GrandFinale />;
+    case 'finale': return <FestReady />;
+    case 'festPrep': return <FestPrep />;
+    case 'festival': return <FestivalStage replay={m.replay} />;
+    case 'steep': return <SteepModal />;
+    case 'kruemel': return <KruemelModal key={m.chapter} chapter={m.chapter} />;
     case 'arrival': return <Arrival species={m.species} />;
     case 'garden': return <GardenGame />;
     case 'teapot': return <TeapotStyler />;
@@ -499,8 +511,22 @@ export function App() {
           toast(fill(Lx.reise.autoOrder, { name: Lx.species[e.species].regular, n: formatNumber(e.coins, settings.numberFormat, settings.lang, Lx) }), 'good', 'auto-order');
           break;
         case 'finale':
+          // v1.20: Das Fest beginnt erst auf Knopfdruck; Minispiele und Geschichten werden nicht unterbrochen.
           play('discover');
-          openModal({ kind: 'finale' });
+          if (ui.modal.kind === 'none') openModal({ kind: 'finale' });
+          else toast(Lx.fest.ready.toast, 'good', 'fest-ready');
+          break;
+        case 'festInvites':
+          play('discover');
+          toast(Lx.fest.prep.toast, 'good', 'fest-invites');
+          break;
+        case 'inviteDone':
+          play('order');
+          toast(fill(Lx.fest.prep.doneToast, { name: inviteName(Lx, e.id) }), 'good', `invite-${e.id}`);
+          break;
+        case 'kruemelReady':
+          play('page');
+          toast(Lx.fest.kruemel.readyToast, 'good', 'kruemel');
           break;
         case 'record':
           play('discover');

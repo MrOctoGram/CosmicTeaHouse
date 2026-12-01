@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.31.0',
+        date: '01.12.2026',
+        title: 'The Grand Festival',
+        items: [
+          'At 1,000 travel stamps Ada finds an empty page in Grandpa’s recipe book: nine invitations to the Grand Festival go out. Everyone who accepts brings a gift and a toast.',
+          'At 2,000 travel stamps the festival begins, in five acts: all your regulars arrive, you pour the Grand Steep yourself, raise a toast of your choice, set off starlight fireworks with a tap and take a festival photo you can save as an image.',
+          'With its own festival waltz in four versions, and credits as a page-turning recipe book with your numbers, every guest and a thank-you to the testers.',
+          'Afterwards: New Steep. The shop starts over while journal, talents, collections and cosmetics stay, and every festival celebrated gives a permanent +400% production. The next festival waits at 6,000 travel stamps.',
+          'Each steep unlocks a new colour palette (Sunset, Moondew, Cherry Blossom, Stargold), and Crumb becomes your apprentice: six small chapters with choices of your own.',
+        ],
+      },
+      {
         version: '1.30.0',
         date: '01.12.2026',
         title: 'Comfortable for everyone',
@@ -743,7 +755,7 @@ export const extraEn: typeof extraDe = {
     outside: 'Forecourt',
     outsideItems: { plants: 'Flower tubs', bench: 'Bench', lanterns: 'Lanterns', banner: 'Bunting', telescope: 'Telescope', robot: 'Robo-cat', fountain: 'Ice fountain', snow: 'Star snow' },
     music: 'Music track',
-    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz' },
+    tracks: { teatime: 'Tea Time', rain: 'Rain on Glass', waltz: 'Star Waltz', jazz: 'Cosmic Jazz', festwalzer: 'Festival Waltz' },
     trackHint: 'You can change the volume in the settings.',
     locked: 'Locked: {how}',
     lockUpgrade: 'Buy “{name}”',

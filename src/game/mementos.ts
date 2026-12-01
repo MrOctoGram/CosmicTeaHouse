@@ -5,10 +5,14 @@ import type { GameState } from './engine';
 import { hasArrived } from './engine';
 import { bookComplete } from './dex';
 import { SPECIES, STORY_CHAPTERS, SpeciesId } from './data';
+import type { InviteId } from './finale';
+import { INVITES, inviteDone } from './finale';
 
 export type GiftKind =
   | 'mug' | 'patch' | 'rocket' | 'globe' | 'jar' | 'plush' | 'lantern' | 'wreath' | 'scroll'
-  | 'crystal' | 'vase' | 'prism' | 'geode' | 'bonsai' | 'stone' | 'shell' | 'inkwell' | 'kite';
+  | 'crystal' | 'vase' | 'prism' | 'geode' | 'bonsai' | 'stone' | 'shell' | 'inkwell' | 'kite'
+  // v1.20: Geschenke zum Großen Fest
+  | 'festFrame' | 'jellyLamp' | 'emberBell' | 'garland' | 'druse' | 'mobile' | 'wheelClock' | 'cinnamonJar' | 'goldCup';
 
 /** Drei Geschenke je Stammgast: nach Kapitel 1, 2 und 3 ihrer Geschichte. */
 export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
@@ -20,10 +24,15 @@ export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
   squids: ['shell', 'inkwell', 'kite'],
 };
 
-export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden' | 'group' | 'wedding' | 'stammtisch';
+export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden' | 'group' | 'wedding' | 'stammtisch' | 'festival';
 export const SPECIAL_PHOTOS = ['garden', 'fish', 'cookie', 'critic', 'pirates', 'journey', 'group'] as const;
 
-export interface MementoDef { id: string; kind: 'gift' | 'photo' | 'trophy'; round?: number; species?: SpeciesId; gift?: GiftKind; photo?: PhotoId; check: (s: GameState) => boolean }
+export interface MementoDef { id: string; kind: 'gift' | 'photo' | 'trophy'; round?: number; species?: SpeciesId; gift?: GiftKind; photo?: PhotoId; check: (s: GameState) => boolean; fest?: InviteId | 'photo' }
+
+/** v1.20: Was jeder eingeladene Gast zum Großen Fest mitbringt. */
+export const FEST_GIFTS: Record<InviteId, GiftKind> = {
+  crew: 'festFrame', glorbs: 'jellyLamp', vexari: 'emberBell', lumids: 'garland', pebbles: 'druse', squids: 'mobile', bitter: 'wheelClock', kruemel: 'cinnamonJar', critic: 'goldCup',
+};
 
 export const MEMENTOS: MementoDef[] = [
   ...SPECIES.flatMap((sp) => GIFTS[sp.id].map((g, i): MementoDef => ({
@@ -44,11 +53,20 @@ export const MEMENTOS: MementoDef[] = [
   { id: 'photo:stammtisch', kind: 'photo', photo: 'stammtisch', check: (s) => Object.values(s.bonds?.steps ?? {}).filter((n) => (n ?? 0) >= 3).length >= 6 },
   // v1.20: Pokale aus dem Teepokal (das Material richtet sich nach der besten Punktzahl).
   ...Array.from({ length: 8 }, (_, i): MementoDef => ({ id: `trophy:${i}`, kind: 'trophy', round: i, check: (s) => s.contest?.won?.[i] !== undefined })),
+  // v1.20: Vom Großen Fest. Die Geschenke kommen zum Fest (oder danach per Post), sobald der Gast zugesagt hat.
+  { id: 'photo:festival', kind: 'photo', photo: 'festival', fest: 'photo', check: (s) => (s.grand?.celebrated ?? 0) >= 1 },
+  ...INVITES.map((d): MementoDef => ({
+    id: `fest:${d.id}`, kind: 'gift', gift: FEST_GIFTS[d.id], fest: d.id,
+    species: SPECIES.some((sp) => sp.id === d.id) ? (d.id as SpeciesId) : undefined,
+    check: (s) => (s.grand?.celebrated ?? 0) >= 1 && inviteDone(s, d.id),
+  })),
 ];
 
-export const GIFT_COUNT = MEMENTOS.filter((m) => m.kind === 'gift').length;
-export const PHOTO_COUNT = MEMENTOS.filter((m) => m.kind === 'photo').length;
+// Die Sammel-Erfolge zählen nur die Stücke der Stammgäste; die Fest-Stücke haben ihren eigenen Abschnitt.
+export const GIFT_COUNT = MEMENTOS.filter((m) => m.kind === 'gift' && !m.fest).length;
+export const PHOTO_COUNT = MEMENTOS.filter((m) => m.kind === 'photo' && !m.fest).length;
 export const TROPHY_COUNT = MEMENTOS.filter((m) => m.kind === 'trophy').length;
+export const FEST_COUNT = MEMENTOS.filter((m) => m.fest).length;
 /** So viele Stücke passen auf die zwei Bilderleisten im Laden. */
 export const SHELF_MAX = 6;
 /** Neue Stücke wandern von selbst auf die Leiste, solange dort weniger als so viele stehen. */
@@ -86,6 +104,7 @@ export function toggleShelf(s: GameState, id: string): boolean {
   return true;
 }
 
-export const giftsOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'gift' && hasMemento(s, m.id)).length;
-export const photosOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'photo' && hasMemento(s, m.id)).length;
+export const giftsOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'gift' && !m.fest && hasMemento(s, m.id)).length;
+export const photosOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'photo' && !m.fest && hasMemento(s, m.id)).length;
+export const festOwned = (s: GameState) => MEMENTOS.filter((m) => m.fest && hasMemento(s, m.id)).length;
 export const trophiesOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'trophy' && hasMemento(s, m.id)).length;

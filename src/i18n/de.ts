@@ -26,6 +26,7 @@ import { festeDe } from './feste.de';
 import { bondsDe } from './bonds.de';
 import { contestDe } from './contest.de';
 import { expeDe } from './expe.de';
+import { festDe } from './fest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -47,6 +48,7 @@ export const de = {
   keller: kellerDe,
   contest: contestDe,
   expe: expeDe,
+  fest: festDe,
   memories: albumDe,
   vorrat: vorratDe,
   dex: dexDe,
@@ -57,7 +59,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.30.0',
+    version: 'Prototyp v1.31.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

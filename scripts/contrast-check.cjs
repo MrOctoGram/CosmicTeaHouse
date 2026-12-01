@@ -15,6 +15,7 @@ const VIEWS = [
   ['contest', { kind: 'contest' }], ['contest-poster', { kind: 'contest', round: 0, view: 'poster' }], ['contest-prep', { kind: 'contest', round: 0, view: 'prep' }], ['contest-prep2', { kind: 'contest', round: 1, view: 'prep' }], ['contest-poster2', { kind: 'contest', round: 1, view: 'poster' }],
   ['bond', { kind: 'bond', pair: 'blubb_eins', step: 1, replay: true }], ['bond-love', { kind: 'bond', love: true, step: 0, replay: true }], ['birthday', { kind: 'birthday', species: 'crew' }],
   ['festcal', { kind: 'fest' }], ['festvisit', { kind: 'festVisit' }], ['festholiday', { kind: 'festHoliday', id: 'newyear' }],
+  ['festprep', { kind: 'festPrep' }], ['festready', { kind: 'finale' }], ['festival', { kind: 'festival', replay: true }], ['steep', { kind: 'steep' }], ['kruemel', { kind: 'kruemel', chapter: 0 }],
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 (async () => {

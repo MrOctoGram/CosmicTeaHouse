@@ -12,6 +12,7 @@ import { GUESTS } from './art';
 import { Bitterblatt, Kruemel, OpaOolong } from './characters';
 import { Modal } from './Modal';
 import { BondsBook } from './Bonds';
+import { FestStorySection } from './Festival';
 import { useL } from './hooks';
 import { closeModal, openModal } from './uistate';
 
@@ -319,6 +320,7 @@ export function StoryBook() {
           : !ready && hint && <p class="book-hint"><strong>{T.ui.nextHint}</strong> {T.hints[hint]}</p>}
       </section>
       <BondsBook />
+      <FestStorySection />
       <section class="book-sec">
         <h3>{T.ui.questsHead}</h3>
         <QuestList />
