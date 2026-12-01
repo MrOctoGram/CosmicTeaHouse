@@ -251,12 +251,12 @@ export interface GameState {
   pantry: PantryState;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
-  /** v1.20 Ferne Gäste: Meisterrezepte, Lieblingspaare, Reisepass (bleibt über Reisen erhalten). */
+  /** v1.20 Ferne Gäste: Meisterrezepte, Traumpaare, Reisepass (bleibt über Reisen erhalten). */
   far: FarState;
 }
 
 export type GameEvent =
-  | { type: 'arrival'; species: SpeciesId }
+  | { type: 'arrival'; species: SpeciesId; first?: boolean }
   | { type: 'chapter'; species: SpeciesId }
   | { type: 'goal' }
   | { type: 'starSpawn' }
@@ -1184,8 +1184,9 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
       if (!hasArrived(s, sp.id) && s.totalEarned >= sp.threshold && canArrive(s, sp.id)) {
         s.arrived[sp.id] = s.time;
         syncMenuSlots(s);
-        if (sp.sector && !s.far.met.includes(sp.id)) s.far.met.push(sp.id);
-        events.push({ type: 'arrival', species: sp.id });
+        const first = sp.sector ? !s.far.met.includes(sp.id) : undefined;
+        if (first) s.far.met.push(sp.id);
+        events.push({ type: 'arrival', species: sp.id, first });
       }
     }
     if (!s.goalSeen && s.totalEarned >= PROTOTYPE_GOAL) {
@@ -1243,7 +1244,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   return events;
 }
 
-/** v1.20: Lieblingspaare, Reisepass, Rätselzettel und die Dreierkanne. */
+/** v1.20: Traumpaare, Reisepass, Rätselzettel und die Dreierkanne. */
 function tickFar(s: GameState, events: GameEvent[]): void {
   if (hasTrioPot(s) && !s.far.notes.includes('trio')) { s.far.notes.push('trio'); events.push({ type: 'trio' }); }
   for (const id of checkPairs(s)) events.push({ type: 'pair', id });
@@ -2352,7 +2353,7 @@ export function pairBonus(s: GameState, slot: number): number {
   const d = s.menuCookies?.[slot];
   if (!r || !d || !jarFor(s, d)) return 0;
   const base = isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS;
-  // v1.20: Ein entdecktes Lieblingspaar verdoppelt den Bonus.
+  // v1.20: Ein entdecktes Traumpaar verdoppelt den Bonus.
   const fav = pairAt(s, slot);
   return fav && s.far?.pairs.includes(fav.id) ? base * PAIR_FAVORITE_MULT : base;
 }

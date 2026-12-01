@@ -366,6 +366,7 @@ export function Arrival({ species }: { species: SpeciesId }) {
         <div>
           <p><strong>{fill(L.ui.newIngredients, { list: sp.ingredients.map((i) => L.ingredients[i]).join(', ') })}</strong></p>
           {species === 'glorbs' && <p>{L.ui.arrivalMenu}</p>}
+          {sp.sector && <p class="far-arrival"><strong>{fill(L.ferne.farFrom, { sector: L.journey.sectors[sp.sector].name })}</strong><br />{fill(L.ferne.arrivalFarSub, { ing: L.ingredients[sp.ingredients[0]] })}</p>}
           <p class="muted">{L.species[species].bonus}</p>
         </div>
       </div>
@@ -402,7 +403,7 @@ export function GrandFinale() {
     <Modal title={fin.title} wide>
       <div class="finale">
         <div class="finale-guests" aria-hidden="true">
-          {SPECIES.map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
+          {SPECIES.filter((sp) => !sp.sector || game.far.met.includes(sp.id)).map((sp) => { const G = GUESTS[sp.id]; return <G key={sp.id} class="finale-guest" />; })}
         </div>
         {fin.text.map((t, i) => <p key={i}>{t}</p>)}
         <p><strong>{fin.thanks}</strong></p>

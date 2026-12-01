@@ -1,7 +1,8 @@
 // v1.20 Orientierung: zählt alle Sammlungen an einer Stelle und merkt sich, was schon gesehen wurde.
 // So können Sammlung, Rezeptbuch und Menü einen „neu“-Punkt zeigen, bis man hineinschaut.
-import { SIGNATURES, SPECIES } from '../game/data';
+import { CORE_SPECIES, SIGNATURES } from '../game/data';
 import { ACHIEVEMENTS, DOUGHS, FISH, SECTORS, SHAPES, lifetimeTotal } from '../game/engine';
+import { MASTERS, PAIRS } from '../game/far';
 import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
 import { game, notify, saveSettings, settings } from '../store';
 
@@ -11,12 +12,12 @@ export const COLL_KEYS: CollKey[] = [...ALBUM_KEYS, 'recipes'];
 
 export function collectionCounts(): Record<CollKey, [number, number]> {
   return {
-    guests: [game.album.gear.length, SPECIES.length * SECTORS.length],
+    guests: [game.album.gear.length, CORE_SPECIES.length * SECTORS.length],
     memories: [giftsOwned(game) + photosOwned(game), GIFT_COUNT + PHOTO_COUNT],
     fish: [Object.keys(game.fishing.caught).length, FISH.length],
     cookies: [game.bakery.baked.length, DOUGHS.length * SHAPES.length],
     ach: [game.achievements.length, ACHIEVEMENTS.length],
-    recipes: [game.discovered.length, SIGNATURES.length],
+    recipes: [game.discovered.length + game.far.found.length + game.far.pairs.length, SIGNATURES.length + MASTERS.length + PAIRS.length],
   };
 }
 

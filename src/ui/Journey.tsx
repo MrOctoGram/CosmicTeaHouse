@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { closeModal, toast, ui } from './uistate';
 import { PlaceIntro } from './Intro';
+import { FarTab } from './Far';
 
 const INK = '#3B2A2F';
 const SECTOR_COLORS: Record<SectorId, [string, string]> = {
@@ -210,18 +211,18 @@ function MapTab() {
 
 export function JourneyModal() {
   const { L, fill, pct } = useL();
-  const [tab, setTab] = useState<'go' | 'book' | 'map'>('go');
+  const [tab, setTab] = useState<'go' | 'book' | 'map' | 'far'>('go');
   const j = game.journey;
   return (
     <Modal title={L.journey.title} wide>
       <PlaceIntro id="journey" />
       <p class="muted small-text">{fill(L.journey.count, { n: j.count, pct: pct(journeyMultiplier(game) - 1) })} · {fill(L.journey.marks, { n: j.marks })}</p>
       <div class="chips tabbar" role="tablist">
-        {(['go', 'book', 'map'] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{L.journey.tabs[t]}</button>
+        {(['go', 'book', 'map', 'far'] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} class={`chip ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{t === 'far' ? L.ferne.tab : L.journey.tabs[t]}</button>
         ))}
       </div>
-      {tab === 'go' ? <GoTab /> : tab === 'book' ? <BookTab /> : <MapTab />}
+      {tab === 'go' ? <GoTab /> : tab === 'book' ? <BookTab /> : tab === 'map' ? <MapTab /> : <FarTab />}
     </Modal>
   );
 }

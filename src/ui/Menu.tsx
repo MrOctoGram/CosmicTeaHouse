@@ -20,6 +20,9 @@ import { CookieArt, JarStatus } from './Bakery';
 import { DayBoard, TeaFactLine } from './Life';
 import { markSeen, matches } from './collections';
 import { potReact } from './PotMind';
+import { MasterId, farHeard, hasTrioPot } from '../game/far';
+import { MastersPage, PairsPage } from './Far';
+import type { Dict } from '../i18n';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -222,6 +225,13 @@ function ServeBanner({ target, recipe, onServe }: { target: ServeTarget; recipe:
   );
 }
 
+/** Neues Meisterrezept: kurzes Fest mit Wirkung. */
+function celebrateMaster(id: MasterId, L: Dict, fill: (t: string, v: Record<string, string | number>) => string) {
+  play('discover');
+  buzz([30, 50, 30]);
+  toast(fill(L.ferne.masterToast, { name: L.ferne.masters[id].name, effect: L.ferne.masters[id].effect }), 'good', `master-${id}`);
+}
+
 export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget }) {
   const { L, f, fill, pct } = useL();
   const initial: Recipe = (slot !== undefined && game.menu[slot]) || { base: 'white', temp: 'hot', ingredients: [] };
@@ -243,6 +253,7 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
     unlockAudio();
     const res = brew(game, recipe);
     if (toSlot !== undefined) setMenuSlot(game, toSlot, res.recipe);
+    if (res.master) celebrateMaster(res.master, L, fill);
     if (res.newDiscovery && res.signature) {
       play('discover');
       toast(fill(L.ui.newSignature, { name: sigText(res.signature.id, L).name }), 'good');
@@ -288,6 +299,7 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
     }
     notify();
     closeModal();
+    if (brewed.master) celebrateMaster(brewed.master, L, fill);
     if (brewed.newDiscovery && brewed.signature) {
       toast(fill(L.ui.newSignature, { name: sigText(brewed.signature.id, L).name }), 'good');
       openModal({ kind: 'decorate', sig: brewed.signature.id });
@@ -398,6 +410,24 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
 }
 
 export function RecipeBook() {
+  const { L } = useL();
+  const [page, setPage] = useState<'sigs' | 'masters' | 'pairs'>('sigs');
+  const showMasters = hasTrioPot(game) || game.far.found.length > 0;
+  const pages = showMasters ? (['sigs', 'masters', 'pairs'] as const) : (['sigs', 'pairs'] as const);
+  const names = { sigs: L.ferne.pageSigs, masters: L.ferne.pageMasters, pairs: L.ferne.pagePairs };
+  return (
+    <Modal title={L.ui.recipeBook} wide>
+      <div class="chips tabbar" role="tablist">
+        {pages.map((p) => (
+          <button key={p} type="button" role="tab" aria-selected={page === p} class={`chip ${page === p ? 'on' : ''}`} onClick={() => setPage(p)}>{names[p]}</button>
+        ))}
+      </div>
+      {page === 'sigs' ? <SignaturePage /> : page === 'masters' ? <MastersPage /> : <PairsPage />}
+    </Modal>
+  );
+}
+
+function SignaturePage() {
   const { L, fill } = useL();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | 'got' | 'missing'>('all');
@@ -412,9 +442,9 @@ export function RecipeBook() {
     const arrived = hasArrived(game, spId);
     return matches(q, arrived ? L.species[spId].name : undefined, known ? t.name : undefined, known ? t.blurb : undefined, known ? recipeTags(s, L) : undefined, arrived && !known ? t.hint : undefined);
   };
-  const groups = SPECIES.filter((sp) => SIGNATURES.some((s) => s.species === sp.id && visible(s.id, sp.id)));
+  const groups = SPECIES.filter((sp) => farHeard(game, sp.id) && SIGNATURES.some((s) => s.species === sp.id && visible(s.id, sp.id)));
   return (
-    <Modal title={L.ui.recipeBook} wide>
+    <>
       <p>{L.ui.recipeBookBonus} <strong>{game.discovered.length}/{SIGNATURES.length}</strong></p>
       <div class="search-row">
         <input type="search" class="search-input" value={q} placeholder={L.orient.searchRecipes} aria-label={L.orient.searchRecipes} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
@@ -429,7 +459,10 @@ export function RecipeBook() {
       {groups.length === 0 && <p class="muted">{L.orient.noHits}</p>}
       {groups.map((sp) => (
         <div key={sp.id} class="book-group">
-          <h3 class="sp-head" style={{ '--sp': sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
+          <h3 class="sp-head" style={{ '--sp': sp.color }}>
+            {hasArrived(game, sp.id) || game.far.met.includes(sp.id) ? L.species[sp.id].name : '???'}
+            {sp.sector && <span class="muted small-text sp-sub">{fill(L.ferne.farFrom, { sector: L.journey.sectors[sp.sector].name })}</span>}
+          </h3>
           <ul class="book">
             {SIGNATURES.filter((s) => s.species === sp.id && visible(s.id, sp.id)).map((s) => {
               const known = game.discovered.includes(s.id);
@@ -456,6 +489,6 @@ export function RecipeBook() {
           </ul>
         </div>
       ))}
-    </Modal>
+    </>
   );
 }

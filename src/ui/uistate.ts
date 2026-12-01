@@ -14,6 +14,7 @@ export type ModalState =
   | { kind: 'goal' }
   | { kind: 'finale' }
   | { kind: 'arrival'; species: SpeciesId }
+  | { kind: 'trio' }
   | { kind: 'garden' }
   | { kind: 'decorate'; sig: string }
   | { kind: 'teapot' }

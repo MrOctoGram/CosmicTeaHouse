@@ -1,7 +1,8 @@
 // Sammlung: Gästealbum, Fangbuch, Keksrezepte und Erfolge in einem Fenster.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { SPECIES, STORY_CHAPTERS } from '../game/data';
+import { CORE_SPECIES, SPECIES, STORY_CHAPTERS } from '../game/data';
+import { befriended, farHeard } from '../game/far';
 import { ACHIEVEMENTS, DOUGHS, FISH, SECTORS, SHAPES, SectorId, favorLevel, hasArrived } from '../game/engine';
 import { game } from '../store';
 import { play } from '../audio';
@@ -30,16 +31,16 @@ export function collectionCount(): { n: number; total: number } {
   const fish = Object.keys(game.fishing.caught).length;
   const cookies = game.bakery.baked.length;
   const gear = game.album.gear.length;
-  return { n: fish + cookies + gear + game.achievements.length, total: FISH.length + DOUGHS.length * SHAPES.length + SPECIES.length * SECTORS.length + ACHIEVEMENTS.length };
+  return { n: fish + cookies + gear + game.achievements.length, total: FISH.length + DOUGHS.length * SHAPES.length + CORE_SPECIES.length * SECTORS.length + ACHIEVEMENTS.length };
 }
 
 function Guests() {
   const { L, fill } = useL();
   return (
     <ul class="album-guests">
-      {SPECIES.map((sp) => {
+      {SPECIES.filter((sp) => farHeard(game, sp.id)).map((sp) => {
         const G = GUESTS[sp.id];
-        const met = hasArrived(game, sp.id) || game.album.gear.some((k) => k.startsWith(`${sp.id}:`));
+        const met = hasArrived(game, sp.id) || game.far.met.includes(sp.id) || game.album.gear.some((k) => k.startsWith(`${sp.id}:`));
         const sectors = SECTORS.filter((x) => game.album.gear.includes(`${sp.id}:${x}`));
         return (
           <li key={sp.id} class={`album-guest card ${met ? '' : 'unknown'}`} style={{ '--tint': sp.tint } as Record<string, string>}>
@@ -51,6 +52,9 @@ function Guests() {
                 <span>{fill(L.v1.album.level, { n: favorLevel(game, sp.id) })} · {fill(L.v1.album.chapters, { n: Math.min(STORY_CHAPTERS, game.readChapters[sp.id]), total: STORY_CHAPTERS })}</span>
                 <span>{fill(L.v1.album.likes, { list: sp.likes.map((a) => L.aromas[a]).join(', ') })} · {fill(L.v1.album.temp, { temp: L.temps[sp.temp] })}</span>
                 <span>{fill(L.v1.album.orders, { n: game.orders.bySpecies[sp.id] ?? 0 })}</span>
+                {sp.sector ? (
+                  <span class="muted">{befriended(game, sp.id) ? `${L.ferne.wanderer} · ` : ''}{fill(L.ferne.farFrom, { sector: L.journey.sectors[sp.sector].name })}</span>
+                ) : (<>
                 <span class="album-sectors-label muted">{L.v1.album.sectors}</span>
                 <span class="album-sectors">
                   {SECTORS.map((x) => (
@@ -60,7 +64,8 @@ function Guests() {
                     </span>
                   ))}
                 </span>
-              </>) : <span class="muted">{L.v1.album.unknown}</span>}
+                </>)}
+              </>) : <span class="muted">{sp.sector ? fill(L.ferne.farFrom, { sector: L.journey.sectors[sp.sector].name }) : L.v1.album.unknown}</span>}
             </div>
           </li>
         );

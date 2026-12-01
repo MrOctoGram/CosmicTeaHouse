@@ -1,4 +1,4 @@
-// v1.20 “Faraway Guests” (English): sector guests, Trio Teapot, master recipes, favourite pairings, travel passport.
+// v1.20 “Faraway Guests” (English): sector guests, Trio Teapot, master recipes, dream pairings, travel passport.
 import type { StoryChapter } from './stories.de';
 import type { ChatText, Line, QuestText } from './story.de';
 import type { ferneDe } from './ferne.de';
@@ -347,8 +347,8 @@ export const ferneAchievementsEn = {
   trioPot: { name: 'Three’s Company', desc: 'Receive the Trio Teapot.' },
   master1: { name: 'Masterful', desc: 'Discover a master recipe.' },
   masterAll: { name: 'Grand Master of Tea', desc: 'Discover all master recipes.' },
-  pairs4: { name: 'Good Company', desc: 'Discover 4 favourite pairings.' },
-  pairsAll: { name: 'A Cookie for Every Tea', desc: 'Discover all favourite pairings.' },
+  pairs4: { name: 'Good Company', desc: 'Discover 4 dream pairings.' },
+  pairsAll: { name: 'A Cookie for Every Tea', desc: 'Discover all dream pairings.' },
   passFull: { name: 'Well Travelled', desc: 'Collect every stamp in the passport.' },
 };
 
@@ -393,10 +393,10 @@ export const ferneEn: typeof ferneDe = {
     starleaf: { name: 'Starleaf', effect: 'Production ×1.15', riddle: '“Aurora, salt from the geode and mint from the glacier. Black and hot.”', blurb: 'The leaves keep glowing after the cup is empty.' },
     grand_blend: { name: 'Grand Tea House Blend', effect: '10% more travel marks when you set off', riddle: '“A light from the fog, a spark from the embers, a song from the silence. Pale and warm.”', blurb: 'The farewell tea before every great journey.' },
   },
-  pairsTitle: 'Favourite pairings',
+  pairsTitle: 'Dream pairings',
   pairsIntro: 'Some teas have a favourite cookie. Put both together in one menu slot (the cookie jar mustn’t be empty). A discovered pairing doubles the cookie bonus of its slot.',
   pairUnknown: 'A {species} tea with {dough}',
-  pairFound: 'Favourite pairing discovered!',
+  pairFound: 'Dream pairing discovered!',
   pairs: {
     sunday: { name: 'Sunday Visit', desc: 'Honey White with a butter cookie. Like at Grandma’s, only in space.' },
     breakfast: { name: 'Station Breakfast', desc: 'Station Classic with a cinnamon cookie. Ada eats the cookie first.' },
@@ -436,13 +436,14 @@ export const ferneEn: typeof ferneDe = {
     ember: 'Tap value +30%',
     quiet: 'Away earnings +25%',
   },
+  tab: 'Far & Passport',
   pageMasters: 'Master recipes',
-  pagePairs: 'Favourite pairings',
+  pagePairs: 'Dream pairings',
   pageSigs: 'Signatures',
   noteToast: 'Riddle note: {name}',
   trioToast: 'The Trio Teapot: three ingredients per recipe now!',
   stampToast: 'Stamp: {name}',
-  pairToast: 'Favourite pairing: {name}',
+  pairToast: 'Dream pairing: {name}',
   masterToast: 'Master recipe: {name} ({effect})',
   blendMarks: 'Grand Tea House Blend: +{n} marks',
 };

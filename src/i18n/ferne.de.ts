@@ -1,4 +1,4 @@
-// v1.20 „Ferne Gäste“ (Deutsch): Sektorgäste, Dreierkanne, Meisterrezepte, Lieblingspaare, Reisepass.
+// v1.20 „Ferne Gäste“ (Deutsch): Sektorgäste, Dreierkanne, Meisterrezepte, Traumpaare, Reisepass.
 import type { StoryChapter } from './stories.de';
 import type { ChatText, Line, QuestText } from './story.de';
 
@@ -347,8 +347,8 @@ export const ferneAchievementsDe = {
   trioPot: { name: 'Zu dritt', desc: 'Bekomme die Dreierkanne geschenkt.' },
   master1: { name: 'Meisterlich', desc: 'Entdecke ein Meisterrezept.' },
   masterAll: { name: 'Großmeisterin des Tees', desc: 'Entdecke alle Meisterrezepte.' },
-  pairs4: { name: 'Gute Gesellschaft', desc: 'Entdecke 4 Lieblingspaare.' },
-  pairsAll: { name: 'Für jeden Tee ein Keks', desc: 'Entdecke alle Lieblingspaare.' },
+  pairs4: { name: 'Gute Gesellschaft', desc: 'Entdecke 4 Traumpaare.' },
+  pairsAll: { name: 'Für jeden Tee ein Keks', desc: 'Entdecke alle Traumpaare.' },
   passFull: { name: 'Weitgereist', desc: 'Sammle alle Stempel im Reisepass.' },
 };
 
@@ -393,10 +393,10 @@ export const ferneDe = {
     starleaf: { name: 'Sternenblatt', effect: 'Produktion ×1,15', riddle: '„Polarlicht, Salz aus der Geode und Minze aus dem Firn. Schwarz und heiß.“', blurb: 'Die Blätter leuchten nach, wenn die Tasse leer ist.' },
     grand_blend: { name: 'Großer Teehaus-Blend', effect: 'Beim Aufbruch 10 % mehr Reisemarken', riddle: '„Ein Licht aus dem Nebel, ein Funke aus der Glut, ein Lied aus der Stille. Hell und warm.“', blurb: 'Der Abschiedstee vor jeder großen Reise.' },
   },
-  pairsTitle: 'Lieblingspaare',
+  pairsTitle: 'Traumpaare',
   pairsIntro: 'Manche Tees haben einen Lieblingskeks. Stell beide zusammen auf einen Platz der Tageskarte (die Keksdose darf nicht leer sein). Ein entdecktes Paar verdoppelt den Keksbonus seines Platzes.',
   pairUnknown: 'Ein Tee der {species} mit {dough}',
-  pairFound: 'Lieblingspaar entdeckt!',
+  pairFound: 'Traumpaar entdeckt!',
   pairs: {
     sunday: { name: 'Sonntagsbesuch', desc: 'Honig-Weißer mit Butterkeks. Wie bei Oma, nur im All.' },
     breakfast: { name: 'Stationsfrühstück', desc: 'Stationsklassiker mit Zimtkeks. Ada isst den Keks zuerst.' },
@@ -436,13 +436,14 @@ export const ferneDe = {
     ember: 'Klickwert +30 %',
     quiet: 'Abwesenheitsertrag +25 %',
   },
+  tab: 'Ferne & Pass',
   pageMasters: 'Meisterrezepte',
-  pagePairs: 'Lieblingspaare',
+  pagePairs: 'Traumpaare',
   pageSigs: 'Signaturen',
   noteToast: 'Rätselzettel: {name}',
   trioToast: 'Die Dreierkanne: jetzt drei Zutaten pro Rezept!',
   stampToast: 'Stempel: {name}',
-  pairToast: 'Lieblingspaar: {name}',
+  pairToast: 'Traumpaar: {name}',
   masterToast: 'Meisterrezept: {name} ({effect})',
   blendMarks: 'Großer Teehaus-Blend: +{n} Marken',
 };

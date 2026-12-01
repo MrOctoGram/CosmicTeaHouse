@@ -1,5 +1,5 @@
 // v1.20 „Ferne Gäste“: Inhalte für das Mittelspiel (Stunde 3 bis 15).
-// Sektorgäste, Dreierkanne, Meisterrezepte, Lieblingspaare und der Reisepass.
+// Sektorgäste, Dreierkanne, Meisterrezepte, Traumpaare und der Reisepass.
 // Alles hier bleibt über Reisen erhalten, nur die Zähler in `run` beginnen je Durchlauf neu.
 // Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
 import type { GameState, SectorId } from './engine';
@@ -134,7 +134,7 @@ export function discoverMaster(s: GameState, r: Recipe): MasterId | null {
   return m.id;
 }
 
-// ---------- Lieblingspaare ----------
+// ---------- Traumpaare ----------
 
 export interface PairDef { id: string; sig: string; dough: Dough }
 export const PAIRS: PairDef[] = [
@@ -147,7 +147,7 @@ export const PAIRS: PairDef[] = [
   { id: 'lantern_magic', sig: 'lantern_glow', dough: 'butter' },
   { id: 'whale_song', sig: 'hum_tea', dough: 'lemon' },
 ];
-/** Ein entdecktes Lieblingspaar verdoppelt den Paarbonus seines Platzes. */
+/** Ein entdecktes Traumpaar verdoppelt den Paarbonus seines Platzes. */
 export const PAIR_FAVORITE_MULT = 2;
 
 export function pairAt(s: GameState, slot: number): PairDef | undefined {
@@ -158,7 +158,7 @@ export function pairAt(s: GameState, slot: number): PairDef | undefined {
   return sig ? PAIRS.find((p) => p.sig === sig.id && p.dough === d) : undefined;
 }
 
-/** Neue Lieblingspaare eintragen (Tee und Keks gemeinsam auf einem Platz, Keksdose nicht leer). */
+/** Neue Traumpaare eintragen (Tee und Keks gemeinsam auf einem Platz, Keksdose nicht leer). */
 export function checkPairs(s: GameState): string[] {
   const got: string[] = [];
   for (let i = 0; i < s.menu.length; i++) {
@@ -181,7 +181,7 @@ export interface FarRun { stars: number; orders: number; offline: number; cellar
 export interface FarState {
   /** Entdeckte Meisterrezepte. */
   found: MasterId[];
-  /** Entdeckte Lieblingspaare. */
+  /** Entdeckte Traumpaare. */
   pairs: string[];
   /** Reisepass-Stempel. */
   stamps: string[];
