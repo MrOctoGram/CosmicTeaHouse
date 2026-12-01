@@ -18,7 +18,10 @@
 @keyframes cp-float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 .calm .cp-hero-puff, .calm .sv-steam { animation: none; }
 .cp-rounds { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.cp-round { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.cp-round { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 4px 10px; padding: 10px 12px; }
+.cp-round > .btn { grid-column: 2; justify-self: start; }
+.cp-evening { grid-template-columns: 46px minmax(0, 1fr) auto; }
+.cp-evening > .btn { grid-column: auto; }
 .cp-round.open { background: var(--hi); }
 .cp-round.locked .cp-round-main strong { color: var(--muted); }
 .cp-round-trophy { width: 46px; height: 52px; flex-shrink: 0; }
