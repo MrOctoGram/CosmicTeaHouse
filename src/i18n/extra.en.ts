@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.16.0',
+        date: '01.12.2026',
+        title: 'Rooms come alive',
+        items: [
+          'On phones you can now swipe the kitchen and the greenhouse left and right, just like the shop: stove, kettle and sink, beds, herb shelf and arbor.',
+          'Both rooms follow the shop’s light: by day a sunbeam falls through the porthole, in the evening the sky turns rosy, at night fireflies dance between the herbs.',
+          'Weather: on rainy days rain runs down the glass, on meteor shower days shooting stars streak past every window, the shop’s too (just to look at, not to catch). The day board tells you what’s on today.',
+          'New housemates: Sugarlump the kitchen cat naps in a basket by the stove (and is wide awake at night), and Earl the greenhouse snail slowly crawls across the floor. Give them a tap!',
+          'More life in the kitchen: steam rises from the kettle, the pot lid rattles and bubbles, pots sway and the cuckoo clock ticks. In the greenhouse, star moths flutter by day.',
+        ],
+      },
+      {
         version: '1.15.1',
         date: '01.12.2026',
         title: 'Pirates at your pace',

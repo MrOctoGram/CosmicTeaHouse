@@ -3,7 +3,7 @@ import { SPECIES, STORY_CHAPTERS, SpeciesId } from '../game/data';
 import { FISH, FishId, regularPresent, speciesDef } from '../game/engine';
 import { TEA_FACTS } from '../game/tea';
 import type { Dict } from '../i18n';
-import { dailySpecial, dayPhase, dayPick, isSunday, rainyDay, boardIndex } from '../life';
+import { dailySpecial, dayPhase, dayPick, isSunday, rainyDay, boardIndex, starShowerDay } from '../life';
 import { game } from '../store';
 import { useL } from './hooks';
 import { sigText } from './text';
@@ -38,7 +38,7 @@ export function DayBoard() {
   const now = new Date();
   const phase = dayPhase(now);
   const special = dailySpecial(now, game.discovered);
-  const tags = [T[phase], isSunday(now) ? T.sunday : '', rainyDay(now) ? T.rainy : ''].filter(Boolean);
+  const tags = [T[phase], isSunday(now) ? T.sunday : '', rainyDay(now) ? T.rainy : '', starShowerDay(now) ? L.life.rooms.weatherStars : ''].filter(Boolean);
   return (
     <div class="dayboard" aria-label={T.board}>
       <span class="dayboard-tags">{tags.join(' · ')}</span>
@@ -192,6 +192,19 @@ export function WindowRain() {
   return (
     <g class="window-rain" stroke="#E6F7FA" stroke-width="2" stroke-linecap="round" opacity="0.55">
       {RAIN.map(([x, y, d], i) => <line key={i} x1={x} y1={y} x2={x - 6} y2={y + 18} style={{ animationDelay: `${d}s` }} />)}
+    </g>
+  );
+}
+/** Meteorschauer am Ladenfenster (v1.16, nur Kulisse). */
+export function WindowMeteors() {
+  if (!starShowerDay(new Date())) return null;
+  return (
+    <g class="room-meteors" aria-hidden="true">
+      {[[360, 70, 0], [470, 120, -2.1], [420, 50, -4.3], [500, 180, -1.2]].map(([x, y, d], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(0.7)`}><g class="meteor" style={{ animationDelay: `${d}s` }}>
+          <path d="M0 0 L-70 -30" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round" opacity="0.8" /><circle r="4" fill="#FFFFFF" />
+        </g></g>
+      ))}
     </g>
   );
 }

@@ -1948,6 +1948,68 @@ html.resting .pop { display: none; }
   .more-menu .more-talents { display: flex; }
 }
 
+/* ---------- v1.16 Lebendige Räume: Teeküche und Gewächshaus ---------- */
+.room-scroll { position: absolute; inset: 0; }
+.room-inner { position: relative; width: 100%; height: 100%; }
+.room-pages { display: none; }
+.room-pet { position: absolute; z-index: 7; background: none; border: none; padding: 0; border-radius: 40%; cursor: pointer; }
+.room-pet:focus-visible { outline: 3px dashed var(--amber, #E9A23B); outline-offset: 2px; }
+.room-say { z-index: 13; }
+.room-stage.light-night .gh-glow { fill-opacity: 1; }
+@media (max-width: 900px) {
+  .app .room-stage { aspect-ratio: auto; height: clamp(250px, calc(100dvh - 430px), 440px); }
+  .room-scroll {
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y;
+  }
+  .room-scroll::-webkit-scrollbar { display: none; }
+  .room-inner { width: auto; aspect-ratio: 800 / 420; }
+  .room-pages { display: flex; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9; box-shadow: 2px 2px 0 var(--drop, rgba(0,0,0,0.3)); }
+  .room-pages button.on { background: var(--amber); color: var(--ink); }
+}
+
+/* Teeküche: Dampf, Deckel, Blasen, Töpfe, Radio, Uhr, Katze */
+.kt-steam path { animation: steam 2.4s ease-in-out infinite; transform-box: fill-box; }
+.kt-steam path + path { animation-delay: -1.2s; }
+.kt-lid { animation: kt-rattle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kt-rattle { 0%, 70%, 100% { transform: none; } 74% { transform: translateY(-3px) rotate(-3deg); } 78% { transform: translateY(-1px) rotate(2deg); } 82% { transform: translateY(-3px) rotate(-1deg); } 86% { transform: none; } }
+.kt-bubble { animation: kt-bubble 2.2s ease-out infinite; opacity: 0; transform-box: fill-box; }
+.kt-bubble.b1 { animation-delay: -0.7s; } .kt-bubble.b2 { animation-delay: -1.5s; }
+@keyframes kt-bubble { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-46px) scale(1.2); opacity: 0; } }
+.kt-pot { animation: swing 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+.kt-pot:nth-child(2n) { animation-delay: -2.4s; }
+.kt-carousel { animation: hover 5s ease-in-out infinite; }
+.kt-note { animation: kt-note 2.6s ease-out infinite; }
+@keyframes kt-note { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(12px, -24px); opacity: 0; } }
+.kt-art .clock-hand { animation: tick 60s steps(60) infinite; transform-box: view-box; transform-origin: 80px 194px; }
+.kt-beam { animation: kt-beam 7s ease-in-out infinite; }
+@keyframes kt-beam { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.22; } }
+.kt-cat.asleep .kt-cat-body { animation: kt-breathe 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kt-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.05); } }
+.kt-zzz text { animation: kt-zzz 3.6s ease-out infinite; opacity: 0; }
+.kt-zzz text + text { animation-delay: -1.8s; }
+@keyframes kt-zzz { 0% { transform: translate(0, 4px); opacity: 0; } 30% { opacity: 0.8; } 100% { transform: translate(10px, -16px); opacity: 0; } }
+.kt-cat.awake .kt-cat-head { animation: kt-look 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kt-look { 0%, 40%, 100% { transform: rotate(0); } 50%, 80% { transform: rotate(-8deg); } }
+
+/* Gewächshaus: Schnecke, Falter, Windspiel */
+.gh-snail { animation: gh-crawl 90s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes gh-crawl { 0% { transform: translateX(0); } 47% { transform: translateX(120px); } 50% { transform: translateX(120px) scaleX(-1); } 97% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0); } }
+.room-butterflies .bfly { animation: bfly 9s ease-in-out infinite; }
+.room-butterflies .b1 { animation-delay: -4s; animation-duration: 11s; }
+@keyframes bfly { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(60px, -30px); } 50% { transform: translate(120px, 10px); } 75% { transform: translate(40px, 24px); } }
+.room-butterflies .wing { animation: bwing 0.35s ease-in-out infinite alternate; transform-box: fill-box; }
+.room-butterflies .wing.l { transform-origin: 100% 60%; } .room-butterflies .wing.r { transform-origin: 0 60%; }
+@keyframes bwing { to { transform: scaleX(0.35); } }
+.gh-chimes { animation: swing 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+
+/* Wetter hinter dem Glas */
+.room-meteors .meteor { animation: meteor 6s linear infinite; opacity: 0; }
+@keyframes meteor { 0% { transform: translate(0, 0); opacity: 0; } 2% { opacity: 1; } 12% { transform: translate(150px, 64px); opacity: 0; } 100% { transform: translate(150px, 64px); opacity: 0; } }
+.room-rain line { animation: rain-fall 1.1s linear infinite; }
+.calm .room-meteors .meteor { animation: none; opacity: 0.8; }
+.calm .room-rain line, .calm .room-say { animation: none; }
+.calm .kt-zzz text { opacity: 0.7; }
 /* v1.15.1 Piraten: Pause und Anlagen-Rollen */
 .td-role { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: #FFD447; line-height: 1.2; }
 .tower-legend .td-role { display: inline; }

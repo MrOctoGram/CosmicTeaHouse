@@ -11,6 +11,7 @@ import { useL } from './hooks';
 import { clock } from './Minigames';
 import { Spark, starPath } from './stageArt';
 import { openModal, toast } from './uistate';
+import { RoomCritters, RoomLife, RoomStage, RoomWeather, SKY, roomLife } from './Rooms';
 
 const INK = '#3B2A2F';
 const thin = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -44,7 +45,25 @@ function Bed({ x, w, st, n, seed }: { x: number; w: number; st: number; n: numbe
 }
 
 /** Die Szene des Gewächshauses (800×420 wie der Laden). */
-export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: number; frame: number; decor: GreenDecor[]; gardens: number; calm?: boolean }) {
+/** Earl, die Gewächshausschnecke, kriecht gemächlich über den Boden. */
+function Snail() {
+  return (
+    <g transform="translate(480 384)"><g class="gh-snail">
+      <g {...thin} stroke-width="2.5">
+        <path d="M-4 0 q-4 -10 6 -12 h38 q8 0 10 -8 l3 -12 M48 -20 l7 -10" fill="#B5CF8E" />
+        <circle cx="50" cy="-33" r="2.5" fill={INK} stroke="none" /><circle cx="56" cy="-31" r="2.5" fill={INK} stroke="none" />
+        <path d="M-6 0 h52 q4 0 4 -4" fill="none" />
+        <circle cx="16" cy="-20" r="18" fill="#E9A23B" />
+        <path d="M16 -20 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6" fill="none" stroke-width="2" />
+        <circle cx="42" cy="-14" r="1.6" fill={INK} stroke="none" />
+      </g>
+      <path d="M-40 2 h34" stroke="#E6F7FA" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+    </g></g>
+  );
+}
+
+export function GreenhouseArt({ level, frame, decor, gardens, calm, life }: { level: number; frame: number; decor: GreenDecor[]; gardens: number; calm?: boolean; life?: RoomLife }) {
+  const sky = SKY[life?.light ?? 'night'];
   const fc = GREEN_FRAMES[frame] ?? GREEN_FRAMES[0];
   // Nur Stücke zeigen, die auf dieser Stufe schon freigeschaltet sind (nach einer Reise kann die Wunschliste weiter sein).
   const has = (d: GreenDecor) => decor.includes(d) && level >= (GREEN_DECOR.find((x) => x.id === d)?.level ?? 99);
@@ -56,13 +75,14 @@ export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: n
   return (
     <svg class={`gh-art lv${level} ${calm ? 'calm' : ''}`} viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="gh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232650" /><stop offset="1" stop-color="#3B3F7A" /></linearGradient>
+        <linearGradient id="gh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={life ? sky[0] : '#232650'} /><stop offset="1" stop-color={life ? sky[1] : '#3B3F7A'} /></linearGradient>
       </defs>
       {/* Weltraum hinter dem Glas */}
       <rect width="800" height="420" fill="url(#gh-sky)" />
       <g fill="#FFF8D6">{[[60, 50], [180, 30], [300, 70], [520, 40], [660, 80], [740, 30], [420, 20], [120, 120], [700, 150]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 2 : 3} />)}</g>
       <circle cx="650" cy="90" r="34" fill="#F4E3B0" stroke={INK} stroke-width="4" />
       <circle cx="640" cy="84" r="6" fill="#E3CC8A" /><circle cx="660" cy="100" r="4" fill="#E3CC8A" />
+      {life && <RoomWeather weather={life.weather} area={[0, 0, 800, 330]} />}
 
       {/* Glashaus: Stufe 1 nur ein Frühbeet, ab Stufe 2 Glaswände, ab 3 Spitzdach, ab 5 Kuppel, 6 Kristalldach */}
       {level >= 2 && (
@@ -158,6 +178,9 @@ export function GreenhouseArt({ level, frame, decor, gardens, calm }: { level: n
         </g>
       ))}
 
+      {life && <RoomCritters light={life.light} />}
+      {life && level >= 2 && <Snail />}
+
       {/* Deko */}
       {has('pond') && (
         <g {...thin}>
@@ -232,9 +255,12 @@ export function GreenhouseScene() {
     }
   };
   const ready = gardenAvailable(game);
+  const life = roomLife();
   return (
     <section class={`card greenhouse ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.green.title}>
-      <div class="gh-stage"><GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} /></div>
+      <RoomStage light={life.light} pages={L.life.rooms.pagesGreen}
+        art={<GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} />}
+        pets={g.level >= 2 ? [{ x: 460, y: 340, w: 200, h: 60, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines }] : []} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.green.levelNames[g.level - 1]}</strong>
