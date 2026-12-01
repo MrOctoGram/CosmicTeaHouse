@@ -477,6 +477,8 @@ const SIGN: Record<ShopStyle['sign'], { board: string; text: string; glow?: stri
 };
 
 export interface OutsideProps {
+  /** v1.33 Ausbaustufe des Teehauses (1–10). */
+  house?: number;
   shop: ShopStyle;
   name: string;
   guests: SpeciesId[];
@@ -488,7 +490,7 @@ export interface OutsideProps {
 }
 
 /** Der Laden von außen: Fassade, Markise, Schild, Vorplatz und ein paar Gäste. */
-export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: OutsideProps) {
+export function OutsideView({ shop, name, guests, buildings, teapot, weeds, house = 1 }: OutsideProps) {
   const facade = FACADE_COLORS[shop.facade] ?? FACADE_COLORS[0];
   const awning = AWNING_COLORS[shop.awning] ?? AWNING_COLORS[0];
   const sign = SIGN[shop.sign];
@@ -523,6 +525,28 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: Ou
         {buildings.kettle > 0 && (<>
           <rect x="540" y="96" width="30" height="50" fill="#C8693F" />
           <path class="ov-steam" d="M555 88 q-10 -12 0 -24 q10 -12 0 -24" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.8" />
+        </>)}
+        {/* v1.33 Ausbau: Glaskuppel (4), Obergeschoss (3), Seitenflügel (2) */}
+        {house >= 4 && (<>
+          <path d="M340 64 a60 60 0 0 1 120 0 z" fill="#A9D8E0" fill-opacity="0.55" />
+          <path d="M400 6 v58 M358 36 q42 -26 84 0" fill="none" stroke-width="3" />
+          <circle cx="424" cy="30" r="4" fill="#FFF8D6" stroke="none" />
+        </>)}
+        {house >= 3 && (<>
+          <rect x="250" y="62" width="300" height="110" rx="20" fill={shade(facade, -0.12)} />
+          {[320, 400, 480].map((x) => <circle key={x} cx={x} cy="98" r="15" fill="#FFF3B0" />)}
+          <path d="M262 62 h276" stroke-width="5" />
+        </>)}
+        {house >= 2 && (<>
+          <path d="M80 384 V252 q0 -20 20 -20 h74 V384 Z" fill={shade(facade, -0.08)} />
+          <path d="M720 384 V252 q0 -20 -20 -20 h-74 V384 Z" fill={shade(facade, -0.08)} />
+          <circle cx="126" cy="292" r="20" fill="#FFF3B0" /><circle cx="674" cy="292" r="20" fill="#FFF3B0" />
+          <path d="M96 340 h60 M644 340 h60" stroke-width="3" />
+        </>)}
+        {house >= 4 && (<>
+          <path d="M110 232 v-46" stroke-width="3" /><circle class="ov-beacon" cx="110" cy="182" r="6" fill="#F2B5B0" />
+          <ellipse cx="676" cy="228" rx="42" ry="8" fill="#9AA3B5" />
+          <path d="M650 214 q4 -14 22 -14 h10 l10 10 l-10 10 h-10 q-18 0 -22 -6 z" fill="#A99BD6" stroke-width="3" />
         </>)}
         <path d="M170 380 V170 Q400 120 630 170 V380 Z" fill={facade} />
         <path d="M170 170 Q400 120 630 170" fill="none" stroke-width="5" />

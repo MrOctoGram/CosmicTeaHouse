@@ -1,6 +1,7 @@
 // v1.16 „Lebendige Räume“: gemeinsame Bausteine für Teeküche und Gewächshaus.
 // Wischen zwischen drei Seiten (Handy), Tageslicht wie im Laden, Wetter am Fenster und kleine Mitbewohner.
 import { EggId, pokeEgg } from './Eggs';
+import { HouseFrame } from './HouseWorld';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { effectiveLight } from '../game/engine';
@@ -109,8 +110,8 @@ function usePager() {
 export interface Pet { x: number; y: number; w: number; h: number; label: string; lines: string[]; sleepy?: boolean; egg?: EggId }
 
 /** Ein Raum: Bild, Licht, Mitbewohner zum Antippen und (auf dem Handy) drei Seiten zum Wischen. */
-export function RoomStage({ cls, art, light, pages, pets = [] }: {
-  cls?: string; art: ComponentChildren; light: RoomLight;
+export function RoomStage({ cls, art, light, pages, pets = [], place, stage = 1 }: {
+  cls?: string; art: ComponentChildren; light: RoomLight; place?: 'kitchen' | 'greenhouse'; stage?: number;
   pages: { label: string; left: string; center: string; right: string }; pets?: Pet[];
 }) {
   const { ref, page, onScroll, goPage } = usePager();
@@ -132,6 +133,7 @@ export function RoomStage({ cls, art, light, pages, pets = [] }: {
       <div class="room-scroll" ref={ref} onScroll={onScroll}>
         <div class="room-inner">
           <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
+          <HouseFrame place={place ?? 'kitchen'} stage={place ? stage : 1}>
           {art}
           <div class="light-overlay" aria-hidden="true" />
           {pets.map((p, i) => (
@@ -149,6 +151,7 @@ export function RoomStage({ cls, art, light, pages, pets = [] }: {
                 style={{ ...pos, bottom: `${100 - (p.y / 420) * 100 + 2}%` }}>{say.text}</div>
             );
           })()}
+          </HouseFrame>
         </div>
       </div>
       <div class="room-pages scene-pages" role="tablist" aria-label={pages.label}>

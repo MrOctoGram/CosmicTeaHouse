@@ -1,3 +1,4 @@
+import { HouseCard } from './House';
 import { useState } from 'preact/hooks';
 import { BUILDINGS, BUILDING_STAGES } from '../game/data';
 import {
@@ -76,6 +77,7 @@ export function Buildings() {
       </div>
 
       <NextBuy />
+      <HouseCard />
       {game.undo && game.undo.until > game.time && (
         <button type="button" class="undo" onClick={() => { if (undoPurchase(game)) { play('page'); notify(); } }}>
           {fill(L.ui.undo, { s: Math.ceil(game.undo.until - game.time) })} · {fill(L.ui.bought, { n: game.undo.count, name: L.buildings[game.undo.buildingId].name })}

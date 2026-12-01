@@ -1,3 +1,4 @@
+import { HouseFrame } from './HouseWorld';
 import { ShopEggs } from './Eggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
@@ -166,6 +167,7 @@ export function Scene() {
     <div class="scene-scroll" ref={scroller} onScroll={onScroll}>
     <div class={`scene light-${effectiveLight(game.shop.light)} sector-${game.journey.sector} ${regulars.length > 4 ? 'many' : ''} ${piratesAlarm(game) ? 'alarm' : ''}`}>
       <span class="scene-snap s0" /><span class="scene-snap s1" /><span class="scene-snap s2" />
+      <HouseFrame place="shop" stage={game.house ?? 1}>
       <svg class="scene-bg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <WallDefs shop={game.shop} />
@@ -264,6 +266,7 @@ export function Scene() {
       {spirit && <SpiritGhost />}
 
       {pops.map((p) => <span key={p.id} class={`pop ${p.ghost ? 'ghost-pop' : ''}`} style={{ left: `${p.x}%`, top: `calc(${p.y}% + var(--pop-dy, 0%))` }} aria-hidden="true">{p.text}</span>)}
+      </HouseFrame>
     </div>
     </div>
 

@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.33.0',
+        date: '01.12.2026',
+        title: 'Das Teehaus wächst',
+        items: [
+          'Neu: Teehaus ausbauen. In zehn Stufen wird aus dem einen Raum eine riesige Station, die ersten vier sind jetzt da: Seitenräume, Galerie, Glasdach.',
+          'Mit jeder Stufe zoomt die Ansicht ein Stück heraus. Der alte Laden wird kleiner, rundherum entstehen neue Bereiche voller Gäste.',
+          'Teeküche und Gewächshaus wachsen mit: Vorratskammer, Koch-Roboter, hängende Gärten, Glaskuppel.',
+          'Auch von außen sieht man den Ausbau: Seitenflügel, Obergeschoss, Kuppel und Landeplatz.',
+          'Jede Ausbaustufe gibt +5 % Produktion.',
+        ],
+      },
+      {
         version: '1.31.0',
         date: '01.12.2026',
         title: 'Feinschliff und kleine Geheimnisse',
