@@ -1,0 +1,25 @@
+// Texte für v1.9 „Keksregal“: drei Dosen, neue Teige, Kekse zum Tee, Glücksbleche.
+
+export const kekseDe = {
+  shelf: 'Keksregal',
+  shelfHint: 'Bis zu drei Dosen, je Teigsorte eine. Jede volle Dose wirkt gleichzeitig.',
+  shelfEmpty: 'Das Keksregal ist leer. In der Teeküche wartet der Sternenofen.',
+  jarLine: '{n} {name} · noch etwa {t}',
+  replaceWarn: 'Das Regal ist voll. Eine neue Sorte ersetzt die leerste Dose ({name}).',
+  addTo: 'Kommt in die Dose mit {name}.',
+  doughLocked: 'ab {n} Backschichten',
+  newDough: 'Neuer Teig freigeschaltet: {name}!',
+  pairTitle: 'Keks zum Tee',
+  pairNone: 'kein Keks',
+  pairPick: 'Keks zum Tee wählen',
+  pairBest: 'Lieblingspaar +{pct}',
+  pairOk: 'Keks dazu +{pct}',
+  pairEmpty: 'Dose leer',
+  pairHint: 'Ein Keks zum Tee gibt +4 % Produktion, ein Lieblingspaar (gleiches Aroma) +8 %. Gäste naschen dann aber schneller aus der Dose.',
+  pairTotal: 'Kekse zum Tee: +{pct}',
+  lucky: 'Glücksblech! ×3',
+  luckyLabel: 'Glücksblech',
+  heat: 'Der Ofen glüht!',
+  countsLucky: 'Perfekt {p} · Gut {g} · Glück {l} · Verbrannt {b}',
+  aromaLike: 'mag {aromas}',
+};

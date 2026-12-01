@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.9.0',
+        date: '01.12.2026',
+        title: 'Keksregal',
+        items: [
+          'Statt einer Keksdose gibt es ein Keksregal mit drei Dosen, je Teigsorte eine. Alle wirken gleichzeitig, die Dosen stehen nebeneinander auf dem Tresen.',
+          'Kekse zum Tee: Auf der Tageskarte legst du jedem Tee einen Keks dazu. Das gibt +4 % Produktion, ein Lieblingspaar mit gleichem Aroma (♥) sogar +8 %. Die Gäste halten den Keks dann neben ihrer Tasse, naschen aber schneller.',
+          'Zwei neue Teige: Zimt (Sternschnuppen-Glück hält 25 % länger) ab 3 Backschichten, Zitrone (+25 % Belohnung in Minispielen) ab 8 Backschichten. Sechs neue Keksrezepte.',
+          'Mehr Abwechslung im Ofen: Glücksbleche glänzen golden und zählen dreifach, und einmal pro Schicht glüht der Ofen kurz auf.',
+          'Beim Auswählen siehst du, zu welchen Aromen ein Keks passt und in welche Dose er kommt. Ist das Regal voll, wird vorher angezeigt, welche Dose Platz macht.',
+        ],
+      },
+      {
         version: '1.8.1',
         date: '01.12.2026',
         title: 'Die Kanne angelt',

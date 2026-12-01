@@ -7,6 +7,7 @@ import { lifeDe } from './life.de';
 import { sogDe } from './sog.de';
 import { reiseDe } from './reise.de';
 import { masteryDe } from './mastery.de';
+import { kekseDe } from './kekse.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -18,10 +19,11 @@ export const de = {
   sog: sogDe,
   reise: reiseDe,
   mastery: masteryDe,
+  kekse: kekseDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.8.1',
+    version: 'Prototyp v1.9.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

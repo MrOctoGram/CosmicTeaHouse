@@ -12,7 +12,7 @@ import { ActivitiesButton, DesignMenu } from './Activities';
 import { CueBubble, guestCue } from './Campaign';
 import { TasksButton } from './Tasks';
 import { OrderBubble } from './Orders';
-import { CookieJarArt } from './Bakery';
+import { CookieArt, CookieJarArt } from './Bakery';
 import { openModal, toast } from './uistate';
 import { CounterTraces, CounterWear, SpeechBubble, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
@@ -226,7 +226,7 @@ export function Scene() {
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <CounterTraces />
-      {game.bakery.jar && <CookieJarArt n={game.bakery.jar.n} dough={game.bakery.jar.dough} />}
+      {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAvailable(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />
       {game.journey.sector !== 'home' && <SectorFx sector={game.journey.sector} />}
@@ -547,9 +547,14 @@ function sipVars(seed: number): Record<string, string> {
 /** Tasse vor dem Gast; ab und zu wird sie zum Schluck angehoben. */
 function HeldCup({ cup, recipe }: { cup: CupStyle; recipe: Recipe | null }) {
   const look = lookForRecipe(recipe, cup, (id) => game.decor[id]);
+  // Keks zum Tee: liegt neben der Tasse, solange die passende Dose nicht leer ist.
+  const slot = recipe ? game.menu.indexOf(recipe) : -1;
+  const d = slot >= 0 ? game.menuCookies?.[slot] : null;
+  const jar = d ? game.bakery.jars.find((j) => j.dough === d && j.n > 0) : undefined;
   return (
     <span class={`held-cup kind-${look.kind}`}>
       <CupArt look={look} />
+      {jar && <span class="held-cookie"><CookieArt dough={jar.dough} shape={jar.shape} /></span>}
     </span>
   );
 }

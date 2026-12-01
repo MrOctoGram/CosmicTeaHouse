@@ -3,6 +3,7 @@ import { BASE_IDS, BaseTea, IngredientId, Recipe, SIGNATURES, SPECIES, TEMP_IDS,
 import {
   bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
   recipeKey, setMenuSlot, speciesDef, signatureFor, speciesShares, unlockedIngredients,
+  Dough, PAIR_BONUS, PAIR_BONUS_BEST, isBestPair, jarFor, pairBonus, pairingMultiplier, setMenuCookie,
 } from '../game/engine';
 import { game, notify } from '../store';
 import { play, unlockAudio } from '../audio';
@@ -13,7 +14,7 @@ import { closeModal, openModal, toast } from './uistate';
 import { recipeName, recipeTags, sigText } from './text';
 import { DecorCup } from './Minigames';
 import { OrdersStrip } from './Orders';
-import { JarStatus } from './Bakery';
+import { CookieArt, JarStatus } from './Bakery';
 import { DayBoard, TeaFactLine } from './Life';
 
 export function MenuPanel() {
@@ -36,12 +37,13 @@ export function MenuPanel() {
       <div class="panel-head">
         <h2 id="menu-title">{L.ui.menu}</h2>
         <span class="good-text">{fill(L.ui.menuBonus, { n: k.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) })}</span>
+        {pairingMultiplier(game) > 1 && <span class="good-text">{fill(L.kekse.pairTotal, { pct: pct(pairingMultiplier(game) - 1) })}</span>}
         <button type="button" class="btn small" onClick={() => openModal({ kind: 'brewing' })}>{L.ui.toBrewing}</button>
       </div>
 
       <DayBoard />
       <OrdersStrip />
-      <JarStatus />
+      <JarStatus compact />
 
       {critic && (
         <div class="critic" role="status">
@@ -75,6 +77,7 @@ export function MenuPanel() {
                   </span>
                   {critic && criticSatisfiedBy(critic, r) && <span class="good-text">★ {L.ui.critic}</span>}
                 </button>
+                <CookiePair slot={i} recipe={r} />
                 <span class="slot-links">
                   {(() => {
                     const sig = signatureFor(r);
@@ -93,10 +96,41 @@ export function MenuPanel() {
           </div>
         ))}
       </div>
+      {game.bakery.jars.length > 0 && <p class="muted small-text">{L.kekse.pairHint}</p>}
       <p class="muted small-text">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map((sp) => `${L.species[sp.id].name} ${pct(shares[sp.id])}`).join(' · ')}
       </p>
     </section>
+  );
+}
+
+/** Keks zum Tee: Auswahl aus den Dosen im Keksregal. */
+function CookiePair({ slot, recipe }: { slot: number; recipe: Recipe }) {
+  const { L, fill, pct } = useL();
+  const chosen = game.menuCookies?.[slot] ?? null;
+  const options = [...new Set([...game.bakery.jars.map((j) => j.dough), ...(chosen ? [chosen] : [])])] as Dough[];
+  if (!options.length) return null;
+  const pick = (d: Dough | null) => { setMenuCookie(game, slot, d); play('page'); notify(); };
+  const bonus = pairBonus(game, slot);
+  return (
+    <div class="pair-row" role="radiogroup" aria-label={L.kekse.pairPick}>
+      <span class="pair-label">{L.kekse.pairTitle}</span>
+      <button type="button" role="radio" aria-checked={!chosen} class={`chip pair-chip none ${!chosen ? 'on' : ''}`} onClick={() => pick(null)}>{L.kekse.pairNone}</button>
+      {options.map((d) => {
+        const j = jarFor(game, d);
+        const best = isBestPair(recipe, d);
+        return (
+          <button key={d} type="button" role="radio" aria-checked={chosen === d} class={`chip pair-chip ${chosen === d ? 'on' : ''} ${best ? 'best' : ''}`} onClick={() => pick(d)}
+            aria-label={L.v1.bakery.doughs[d].name}
+            title={`${L.v1.bakery.doughs[d].name}: ${best ? fill(L.kekse.pairBest, { pct: pct(PAIR_BONUS_BEST) }) : fill(L.kekse.pairOk, { pct: pct(PAIR_BONUS) })}`}>
+            <CookieArt dough={d} shape={j?.shape ?? 'star'} />{best && <span aria-hidden="true">♥</span>}
+          </button>
+        );
+      })}
+      {chosen && (bonus > 0
+        ? <span class="pair-tag">{fill(bonus >= PAIR_BONUS_BEST ? L.kekse.pairBest : L.kekse.pairOk, { pct: pct(bonus) })}</span>
+        : <span class="pair-tag empty">{L.kekse.pairEmpty}</span>)}
+    </div>
   );
 }
 
