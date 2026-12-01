@@ -9,6 +9,7 @@ import { reiseDe } from './reise.de';
 import { masteryDe } from './mastery.de';
 import { kekseDe } from './kekse.de';
 import { dekoDe } from './deko.de';
+import { meinsDe } from './meins.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -22,10 +23,11 @@ export const de = {
   mastery: masteryDe,
   kekse: kekseDe,
   deko: dekoDe,
+  meins: meinsDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.10.0',
+    version: 'Prototyp v1.11.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -252,10 +254,10 @@ export const de = {
     pattern: 'Muster',
     face: 'Gesicht',
     hat: 'Hut',
-    patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', hearts: 'Herzen', stars: 'Sterne' },
+    patterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', checks: 'Karos', hearts: 'Herzen', stars: 'Sterne', waves: 'Wellen', moons: 'Monde' },
     faces: { smile: 'Lächeln', happy: 'Fröhlich', sleepy: 'Verschlafen', cat: 'Katze' },
-    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', flower: 'Blume', crown: 'Krone' },
-    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel' },
+    hats: { none: 'Ohne', bow: 'Schleife', beanie: 'Mütze', party: 'Partyhut', flower: 'Blume', crown: 'Krone', chef: 'Kochmütze', antenna: 'Antennen' },
+    locks: { stars5: 'Fange 5 Sternschnuppen', garden: 'Spiele eine Runde im Kräutergarten', lumids: 'Begrüße die Lumiden', goal: 'Erreiche das Prototyp-Ziel', bakery: 'Backe 3 Schichten in der Keksbäckerei', fishing: 'Gehe 3-mal angeln', mastery: 'Erreiche Meisterschaft 3 in einem Minispiel', achievements20: 'Sammle 20 Erfolge' },
     locked: 'Gesperrt: {how}',
     reset: 'Zurück zum Standard',
     color: 'Farbe {n}',

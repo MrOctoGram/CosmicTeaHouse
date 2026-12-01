@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.11.0',
+        date: '01.12.2026',
+        title: 'All mine',
+        items: [
+          'Your teapot gets a name. It sits on a little tag, and regulars greet the teapot by name now and then.',
+          'More for the teapot: a pattern colour of your choice, accessories (scarf, glasses, freckles, pearl necklace, monocle), three new patterns (checks, waves, moons) and three new hats (party hat, chef’s hat, antennae).',
+          'Some parts are earned in minigames: the chef’s hat after 3 baking shifts, waves after 3 fishing trips, antennae at mastery 3.',
+          'New in the shop: curtains for the round window (lace, linen, velvet, starry fabric, bead strings) and a counter cloth. The scallop edge takes on the colour of your awning.',
+        ],
+      },
+      {
         version: '1.10.0',
         date: '01.12.2026',
         title: 'Fine cups',
