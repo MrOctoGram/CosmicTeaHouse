@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, JSX } from 'preact';
 import { SPECIES } from '../game/data';
 import {
-  FISH, GRAND_GOAL_MARKS, SectorId, WALL_COLORS, lifetimeTotal,
+  FISH, GRAND_GOAL_MARKS, STEEP_GOAL_STEP, grandGoal, SectorId, WALL_COLORS, lifetimeTotal,
 } from '../game/engine';
 import {
   INVITES, InviteId, KRUEMEL_CHAPTERS, STEEP_BONUS, celebrateFest, festReady, finishKruemel, inviteDef, inviteDone, inviteProgress,
@@ -20,7 +20,11 @@ import { OutsideView, shade } from './shopArt';
 import { starPath } from './stageArt';
 import { Modal } from './Modal';
 import { useL } from './hooks';
-import { closeModal, openModal, toast, ui } from './uistate';
+import './fest.css';
+import { closeModal, openModal, toast, ui, type ModalState } from './uistate';
+
+/** Aus einem offenen Fenster in ein anderes wechseln (openModal allein würde nur einreihen). */
+function go(m: ModalState): void { closeModal(); openModal(m); }
 
 const INK = '#3B2A2F';
 type L_ = ReturnType<typeof useL>['L'];
@@ -90,8 +94,8 @@ function InviteCard({ id }: { id: InviteId }) {
           <strong>{inviteName(L, id)}</strong>
           <span class="small-text">{inviteGoal(L, id, fill)}</span>
           {done
-            ? <span class="chip on">{L.fest.prep.accepted}</span>
-            : d.n > 0 && (<span class="invite-prog"><span class="stage-bar"><span style={{ width: `${(prog / d.n) * 100}%` }} /></span><span class="small-text muted">{fill(L.fest.prep.progress, { n: prog, total: d.n })}</span></span>)}
+            ? <span class="invite-ok">✓ {L.fest.prep.accepted}</span>
+            : d.n > 0 && (<span class="invite-prog"><span class="progress"><span style={{ width: `${(prog / d.n) * 100}%`, background: '#E9A23B' }} /></span><span class="small-text muted">{fill(L.fest.prep.progress, { n: prog, total: d.n })}</span></span>)}
         </div>
         <span class="invite-gift" title={L.fest.gifts[gift as keyof typeof L.fest.gifts].name}><GiftArt kind={gift} color={color} /></span>
       </div>
@@ -105,18 +109,18 @@ function InviteCard({ id }: { id: InviteId }) {
 
 export function FestPrep() {
   const { L, fill } = useL();
-  const reach = Math.min(reachMarks(game), GRAND_GOAL_MARKS);
+  const reach = Math.min(reachMarks(game), grandGoal(game));
   return (
     <Modal title={L.fest.prep.title} wide>
       <p>{L.fest.prep.intro}</p>
       <p class="muted small-text">{L.fest.prep.note}</p>
-      <div class="goal-line">
-        <span class="small-text">{fill(L.fest.prep.marks, { n: reach, goal: GRAND_GOAL_MARKS })}</span>
-        <span class="stage-bar wide"><span style={{ width: `${(reach / GRAND_GOAL_MARKS) * 100}%` }} /></span>
+      <div class="fest-goal-line">
+        <span class="small-text">{fill(L.fest.prep.marks, { n: reach, goal: grandGoal(game) })}</span>
+        <span class="progress"><span style={{ width: `${(reach / grandGoal(game)) * 100}%`, background: '#9B8FD0' }} /></span>
       </div>
       <p><strong>{fill(L.fest.prep.count, { n: invitesDone(game), total: INVITES.length })}</strong></p>
       <ul class="invite-list">{INVITES.map((d) => <InviteCard key={d.id} id={d.id} />)}</ul>
-      {festReady(game) && <button type="button" class="btn primary" onClick={() => openModal({ kind: 'festival' })}>{L.fest.ready.start}</button>}
+      {festReady(game) && <button type="button" class="btn primary" onClick={() => go({ kind: 'festival' })}>{L.fest.ready.start}</button>}
     </Modal>
   );
 }
@@ -136,7 +140,7 @@ export function FestReady() {
         <p class="muted small-text">{L.fest.ready.hint}</p>
       </div>
       <div class="row-btns">
-        <button type="button" class="btn primary" onClick={() => { play('discover'); openModal({ kind: 'festival' }); }}>{L.fest.ready.start}</button>
+        <button type="button" class="btn primary" onClick={() => { play('discover'); go({ kind: 'festival' }); }}>{L.fest.ready.start}</button>
         <button type="button" class="btn ghost" onClick={closeModal}>{L.fest.ready.later}</button>
       </div>
     </Modal>
@@ -239,14 +243,15 @@ function BlackKettle() {
 
 /** Das Festfoto: alle in zwei Reihen, die Kanne vorn in der Mitte. Wird auch als PNG gespeichert. */
 function PhotoScene({ svgRef }: { svgRef?: { current: SVGSVGElement | null } }) {
-  const back: InviteId[] = ['bitter', 'pebbles', 'lumids', 'critic', 'vexari'];
+  // Hintere Reihe steht versetzt zwischen der vorderen, damit jedes Gesicht frei bleibt.
+  const back: InviteId[] = ['bitter', 'pebbles', 'critic', 'lumids', 'vexari'];
   const front: InviteId[] = ['glorbs', 'kruemel', 'crew', 'squids'];
   return (
     <svg ref={svgRef} class="fest-photo-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img">
       <Hall />
       <rect x="0" y="420" width="800" height="80" fill="#8A5A3C" stroke={INK} stroke-width="4" />
-      {back.map((id, i) => <Figure key={id} id={id} x={120 + i * 140} y={360} h={170} />)}
-      {front.map((id, i) => <Figure key={id} id={id} x={[95, 235, 565, 705][i]} y={470} h={170} />)}
+      {back.map((id, i) => <Figure key={id} id={id} x={[150, 280, 400, 520, 650][i]} y={325} h={150} />)}
+      {front.map((id, i) => <Figure key={id} id={id} x={[80, 215, 585, 720][i]} y={470} h={155} />)}
       <Teapot look={game.teapot} x={300} y={300} width={200} height={175} />
     </svg>
   );
@@ -484,6 +489,7 @@ export function FestivalStage({ replay }: { replay?: boolean }) {
               <g key={d.id} class={`fest-cup ${phase === 'pour' && !full ? 'tap' : ''}`} transform={`translate(${x} ${TABLE_Y - 2})`}
                 onClick={phase === 'pour' ? (e) => { e.stopPropagation(); pourCup(i); } : undefined}>
                 {phase === 'pour' && !full && <circle cy="-14" r="30" fill="#FFE08A" fill-opacity="0.3" class="fest-glow" />}
+                {phase === 'pour' && !full && <rect x="-40" y="-130" width="80" height="150" fill="transparent" />}
                 <path d="M-15 -24 h30 l-4 22 q-11 6 -22 0 z" fill="#FBF4E6" stroke={INK} stroke-width="3" stroke-linejoin="round" />
                 {full && <path d="M-13 -20 h26 l-1 6 h-24 z" fill={tint} />}
                 <path d="M15 -18 q8 0 7 7 q-1 5 -8 4" fill="none" stroke={INK} stroke-width="3" />
@@ -539,7 +545,7 @@ export function FestivalStage({ replay }: { replay?: boolean }) {
           <div class="fest-choice">
             <p class="talk-narr"><strong>{F.stage.toastChoose}</strong></p>
             {!answered
-              ? F.toast.choices.map((c: FestChoice, i: number) => <button key={i} type="button" class="btn choice-btn" onClick={() => { setToastPick(i); play('serve'); }}>{c.label}</button>)
+              ? F.toast.choices.map((c: FestChoice, i: number) => <button key={i} type="button" class="btn choice" onClick={() => { setToastPick(i); play('serve'); }}>{c.label}</button>)
               : <div class="talk">{F.toast.choices[toastPick!].reply.map((l, i) => <Line key={i} line={l} />)}</div>}
           </div>
         )}
@@ -668,7 +674,7 @@ function PostCredits({ onClose }: { onClose: () => void }) {
           <h3>{P.question}</h3>
           <div class="fest-options">
             <button type="button" class="card fest-option" onClick={onClose}><strong>{P.keep.title}</strong><span class="small-text">{P.keep.desc}</span></button>
-            {steepAvailable(game) && <button type="button" class="card fest-option steep" onClick={() => { setMood(null); openModal({ kind: 'steep' }); }}><strong>{P.steep.title}</strong><span class="small-text">{P.steep.desc}</span></button>}
+            {steepAvailable(game) && <button type="button" class="card fest-option steep" onClick={() => { setMood(null); go({ kind: 'steep' }); }}><strong>{P.steep.title}</strong><span class="small-text">{P.steep.desc}</span></button>}
           </div>
         </div>
       )}
@@ -679,7 +685,7 @@ function PostCredits({ onClose }: { onClose: () => void }) {
 // ---------- Neuer Aufguss ----------
 
 export function SteepModal() {
-  const { L, fill, pct } = useL();
+  const { L, lang, fill, pct } = useL();
   const S = L.fest.steep;
   const next = game.fest.aufguss + 1;
   const palette = L.fest.palettes[Math.min(next - 2, L.fest.palettes.length - 1)];
@@ -701,6 +707,7 @@ export function SteepModal() {
         <section class="card"><h3>{S.resetHead}</h3><ul>{S.reset.map((k) => <li key={k}>{k}</li>)}</ul></section>
       </div>
       <p><strong>{fill(S.bonus, { pct: pct(STEEP_BONUS), x: x(steepMultiplier(game)) })}</strong></p>
+      <p>{fill(S.nextGoal, { n: (GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * game.fest.aufguss)).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB') })}</p>
       {palette && <p>{fill(S.palette, { name: palette })}</p>}
       <div class="row-btns">
         <button type="button" class="btn primary" disabled={!steepAvailable(game)} onClick={go}>{S.confirm}</button>
@@ -720,9 +727,9 @@ export function FestJourneyBox() {
       {fe.aufguss > 1 && <p class="small-text"><strong>{fill(L.fest.aufguss, { n: fe.aufguss })}</strong> · {fill(L.fest.steep.bonusShort, { x: steepMultiplier(game).toLocaleString(undefined, { maximumFractionDigits: 1 }) })}</p>}
       {fe.opened && fe.celebrated === 0 && <p class="small-text">{fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length })}</p>}
       <div class="row-btns">
-        {fe.opened && <button type="button" class="btn small ghost" onClick={() => openModal({ kind: 'festPrep' })}>{L.fest.prep.look}</button>}
-        {festReady(game) && <button type="button" class="btn small primary" onClick={() => openModal({ kind: 'finale' })}>{L.fest.ready.start}</button>}
-        {steepAvailable(game) && <button type="button" class="btn small primary" onClick={() => openModal({ kind: 'steep' })}>{L.fest.steep.journeyButton}</button>}
+        {fe.opened && <button type="button" class="btn small ghost" onClick={() => go({ kind: 'festPrep' })}>{L.fest.prep.look}</button>}
+        {festReady(game) && <button type="button" class="btn small primary" onClick={() => go({ kind: 'finale' })}>{L.fest.ready.start}</button>}
+        {steepAvailable(game) && <button type="button" class="btn small primary" onClick={() => go({ kind: 'steep' })}>{L.fest.steep.journeyButton}</button>}
       </div>
       {steepAvailable(game) && <p class="small-text muted">{L.fest.steep.journeyText}</p>}
     </section>
@@ -759,7 +766,7 @@ export function KruemelModal({ chapter }: { chapter: number }) {
       <div class="talk">{ch.lines.slice(0, n).map((l, i) => <Line key={i} line={l} />)}</div>
       {n < ch.lines.length && <button type="button" class="btn primary" onClick={() => { setN(n + 1); play('page'); }}>{L.fest.stage.next} ›</button>}
       {n >= ch.lines.length && pick === null && (
-        <div class="fest-choice">{ch.choices.map((c, i) => <button key={i} type="button" class="btn choice-btn" onClick={() => choose(i)}>{c.label}</button>)}</div>
+        <div class="fest-choice">{ch.choices.map((c, i) => <button key={i} type="button" class="btn choice" onClick={() => choose(i)}>{c.label}</button>)}</div>
       )}
       {pick !== null && (<>
         <div class="talk">{ch.choices[pick].reply.map((l, i) => <Line key={i} line={l} />)}</div>
@@ -787,9 +794,9 @@ export function FestStorySection() {
     <section class="book-sec fest-story">
       <h3>{L.fest.title}</h3>
       <div class="row-btns">
-        {fe.opened && <button type="button" class="btn small ghost" onClick={() => openModal({ kind: 'festPrep' })}>{L.fest.invitesBook}</button>}
-        {fe.celebrated > 0 && <button type="button" class="btn small ghost" onClick={() => openModal({ kind: 'festival', replay: true })}>{L.fest.replay}</button>}
-        {festReady(game) && <button type="button" class="btn small primary" onClick={() => openModal({ kind: 'finale' })}>{L.fest.ready.start}</button>}
+        {fe.opened && <button type="button" class="btn small ghost" onClick={() => go({ kind: 'festPrep' })}>{L.fest.invitesBook}</button>}
+        {fe.celebrated > 0 && <button type="button" class="btn small ghost" onClick={() => go({ kind: 'festival', replay: true })}>{L.fest.replay}</button>}
+        {festReady(game) && <button type="button" class="btn small primary" onClick={() => go({ kind: 'finale' })}>{L.fest.ready.start}</button>}
       </div>
     </section>
     {fe.aufguss >= 2 && (
@@ -804,7 +811,7 @@ export function FestStorySection() {
               <li key={i} class={done ? 'done' : now ? 'now' : 'locked'}>
                 <span class="book-n">{i + 1}</span>
                 <span class="book-t">{done || now ? c.title : T.ui.locked}</span>
-                {(done || now) && <button type="button" class={`btn small ${now ? 'primary' : 'ghost'}`} onClick={() => openModal({ kind: 'kruemel', chapter: i })}>{now ? T.ui.read : T.ui.reread}</button>}
+                {(done || now) && <button type="button" class={`btn small ${now ? 'primary' : 'ghost'}`} onClick={() => go({ kind: 'kruemel', chapter: i })}>{now ? T.ui.read : T.ui.reread}</button>}
               </li>
             );
           })}

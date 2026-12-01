@@ -1,7 +1,7 @@
 // Sternenreise (Prestige): aufbrechen in einen neuen Sektor, Reisetagebuch mit Vorteilen, Sektoren und Souvenirs.
 import { useState } from 'preact/hooks';
 import {
-  GRAND_GOAL_MARKS, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
+  grandGoal, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
   buyTreasure, embark, hasPerk, journeyAvailable, journeyMarks, journeyMultiplier, lifetimeTotal, marksForLifetime, nextMarkIn, perkOpen,
   setJourneyAuto, setJourneyKeep, treasureCost,
 } from '../game/engine';
@@ -122,8 +122,8 @@ function MarkMeter() {
         <span class="muted">{fill(L.reise.nextMark, { n: f(nextMarkIn(game)) })}</span>
       </p>
       <div class="goal-line">
-        <span class="small-text">{fill(L.reise.goal, { n: Math.min(reach, GRAND_GOAL_MARKS), goal: GRAND_GOAL_MARKS })}</span>
-        <span class="stage-bar wide"><span style={{ width: `${Math.min(1, reach / GRAND_GOAL_MARKS) * 100}%` }} /></span>
+        <span class="small-text">{fill(L.reise.goal, { n: Math.min(reach, grandGoal(game)), goal: grandGoal(game) })}</span>
+        <span class="stage-bar wide"><span style={{ width: `${Math.min(1, reach / grandGoal(game)) * 100}%` }} /></span>
       </div>
     </div>
   );

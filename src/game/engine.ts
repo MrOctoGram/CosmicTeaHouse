@@ -1251,7 +1251,7 @@ function tickAuto(s: GameState, dt: number, rng: Rng, events: GameEvent[]): void
       if (coins !== null) events.push({ type: 'autoOrder', species: o.species, coins });
     }
   }
-  if (!s.journey.finale && marksForLifetime(lifetimeTotal(s), s) >= GRAND_GOAL_MARKS) {
+  if (!s.journey.finale && marksForLifetime(lifetimeTotal(s), s) >= grandGoal(s)) {
     s.journey = { ...s.journey, finale: true };
     events.push({ type: 'finale' });
   }
@@ -1854,6 +1854,12 @@ export function newJourney(): JourneyState {
 export const MARK_BONUS = 0.01;
 /** Ende des Spiels: das Große Teehaus der Galaxis. */
 export const GRAND_GOAL_MARKS = 2000;
+/** Jeder Neue Aufguss verlangt mehr Reichweite fürs nächste Fest (2000, 6000, 10000 …). */
+export const STEEP_GOAL_STEP = 2;
+export function grandGoal(s: GameState): number {
+  const a = s.fest?.aufguss ?? 1;
+  return Math.round(GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * (a - 1)));
+}
 
 /** Exponent der Markenformel: je kleiner, desto stärker flacht der Zuwachs ab. */
 export const MARK_EXP = 0.25;

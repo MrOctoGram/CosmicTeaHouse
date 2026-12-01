@@ -2,7 +2,7 @@
 // und Krümels Lehrjahr. Reine Logik ohne Texte.
 // Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
 import type { GameEvent, GameState } from './engine';
-import { GRAND_GOAL_MARKS, embark, lifetimeTotal, marksForLifetime, newJourney } from './engine';
+import { embark, grandGoal, lifetimeTotal, marksForLifetime, newJourney } from './engine';
 
 /** Wer eine Einladung bekommt: die sechs Stammgäste, die Käpt’n, ihr Schiffsjunge und der Teekritiker. */
 export type InviteId = 'crew' | 'glorbs' | 'vexari' | 'lumids' | 'pebbles' | 'squids' | 'bitter' | 'kruemel' | 'critic';
@@ -178,13 +178,13 @@ export const KRUEMEL_CHAPTERS = 6;
 const KRUEMEL_REQ: ((s: GameState) => boolean)[] = [
   () => true,
   (s) => s.journey.count > s.fest.steepStart,
-  (s) => reachMarks(s) >= 100,
-  (s) => reachMarks(s) >= 400,
   (s) => reachMarks(s) >= 1000,
+  (s) => reachMarks(s) >= 3000,
+  (s) => reachMarks(s) >= 5000,
   (s) => s.fest.celebrated >= 2,
 ];
-export type KruemelHint = 'journey' | 'marks100' | 'marks400' | 'marks1000' | 'fest';
-const KRUEMEL_HINT: (KruemelHint | null)[] = [null, 'journey', 'marks100', 'marks400', 'marks1000', 'fest'];
+export type KruemelHint = 'journey' | 'marks1000' | 'marks3000' | 'marks5000' | 'fest';
+const KRUEMEL_HINT: (KruemelHint | null)[] = [null, 'journey', 'marks1000', 'marks3000', 'marks5000', 'fest'];
 
 export function kruemelReady(s: GameState): boolean {
   const f = s.fest;
@@ -202,4 +202,4 @@ export function finishKruemel(s: GameState, ch: number, choice: number): boolean
 }
 
 /** Fortschritt zum Großen Teehaus (0..1). */
-export const grandProgress = (s: GameState) => Math.min(1, reachMarks(s) / GRAND_GOAL_MARKS);
+export const grandProgress = (s: GameState) => Math.min(1, reachMarks(s) / grandGoal(s));

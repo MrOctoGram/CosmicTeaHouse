@@ -1,0 +1,126 @@
+/* v1.20 Das Große Fest: Einladungen, Bühne, Festfoto, Abspann, Neuer Aufguss. Eigene Datei, damit nichts mit anderen Bereichen kollidiert. */
+
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.goal.clickable { cursor: pointer; }
+.goal.clickable:hover { background-image: linear-gradient(var(--hover-veil), var(--hover-veil)); }
+.goal.clickable:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- Einladungen ---------- */
+.invite-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.invite { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.invite.done { background: var(--good-bg); }
+.invite-top { display: flex; gap: 10px; align-items: center; }
+.invite-face { width: 54px; height: 58px; flex-shrink: 0; background: #F6EBDD; border-radius: 12px; border: 2px solid var(--line); }
+.invite-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.invite-text strong { font-family: Fredoka, sans-serif; }
+.invite-prog { display: flex; align-items: center; gap: 6px; }
+.invite-prog .progress { flex: 1; max-width: 120px; height: 10px; }
+.invite-ok { align-self: flex-start; font: 600 13px Fredoka, sans-serif; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 1px 10px; }
+.fest-goal-line { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.invite-gift { width: 46px; height: 44px; flex-shrink: 0; }
+.invite-gift svg { width: 100%; height: 100%; }
+.invite-giftname { margin: 0; }
+.invite-reply { margin-top: 4px; }
+
+.fest-ready { text-align: center; }
+.fest-ready-art { width: 100%; max-width: 420px; height: auto; background: linear-gradient(#3A2A5C, #8A5A7C); border-radius: 14px; border: 3px solid var(--line); }
+.fest-box { padding: 10px 12px; margin: 10px 0; background: var(--lav-bg); }
+.fest-box p { margin: 0 0 4px; }
+.fest-story .row-btns { margin-top: 4px; }
+
+/* ---------- Bühne ---------- */
+.fest { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+.fest-acts { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.fest-acts li { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font: 600 13px Fredoka, sans-serif; background: var(--card); color: var(--muted); }
+.fest-acts li.done { background: var(--good-bg); color: var(--ink); }
+.fest-acts li.on { background: var(--amber); color: #3B2A2F; border-color: #3B2A2F; }
+.fest-stage-wrap { width: 100%; max-width: min(960px, calc((100dvh - 330px) * 1.6)); min-width: min(100%, 320px); }
+.fest-stage { display: block; width: 100%; height: auto; border: 4px solid #3B2A2F; border-radius: 16px; background: #2A1E3A; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.fest-stage.aim { cursor: crosshair; }
+.fest-panel { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; }
+.fest-talk { min-height: 74px; }
+.fest-hint { margin: 0; text-align: center; font-family: Fredoka, sans-serif; font-weight: 600; }
+.fest-choice { display: flex; flex-direction: column; gap: 8px; }
+.fest-btns { justify-content: center; }
+
+.fest-fig > svg { overflow: visible; }
+.fest-walk { animation: fest-walk-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fest-walk-in { from { transform: translateX(120px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fest-fig.speaking { animation: fest-hop 0.7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes fest-hop { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.fest-glow { animation: fest-glow 2.4s ease-in-out infinite alternate; }
+@keyframes fest-glow { from { fill-opacity: 0.18; } to { fill-opacity: 0.42; } }
+.fest-cup.tap { cursor: pointer; }
+.fest-steam { animation: fest-steam 1.8s ease-in-out infinite; }
+@keyframes fest-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-8px); } }
+.fest-pot { transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); transform-box: view-box; pointer-events: none; }
+.fest-stream { stroke-dasharray: 80; animation: fest-pour 0.45s ease-out both; }
+@keyframes fest-pour { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
+.fw-burst { animation: fw-burst 1.9s cubic-bezier(0.1, 0.8, 0.3, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes fw-burst { 0% { transform: scale(0.05); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+.fest-ship { animation: fest-ship 14s linear infinite; }
+@keyframes fest-ship { from { transform: translateX(-180px); } to { transform: translateX(900px); } }
+
+/* Festfoto: Polaroid, bleibt in beiden Modi hell mit dunkler Schrift. */
+.fest-photo-live { position: relative; width: 100%; max-width: min(820px, calc((100dvh - 330px) * 1.6)); }
+.fest-photo-svg { display: block; width: 100%; height: auto; border: 4px solid #3B2A2F; border-radius: 6px; }
+.fest-flash { position: absolute; inset: 0; background: #FFFFFF; animation: fest-flash 0.45s ease-out both; border-radius: 6px; }
+@keyframes fest-flash { from { opacity: 1; } to { opacity: 0; } }
+.fest-polaroid { --ink: #3B2A2F; --muted: #6B5249; color: var(--ink); background: #FBF7EE; padding: 14px 14px 10px; border: 3px solid #3B2A2F; box-shadow: 6px 6px 0 var(--drop); transform: rotate(-1.2deg); width: 100%; max-width: min(760px, calc((100dvh - 360px) * 1.45)); animation: fest-polaroid-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fest-polaroid-in { from { transform: rotate(-8deg) scale(0.8); opacity: 0; } to { transform: rotate(-1.2deg); opacity: 1; } }
+.fest-caption { margin: 10px 0 0; text-align: center; font: 700 1.25rem var(--hand, Georgia, serif); }
+.fest-caption-sub { margin: 0; text-align: center; font-style: italic; color: var(--muted); }
+
+/* ---------- Abspann: ein blätterndes Rezeptbuch, auch im Dunkelmodus papierhell ---------- */
+.credits { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.credit-book { --ink: #3B2A2F; --muted: #6B5249; color: var(--ink); position: relative; width: 100%; min-height: min(62dvh, 520px); background: #FFF6E2; border: 4px solid #3B2A2F; border-radius: 6px 16px 16px 6px; box-shadow: inset 14px 0 0 #E9D3A8, 6px 6px 0 var(--drop); padding: 22px 22px 34px 36px; cursor: pointer; overflow: hidden; }
+.credit-page { animation: credit-turn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; display: flex; flex-direction: column; }
+@keyframes credit-turn { from { opacity: 0; transform: translateX(30px) rotateY(-12deg); } to { opacity: 1; transform: none; } }
+.credit-page h3 { font-family: var(--hand, Georgia, serif); font-size: 1.6rem; margin: 0 0 12px; text-align: center; }
+.credit-page h4 { font-family: var(--hand, Georgia, serif); font-size: 1.2rem; margin: 18px 0 6px; text-align: center; }
+.credit-page p { text-align: center; margin: 6px 0; line-height: 1.5; }
+.credit-title h3 { font-size: 2.4rem; margin-top: 10px; }
+.credit-sub { font-style: italic; color: var(--muted); }
+.credit-pot { width: 160px; height: 140px; margin: 10px auto; display: block; }
+.credit-end { align-items: center; justify-content: center; min-height: 360px; }
+.credit-end h3 { font-size: 2rem; }
+.credit-stats { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0; }
+.credit-stats div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1.5px dashed #C9B48F; padding: 3px 0; }
+.credit-stats dt { color: var(--muted); }
+.credit-stats dd { margin: 0; font-weight: 700; font-family: Fredoka, sans-serif; }
+.credit-quote { font-family: var(--hand, Georgia, serif); font-size: 1.15rem; }
+.credit-cast { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.credit-cast li { display: flex; align-items: center; gap: 12px; }
+.credit-cast li > span { display: flex; flex-direction: column; }
+.credit-face { width: 48px; height: 52px; flex-shrink: 0; }
+.credit-maker { font-size: 1.2rem; font-weight: 700; }
+.credit-testers { font-family: var(--hand, Georgia, serif); font-size: 1.15rem; }
+.credit-num { position: absolute; right: 14px; bottom: 8px; color: var(--muted); }
+.credit-hint { margin: 0; }
+
+.fest-post { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 10px; }
+.fest-choose h3 { text-align: center; font-family: var(--hand, Georgia, serif); }
+.fest-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.fest-option { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px; cursor: pointer; font: inherit; color: var(--ink); }
+.fest-option strong { font-family: Fredoka, sans-serif; font-size: 1.1rem; }
+.fest-option.steep { background: var(--lav-bg); }
+.fest-option:hover { background-image: linear-gradient(var(--hover-veil), var(--hover-veil)); }
+
+.steep-cols { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.steep-cols section { padding: 8px 12px; }
+.steep-cols h3 { margin: 4px 0; }
+.steep-cols ul { margin: 0; padding-left: 18px; }
+.modal .kruemel-page, .kruemel-page { --ink: #3B2A2F; --muted: #6B5249; color: var(--ink); background: #FFF6E2; padding: 10px 14px; margin: 10px 0; }
+.kruemel-page h3 { font-family: var(--hand, Georgia, serif); margin: 2px 0 4px; }
+.kruemel-page p { font-family: var(--hand, Georgia, serif); font-size: 1.1rem; margin: 0; }
+
+@media (max-width: 600px) {
+  .fest-stage { border-width: 3px; border-radius: 12px; }
+  .credit-book { padding: 16px 14px 30px 26px; }
+  .credit-title h3 { font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fest-walk, .fest-fig.speaking, .fest-glow, .fest-steam, .fest-ship, .credit-page, .fest-polaroid { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+  .fest-pot { transition: none; }
+  .fw-burst { animation: none; }
+}

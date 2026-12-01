@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
-  ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
+  ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, grandGoal, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
 import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
@@ -14,7 +14,7 @@ import { Brewing, MenuPanel, RecipeBook } from './Menu';
 import { Arrival, DebugBar, Goal, SettingsPanel, Stats, Story, Welcome } from './Panels';
 import { FestPrep, FestReady, FestivalStage, KruemelModal, SteepModal } from './Festival';
 import { inviteName } from './Mementos';
-import { INVITES, festReady, invitesDone } from '../game/finale';
+import { INVITES, festReady, invitesDone, kruemelReady } from '../game/finale';
 import { Scene } from './Scene';
 import { DecorateGame, GardenGame, clock } from './Minigames';
 import { TeapotStyler } from './TeapotStyler';
@@ -174,9 +174,10 @@ function Goals() {
   else if (festReady(game)) goals.push({ text: L.fest.ready.goal, progress: 1, color: '#E9A23B', onClick: () => openModal({ kind: 'finale' }) });
   else if (!game.journey.finale) {
     const reach = marksForLifetime(lifetimeTotal(game), game);
-    goals.push({ text: fill(L.reise.goal, { n: reach, goal: GRAND_GOAL_MARKS }), progress: reach / GRAND_GOAL_MARKS, color: '#A99BD6' });
+    goals.push({ text: fill(L.reise.goal, { n: reach, goal: grandGoal(game) }), progress: reach / grandGoal(game), color: '#A99BD6' });
     if (game.fest.opened && invitesDone(game) < INVITES.length) goals.push({ text: fill(L.fest.prep.goal, { n: invitesDone(game), total: INVITES.length }), progress: invitesDone(game) / INVITES.length, color: '#F2B5B0', onClick: () => openModal({ kind: 'festPrep' }) });
   }
+  if (kruemelReady(game)) goals.unshift({ text: L.fest.kruemel.readyToast, progress: 1, color: '#E58C6A', onClick: () => openModal({ kind: 'kruemel', chapter: game.fest.kruemel }) });
 
   let cheapest: { text: string; cost: number } | null = null;
   BUILDINGS.forEach((b, i) => {
