@@ -151,7 +151,7 @@ export function BakeryGame() {
     const fresh = !game.bakery.baked.includes(id);
     const before = game.bakery.jars.map((j) => j.dough);
     const lockedBefore = DOUGHS.filter((d) => !doughUnlocked(game, d));
-    const n = finishBaking(game, dough, shape, s.counts.p, s.counts.g, s.counts.l);
+    const n = finishBaking(game, dough, shape, s.counts.p, s.counts.g, s.counts.l, s.counts.b);
     const replaced = n > 0 && before.length >= JAR_SLOTS && !before.includes(dough);
     setResult({ n, fresh: fresh && n > 0, replaced, unlocked: lockedBefore.filter((d) => doughUnlocked(game, d)) });
     setPhase('done');
