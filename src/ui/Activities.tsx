@@ -19,6 +19,8 @@ import { useL } from './hooks';
 import { clock } from './Minigames';
 import { closeModal, openModal } from './uistate';
 import { PlaceIntro } from './Intro';
+import { ContestCard } from './Contest';
+import { contestWaiting } from '../game/contest';
 
 export type ActId = 'cups' | 'garden' | 'weeds' | 'fishing' | 'bakery' | 'pirates';
 const ORDER: ActId[] = ['pirates', 'fishing', 'bakery', 'cups', 'garden', 'weeds'];
@@ -39,7 +41,7 @@ export function activities(): ActStatus[] {
 }
 
 export function readyActivities(): number {
-  return activities().filter((a) => a.unlocked && a.ready).length;
+  return activities().filter((a) => a.unlocked && a.ready).length + (contestWaiting(game) ? 1 : 0);
 }
 
 export function openActivity(id: ActId): void {
@@ -124,6 +126,7 @@ export function ActivitiesModal() {
           <svg class="pt-ico" viewBox="-60 -50 120 100" aria-hidden="true"><ShipArt id="saucer" /></svg> {L.expe.title}{waitingTrips(game, Date.now()) > 0 ? ` · ${fill(L.expe.returnedBadge, { n: waitingTrips(game, Date.now()) })}` : ''}
         </button>
       )}
+      <ContestCard />
       <ul class="act-grid">
         {list.map((a) => (
           <li key={a.id} class={`act-card card ${a.unlocked ? '' : 'locked'} ${a.unlocked && a.ready ? 'ready' : ''} act-${a.id}`}>

@@ -11,7 +11,9 @@ export type IngredientId =
   | 'ember_pepper' | 'amber_resin' | 'roast_spores'
   | 'star_blossom' | 'photon_nectar' | 'aurora_dew'
   | 'geode_salt' | 'moss_milk' | 'cave_honey'
-  | 'ink_berry' | 'nebula_foam' | 'tide_pepper';
+  | 'ink_berry' | 'nebula_foam' | 'tide_pepper'
+  // v1.20 Festzutaten (nur während ihres Fests im Brühtisch)
+  | 'kluntje' | 'tea_bud' | 'stardust' | 'osmanthus';
 export type BuildingId = 'kettle' | 'drone' | 'garden' | 'lounge' | 'asteroid' | 'caravan' | 'icewell' | 'observatory' | 'portal';
 
 export interface BuildingDef {
@@ -88,6 +90,10 @@ export const INGREDIENTS: Record<IngredientId, { aromas: Aroma[] }> = {
   ink_berry: { aromas: ['sweet', 'cosmic'] },
   nebula_foam: { aromas: ['floral', 'cosmic'] },
   tide_pepper: { aromas: ['spicy', 'mineral'] },
+  kluntje: { aromas: ['sweet', 'mineral'] },
+  tea_bud: { aromas: ['floral', 'herb'] },
+  stardust: { aromas: ['cosmic', 'sweet'] },
+  osmanthus: { aromas: ['floral', 'sweet'] },
 };
 
 export const BASES: Record<BaseTea, { aroma: Aroma }> = {
