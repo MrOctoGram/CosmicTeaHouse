@@ -401,7 +401,7 @@ export function RecipeBook() {
       <p>{L.ui.recipeBookBonus} <strong>{game.discovered.length}/{SIGNATURES.length}</strong></p>
       {SPECIES.map((sp) => (
         <div key={sp.id} class="book-group">
-          <h3 style={{ color: sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
+          <h3 class="sp-head" style={{ '--sp': sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
           <ul class="book">
             {SIGNATURES.filter((s) => s.species === sp.id).map((s) => {
               const known = game.discovered.includes(s.id);
