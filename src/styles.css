@@ -2268,7 +2268,6 @@ html.plain .td-paused { border-width: 1px; }
 @media (max-width: 360px) { .place-tabs:has(> :nth-child(4)) .place-tab { font-size: 12.5px; padding: 4px 3px; } }
 @media (prefers-color-scheme: dark) {
   .cellar-stage { color: #3B2A2F; }
-  .cellar-slot.free .cellar-name { color: #3B2A2F; }
   .cellar-notes { color: #E2CDBB; }
 }
 /* ---------- v1.20 Orientierung: Einführungen, Neu-Punkte, Sammlungen, Suche ---------- */
