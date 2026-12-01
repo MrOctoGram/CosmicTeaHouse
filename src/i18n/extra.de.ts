@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.12.0',
+        date: '01.12.2026',
+        title: 'Nebenbei',
+        items: [
+          'Ruhemodus: Schaust du nicht hin (Fenster im Hintergrund oder 90 Sekunden ohne Eingabe), döst der Laden. Die Animationen halten an und die Anzeige aktualisiert sich nur noch einmal pro Sekunde. Das spart Akku, und Teeblätter gibt es trotzdem weiter.',
+          'Im Tab-Titel stehen jetzt deine Teeblätter und wie viele Minispiele bereit sind. So siehst du es in der Tableiste, ohne umzuschalten.',
+          'Kompaktansicht für ein kleines Fenster neben der Arbeit: nur Laden und bereite Minispiele. Der neue Knopf oben rechts schaltet sie um.',
+          'Auf Wunsch gibt es einen leisen Hinweis vom Browser, wenn ein Minispiel bereit ist: nur wenn das Spiel im Hintergrund ist, höchstens alle 10 Minuten und ohne Ton. Alles lässt sich in den Einstellungen unter „Nebenbei“ an- und abschalten.',
+        ],
+      },
+      {
         version: '1.11.0',
         date: '01.12.2026',
         title: 'Ganz meins',

@@ -9,6 +9,7 @@ import { masteryEn } from './mastery.en';
 import { kekseEn } from './kekse.en';
 import { dekoEn } from './deko.en';
 import { meinsEn } from './meins.en';
+import { nebenbeiEn } from './nebenbei.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -25,10 +26,11 @@ export const en: Dict = {
   kekse: kekseEn,
   deko: dekoEn,
   meins: meinsEn,
+  nebenbei: nebenbeiEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.11.0',
+    version: 'Prototype v1.12.0',
   },
   ui: {
     updateReady: 'A new version is available.',

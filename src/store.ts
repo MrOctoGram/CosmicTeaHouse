@@ -34,6 +34,11 @@ export interface Settings {
   ambience?: boolean;
   /** v1.8: klare Darstellung ohne Papierkorn, Tuscherahmen und Aquarell-Lasur. */
   plainArt?: boolean;
+  /** v1.12 Nebenbei: Ruhemodus (Standard an), Fortschritt im Tab-Titel (Standard an), Hinweise (Standard aus), Kompaktansicht. */
+  saver?: boolean;
+  tabStats?: boolean;
+  notifyReady?: boolean;
+  compact?: boolean;
 }
 
 function defaultSettings(): Settings {
@@ -141,6 +146,10 @@ export function onOffline(fn: OfflineListener): () => void {
 
 let last = performance.now();
 let sinceSave = 0;
+/** Ruhemodus (siehe ui/nebenbei.ts): Oberfläche zeichnet dann nur einmal pro Sekunde neu. */
+export const restState = { on: false };
+export const REST_REDRAW_MS = 1000;
+let lastNotifyAt = 0;
 /** Zeitpunkt des letzten Spielschritts (für den flüssig mitlaufenden Zähler). */
 export let lastTickAt = performance.now();
 
@@ -159,7 +168,11 @@ function loop(): void {
     sinceSave = 0;
     saveGame();
   }
-  notify();
+  // Ereignisse (Toasts, Abzeichen) sofort weitergeben, sonst im Ruhemodus seltener neu zeichnen.
+  if (!restState.on || events.length > 0 || now - lastNotifyAt >= REST_REDRAW_MS) {
+    lastNotifyAt = now;
+    notify();
+  }
 }
 
 let started = false;

@@ -1781,3 +1781,28 @@ html:not(.plain) .counter:not(.mosaic)::after {
 .pot-name.in-preview { left: 60%; bottom: 8%; font-size: 16px; }
 .swatch-classic { background: conic-gradient(#F2B5B0 0 25%, #FFE08A 0 50%, #FFF8D6 0 75%, #A9D8E0 0); }
 .styler-options fieldset > small { display: block; margin-top: 4px; }
+
+/* ---------- v1.12 Nebenbei ---------- */
+/* Ruhemodus: alle Animationen halten an, bis wieder jemand hinschaut. */
+html.resting *, html.resting *::before, html.resting *::after { animation-play-state: paused !important; }
+html.resting .pop { display: none; }
+
+/* Kompaktansicht: nur Kopf, Laden und bereite Minispiele, für ein kleines Fenster neben der Arbeit. */
+.app.compact .goals, .app.compact .col-right, .app.compact .area-menu, .app.compact .tabs { display: none !important; }
+.app.compact .layout { display: block; max-width: 820px; margin: 0 auto; }
+.app.compact .col-left { display: block !important; }
+.app.compact .area-shop { display: block !important; }
+.app.compact .top { width: 100%; max-width: 820px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.app.compact .top-actions .top-btn { display: none; }
+.compact-bar { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 820px; margin: 0 auto 12px; padding: 8px 12px; }
+.compact-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.compact-act { display: inline-flex; align-items: center; gap: 6px; }
+.compact-icon { width: 24px; height: 24px; }
+.compact-btn[aria-pressed="true"] { background: var(--amber); }
+
+.settings-group { border: 2px dashed var(--line); border-radius: 14px; padding: 8px 12px 10px; display: grid; gap: 6px; }
+.settings-group legend { font-weight: 800; padding: 0 6px; }
+.settings-group small { margin: -2px 0 4px 30px; }
+.compact-act { padding: 4px 10px; min-height: 34px; font-size: 13px; }
+.app.compact .layout, .app.compact .col-left, .app.compact .area-shop { width: 100%; }
+.compact-acts { flex: 1 1 260px; }

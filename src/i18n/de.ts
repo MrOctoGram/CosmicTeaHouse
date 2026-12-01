@@ -10,6 +10,7 @@ import { masteryDe } from './mastery.de';
 import { kekseDe } from './kekse.de';
 import { dekoDe } from './deko.de';
 import { meinsDe } from './meins.de';
+import { nebenbeiDe } from './nebenbei.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -24,10 +25,11 @@ export const de = {
   kekse: kekseDe,
   deko: dekoDe,
   meins: meinsDe,
+  nebenbei: nebenbeiDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.11.0',
+    version: 'Prototyp v1.12.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
