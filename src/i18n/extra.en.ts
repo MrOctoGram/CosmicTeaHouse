@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Feel your progress',
+        items: [
+          'Milestones now celebrate with you: new building stages, achievements and new guests bring a little burst of confetti, a quick zoom and a sound. With “Reduce motion” the scene just glows softly.',
+          'Buildings you can’t afford yet show a small savings bar with how much of the price you already have.',
+          'The stats now include a curve of your production over time (last 7 days, while the game is open) and a records board: highest production, biggest catch, best pirate wave, cookies, orders, legendary cellar teas, star journeys and shooting stars.',
+        ],
+      },
+      {
         version: '1.22.0',
         date: '01.12.2026',
         title: 'More comfort',

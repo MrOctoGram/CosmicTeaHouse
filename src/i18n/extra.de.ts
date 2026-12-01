@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Fortschritt spüren',
+        items: [
+          'Meilensteine feiern mit: Neue Gebäudestufen, Erfolge und neue Gäste bringen eine kleine Konfetti-Wolke, einen kurzen Zoom und einen Klang. Mit „Weniger Bewegung“ leuchtet die Szene nur sanft auf.',
+          'Gebäude, die du dir noch nicht leisten kannst, zeigen einen kleinen Spar-Balken, wie viel vom Preis schon zusammen ist.',
+          'In der Statistik gibt es jetzt eine Kurve deiner Produktion im Verlauf (letzte 7 Tage, solange das Spiel offen ist) und eine Rekord-Tafel: höchste Produktion, größter Fang, beste Piratenwelle, Kekse, Bestellungen, legendäre Kellertees, Sternenreisen und Sternschnuppen.',
+        ],
+      },
+      {
         version: '1.22.0',
         date: '01.12.2026',
         title: 'Mehr Komfort',
