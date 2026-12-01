@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.33.0',
+        version: '1.34.0',
         date: '01.12.2026',
         title: 'The tea house grows',
         items: [
@@ -20,6 +20,20 @@ export const extraEn: typeof extraDe = {
           'The tea kitchen and greenhouse grow too: pantry, chef robot, hanging gardens, glass dome.',
           'You can see it from outside as well: side wings, an upper storey, a dome and a landing pad.',
           'Every expansion stage gives +5% production.',
+        ],
+      },
+      {
+        version: '1.33.0',
+        date: '01.12.2026',
+        title: 'Faraway Guests',
+        items: [
+          'Four new guests who only live in their own sector: Fuzz the fogmoth in Nebula Harbour, Tilda the frost tardigrade in the Frost Ring, Fizz the sparknewt at Ember Station and Aunt Melody the humwhale on the Quiet Lane. The better known your shop is (travel marks), the further word spreads. Each brings their own ingredient, three recipes, a story, tasks and gifts.',
+          'After three chapters you are friends: then the guest comes along to every sector as a wanderer.',
+          'The Trio Teapot: the first chapter of a sector guest gives you a third ingredient slot, for good.',
+          'Eight master recipes with exactly three ingredients. They aren’t in any book, only riddle notes give hints. On the daily menu they add an extra effect, such as double tap value or more travel marks.',
+          'Eight dream pairings: a tea and its favourite cookie together in one menu slot. A discovered pairing doubles the cookie bonus.',
+          'A travel passport with 15 stamps, three per sector, with no time limit. Three stamps make a sector treasure that then works everywhere.',
+          'New in the Star Journey: the “Far & Passport” tab with rumours and the passport. The recipe book has pages for master recipes and dream pairings. Plus eight new achievements and four new postcard writers.',
         ],
       },
       {

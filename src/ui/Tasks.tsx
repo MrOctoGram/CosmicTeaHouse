@@ -1,5 +1,6 @@
 // Aufgabenbuch: alles, was gerade ansteht, in einer einfachen Liste.
 import { SPECIES, SpeciesId } from '../game/data';
+import { canArrive } from '../game/far';
 import {
   MAIN_CHAPTERS, QUESTS, chatFor, hasArrived, mainReady, mainHint, orderSatisfied, questFor, questProgress,
   regularPresent, unreadChapter,
@@ -110,7 +111,7 @@ export function taskRows(L: Dict, fill: Fill): TaskRow[] {
   }
 
   // Nächster Gast als langfristiges Ziel
-  const next = SPECIES.find((sp) => !hasArrived(s, sp.id));
+  const next = SPECIES.find((sp) => !hasArrived(s, sp.id) && canArrive(s, sp.id));
   if (next) {
     rows.push({ key: 'goal', face: { species: next.id }, now: false, title: T.goal,
       sub: L.species[next.id].name, progress: { n: Math.min(s.totalEarned, next.threshold), total: next.threshold } });

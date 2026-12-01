@@ -10,7 +10,7 @@ const H = 3_600_000;
 describe('v1.20 Sammelbücher', () => {
   it('hat vier Bücher mit eindeutigen Einträgen in der geplanten Größe', () => {
     expect(new Set(dexAll().map((e) => e.id)).size).toBe(dexAll().length);
-    expect(bookEntries('guests').length).toBe(17);
+    expect(bookEntries('guests').length).toBe(21); // v1.22: dazu die vier Sektorgäste
     expect(bookEntries('cookies').length).toBe(19);
     expect(bookEntries('plants').length).toBe(22);
     expect(bookEntries('fish').length).toBe(8);
@@ -27,9 +27,11 @@ describe('v1.20 Sammelbücher', () => {
     sketchShiny(s, 'glorbs');
     const ev2 = syncDex(s);
     expect(ev2.filter((e) => e.type === 'dex' && e.id === 'guests:shiny-glorbs').length).toBe(2); // eingetragen und Gold
-    // Zwei weitere Einträge: 4 von 17 = 23 %, ein fünfter überschreitet 25 %.
+    // Drei weitere Einträge: 5 von 21 = 24 %, ein sechster überschreitet 25 %.
     recordEarl(s, true);
     s.criticStars = 1;
+    s.arrived.glorbs = 0;
+    s.cups.glorbs = 40;
     syncDex(s);
     s.story.main = 1;
     const ev3 = syncDex(s);

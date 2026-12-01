@@ -39,6 +39,8 @@ import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
 import { Inventory } from './Inventory';
 import { JourneyModal } from './Journey';
+import { TrioModal } from './Far';
+import { canArrive } from '../game/far';
 import { APP_VERSION, Achievements, Changelog } from './Extras';
 import { ActivitiesModal, readyActivities } from './Activities';
 import { FishingGame } from './Fishing';
@@ -189,7 +191,7 @@ function Goals() {
   const rate = tps(game);
   const goals: { text: string; progress?: number; color: string; placeholder?: boolean; onClick?: () => void }[] = [];
 
-  const next = SPECIES.find((sp) => !hasArrived(game, sp.id));
+  const next = SPECIES.find((sp) => !hasArrived(game, sp.id) && canArrive(game, sp.id));
   if (next) goals.push({ text: fill(L.ui.goalSpecies, { name: L.species[next.id].name, n: f(next.threshold) }), progress: game.totalEarned / next.threshold, color: '#E9A23B' });
   else if (!game.goalSeen) goals.push({ text: fill(L.ui.goalPrototype, { n: f(PROTOTYPE_GOAL) }), progress: game.totalEarned / PROTOTYPE_GOAL, color: '#E9A23B' });
   else if (festReady(game)) goals.push({ text: L.fest.ready.goal, progress: 1, color: '#E9A23B', onClick: () => openModal({ kind: 'finale' }) });
@@ -281,7 +283,7 @@ function Modals() {
   const m = ui.modal;
   switch (m.kind) {
     case 'brewing': return <Brewing slot={m.slot} serve={m.serve} />;
-    case 'book': return <RecipeBook />;
+    case 'book': return <RecipeBook key={m.page ?? 'sigs'} page={m.page} />;
     case 'stats': return <Stats />;
     case 'settings': return <SettingsPanel />;
     case 'story': return <Story species={m.species} chapter={m.chapter} />;
@@ -293,6 +295,7 @@ function Modals() {
     case 'steep': return <SteepModal />;
     case 'kruemel': return <KruemelModal key={m.chapter} chapter={m.chapter} />;
     case 'arrival': return <Arrival species={m.species} />;
+    case 'trio': return <TrioModal />;
     case 'garden': return <GardenGame />;
     case 'teapot': return <TeapotStyler />;
     case 'decorate': return <DecorateGame key={m.sig} sig={m.sig} />;
@@ -319,7 +322,7 @@ function Modals() {
     case 'contest': return <ContestModal key={`${m.round}-${m.view}`} round={m.round} view={m.view} />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
-    case 'journey': return <JourneyModal />;
+    case 'journey': return <JourneyModal key={m.tab ?? 'go'} tab={m.tab} />;
     case 'activities': return <ActivitiesModal />;
     case 'fishing': return <FishingGame />;
     case 'bakery': return <BakeryGame />;
@@ -424,7 +427,8 @@ export function App() {
         case 'arrival': {
           play('arrival');
           // Auf späteren Reisen kennt man die Gäste schon: nur eine kurze Meldung statt der Vorstellung.
-          const known = game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
+          // Sektorgäste melden selbst, ob es die erste Begegnung ist (sie kommen erst spät und nur in ihrem Sektor).
+          const known = e.first !== undefined ? !e.first : game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
           if (known) toast(fill(Lx.journey.welcomeBack, { name: Lx.species[e.species].name }), 'good');
           else { openModal({ kind: 'arrival', species: e.species }); celebrate('big'); }
           break;
@@ -555,6 +559,25 @@ export function App() {
           if (e.id.startsWith('trophy:')) break;
           play('discover');
           mementoToast(e.id, Lx, fill);
+          break;
+        case 'trio':
+          play('discover');
+          openModal({ kind: 'trio' });
+          break;
+        case 'master':
+          play('discover');
+          toast(fill(Lx.ferne.masterToast, { name: Lx.ferne.masters[e.id].name, effect: Lx.ferne.masters[e.id].effect }), 'good');
+          break;
+        case 'pair':
+          play('discover');
+          toast(fill(Lx.ferne.pairToast, { name: Lx.ferne.pairs[e.id as keyof typeof Lx.ferne.pairs]?.name ?? e.id }), 'good', `pair-${e.id}`);
+          break;
+        case 'stamp':
+          play('upgrade');
+          toast(fill(Lx.ferne.stampToast, { name: Lx.ferne.stamps[e.id as keyof typeof Lx.ferne.stamps] ?? e.id }), 'good', `stamp-${e.id}`);
+          break;
+        case 'note':
+          toast(fill(Lx.ferne.noteToast, { name: Lx.ferne.masters[e.id].name }), 'info', `note-${e.id}`);
           break;
         case 'dex': {
           const entry = dexEntry(e.id);

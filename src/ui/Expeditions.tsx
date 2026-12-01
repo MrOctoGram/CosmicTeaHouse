@@ -6,7 +6,7 @@ import {
   farTotal, freeShip, harborNextCost, isHome, luckChance, matchesOf, planetDef, planetVisible, shipBusy, ships, startTrip, tripCoins,
   tripDone, tripDuration, tripFinds, tripProgress, upgradeHarbor,
 } from '../game/expeditions';
-import { SPECIES, SpeciesId } from '../game/data';
+import { CORE_SPECIES, SpeciesId } from '../game/data';
 import { checkAchievements, hasArrived } from '../game/engine';
 import { game, notify, rng, settings } from '../store';
 import { play } from '../audio';
@@ -142,7 +142,7 @@ export function HarborArt({ level, life, now, calm }: { level: number; life?: Ro
   const blackHome = ships(game).includes('black') && !shipBusy(game, 'black');
   const pads: (ShipId | null)[] = ['saucer', level >= 3 ? 'jug' : null, level >= 5 ? 'sugar' : null];
   const padX = [400, 280, 520];
-  const free = SPECIES.filter((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id)).slice(0, 3);
+  const free = CORE_SPECIES.filter((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id)).slice(0, 3);
   const gold = atlasComplete(game);
   const visible = PLANETS.filter((p) => planetVisible(game, p.id));
   return (
@@ -388,7 +388,7 @@ function CrewCard({ sp, on, disabled, match, onToggle }: { sp: SpeciesId; on: bo
       <span class="hb-crew-text">
         <strong>{here ? L.species[sp].regular : T.notHere}</strong>
         <small>{fill(T.likes, { biome: T.biomes[AFFINITY[sp]] })}{match && <b class="hb-match"> · {T.match}</b>}</small>
-        <small class="muted">{busy ? T.busy : T.traits[sp]}</small>
+        <small class="muted">{busy ? T.busy : T.traits[sp as keyof typeof T.traits]}</small>
       </span>
     </button>
   );
@@ -400,8 +400,8 @@ export function ExpeditionModal({ planet: initial }: { planet?: PlanetId }) {
   const firstFree = PLANETS.find((p) => planetVisible(game, p.id) && !game.expeditions.planets.includes(p.id)) ?? PLANETS[0];
   const [sel, setSel] = useState<PlanetId>(initial ?? firstFree.id);
   const [crew, setCrew] = useState<SpeciesId[]>(() => {
-    const first = SPECIES.find((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id) && planetDef(initial ?? firstFree.id).biomes.includes(AFFINITY[sp.id]))
-      ?? SPECIES.find((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id));
+    const first = CORE_SPECIES.find((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id) && planetDef(initial ?? firstFree.id).biomes.includes(AFFINITY[sp.id]))
+      ?? CORE_SPECIES.find((sp) => hasArrived(game, sp.id) && !crewBusy(game, sp.id));
     return first ? [first.id] : [];
   });
   const [herbs, setHerbs] = useState(false);
@@ -445,7 +445,7 @@ export function ExpeditionModal({ planet: initial }: { planet?: PlanetId }) {
       {known && (<>
         <h3 class="mm-head">{T.pickCrew} <small class="muted">{fill(T.seats, { n: crew.length, max: seats })}</small></h3>
         <div class="hb-crews">
-          {SPECIES.map((sp) => (
+          {CORE_SPECIES.map((sp) => (
             <CrewCard key={sp.id} sp={sp.id} on={crew.includes(sp.id)} match={p.biomes.includes(AFFINITY[sp.id])}
               disabled={!hasArrived(game, sp.id) || crewBusy(game, sp.id) || crew.length >= seats} onToggle={() => toggle(sp.id)} />
           ))}

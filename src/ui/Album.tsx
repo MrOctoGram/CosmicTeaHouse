@@ -1,7 +1,7 @@
 // Sammlung: die vier Sammelbücher (v1.20), Erinnerungen und Erfolge in einem Fenster.
 import { ATLAS_PLANETS, harborUnlocked } from '../game/expeditions';
 import { useEffect, useState } from 'preact/hooks';
-import { SPECIES } from '../game/data';
+import { CORE_SPECIES } from '../game/data';
 import { ACHIEVEMENTS, DOUGHS, FISH, SECTORS, SHAPES } from '../game/engine';
 import { BOOKS, BookId } from '../game/dex';
 import { game } from '../store';
@@ -24,7 +24,7 @@ export function collectionCount(): { n: number; total: number } {
   const fish = Object.keys(game.fishing.caught).length;
   const cookies = game.bakery.baked.length;
   const gear = game.album.gear.length;
-  return { n: fish + cookies + gear + game.achievements.length, total: FISH.length + DOUGHS.length * SHAPES.length + SPECIES.length * SECTORS.length + ACHIEVEMENTS.length };
+  return { n: fish + cookies + gear + game.achievements.length, total: FISH.length + DOUGHS.length * SHAPES.length + CORE_SPECIES.length * SECTORS.length + ACHIEVEMENTS.length };
 }
 
 export function AlbumModal({ tab: initial, id }: { tab?: Tab; id?: string }) {

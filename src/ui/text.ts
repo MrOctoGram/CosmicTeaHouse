@@ -1,9 +1,12 @@
+import { masterFor } from '../game/far';
 import type { Recipe } from '../game/data';
 import { signatureFor, recipeAromas } from '../game/engine';
 import type { Dict } from '../i18n';
 import { fill } from '../i18n';
 
 export function recipeName(r: Recipe, L: Dict): string {
+  const m = masterFor(r);
+  if (m) return L.ferne.masters[m.id].name;
   const sig = signatureFor(r);
   if (sig) return L.signatures[sig.id as keyof Dict['signatures']].name;
   if (r.ingredients.length === 0) return L.bases[r.base];

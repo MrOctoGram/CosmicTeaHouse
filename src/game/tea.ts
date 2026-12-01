@@ -35,4 +35,17 @@ export const TEA_FACTS: Record<string, TeaFact> = {
   nebula_float: { real: 'Nǎigài Chá', temp: 85, steep: [4, 5] },
   deep_current: { real: 'Southern Sweet Tea', temp: 95, steep: [4, 5] },
   eight_arms: { real: 'Iced Matcha', temp: 70, steep: [1, 1] },
+  // v1.20 Ferne Gäste
+  lantern_glow: { real: 'Gòng Méi', temp: 85, steep: [3, 4] },
+  moth_milk: { real: 'Lú Shān Yún Wù', temp: 80, steep: [2, 3] },
+  fog_lullaby: { real: 'Méiguī Bái Chá', temp: 85, steep: [3, 4] },
+  thaw_brew: { real: 'Bancha', temp: 100, steep: [1, 1] },
+  deep_freeze: { real: 'Russian Caravan', temp: 100, steep: [3, 5] },
+  water_bear: { real: 'Po Cha', temp: 100, steep: [10, 15] },
+  cool_ember: { real: 'Ceylon Cold Brew', temp: 6, steep: [8, 12], cold: true },
+  spark_float: { real: 'Shuǐguǒ Zhēnzhū Chá', temp: 85, steep: [4, 5] },
+  salamander_sip: { real: 'Kōridashi Gyokuro', temp: 6, steep: [3, 4], cold: true },
+  hum_tea: { real: 'Shòu Méi', temp: 90, steep: [4, 5] },
+  whale_song: { real: 'Kombu-cha', temp: 80, steep: [1, 2] },
+  slow_tide: { real: 'Sakurayu', temp: 90, steep: [2, 3] },
 };

@@ -6,7 +6,7 @@
 // Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
 import type { Dough, FishDef, GameState, SectorId, Shape } from './engine';
 import { DOUGHS, FISH, SHAPES, doughUnlocked, earn, favorLevel, hasArrived, steadyTps } from './engine';
-import { SPECIES, STORY_CHAPTERS, SpeciesId } from './data';
+import { CORE_SPECIES, SPECIES, STORY_CHAPTERS, SpeciesId, isFarSpecies } from './data';
 import { PLANTS, plantGold, plantGrown, plantSeen } from './herbarium';
 
 export type BookId = 'guests' | 'cookies' | 'plants' | 'fish';
@@ -87,7 +87,8 @@ function buildDex(): DexEntry[] {
     got: (s) => hasArrived(s, sp.id) && favorLevel(s, sp.id) >= 1,
     gold: (s) => s.readChapters[sp.id] >= STORY_CHAPTERS,
   })),
-  ...SPECIES.map((sp): DexEntry => ({
+  // v1.22: Sektorgäste stehen im Gästebuch, Sternstaub-Varianten gibt es nur von den Stammgästen der Station.
+  ...CORE_SPECIES.map((sp): DexEntry => ({
     id: `guests:shiny-${sp.id}`, book: 'guests', key: `shiny-${sp.id}`,
     got: (s) => (s.dex.shiny[sp.id] ?? 0) >= 1,
     gold: (s) => (s.dex.shiny[sp.id] ?? 0) >= SHINY_GOLD,
@@ -162,7 +163,10 @@ export function dexMultiplier(s: GameState): number {
 export function dexTeeduft(s: GameState): number {
   const d = s.dex;
   if (!d) return 0;
-  return d.got.filter((id) => id.startsWith('guests:') || id.startsWith('plants:') || (id.startsWith('cookies:') && !id.includes('-'))).length + d.gold.length;
+  // v1.22: Sektorgäste zählen hier nicht mit (sie belohnen schon mit Signaturen, Kanne und Reisepass).
+  const far = (id: string) => isFarSpecies(id.slice(7) as SpeciesId);
+  return d.got.filter((id) => (id.startsWith('guests:') && !far(id)) || id.startsWith('plants:') || (id.startsWith('cookies:') && !id.includes('-'))).length
+    + d.gold.filter((id) => !(id.startsWith('guests:') && far(id))).length;
 }
 
 // ---- Belohnungen bei 100 % ----

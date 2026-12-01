@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.33.0',
+        version: '1.34.0',
         date: '01.12.2026',
         title: 'Das Teehaus wächst',
         items: [
@@ -19,6 +19,20 @@ export const extraDe = {
           'Teeküche und Gewächshaus wachsen mit: Vorratskammer, Koch-Roboter, hängende Gärten, Glaskuppel.',
           'Auch von außen sieht man den Ausbau: Seitenflügel, Obergeschoss, Kuppel und Landeplatz.',
           'Jede Ausbaustufe gibt +5 % Produktion.',
+        ],
+      },
+      {
+        version: '1.33.0',
+        date: '01.12.2026',
+        title: 'Ferne Gäste',
+        items: [
+          'Vier neue Gäste, die es nur in ihrem Sektor gibt: Fussel der Nebelfalter im Nebelhafen, Tilda das Frostbärtierchen im Frostring, Zisch der Funkmolch auf der Glutstation und Tante Melodie die Summwalin auf der Stillen Bahn. Je bekannter dein Laden ist (Reisemarken), desto weiter spricht er sich herum. Jede bringt eine eigene Zutat, drei Rezepte, eine Geschichte, Aufgaben und Geschenke mit.',
+          'Nach drei Kapiteln seid ihr befreundet: Dann kommt der Gast als Wandergast in jeden Sektor mit.',
+          'Die Dreierkanne: Das erste Kapitel eines Sektorgasts schenkt dir einen dritten Zutatenplatz, für immer.',
+          'Acht Meisterrezepte mit genau drei Zutaten. Sie stehen in keinem Buch, nur Rätselzettel geben Hinweise. Auf der Tageskarte wirken sie zusätzlich, zum Beispiel doppelter Klickwert oder mehr Reisemarken.',
+          'Acht Traumpaare: Tee und Lieblingskeks zusammen auf einem Platz der Tageskarte. Ein entdecktes Paar verdoppelt den Keksbonus.',
+          'Reisepass mit 15 Stempeln, drei je Sektor, ganz ohne Zeitlimit. Drei Stempel ergeben einen Sektorschatz, der danach überall gilt.',
+          'Neu in der Sternenreise: der Reiter „Ferne & Pass“ mit Gerüchten und Reisepass. Im Rezeptbuch gibt es Seiten für Meisterrezepte und Traumpaare. Dazu acht neue Erfolge und vier neue Postkartenschreiber.',
         ],
       },
       {

@@ -554,6 +554,211 @@ function BaseAccessory({ v, top, eyeY, eyes }: { v: number; top: number; eyeY: n
   return null;
 }
 
+
+// ---------- v1.20 Ferne Gäste (Sektorgäste, ohne Sektor-Ausrüstung: sie sind dort zu Hause) ----------
+
+const MOTH = [
+  { body: '#E9D6EE', wing: '#B98BC8', spot: '#FFF3B0' },
+  { body: '#F5E3C8', wing: '#C9A27A', spot: '#FFFFFF' },
+  { body: '#DCE6F4', wing: '#8FA6D6', spot: '#FFE08A' },
+  { body: '#F4DDE4', wing: '#D98BA8', spot: '#FFF3B0' },
+];
+
+/** Fussel und die Nebelfalter: flauschige Motten mit zwei Laternen an den Fühlern. */
+export function Fussel({ v = 0, ...props }: GuestProps) {
+  const c = MOTH[v % MOTH.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M88 118 Q20 70 14 128 Q10 178 76 172 Z" fill={c.wing} />
+        <path d="M112 118 Q180 70 186 128 Q190 178 124 172 Z" fill={c.wing} />
+        <circle cx="42" cy="132" r="11" fill={c.spot} stroke-width="3" />
+        <circle cx="158" cy="132" r="11" fill={c.spot} stroke-width="3" />
+        <path d="M80 170 Q34 196 50 220 Q72 228 92 196 Z" fill={c.wing} />
+        <path d="M120 170 Q166 196 150 220 Q128 228 108 196 Z" fill={c.wing} />
+        <path d="M84 70 Q74 40 58 30" fill="none" />
+        <path d="M116 70 Q126 40 142 30" fill="none" />
+        {[[-1, 58], [1, 142]].map(([d, x]) => (
+          <g key={x}>
+            <circle cx={x} cy="26" r="15" fill="#FFE08A" fill-opacity="0.35" stroke="none" class="mm-glow" />
+            <rect x={x - 7} y="17" width="14" height="17" rx="5" fill="#FFE08A" stroke-width="3.5" />
+            <path d={`M${x - 8} 17 h16`} stroke-width="3.5" />
+            <path d={`M${x - 3 * d} 24 q${3 * d} -4 ${6 * d} 0`} fill="none" stroke="#E86A3A" stroke-width="2.5" />
+          </g>
+        ))}
+        <path d="M100 66 C150 66 156 120 152 150 C148 196 128 214 100 214 C72 214 52 196 48 150 C44 120 50 66 100 66 Z" fill={c.body} />
+        <path d="M54 162 q10 12 20 0 q10 12 22 0 q10 12 22 0 q10 12 22 0 q8 10 14 2" fill="#FFFFFF" fill-opacity="0.75" stroke-width="4" />
+        <path d="M70 90 Q78 78 92 74" fill="none" stroke="#FFFFFF" />
+        <g class="face-rest">
+          <g class="eyes">
+          <ellipse cx="82" cy="122" rx="12" ry="14" fill={INK} stroke="none" />
+          <ellipse cx="118" cy="122" rx="12" ry="14" fill={INK} stroke="none" />
+          <circle cx="86" cy="117" r="4" fill="#FFFFFF" stroke="none" />
+          <circle cx="122" cy="117" r="4" fill="#FFFFFF" stroke="none" />
+          <circle cx="79" cy="127" r="2" fill="#FFFFFF" stroke="none" />
+          <circle cx="115" cy="127" r="2" fill="#FFFFFF" stroke="none" />
+          </g>
+          <path d="M93 146 Q100 152 107 146" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M70 124 q12 9 24 0 M106 124 q12 9 24 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="148" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="66" cy="142" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="134" cy="142" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+      </g>
+      <BaseAccessory v={v} top={70} eyeY={122} eyes={[82, 118]} />
+    </svg>
+  );
+}
+
+const TARDI = [
+  { body: '#C9DCEB', belly: '#EAF3FA', tuft: '#9FBBD3' },
+  { body: '#E6D7C3', belly: '#F7EFE3', tuft: '#C4A98A' },
+  { body: '#D5E8D0', belly: '#EFF7EC', tuft: '#9CC08B' },
+  { body: '#E3D3EA', belly: '#F4EDF8', tuft: '#B79CC8' },
+];
+
+/** Tilda und die Frostbärtierchen: zottelige Weltraum-Bärtierchen mit acht Stummelbeinen. */
+export function Tilda({ v = 0, ...props }: GuestProps) {
+  const c = TARDI[v % TARDI.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        {[44, 76, 124, 156].map((x) => (
+          <g key={x}>
+            <path d={`M${x - 12} 196 q0 26 12 26 q12 0 12 -26 z`} fill={c.body} />
+            <path d={`M${x - 8} 222 l-3 6 M${x} 222 v7 M${x + 8} 222 l3 6`} fill="none" stroke-width="3" />
+          </g>
+        ))}
+        <path d="M100 66 C168 66 180 118 178 156 C176 200 146 212 100 212 C54 212 24 200 22 156 C20 118 32 66 100 66 Z" fill={c.body} />
+        <path d="M44 120 Q100 108 156 120 M34 160 Q100 148 166 160" fill="none" stroke-width="3" opacity="0.55" />
+        <path d="M58 178 Q100 200 142 178 Q138 206 100 208 Q62 206 58 178 Z" fill={c.belly} stroke-width="3" />
+        <path d="M54 82 l8 -18 l8 14 l8 -20 l8 16 l8 -22 l8 18 l8 -20 l8 16 l8 -18 l8 14 l8 -12" fill={c.tuft} stroke-width="4" />
+        <path d="M14 132 l-10 -4 M16 148 l-12 2 M186 132 l10 -4 M184 148 l12 2" fill="none" stroke-width="3.5" />
+        <g fill="#FFFFFF" stroke="none" opacity="0.85">
+          <path d={starPath(166, 92, 6)} />
+          <path d={starPath(34, 100, 5)} />
+        </g>
+        <g class="face-rest">
+          <g class="eyes">
+          <circle cx="78" cy="124" r="8" fill={INK} stroke="none" />
+          <circle cx="122" cy="124" r="8" fill={INK} stroke="none" />
+          <circle cx="81" cy="121" r="2.6" fill="#FFFFFF" stroke="none" />
+          <circle cx="125" cy="121" r="2.6" fill="#FFFFFF" stroke="none" />
+          </g>
+          <ellipse cx="100" cy="146" rx="12" ry="9" fill={c.belly} stroke-width="4" />
+          <circle cx="100" cy="146" r="3" fill={INK} stroke="none" />
+        </g>
+        <g class="face-sip">
+          <path d="M68 126 q10 8 20 0 M112 126 q10 8 20 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="148" rx="5" ry="6" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="62" cy="142" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="138" cy="142" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+      </g>
+      <BaseAccessory v={v} top={70} eyeY={124} eyes={[78, 122]} />
+    </svg>
+  );
+}
+
+const NEWT = [
+  { skin: '#E8743F', belly: '#FFD27A', spot: '#B84A26' },
+  { skin: '#E05A6A', belly: '#FFD0A8', spot: '#A8364A' },
+  { skin: '#E9A23B', belly: '#FFF0B0', spot: '#B8741F' },
+  { skin: '#C2563A', belly: '#F6C98A', spot: '#8A3420' },
+];
+
+/** Zisch und die Funkmolche: kleine Salamander mit glühender Schwanzspitze. */
+export function Zisch({ v = 0, ...props }: GuestProps) {
+  const c = NEWT[v % NEWT.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M136 200 Q186 196 182 150 Q180 118 160 110" fill="none" stroke={INK} stroke-width="22" />
+        <path d="M136 200 Q186 196 182 150 Q180 118 160 110" fill="none" stroke={c.skin} stroke-width="13" />
+        <path d="M160 112 q-16 -14 -6 -34 q4 12 12 10 q-2 -14 10 -22 q-2 14 8 22 q8 12 -6 26 q-8 6 -18 -2 z" fill="#FFB347" class="newt-flame" />
+        <path d="M162 104 q-6 -8 0 -18 q4 8 10 8 q2 8 -10 10 z" fill="#FFE08A" stroke-width="3" />
+        <path d="M58 226 Q50 160 100 150 Q150 160 142 226 Z" fill={c.skin} />
+        <path d="M80 226 Q78 178 100 172 Q122 178 120 226 Z" fill={c.belly} stroke-width="4" />
+        <path d="M62 184 q-18 6 -22 22 M138 184 q18 6 22 22" fill="none" stroke-width="10" />
+        <path d="M62 184 q-18 6 -22 22 M138 184 q18 6 22 22" fill="none" stroke={c.skin} stroke-width="5" />
+        <path d="M100 58 C156 58 168 96 164 122 C160 152 132 162 100 162 C68 162 40 152 36 122 C32 96 44 58 100 58 Z" fill={c.skin} />
+        <circle cx="64" cy="86" r="6" fill={c.spot} stroke="none" />
+        <circle cx="140" cy="80" r="5" fill={c.spot} stroke="none" />
+        <circle cx="128" cy="68" r="3.5" fill={c.spot} stroke="none" />
+        <path d="M58 96 Q62 76 78 68" fill="none" stroke="#FFFFFF" />
+        <g class="face-rest">
+          <g class="eyes">
+          <circle cx="76" cy="106" r="15" fill="#FFFFFF" />
+          <circle cx="124" cy="106" r="15" fill="#FFFFFF" />
+          <circle cx="78" cy="108" r="7" fill={INK} stroke="none" />
+          <circle cx="126" cy="108" r="7" fill={INK} stroke="none" />
+          <circle cx="81" cy="104" r="2.4" fill="#FFFFFF" stroke="none" />
+          <circle cx="129" cy="104" r="2.4" fill="#FFFFFF" stroke="none" />
+          </g>
+          <path d="M80 134 Q100 146 120 134" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M62 108 q14 10 28 0 M110 108 q14 10 28 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="138" rx="4" ry="5" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="56" cy="128" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="144" cy="128" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+      </g>
+      <BaseAccessory v={v} top={62} eyeY={106} eyes={[76, 124]} />
+    </svg>
+  );
+}
+
+const WHALE = [
+  { body: '#6FA8C8', belly: '#DDEFF5' },
+  { body: '#8E9BCF', belly: '#E6E9F8' },
+  { body: '#6FB5A8', belly: '#DDF2EC' },
+  { body: '#9A8FB8', belly: '#ECE6F4' },
+];
+
+/** Tante Melodie und die Summwale: kleine Wale, die beim Teetrinken summen. */
+export function Melodie({ v = 0, ...props }: GuestProps) {
+  const c = WHALE[v % WHALE.length];
+  return (
+    <svg viewBox="0 0 200 230" aria-hidden="true" {...props}>
+      <g {...ink}>
+        <path d="M150 140 Q176 112 170 76 Q190 70 194 52 Q176 54 166 66 Q160 50 142 46 Q146 62 158 74 Q160 110 138 132 Z" fill={c.body} />
+        <path d="M100 70 C170 70 182 126 178 164 C174 206 140 222 100 222 C60 222 26 206 22 164 C18 126 30 70 100 70 Z" fill={c.body} />
+        <path d="M44 168 Q100 156 156 168 Q150 214 100 216 Q50 214 44 168 Z" fill={c.belly} stroke-width="4" />
+        <path d="M72 176 v32 M90 172 v40 M110 172 v40 M128 176 v32" fill="none" stroke-width="2.5" opacity="0.5" />
+        <path d="M26 168 Q4 172 6 192 Q22 190 34 178 Z M174 168 Q196 172 194 192 Q178 190 166 178 Z" fill={c.body} />
+        <path d="M96 66 q-4 -12 -14 -14 M104 66 q4 -12 14 -14 M100 64 v-14" fill="none" stroke="#A9D8E0" stroke-width="4" />
+        <g class="whale-notes" fill={INK} stroke="none">
+          <ellipse cx="34" cy="62" rx="6" ry="4.5" transform="rotate(-20 34 62)" />
+          <path d="M39 60 v-22 l10 4 v5 l-10 -4" />
+          <ellipse cx="160" cy="28" rx="5" ry="4" transform="rotate(-20 160 28)" />
+          <path d="M164 26 v-18" stroke={INK} stroke-width="3" />
+        </g>
+        <path d="M50 108 Q56 90 74 82" fill="none" stroke="#FFFFFF" />
+        <g class="face-rest">
+          <g class="eyes">
+          <circle cx="76" cy="128" r="7" fill={INK} stroke="none" />
+          <circle cx="124" cy="128" r="7" fill={INK} stroke="none" />
+          <circle cx="78.5" cy="125.5" r="2.4" fill="#FFFFFF" stroke="none" />
+          <circle cx="126.5" cy="125.5" r="2.4" fill="#FFFFFF" stroke="none" />
+          </g>
+          <path d="M70 148 Q100 160 130 148" fill="none" stroke-width="4" />
+        </g>
+        <g class="face-sip">
+          <path d="M66 130 q10 8 20 0 M114 130 q10 8 20 0" fill="none" stroke-width="4" />
+          <ellipse cx="100" cy="152" rx="5" ry="6" fill={INK} stroke="none" />
+        </g>
+        <ellipse cx="60" cy="144" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        <ellipse cx="140" cy="144" rx="8" ry="4.5" fill="#F2B5B0" stroke="none" />
+        {v === 0 && <path d="M64 164 Q100 178 136 164" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="0.1 9" />}
+      </g>
+      <BaseAccessory v={v} top={74} eyeY={128} eyes={[76, 124]} />
+    </svg>
+  );
+}
+
 export const GUESTS: Record<SpeciesId, (p: GuestProps) => JSX.Element> = {
   crew: Ada,
   glorbs: Blubb,
@@ -561,6 +766,10 @@ export const GUESTS: Record<SpeciesId, (p: GuestProps) => JSX.Element> = {
   lumids: Lumid,
   pebbles: Gneis,
   squids: Ink,
+  moths: Fussel,
+  tardis: Tilda,
+  newts: Zisch,
+  whales: Melodie,
 };
 
 export function ShootingStar(props: SvgProps) {

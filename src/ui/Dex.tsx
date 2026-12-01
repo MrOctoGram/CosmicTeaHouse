@@ -175,7 +175,7 @@ function GuestPage({ e, state }: { e: DexEntry; state: string }) {
     const sigs = SIGNATURES.filter((g) => g.species === sp.id);
     return (<>
       <p class="dex-desc">{D.species.desc[sp.id]}</p>
-      {state === 'unknown' ? <p class="muted small-text">{fill(D.species.hint, { n: f(sp.threshold) })}</p> : (
+      {state === 'unknown' ? <p class="muted small-text">{sp.sector ? fill(L.ferne.rumorFar, { sector: L.journey.sectors[sp.sector].name, marks: sp.marks ?? 0 }) : fill(D.species.hint, { n: f(sp.threshold) })}</p> : (
         <Facts>
           <dt>{D.home}</dt><dd>{L.temps[sp.temp]}</dd>
           <dt>{D.likes}</dt><dd>{got ? sp.likes.map((a) => L.aromas[a]).join(', ') : <span class="muted">{D.secret}</span>}</dd>

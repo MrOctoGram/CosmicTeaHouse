@@ -6,6 +6,7 @@
 import type { GameState, SectorId } from './engine';
 import { hasArrived, steadyTps, MAIN_CHAPTERS } from './engine';
 import type { SpeciesId } from './data';
+import { isFarSpecies } from './data';
 import { addPantry } from './pantry';
 
 export type Biome = 'flower' | 'ice' | 'fire' | 'light' | 'rock' | 'ocean';
@@ -50,6 +51,8 @@ export const planetDef = (id: PlanetId) => PLANETS.find((p) => p.id === id)!;
 /** Lieblingslandschaft der Stammgäste (+1 Fund, wenn der Planet sie hat). */
 export const AFFINITY: Record<SpeciesId, Biome> = {
   crew: 'flower', glorbs: 'ice', vexari: 'fire', lumids: 'light', pebbles: 'rock', squids: 'ocean',
+  // Sektorgäste reisen nicht mit (sie sind selbst nur zu Besuch), die Einträge halten nur die Tabelle vollständig.
+  moths: 'light', tardis: 'ice', newts: 'fire', whales: 'ocean',
 };
 
 /** Fernaufguss: jede Zutat wirkt anders. */
@@ -180,7 +183,7 @@ export function freeShip(s: GameState, planet: PlanetId): ShipId | null {
 }
 
 export const crewBusy = (s: GameState, sp: SpeciesId) => s.expeditions.trips.some((t) => t.crew.includes(sp));
-export const crewAvailable = (s: GameState, sp: SpeciesId) => hasArrived(s, sp) && !crewBusy(s, sp);
+export const crewAvailable = (s: GameState, sp: SpeciesId) => !isFarSpecies(sp) && hasArrived(s, sp) && !crewBusy(s, sp);
 
 // ---------- Sternkarte ----------
 

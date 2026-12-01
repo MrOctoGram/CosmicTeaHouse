@@ -57,8 +57,8 @@ describe('v1.20 Das Große Fest', () => {
     expect(hasMemento(s, 'photo:festival')).toBe(true);
     expect(hasMemento(s, 'fest:crew')).toBe(true);
     expect(hasMemento(s, 'fest:vexari')).toBe(false);
-    expect(GIFT_COUNT).toBe(18);
-    expect(PHOTO_COUNT).toBe(15); // inkl. Gruppenfoto, Hochzeit, Stammtisch
+    expect(GIFT_COUNT).toBe(30);
+    expect(PHOTO_COUNT).toBe(19); // inkl. Gruppenfoto, Hochzeit, Stammtisch und vier Sektorgäste
     expect(FEST_COUNT).toBe(INVITES.length + 1);
   });
 
