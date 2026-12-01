@@ -9,6 +9,7 @@ import {
 } from '../game/engine';
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
+import { debugBondNow } from '../game/bonds';
 import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
@@ -22,6 +23,7 @@ import { useL } from './hooks';
 import { CloudBox } from './Cloud';
 import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
+import { resetIntros } from './collections';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -211,6 +213,13 @@ export function SettingsPanel() {
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
         </label>
+        <label>
+          <span>{L.kanne.rate}</span>
+          <select value={settings.potThoughts ?? 'some'} onChange={(e) => set('potThoughts', (e.target as HTMLSelectElement).value as 'often' | 'some' | 'off')}>
+            {(['often', 'some', 'off'] as const).map((r) => <option key={r} value={r}>{L.kanne.rates[r]}</option>)}
+          </select>
+          <small class="muted">{L.kanne.rateHint}</small>
+        </label>
         <NebenbeiSettings />
       </div>
 
@@ -218,6 +227,7 @@ export function SettingsPanel() {
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'shop' }); }}>{L.shop.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'changelog' }); }}>{L.changelog.button}</button>
+        <button type="button" class="btn" onClick={() => { resetIntros(); toast(L.orient.introsResetDone, 'info', 'intros'); }}>{L.orient.introsReset}</button>
       </div>
 
       <h3>{L.install.title}</h3>
@@ -417,6 +427,7 @@ export function DebugBar() {
       <button type="button" class="chip" onClick={() => { if (spawnCritic(game, rng)) toast(L.ui.criticArrived); notify(); }}>{L.ui.debugCritic}</button>
       <button type="button" class="chip" onClick={() => { debugNextSpecies(game); notify(); }}>{L.ui.debugSpecies}</button>
       <button type="button" class="chip" onClick={() => { game.garden.readyAt = game.time; game.cupsGame.readyAt = game.time; notify(); }}>{L.ui.debugGarden}</button>
+      <button type="button" class="chip" onClick={() => { debugBondNow(game); notify(); }}>{L.bonds.ui.debugNow}</button>
     </div>
   );
 }

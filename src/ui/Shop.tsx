@@ -12,6 +12,7 @@ import { useL } from './hooks';
 import { toast } from './uistate';
 import type { Dict } from '../i18n';
 import type { UpgradeView } from '../game/engine';
+import { potReact } from './PotMind';
 
 const AMOUNTS: Settings['buyAmount'][] = [1, 10, 100, 'max'];
 type Settings = typeof settings;
@@ -49,6 +50,7 @@ export function Buildings() {
       if (id === 'garden' && before === 0 && !game.garden.played) toast(L.mini.gardenOfferToast, 'good', 'garden-offer');
       if (after > before && after > 1) {
         play('discover');
+        potReact('stage');
         toast(fill(L.ui.stageUp, { name: L.buildings[id].name, n: after }), 'good', `stage-${id}`);
       } else play('buy');
       notify();

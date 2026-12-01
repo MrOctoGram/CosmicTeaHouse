@@ -43,6 +43,8 @@ export const bondsEn = {
     reward: 'Reward: {n} tea leaves and more favour',
     couple: 'Quartz and Twinkle at the window seat',
     glimmerName: 'Glimmer',
+    debugNow: 'Scene now',
+    soon: 'Coming soon. Check the counter now and then.',
     weddingDecor: 'Wedding decorations',
   },
   names: { quarz: 'Quartz', funkel: 'Twinkle', glimmer: 'Glimmer' },

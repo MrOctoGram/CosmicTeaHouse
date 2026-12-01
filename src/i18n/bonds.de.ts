@@ -50,6 +50,8 @@ export const bondsDe = {
     reward: 'Belohnung: {n} Teeblätter und mehr Gunst',
     couple: 'Quarz und Funkel am Fensterplatz',
     glimmerName: 'Glimmer',
+    debugNow: 'Szene jetzt',
+    soon: 'Bald soweit. Schau ab und zu am Tresen vorbei.',
     weddingDecor: 'Hochzeitsschmuck',
   },
   names: { quarz: 'Quarz', funkel: 'Funkel', glimmer: 'Glimmer' },

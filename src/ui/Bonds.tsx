@@ -6,7 +6,7 @@ import { hasArrived, regularPresent } from '../game/engine';
 import {
   BIRTHDAYS, BOND_MOMENTS_MAX, BOND_STEPS, BondCue, CHESS_DAYS, LOVE_GLIMMER, LOVE_STEPS, LOVE_WEDDING, PAIRS, PairId,
   birthdayDone, birthdayToday, bondCue, bondMoments, bondsOf, celebrateBirthday, chessView, coupleVisible, cueKey,
-  daysUntilBirthday, diceWinner, echoChosen, finishBond, pairDef, pairSteps, weddingDecor,
+  daysUntilBirthday, diceWinner, echoChosen, finishBond, pairDef, pairReady, pairSteps, weddingDecor,
 } from '../game/bonds';
 import type { BLine, BondScene, BondSpeaker } from '../i18n/bonds.de';
 import type { Dict } from '../i18n';
@@ -393,7 +393,7 @@ export function BondsBook() {
               <span class="bond-faces"><A class="book-face small" /><B class="book-face small" /></span>
               <div>
                 <strong>{pairName(L, p.id)}</strong>
-                {n === 0 && waiting === null && <span class="muted small-text">{here ? T.pairHint : T.notHere}</span>}
+                {n < BOND_STEPS && waiting === null && (n === 0 || pairReady(game, p)) && <span class="muted small-text">{!here ? T.notHere : pairReady(game, p) ? T.soon : T.pairHint}</span>}
                 <StepChips count={BOND_STEPS} done={n} waitingStep={waiting} titles={L.bonds.pairs[p.id].map((s) => s.title)} open={(step, replay) => go({ kind: 'pair', pair: p.id, step }, replay)} />
               </div>
             </li>

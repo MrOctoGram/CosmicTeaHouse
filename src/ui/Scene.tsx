@@ -20,6 +20,7 @@ import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
 import { birthdayDone, birthdayToday, bondCue, pairDef, coupleVisible, seatNeighbours, seatOrder } from '../game/bonds';
 import { BirthdayBubble, BondHeart, BondsCounter, GuestPartyHat, WeddingDecor, WindowCouple, gossipLine, useClink } from './Bonds';
+import { PotThought, pot, potClicked, potMoodNow, potOutfitNow, potReact, usePotMind } from './PotMind';
 
 interface Pop {
   id: number;
@@ -47,11 +48,13 @@ export function Scene() {
   const holdTimer = useRef<number | undefined>();
   const holdCount = useRef(0);
   const showerSum = useRef(0);
+  usePotMind();
 
   const doClick = (x = 50, y = 40) => {
     unlockAudio();
     const v = click(game);
     play('click');
+    potClicked();
     if (settings.reduceMotion && pops.length > 3) return;
     const id = popId++;
     setPops((p) => [...p.slice(-12), { id, text: `+${f(v)}`, x: x + (Math.random() - 0.5) * 16, y }]);
@@ -79,6 +82,7 @@ export function Scene() {
     unlockAudio();
     const r = catchStar(game, rng);
     play('catch');
+    potReact(r.kind === 'comet' || r.kind === 'shower' ? 'comet' : 'star');
     const secs = (base: number) => Math.round(base * buffDuration(game));
     if (r.kind === 'tip') toast(fill(L.ui.starTip, { n: f(r.amount) }), 'good');
     else if (r.kind === 'rush') toast(fill(L.ui.starRush, { s: secs(77) }), 'good');
@@ -272,8 +276,11 @@ export function Scene() {
         onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold}
         onClick={(e) => { if ((e as MouseEvent).detail === 0) doClick(); }}
         onContextMenu={(e) => e.preventDefault()}>
-        <Teapot class="teapot-art" look={game.teapot} />
+        <span key={pot.hopId} class={`pot-react ${pot.hop}`}>
+          <Teapot class="teapot-art" look={game.teapot} mood={potMoodNow()} outfit={potOutfitNow()} />
+        </span>
       </button>
+      <div class="pot-mind" aria-live="polite"><PotThought /></div>
       {game.teapot.name && <span class="pot-name" aria-hidden="true">{game.teapot.name}</span>}
       {spirit && <SpiritGhost />}
 

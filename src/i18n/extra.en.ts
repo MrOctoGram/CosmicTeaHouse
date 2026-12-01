@@ -11,6 +11,52 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Ties at the Counter',
+        items: [
+          'Your regulars now share their lives: six friendships with three small scenes each, from getting to know each other through a harmless quarrel to a lasting bond. A heart between two guests shows that something is happening. Your answers echo in later scenes.',
+          'Friends stand next to each other at the counter, clink cups now and then and talk about each other in their speech bubbles.',
+          'A love story: Quartz, Grandpa Gneiss’s impetuous great-grandson, and Twinkle, One-Who-Glows’s niece. From their first collision to the proposal, where you choose the tea, and the tea wedding in the decorated shop the next day. And afterwards, someone very small drops by.',
+          'Regulars’ birthdays follow the real calendar (with cake and party hats), there is a dice game on the counter every Sunday, and Ada and Grandpa Gneiss play slow-motion chess: one move per real day.',
+          'In the story book, “Who’s Who” shows the web of your regulars, every moment to reread, their birthdays and the state of the chess game. Every moment counts as tea scent. New: four achievements and two snapshots for the album.',
+        ],
+      },
+      {
+        version: '1.21.0',
+        date: '01.12.2026',
+        title: 'A Teapot with Heart',
+        items: [
+          'The teapot now sometimes thinks out loud: small thought bubbles that fit the time of day, the weather, the sector, your guests and its look. Sometimes it is just a little picture. Choose how often in the settings (often, sometimes, off).',
+          'It reacts with its own expressions: amazed by shooting stars, stage fright when the critic comes, proud of achievements, worried during pirate alarms, a wink when you serve. Tap too fast and it gets dizzy.',
+          'Its eyes follow your mouse pointer or finger. When the shop dozes, the teapot falls asleep too and wakes up with a little hop.',
+          'Seasonal outfits by the real calendar: winter, spring, summer, autumn, plus Christmas, New Year’s Eve and Halloween. Your own hat stays on. Every outfit it has worn once stays in the new seasonal wardrobe when styling the teapot.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Finding your way',
+        items: [
+          'The collection (trophy button) is now the hub for everything you’ve collected: from there you can also open the recipe book, the story book and the cellar book.',
+          'New dots: a red dot on the trophy and recipe book buttons shows there’s something new. In the collection, each tab shows how much is new, and it opens right there. “Mark all as seen” clears every dot at once.',
+          'Short introductions on your first visit to the shop, kitchen, greenhouse, tea cellar, pantry, games, talents, star journey, collection and fishing lexicon. In the windows, “Quick guide” brings them back any time, and the settings can turn them all on again.',
+          'Search and filters (All, Discovered, Missing) in the recipe book and the fishing lexicon. Search finds names, ingredients, guests and hints.',
+        ],
+      },
+      {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Easy to read, day and night',
+        items: [
+          'All text is now easy to read in light and dark mode, on PC and phone, with and without the sketchbook look. The talents in particular were hard to read in dark mode.',
+          'Locked and greyed-out things (talents, tools, decorations, chapters, disabled buttons) no longer fade out. They stay readable and are marked by dashed borders and muted pictures.',
+          'The neon sign and the star map now hang a little lower, so the picture ledges with your memories no longer cover them (especially on phones).',
+          'Earl is now clearly a snail: a big spiral shell, eye stalks with googly eyes and a shiny slime trail.',
+          'The pot in the tea kitchen now has a real lid that hops and rattles while steam escapes underneath.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Fishing lexicon',

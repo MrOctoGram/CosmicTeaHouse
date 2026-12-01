@@ -347,3 +347,11 @@ export function tickBonds(s: GameState, visible: boolean, events: GameEvent[], n
     events.push(cue.kind === 'pair' ? { type: 'bond', pair: cue.pair } : { type: 'love', step: cue.step });
   }
 }
+
+/** Debug (?debug): nächste Szene sofort, Hochzeit und Glimmer ohne Warten auf den Kalender. */
+export function debugBondNow(s: GameState): void {
+  const b = bondsOf(s);
+  b.nextAt = 0;
+  if (b.proposalDay !== undefined) b.proposalDay -= 1;
+  if (b.weddingDay !== undefined) b.weddingDay -= GLIMMER_DAYS;
+}
