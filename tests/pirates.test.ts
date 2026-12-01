@@ -131,3 +131,32 @@ describe('v1.14 Piratenabwehr: Anlagen', () => {
     }
   });
 });
+
+describe('v1.15.1 Piratenalarm aus', () => {
+  it('kein Alarm, aber die Geschichte und Opa Gneis’ Bitte gehen weiter', async () => {
+    const E = await import('../src/game/engine');
+    const s = E.newGame(0);
+    s.totalEarned = E.PIRATE_UNLOCK_EARNED * 2;
+    s.pirates.readyAt = s.time + 5;
+    E.setPiratesOff(s, true);
+    const ev = E.tick(s, 10, () => 0.5);
+    expect(ev.some((e) => e.type === 'piratesReady')).toBe(false);
+    expect(E.piratesAvailable(s)).toBe(true);
+    expect(E.piratesAlarm(s)).toBe(false);
+    // Hauptgeschichte: Piraten-Kapitel kommen nach einer kleinen Pause.
+    s.story.main = 3; s.story.lastAt = s.time;
+    expect(E.mainReady(s)).toBe(false);
+    expect(E.mainHint(s)).toBe('wait');
+    s.time += 400;
+    expect(E.mainReady(s)).toBe(true);
+    E.setPiratesOff(s, false);
+    expect(E.mainReady(s)).toBe(false);
+    expect(E.mainHint(s)).toBe('pirate1');
+    // Bitte: läuft beim Umschalten weiter und zählt dann Sternschnuppen.
+    s.story.quests.pebbles2 = { st: 'active', base: s.pirates.wins };
+    E.setPiratesOff(s, true);
+    expect(E.questProgress(s, 'pebbles2')).toBe(0);
+    s.starsCaught++;
+    expect(E.questProgress(s, 'pebbles2')).toBe(1);
+  });
+});

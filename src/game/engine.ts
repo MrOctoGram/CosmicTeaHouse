@@ -1125,7 +1125,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     s.time += step;
     if (fishWaiting && s.time >= s.fishing.readyAt && fishingUnlocked(s)) events.push({ type: 'fishReady' });
     if (bakeWaiting && s.time >= s.bakery.readyAt && bakeryUnlocked(s)) events.push({ type: 'bakeReady' });
-    if (piratesWaiting && s.time >= s.pirates.readyAt && piratesUnlocked(s)) events.push({ type: 'piratesReady' });
+    if (piratesWaiting && s.time >= s.pirates.readyAt && piratesUnlocked(s) && !s.pirates.off) events.push({ type: 'piratesReady' });
     tickCookies(s, step, events);
     tickOrders(s, rng, visible, events);
     recordGear(s);
@@ -1971,7 +1971,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.fishing = { ...newFishing(), caught: JSON.parse(JSON.stringify(s.fishing.caught)), rounds: s.fishing.rounds };
   n.bakery = { ...newBakery(), baked: [...s.bakery.baked], rounds: s.bakery.rounds, total: s.bakery.total };
   n.menuCookies = [];
-  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map };
+  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map, off: s.pirates.off };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
@@ -2320,10 +2320,14 @@ export interface PirateState {
   cozy: boolean;
   /** v1.14: zuletzt gewählte Karte für Patrouille und Endlosmodus. */
   map?: string;
+  /** v1.15.1: Piratenalarm aus. Die Abwehr bleibt freiwillig spielbar, nichts anderes wird dadurch blockiert. */
+  off?: boolean;
 }
 export function newPirates(): PirateState { return { readyAt: 0, rounds: 0, best: 0, wins: 0, mission: 0, endless: 0, cozy: false }; }
 export function piratesUnlocked(s: GameState): boolean { return s.totalEarned >= PIRATE_UNLOCK_EARNED || s.pirates.rounds > 0; }
 export function piratesAvailable(s: GameState): boolean { return piratesUnlocked(s) && s.time >= s.pirates.readyAt; }
+/** Alarm (Toast, Licht, rote Markierung): nur wenn bereit und nicht abgeschaltet. */
+export function piratesAlarm(s: GameState): boolean { return piratesAvailable(s) && !s.pirates.off; }
 export function piratesCooldownLeft(s: GameState): number { return Math.max(0, s.pirates.readyAt - s.time); }
 export function pirateCampaignDone(s: GameState): boolean { return s.pirates.mission >= PIRATE_MISSIONS; }
 
@@ -2512,15 +2516,19 @@ function migrateStory(raw: Partial<StoryState> | undefined): StoryState {
 
 const lifetime = (s: GameState) => s.journey.lifetimeEarned + s.totalEarned;
 
+/** Piratenalarm aus: Die Piraten-Kapitel kommen dann einfach nach einer kleinen Pause (wie das letzte Kapitel). */
+const CALM_WAIT = 300;
+function calmInstead(s: GameState): boolean { return !!s.pirates.off && s.time >= s.story.lastAt + CALM_WAIT; }
+
 /** Wann ein Kapitel der Hauptgeschichte bereit ist (Index = Kapitel). */
 const MAIN_REQ: ((s: GameState) => boolean)[] = [
   (s) => lifetime(s) >= 2_000,
   (s) => s.fishing.rounds >= 1,
   (s) => s.bakery.rounds >= 1,
-  (s) => s.pirates.mission >= 1,
-  (s) => s.pirates.mission >= 3,
-  (s) => s.pirates.mission >= 4,
-  (s) => s.pirates.mission >= 5,
+  (s) => s.pirates.mission >= 1 || calmInstead(s),
+  (s) => s.pirates.mission >= 3 || calmInstead(s),
+  (s) => s.pirates.mission >= 4 || calmInstead(s),
+  (s) => s.pirates.mission >= 5 || calmInstead(s),
   (s) => s.time >= s.story.lastAt + 120,
 ];
 /** Was für das nächste Kapitel noch fehlt (für das Geschichtenbuch). */
@@ -2531,7 +2539,9 @@ export function mainReady(s: GameState): boolean {
   return s.story.main < MAIN_CHAPTERS && MAIN_REQ[s.story.main](s);
 }
 export function mainHint(s: GameState): MainHint | null {
-  return s.story.main < MAIN_CHAPTERS ? MAIN_HINT[s.story.main] : null;
+  if (s.story.main >= MAIN_CHAPTERS) return null;
+  const h = MAIN_HINT[s.story.main];
+  return s.pirates.off && h.startsWith('pirate') ? 'wait' : h;
 }
 export function mainChoice(s: GameState, ch: number): number | undefined {
   const c = s.story.choices[ch];
@@ -2585,7 +2595,8 @@ function questMetric(s: GameState, q: QuestDef): number {
     case 'orders': return s.orders.served;
     case 'ordersOwn': return s.orders.bySpecies[q.species] ?? 0;
     case 'stars': return s.starsCaught;
-    case 'pirates': return s.pirates.wins;
+    // Piratenalarm aus: Opa Gneis wünscht sich stattdessen eine Sternschnuppe (draußen ist es ja ruhig).
+    case 'pirates': return s.pirates.off ? s.starsCaught : s.pirates.wins;
   }
 }
 /** Ist die Aufgabe überhaupt machbar (Aktivität freigeschaltet)? */
@@ -2594,7 +2605,7 @@ function questPossible(s: GameState, q: QuestDef): boolean {
     case 'fish': case 'fishKind': return fishingUnlocked(s);
     case 'bake': return bakeryUnlocked(s);
     case 'orders': case 'ordersOwn': return ordersUnlocked(s);
-    case 'pirates': return piratesUnlocked(s);
+    case 'pirates': return !!s.pirates.off || piratesUnlocked(s);
     case 'stars': return true;
   }
 }
@@ -2621,6 +2632,14 @@ export function questFor(s: GameState, sp: SpeciesId): QuestView {
     return null;
   }
   return null;
+}
+/** Piratenalarm umgeschaltet: laufende Piraten-Bitten neu starten, damit der Zähler zur neuen Aufgabe passt. */
+export function setPiratesOff(s: GameState, off: boolean): void {
+  s.pirates = { ...s.pirates, off };
+  for (const q of QUESTS) {
+    const e = s.story.quests[q.id];
+    if (q.metric === 'pirates' && e?.st === 'active') s.story.quests[q.id] = { ...e, base: questMetric(s, q) };
+  }
 }
 export function acceptQuest(s: GameState, id: string): boolean {
   const q = questDef(id);

@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.15.1',
+        date: '01.12.2026',
+        title: 'Pirates at your pace',
+        items: [
+          'The pirate alarm can now be turned off, in the settings (under “On the side”) or right in the pirate briefing. Then there’s no alarm, no red light and no reminders.',
+          'You can still play the pirate defense whenever you like. The main story continues without the pirate missions, and Grandpa Gneiss asks for a shooting star instead of a victory.',
+          'New in the pirate defense: a pause button (or Space/P). Time stands still, while building, upgrading and range views keep working.',
+          'The defense now has its own sea shanty. In the briefing and while paused it plays softly as a music box, in battle it swells with every wave.',
+          'Every defense now shows its job at a glance (for example “chain lightning” or “slows, reveals”) and explains what it’s good for and what it struggles against.',
+        ],
+      },
+      {
         version: '1.15.0',
         date: '01.12.2026',
         title: 'Talent tree',
