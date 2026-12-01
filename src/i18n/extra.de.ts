@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.20.0',
+        version: '1.21.0',
         date: '01.12.2026',
         title: 'Kanne mit Herz',
         items: [
@@ -18,6 +18,17 @@ export const extraDe = {
           'Sie reagiert mit eigener Mimik: Staunen bei Sternschnuppen, Lampenfieber beim Kritiker, Stolz bei Erfolgen, Sorgen beim Piratenalarm, ein Zwinkern beim Servieren. Wer zu schnell klickt, macht sie schwindelig.',
           'Ihre Augen folgen dem Mauszeiger oder deinem Finger. Döst der Laden, schläft auch die Kanne und wacht mit einem Hopser wieder auf.',
           'Saison-Outfits nach echtem Kalender: Winter, Frühling, Sommer, Herbst, dazu Weihnachten, Silvester und Halloween. Ein eigener Hut bleibt auf. Jedes einmal getragene Outfit bleibt im neuen Saison-Kleiderschrank beim Kannen-Gestalten.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Besser zurechtfinden',
+        items: [
+          'Die Sammlung (Pokal-Knopf) ist jetzt die Zentrale für alles Gesammelte: Von dort geht es auch ins Rezeptbuch, ins Geschichtenbuch und ins Kellerbuch.',
+          'Neu-Punkte: Ein roter Punkt am Pokal- und Rezeptbuch-Knopf zeigt, dass es Neues gibt. In der Sammlung steht an jedem Reiter, wie viel neu ist, und sie öffnet direkt dort. Mit „Alles gesehen“ verschwinden alle Punkte auf einmal.',
+          'Kurze Einführungen beim ersten Besuch von Laden, Teeküche, Gewächshaus, Teekeller, Vorratskammer, Spielen, Talenten, Sternenreise, Sammlung und Angel-Lexikon. In den Fenstern holt „Kurz erklärt“ sie jederzeit zurück, in den Einstellungen lassen sich alle wieder einschalten.',
+          'Suche und Filter (Alle, Entdeckt, Fehlend) im Rezeptbuch und im Angel-Lexikon. Die Suche findet Namen, Zutaten, Gäste und Hinweise.',
         ],
       },
       {

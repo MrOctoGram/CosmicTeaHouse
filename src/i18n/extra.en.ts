@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.20.0',
+        version: '1.21.0',
         date: '01.12.2026',
         title: 'A Teapot with Heart',
         items: [
@@ -19,6 +19,17 @@ export const extraEn: typeof extraDe = {
           'It reacts with its own expressions: amazed by shooting stars, stage fright when the critic comes, proud of achievements, worried during pirate alarms, a wink when you serve. Tap too fast and it gets dizzy.',
           'Its eyes follow your mouse pointer or finger. When the shop dozes, the teapot falls asleep too and wakes up with a little hop.',
           'Seasonal outfits by the real calendar: winter, spring, summer, autumn, plus Christmas, New Year’s Eve and Halloween. Your own hat stays on. Every outfit it has worn once stays in the new seasonal wardrobe when styling the teapot.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Finding your way',
+        items: [
+          'The collection (trophy button) is now the hub for everything you’ve collected: from there you can also open the recipe book, the story book and the cellar book.',
+          'New dots: a red dot on the trophy and recipe book buttons shows there’s something new. In the collection, each tab shows how much is new, and it opens right there. “Mark all as seen” clears every dot at once.',
+          'Short introductions on your first visit to the shop, kitchen, greenhouse, tea cellar, pantry, games, talents, star journey, collection and fishing lexicon. In the windows, “Quick guide” brings them back any time, and the settings can turn them all on again.',
+          'Search and filters (All, Discovered, Missing) in the recipe book and the fishing lexicon. Search finds names, ingredients, guests and hints.',
         ],
       },
       {

@@ -10,6 +10,7 @@ import { play } from '../audio';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { ToolGlyph } from './Mastery';
+import { PlaceIntro } from './Intro';
 
 const ICONS: Record<string, string> = {
   steep: '🫖', warmHands: '✋', regularsJoy: '💌', longBrew: '⏳', grandTeahouse: '🏮',
@@ -38,6 +39,7 @@ export function TalentsModal({ tree: start }: { tree?: TalentTree }) {
 
   return (
     <Modal title={T.title} wide>
+      <PlaceIntro id="talents" />
       <p class="muted">{T.intro}</p>
       <div class="talent-tabs" role="tablist">
         {TALENT_TREES.map((t) => {

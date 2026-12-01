@@ -2167,6 +2167,25 @@ html.plain .td-paused { border-width: 1px; }
   .dex-big { height: 100px; }
 }
 
+/* ---------- v1.20 Orientierung: Einführungen, Neu-Punkte, Sammlungen, Suche ---------- */
+.intro-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--hi); color: var(--ink); box-shadow: 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); animation: pop-in 0.25s ease-out; }
+.intro-card p { margin: 2px 0 0; font-size: 14px; }
+.intro-card .btn { flex: none; }
+.intro-ico { width: 36px; height: 36px; flex: none; }
+@keyframes pop-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.intro-help { font-size: 13px; opacity: 0.75; display: inline-flex; align-items: center; gap: 4px; }
+.intro-help span { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; font-weight: 800; font-size: 11px; }
+.new-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #E46F6F; border: 2px solid var(--ink); margin-left: 4px; vertical-align: 1px; animation: pulse 1.4s ease-in-out infinite; }
+.top-btn { position: relative; }
+.top-btn > .new-dot { position: absolute; top: -4px; right: -4px; margin: 0; }
+.new-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 6px; border-radius: 99px; background: #B83A3A; color: #fff; margin-left: 4px; }
+.hub-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+.hub-row .hub-label { font-weight: 800; font-size: 13px; opacity: 0.7; margin-right: 2px; }
+.hub-row .spacer { flex: 1; }
+.search-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+.search-input { flex: 1 1 180px; min-width: 0; padding: 7px 12px; border: 2.5px solid var(--ink); border-radius: 99px; font: inherit; background: var(--paper, #FFF8EC); color: var(--ink); }
+.search-input:focus-visible { outline: 3px dashed var(--amber, #E9A23B); outline-offset: 2px; }
+.dex-none { grid-column: 1 / -1; padding: 12px; }
 /* ---------- v1.20 Kanne mit Herz: Gedankenblasen, Mimik, Blick, Saison-Outfits ---------- */
 .pot-mind { position: absolute; left: 50%; bottom: 14%; width: 30%; aspect-ratio: 320 / 280; transform: translateX(-50%); pointer-events: none; z-index: 12; }
 .pot-thought { position: absolute; left: 68%; bottom: 95%; transform-origin: 0 100%; animation: pot-think-in 0.5s var(--ease-spring, ease-out) both; }
