@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import {
   CELLAR_BOOK_SIZE, CELLAR_LEGEND_BONUS, CELLAR_MAX_SLOTS, CELLAR_MAX_STAGE, CELLAR_STAGES, CellarSlot,
-  cellarLegends, cellarNextIn, cellarNotes, cellarProgress, cellarReward, cellarSlotCount, cellarStage, markCellarSeen, openTea, storeTea, syncCellar,
+  cellarLegends, cellarNextIn, cellarNotes, cellarProgress, cellarReward, cellarSlotCount, cellarStage, markCellarSeen, openTea, refineTea, storeTea, syncCellar,
 } from '../game/cellar';
 import { SIGNATURES } from '../game/data';
 import { checkAchievements } from '../game/engine';
@@ -13,6 +13,8 @@ import { useL } from './hooks';
 import { sigText } from './text';
 import { TEA_COLORS } from './cups';
 import { toast } from './uistate';
+import { FAR_ITEMS, FarItem } from '../game/expeditions';
+import { FarIcon } from './Expeditions';
 import { PlaceIntro } from './Intro';
 
 const INK = '#3B2A2F';
@@ -54,6 +56,9 @@ export function CellarModal() {
   const T = L.keller;
   const [now, setNow] = useState(() => Date.now());
   const [picking, setPicking] = useState<number | null>(null);
+  const [refining, setRefining] = useState<number | null>(null);
+  const E = L.expe;
+  const farStock = FAR_ITEMS.filter((it) => game.expeditions.stock[it] > 0);
   useEffect(() => {
     syncCellar(game);
     markCellarSeen(game, Date.now());
@@ -75,6 +80,14 @@ export function CellarModal() {
     play('buy');
     toast(fill(T.stored, { tea: (sigText(sig, L)?.name ?? sig) }), 'good');
     setPicking(null);
+    notify();
+  };
+  const refine = (idx: number, item: FarItem) => {
+    const slot = game.cellar.slots[idx];
+    if (!slot || !refineTea(game, idx, item, Date.now())) return;
+    play('discover');
+    toast(fill(E.refinedToast, { tea: (sigText(slot.sig, L)?.name ?? slot.sig) }), 'good');
+    setRefining(null);
     notify();
   };
   const open = (idx: number) => {
@@ -116,6 +129,8 @@ export function CellarModal() {
                 <span class={`cellar-stage st${st}`}>{T.stages[st]}</span>
                 <span class="cellar-bar" aria-hidden="true"><i style={{ width: `${cellarProgress(slot, now) * 100}%` }} /></span>
                 <small class="muted">{st >= CELLAR_MAX_STAGE ? T.ripe : fill(T.nextIn, { stage: T.stages[st + 1], t: hm(cellarNextIn(slot, now)) })}</small>
+                {slot.far && <span class="cellar-refined"><FarIcon item={slot.far} class="hb-ico" />{fill(E.refined, { item: E.items[slot.far].name })}</span>}
+                {!slot.far && st < CELLAR_MAX_STAGE && farStock.length > 0 && <button type="button" class="btn small ghost cellar-refine" onClick={() => setRefining(i)}>{E.refine}</button>}
                 {st > 0 && <small class="cellar-notes">{fill(T.notes, { a: T.noteWords[a], b: T.noteWords[b] })}</small>}
                 {st > 0
                   ? <button type="button" class="btn small primary" onClick={() => open(i)}>{fill(T.taste, { n: f(cellarReward(game, slot, now)) })}</button>
@@ -150,6 +165,22 @@ export function CellarModal() {
           <button type="button" class="link-btn small" onClick={() => setPicking(null)}>{T.cancel}</button>
         </div>
       )}
+
+      {refining !== null && (
+        <div class="cellar-pick card" role="dialog" aria-label={E.refinePick}>
+          <strong>{E.refinePick}</strong>
+          <p class="small-text muted">{E.refineHint}</p>
+          <div class="chips">
+            {farStock.map((it) => (
+              <button key={it} type="button" class="chip" onClick={() => refine(refining, it)}>
+                <FarIcon item={it} class="hb-ico" />{E.items[it].name}<small> · {game.expeditions.stock[it]}</small>
+              </button>
+            ))}
+          </div>
+          <button type="button" class="link-btn small" onClick={() => setRefining(null)}>{T.cancel}</button>
+        </div>
+      )}
+      {farStock.length === 0 && game.expeditions.ever && <p class="small-text muted">{E.refineHint} {E.refineNone}</p>}
 
       <details class="cellar-book">
         <summary>{T.book} · {fill(T.bookBonus, { n: legends, max: CELLAR_BOOK_SIZE, p: pct(CELLAR_LEGEND_BONUS * legends) })}</summary>

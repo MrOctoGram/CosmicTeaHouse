@@ -105,7 +105,7 @@ function usePager() {
   return { ref, page, onScroll, goPage };
 }
 
-export interface Pet { x: number; y: number; w: number; h: number; label: string; lines: string[]; sleepy?: boolean }
+export interface Pet { x: number; y: number; w: number; h: number; label: string; lines: string[]; sleepy?: boolean; onPoke?: () => void }
 
 /** Ein Raum: Bild, Licht, Mitbewohner zum Antippen und (auf dem Handy) drei Seiten zum Wischen. */
 export function RoomStage({ cls, art, light, pages, pets = [] }: {
@@ -125,6 +125,7 @@ export function RoomStage({ cls, art, light, pages, pets = [] }: {
     const n = count.current++;
     setSay({ pet: i, text: p.lines[n % p.lines.length], id: n });
     play('page');
+    p.onPoke?.();
   };
   return (
     <div class={`gh-stage room-stage light-${light} ${cls ?? ''}`}>

@@ -1,7 +1,9 @@
 // Spielzustand, Einstellungen, Speichern und Spielschleife.
+import { returnedNews } from './game/expeditions';
 import {
   GameEvent, GameState, MusicTrack, applyOffline, deserialize, newGame, serialize, tick,
 } from './game/engine';
+import { FEST_IDS, FestId, festEnv } from './game/festivals';
 import { Lang, detectLang } from './i18n';
 import type { NumberFormat } from './i18n/numbers';
 
@@ -41,6 +43,8 @@ export interface Settings {
   saver?: boolean;
   tabStats?: boolean;
   notifyReady?: boolean;
+  /** v1.20: Feste nach Kalender und Wochenereignisse (Standard an). */
+  festivals?: boolean;
   compact?: boolean;
   /** v1.20: gesehene Anzahl je Sammlung (für „neu“-Punkte) und schon gezeigte Einführungen. */
   collSeen?: Record<string, number>;
@@ -81,6 +85,25 @@ function loadSettings(): Settings {
 }
 
 export const settings: Settings = loadSettings();
+
+/** v1.20: Feste an/aus; im Debug-Modus lassen sich Fest und Datum erzwingen (?debug&fest=winter, ?debug&date=2027-08-12). */
+export function applyFestSetting(): void {
+  festEnv.off = settings.festivals === false;
+}
+applyFestSetting();
+if (typeof location !== 'undefined') {
+  const q = new URLSearchParams(location.search);
+  if (q.has('debug')) {
+    const f = q.get('fest') as FestId | null;
+    if (f && FEST_IDS.includes(f)) festEnv.force = f;
+    const d = q.get('date');
+    const m = d && /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (m) {
+      const offset = new Date(+m[1], +m[2] - 1, +m[3], new Date().getHours(), new Date().getMinutes()).getTime() - Date.now();
+      festEnv.now = () => Date.now() + offset;
+    }
+  }
+}
 
 export function saveSettings(): void {
   safeSet(SETTINGS_KEY, JSON.stringify(settings));
@@ -169,6 +192,7 @@ function loop(): void {
   dt *= debug.speed;
   // Sehr lange Pausen (Tab im Hintergrund) grob nachrechnen.
   const events = tick(game, Math.min(dt, 3600), rng, visible && dt < 5 * debug.speed);
+  for (const planet of returnedNews(game, Date.now())) events.push({ type: 'expedition', planet });
   lastTickAt = now;
   events.forEach((e) => eventListeners.forEach((fn) => fn(e)));
   sinceSave += dt / debug.speed;
