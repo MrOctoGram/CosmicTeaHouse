@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.31.0',
+        date: '01.12.2026',
+        title: 'Das Große Fest',
+        items: [
+          'Ab 1.000 Reisemarken findet Ada eine leere Seite in Opas Rezeptbuch: Neun Einladungen zum Großen Fest gehen hinaus. Wer zusagt, bringt ein Geschenk und einen Trinkspruch mit.',
+          'Bei 2.000 Reisemarken steigt das Fest in fünf Akten: Ankunft aller Stammgäste, der Große Aufguss zum Selbstgießen, Trinksprüche mit deiner eigenen Wahl, ein Sternenlicht-Feuerwerk zum Antippen und ein Festfoto, das du als Bild speichern kannst.',
+          'Dazu ein eigener Festwalzer in vier Fassungen und ein Abspann als blätterndes Rezeptbuch mit deinen Zahlen, allen Gästen und einem Dank an die Tester.',
+          'Danach: Neuer Aufguss. Der Laden beginnt neu, Tagebuch, Talente, Sammlungen und Kosmetik bleiben, jedes gefeierte Fest gibt dauerhaft +400 % Produktion. Das nächste Fest wartet bei 6.000 Reisemarken.',
+          'Mit jedem Aufguss öffnet sich eine neue Farbpalette (Abendrot, Mondtau, Kirschblüte, Sternengold), und Krümel geht bei dir in die Lehre: sechs kleine Kapitel mit eigenen Entscheidungen.',
+        ],
+      },
+      {
         version: '1.23.0',
         date: '01.12.2026',
         title: 'Fortschritt spüren',
