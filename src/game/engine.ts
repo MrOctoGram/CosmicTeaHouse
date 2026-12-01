@@ -5,6 +5,7 @@ import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos
 import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import { BondState, newBonds, migrateBonds, tickBonds, bondMoments, pairsComplete, quarrelsSettled, BOND_STEPS, LOVE_WEDDING, PAIRS } from './bonds';
+import { ContestState, newContest, migrateContest, contestMultiplier, tickContest, wonCount, contestDone } from './contest';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -251,6 +252,8 @@ export interface GameState {
   cellar: CellarState;
   /** v1.20: Freundschaften der Stammgäste und die Liebesgeschichte (bleibt über alle Reisen erhalten). */
   bonds?: BondState;
+  /** v1.20: Teepokal gegen Silvio Samowar (bleibt über alle Reisen erhalten). */
+  contest: ContestState;
 }
 
 export type GameEvent =
@@ -282,7 +285,8 @@ export type GameEvent =
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
   | { type: 'finale' }
   | { type: 'bond'; pair: import('./bonds').PairId }
-  | { type: 'love'; step: number };
+  | { type: 'love'; step: number }
+  | { type: 'contest'; round: number };
 
 const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
 
@@ -332,6 +336,7 @@ export function newGame(now = Date.now()): GameState {
     postcards: {},
     cellar: newCellar(),
     bonds: newBonds(),
+    contest: newContest(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -861,7 +866,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * contestMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1220,6 +1225,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   tickStory(s, rng, visible, events);
   tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
@@ -1334,6 +1340,7 @@ export function deserialize(json: string): GameState {
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
     postcards: { ...(raw.postcards ?? {}) },
+    contest: migrateContest(raw.contest),
     story: migrateStory(raw.story),
     bonds: migrateBonds(raw.bonds),
     version: 1,
@@ -2015,6 +2022,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.contest = migrateContest(s.contest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.postcards = { ...s.postcards };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
@@ -2141,6 +2149,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'peacemaker', check: (s) => quarrelsSettled(s) >= PAIRS.length },
   { id: 'friendsAll', check: (s) => pairsComplete(s) >= PAIRS.length && PAIRS.length * BOND_STEPS > 0 },
   { id: 'wedding', check: (s) => (s.bonds?.love ?? 0) > LOVE_WEDDING },
+  { id: 'cup1', check: (s) => wonCount(s) >= 1 },
+  { id: 'cupAll', check: (s) => contestDone(s) },
+  { id: 'cup30', check: (s) => !!s.contest.perfect },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

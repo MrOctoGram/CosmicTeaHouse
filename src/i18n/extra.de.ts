@@ -22,6 +22,18 @@ export const extraDe = {
         ],
       },
       {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Teepokal der Galaxis',
+        items: [
+          'Neu: der Teepokal der Galaxis. Silvio Samowar vom Nachbar-Teehaus Silberdampf fordert dich zu acht Runden heraus, verteilt über das ganze Spiel. Sein Dampfwölkchen Puff bringt die Plakate.',
+          'Jede Runde hat ein Thema, eine Sonderregel und eine Jury: Monsieur Infusé als Kenner, ein Stammgast mit eigenem Geschmack und das Publikum. Du reichst einen Signaturtee mit deiner angerichteten Tasse ein, legst einen Keks dazu und gießt live unter dem Scheinwerfer ein.',
+          'Die Sonderregeln holen Teekeller, Keksdosen und Vorratskammer mit ins Spiel. Haken in der Vorbereitung zeigen, was die Jury freut; nach der Show steht genau da, was Punkte gekostet hat.',
+          'Verlieren kostet nichts, du kannst sofort nochmal antreten. Siege bringen Bronze-, Silber- oder Gold-Pokale für die Bilderleisten im Laden und dauerhaften Pokalglanz (bis +24 % Produktion, bleibt über Reisen). Nach dem Finale lädt Silvio ab und zu zum Teeabend ein.',
+          'Der Teepokal steht unter „Aktivitäten“. Drei neue Erfolge.',
+        ],
+      },
+      {
         version: '1.22.0',
         date: '01.12.2026',
         title: 'Mehr Komfort',
@@ -621,6 +633,9 @@ export const extraDe = {
       giftsAll: { name: 'Volle Vitrine', desc: 'Bekomme alle Geschenke deiner Stammgäste.' },
       photosAll: { name: 'Lauter schöne Momente', desc: 'Sammle alle Schnappschüsse fürs Album.' },
       cellar1: { name: 'Erster Jahrgang', desc: 'Verkoste einen gereiften Tee aus dem Teekeller.' },
+      cup1: { name: 'Erster Pokal', desc: 'Gewinne eine Runde des Teepokals gegen Silvio Samowar.' },
+      cupAll: { name: 'Pokalsammlung', desc: 'Gewinne alle acht Runden des Teepokals.' },
+      cup30: { name: 'Volle Punktzahl', desc: 'Hol in einem Wettbewerb alle 30 Punkte der Jury.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },

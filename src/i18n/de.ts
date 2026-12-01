@@ -20,6 +20,7 @@ import { komfortDe } from './komfort.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { bondsDe } from './bonds.de';
+import { contestDe } from './contest.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -39,6 +40,7 @@ export const de = {
   kritik: kritikDe,
   talente: talenteDe,
   keller: kellerDe,
+  contest: contestDe,
   memories: albumDe,
   vorrat: vorratDe,
   orient: orientDe,
