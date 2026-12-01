@@ -2168,7 +2168,7 @@ html.plain .td-paused { border-width: 1px; }
 }
 
 /* ---------- v1.20 Orientierung: Einführungen, Neu-Punkte, Sammlungen, Suche ---------- */
-.intro-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: #FFF8D6; box-shadow: 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); animation: pop-in 0.25s ease-out; }
+.intro-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--hi); color: var(--ink); box-shadow: 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); animation: pop-in 0.25s ease-out; }
 .intro-card p { margin: 2px 0 0; font-size: 14px; }
 .intro-card .btn { flex: none; }
 .intro-ico { width: 36px; height: 36px; flex: none; }
@@ -2178,7 +2178,7 @@ html.plain .td-paused { border-width: 1px; }
 .new-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #E46F6F; border: 2px solid var(--ink); margin-left: 4px; vertical-align: 1px; animation: pulse 1.4s ease-in-out infinite; }
 .top-btn { position: relative; }
 .top-btn > .new-dot { position: absolute; top: -4px; right: -4px; margin: 0; }
-.new-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 6px; border-radius: 99px; background: #E46F6F; color: #fff; margin-left: 4px; }
+.new-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 6px; border-radius: 99px; background: #B83A3A; color: #fff; margin-left: 4px; }
 .hub-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
 .hub-row .hub-label { font-weight: 800; font-size: 13px; opacity: 0.7; margin-right: 2px; }
 .hub-row .spacer { flex: 1; }
