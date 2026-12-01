@@ -4,8 +4,10 @@
 import type { GameState } from './engine';
 import { steadyTps } from './engine';
 import { SIGNATURES } from './data';
+import type { FarItem } from './expeditions';
 
-export interface CellarSlot { sig: string; at: number; seen: number }
+/** v1.20: `far` = mit einer Fernzutat veredelt (ab `farAt` reift der Tee doppelt so schnell). */
+export interface CellarSlot { sig: string; at: number; seen: number; far?: FarItem; farAt?: number }
 export interface CellarState {
   slots: (CellarSlot | null)[];
   /** Wie viele Tees schon verkostet wurden. */
@@ -42,8 +44,20 @@ export function syncCellar(s: GameState): void {
   while (s.cellar.slots.length < n) s.cellar.slots.push(null);
 }
 
+/** v1.20: Veredelter Tee reift doppelt so schnell und bringt beim Verkosten mehr. */
+export const REFINE_SPEED = 2;
+export const REFINE_REWARD = 1.25;
+
+/** Wirksames Alter in Millisekunden (veredelt zählt die Zeit danach doppelt). */
+export function cellarAge(slot: CellarSlot, now: number): number {
+  const raw = Math.max(0, now - slot.at);
+  if (!slot.far || slot.farAt === undefined) return raw;
+  const before = Math.max(0, Math.min(raw, slot.farAt - slot.at));
+  return before + (raw - before) * REFINE_SPEED;
+}
+
 export function cellarStage(slot: CellarSlot, now: number): number {
-  const h = Math.max(0, now - slot.at) / H;
+  const h = cellarAge(slot, now) / H;
   let st = 0;
   for (let i = 0; i < CELLAR_STAGES.length; i++) if (h >= CELLAR_STAGES[i].hours) st = i;
   return st;
@@ -53,7 +67,8 @@ export function cellarStage(slot: CellarSlot, now: number): number {
 export function cellarNextIn(slot: CellarSlot, now: number): number {
   const st = cellarStage(slot, now);
   if (st >= CELLAR_MAX_STAGE) return 0;
-  return slot.at + CELLAR_STAGES[st + 1].hours * H - now;
+  const left = CELLAR_STAGES[st + 1].hours * H - cellarAge(slot, now);
+  return Math.max(0, slot.far ? left / REFINE_SPEED : left);
 }
 
 /** Anteil bis zur nächsten Stufe (0..1). */
@@ -61,11 +76,11 @@ export function cellarProgress(slot: CellarSlot, now: number): number {
   const st = cellarStage(slot, now);
   if (st >= CELLAR_MAX_STAGE) return 1;
   const a = CELLAR_STAGES[st].hours * H, b = CELLAR_STAGES[st + 1].hours * H;
-  return Math.min(1, Math.max(0, (now - slot.at - a) / (b - a)));
+  return Math.min(1, Math.max(0, (cellarAge(slot, now) - a) / (b - a)));
 }
 
 export function cellarReward(s: GameState, slot: CellarSlot, now: number): number {
-  return Math.floor(steadyTps(s) * CELLAR_STAGES[cellarStage(slot, now)].reward);
+  return Math.floor(steadyTps(s) * CELLAR_STAGES[cellarStage(slot, now)].reward * (slot.far ? REFINE_REWARD : 1));
 }
 
 /** Tee einlagern. Nur entdeckte Tees, ein Tee darf mehrfach liegen. */
@@ -74,6 +89,17 @@ export function storeTea(s: GameState, idx: number, sig: string, now: number): b
   if (!cellarUnlocked(s) || idx < 0 || idx >= s.cellar.slots.length || s.cellar.slots[idx]) return false;
   if (!s.discovered.includes(sig)) return false;
   s.cellar.slots[idx] = { sig, at: now, seen: 0 };
+  return true;
+}
+
+/** v1.20: Einen liegenden Tee mit einer Fernzutat veredeln (einmal je Krug). */
+export function refineTea(s: GameState, idx: number, item: FarItem, now: number): boolean {
+  const slot = s.cellar.slots[idx];
+  if (!slot || slot.far || (s.expeditions?.stock[item] ?? 0) < 1) return false;
+  if (cellarStage(slot, now) >= CELLAR_MAX_STAGE) return false;
+  s.expeditions.stock[item]--;
+  slot.far = item;
+  slot.farAt = now;
   return true;
 }
 

@@ -15,7 +15,7 @@ describe('v1.18 Erinnerungen', () => {
     expect(newMementos(s)).toEqual(['photo:critic']);
     expect(newMementos(s)).toEqual([]);
     expect(GIFT_COUNT).toBe(30);
-    expect(PHOTO_COUNT).toBe(16);
+    expect(PHOTO_COUNT).toBe(19); // v1.20: Gruppenfoto, Hochzeit, Stammtisch, dazu vier Sektorgäste
     expect(new Set(MEMENTOS.map((m) => m.id)).size).toBe(MEMENTOS.length);
   });
 

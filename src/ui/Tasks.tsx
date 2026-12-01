@@ -11,12 +11,13 @@ import { GUESTS } from './art';
 import { OpaOolong } from './characters';
 import { ActIcon, ActId, activities } from './Activities';
 import { QuestBar } from './Campaign';
+import { FestFace, FestFaceArt, festTaskRows } from './Festivals';
 import { orderText } from './Orders';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { ModalState, closeModal, openModal } from './uistate';
 
-type Face = { species: SpeciesId } | { act: ActId } | { opa: true };
+type Face = { species: SpeciesId } | { act: ActId } | { opa: true } | FestFace;
 export interface TaskRow {
   key: string;
   face: Face;
@@ -103,6 +104,12 @@ export function taskRows(L: Dict, fill: Fill): TaskRow[] {
       title: fill(T.activity, { name: L.v1.activities.names[a.id] }), btn: { label: T.play, open: { kind: a.id } } });
   }
 
+  // v1.20 Feste und Wochenereignisse
+  for (const r of festTaskRows(L, fill)) {
+    rows.push({ key: r.key, face: r.face, now: r.now, title: r.title, sub: r.sub, progress: r.progress,
+      btn: { label: r.btn?.label ?? L.feste.title, open: r.key === 'fest-visit' ? { kind: 'festVisit' } : { kind: 'fest' } } });
+  }
+
   // Nächster Gast als langfristiges Ziel
   const next = SPECIES.find((sp) => !hasArrived(s, sp.id) && canArrive(s, sp.id));
   if (next) {
@@ -120,6 +127,7 @@ export function tasksWaiting(L: Dict, fill: Fill): number {
 function TaskFace({ face }: { face: Face }) {
   if ('opa' in face) return <OpaOolong class="task-face" />;
   if ('act' in face) return <ActIcon id={face.act} class="task-face" />;
+  if ('fest' in face || 'week' in face) return <FestFaceArt face={face} class="task-face" />;
   const G = GUESTS[face.species];
   return <G class="task-face" />;
 }
