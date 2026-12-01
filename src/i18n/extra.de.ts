@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Teepokal der Galaxis',
+        items: [
+          'Neu: der Teepokal der Galaxis. Silvio Samowar vom Nachbar-Teehaus Silberdampf fordert dich zu acht Runden heraus, verteilt über das ganze Spiel. Sein Dampfwölkchen Puff bringt die Plakate.',
+          'Jede Runde hat ein Thema, eine Sonderregel und eine Jury: Monsieur Infusé als Kenner, ein Stammgast mit eigenem Geschmack und das Publikum. Du reichst einen Signaturtee mit deiner angerichteten Tasse ein, legst einen Keks dazu und gießt live unter dem Scheinwerfer ein.',
+          'Die Sonderregeln holen Teekeller, Keksdosen und Vorratskammer mit ins Spiel. Haken in der Vorbereitung zeigen, was die Jury freut; nach der Show steht genau da, was Punkte gekostet hat.',
+          'Verlieren kostet nichts, du kannst sofort nochmal antreten. Siege bringen Bronze-, Silber- oder Gold-Pokale für die Bilderleisten im Laden und dauerhaften Pokalglanz (bis +24 % Produktion, bleibt über Reisen). Nach dem Finale lädt Silvio ab und zu zum Teeabend ein.',
+          'Der Teepokal steht unter „Aktivitäten“. Drei neue Erfolge.',
+        ],
+      },
+      {
         version: '1.21.0',
         date: '01.12.2026',
         title: 'Kanne mit Herz',

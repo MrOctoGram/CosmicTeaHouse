@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Tea Cup of the Galaxy',
+        items: [
+          'New: the Tea Cup of the Galaxy. Silvio Samovar from the neighbouring Silversteam tea house challenges you to eight rounds, spread across the whole game. His little steam cloud Puff brings the posters.',
+          'Every round has a theme, a special rule and a jury: Monsieur Infusé as the connoisseur, a regular with their own taste, and the audience. You enter a signature tea in your dressed-up cup, add a cookie and pour live in the spotlight.',
+          'The special rules bring in the tea cellar, the cookie jars and the pantry. Ticks while you get ready show what pleases the jury; after the show you see exactly what cost points.',
+          'Losing costs nothing, and you can try again right away. Wins earn bronze, silver or gold trophies for the picture ledges in your shop and lasting trophy shine (up to +24% production, kept across journeys). After the final, Silvio invites you to a tea evening now and then.',
+          'The Tea Cup lives under “Activities”. Three new achievements.',
+        ],
+      },
+      {
         version: '1.21.0',
         date: '01.12.2026',
         title: 'A Teapot with Heart',
