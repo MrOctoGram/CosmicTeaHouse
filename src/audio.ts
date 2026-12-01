@@ -383,8 +383,21 @@ export function setMoodLevel(v: number): void {
   moodLevel = Math.max(0, Math.min(1, v));
 }
 
+/** Seemannslied der Schwarzen Kanne: acht Takte in a-Moll (Am F G E), je acht Achtel, 0 = Pause. */
+const PIRATE_THEME: number[][] = [
+  [440.0, 0, 523.25, 659.25, 880.0, 783.99, 659.25, 523.25],
+  [698.46, 0, 659.25, 587.33, 523.25, 0, 440.0, 0],
+  [392.0, 493.88, 587.33, 783.99, 698.46, 659.25, 587.33, 493.88],
+  [659.25, 0, 415.3, 493.88, 659.25, 0, 0, 0],
+  [659.25, 659.25, 880.0, 0, 783.99, 659.25, 523.25, 659.25],
+  [698.46, 880.0, 1046.5, 880.0, 698.46, 0, 523.25, 0],
+  [587.33, 0, 783.99, 0, 987.77, 880.0, 783.99, 698.46],
+  [659.25, 0, 0, 587.33, 493.88, 0, 415.3, 0],
+];
+
 const MOODS: Record<Mood, Track> = {
-  // Piratenalarm: Moll, treibende Pauken, tiefe Bläser. Bewusst ernst.
+  // Piratenalarm: Moll, treibende Pauken, tiefe Bläser und ein eigenes Seemannslied als Leitmotiv.
+  // Ruhig (Stufe 0: Einsatzbesprechung, Pause) klingt das Motiv nur als Spieluhr über einem leisen Teppich.
   pirates: {
     beat: 60 / 128, beats: 4,
     chords: [[110.0, 130.81, 164.81], [87.31, 110.0, 130.81], [98.0, 123.47, 146.83], [82.41, 103.83, 123.47]],
@@ -393,14 +406,25 @@ const MOODS: Record<Mood, Track> = {
     bar(start, t, n) {
       const chord = t.chords[n % t.chords.length];
       const root = t.bass[n % t.bass.length];
-      for (let i = 0; i < 8; i++) tone(root, start + i * (t.beat / 2), t.beat * 0.4, 'triangle', i % 2 ? 0.08 : 0.16, musicGain);
+      const theme = PIRATE_THEME[n % PIRATE_THEME.length];
+      const e8 = t.beat / 2;
+      if (moodLevel < 0.05) {
+        BAR_PADS(start, t, n, 0.035, 600);
+        tone(root, start, t.beat * 3.5, 'sine', 0.1, musicGain);
+        theme.forEach((f, i) => { if (f && i % 2 === 0) tone(f * 2, start + i * e8, 0.6, 'sine', 0.025, musicGain); });
+        if (n % 4 === 3) noise(start + t.beat * 2, t.beat * 2, 0.015, 400, 0.5);
+        return;
+      }
+      for (let i = 0; i < 8; i++) tone(root, start + i * e8, t.beat * 0.4, 'triangle', i % 2 ? 0.08 : 0.16, musicGain);
       [0, 2].forEach((b) => { tone(70, start + b * t.beat, 0.3, 'sine', 0.3, musicGain, 40); noise(start + b * t.beat, 0.15, 0.06, 200, 0.6); });
       [1, 3].forEach((b) => noise(start + b * t.beat, 0.1, 0.07, 2500, 1));
       chord.forEach((f) => tone(f * 2, start, t.beat * 3.8, 'sawtooth', 0.012, musicGain));
-      if (n % 2 === 1) [0, 1, 2].forEach((i) => tone(t.melody[(n + i * 2) % t.melody.length], start + (1 + i) * t.beat, t.beat * 0.9, 'square', 0.02, musicGain));
-      // Je später die Welle, desto dichter: Sechzehntel-Hi-Hats, Fanfare, tiefe Streicher.
+      // Leitmotiv: immer da, damit die Abwehr eine richtige Melodie hat.
+      theme.forEach((f, i) => { if (f) tone(f, start + i * e8, e8 * 0.85, 'square', 0.016, musicGain); });
+      // Je später die Welle, desto dichter: Sechzehntel-Hi-Hats, Gegenstimme, Oktav-Fanfare, tiefe Streicher.
       if (moodLevel > 0.3) for (let i = 0; i < 16; i++) noise(start + i * (t.beat / 4), 0.04, i % 4 === 0 ? 0.05 : 0.025, 7000, 1.5);
-      if (moodLevel > 0.6) [0, 1, 2, 3].forEach((i) => tone(t.melody[(n * 3 + i) % t.melody.length] * 2, start + i * t.beat + t.beat / 2, t.beat * 0.35, 'square', 0.016, musicGain));
+      if (moodLevel > 0.45) [0, 1, 2, 3].forEach((i) => tone(chord[(i + n) % chord.length] * 4, start + i * t.beat + e8, e8 * 0.7, 'triangle', 0.018, musicGain));
+      if (moodLevel > 0.6) theme.forEach((f, i) => { if (f) tone(f * 2, start + i * e8, e8 * 0.6, 'triangle', 0.012, musicGain); });
       if (moodLevel > 0.85) tone(root / 2, start, t.beat * 4, 'sawtooth', 0.03, musicGain, 300);
     },
   },

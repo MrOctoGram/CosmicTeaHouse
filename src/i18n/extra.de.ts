@@ -12,10 +12,13 @@ export const extraDe = {
       {
         version: '1.15.1',
         date: '01.12.2026',
-        title: 'Ruhe vor Piraten',
+        title: 'Piraten in deinem Tempo',
         items: [
           'Der Piratenalarm lässt sich jetzt ausschalten, in den Einstellungen (Gruppe „Nebenbei“) oder direkt im Piraten-Briefing. Dann gibt es keinen Alarm, kein rotes Licht und keine Hinweise mehr.',
           'Die Piratenabwehr bleibt freiwillig spielbar. Die Hauptgeschichte geht auch ohne Piraten-Einsätze weiter, und Opa Gneis wünscht sich statt eines Sieges eine Sternschnuppe.',
+          'Neu in der Piratenabwehr: ein Pause-Knopf (oder Leertaste/P). Die Zeit steht still, Bauen, Verbessern und Reichweiten gehen weiter.',
+          'Die Abwehr hat ein eigenes Seemannslied bekommen. Im Briefing und in der Pause spielt es leise als Spieluhr, im Kampf wird es mit jeder Welle voller.',
+          'Jede Anlage zeigt jetzt ihre Aufgabe auf einen Blick (zum Beispiel „Kettenblitz“ oder „bremst, enttarnt“) und erklärt, wofür sie gut ist und wogegen sie schwach ist.',
         ],
       },
       {
