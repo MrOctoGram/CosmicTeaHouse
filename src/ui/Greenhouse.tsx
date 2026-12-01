@@ -11,6 +11,9 @@ import { useL } from './hooks';
 import { clock } from './Minigames';
 import { Spark, starPath } from './stageArt';
 import { openModal, toast } from './uistate';
+import { PlanterShelf } from './Planter';
+import { plantsComplete, plantsUnlocked, bloomingPots } from '../game/herbarium';
+import { recordEarl } from '../game/dex';
 import { RoomCritters, RoomLife, RoomStage, RoomWeather, SKY, roomLife } from './Rooms';
 
 const INK = '#3B2A2F';
@@ -40,6 +43,25 @@ function Bed({ x, w, st, n, seed }: { x: number; w: number; st: number; n: numbe
       <rect x={x} y={330} width={w} height={34} rx="6" fill="#8A5A3C" {...thin} />
       <rect x={x + 6} y={326} width={w - 12} height={10} rx="4" fill="#5C3B2B" {...thin} stroke-width="2" />
       {Array.from({ length: n }, (_, i) => <Plant key={i} x={x + (w / (n + 1)) * (i + 1)} y={328} st={st} i={i + seed} />)}
+    </g>
+  );
+}
+
+/** Belohnung fürs volle Herbarium: ein Blütenbogen über dem Weg. */
+function FlowerArch() {
+  const cols = ['#F2B5B0', '#FFE08A', '#A99BD6', '#FFFFFF', '#A9D8E0'];
+  return (
+    <g class="gh-arch" {...thin}>
+      <path d="M330 400 V250 q70 -80 140 0 V400" fill="none" stroke="#5E8A45" stroke-width="7" />
+      <path d="M330 400 V250 q70 -80 140 0 V400" fill="none" stroke={INK} stroke-width="2" opacity="0.4" />
+      {Array.from({ length: 13 }, (_, i) => {
+        const t = i / 12;
+        const a = Math.PI * (1 - t);
+        const px = 400 + Math.cos(a) * 70;
+        const py = 250 - Math.sin(a) * 52;
+        return <circle key={i} cx={px} cy={py} r={i % 2 ? 7 : 9} fill={cols[i % cols.length]} />;
+      })}
+      {[300, 340, 380].map((py, i) => <g key={py}><circle cx={330} cy={py} r="7" fill={cols[(i + 2) % 5]} /><circle cx={470} cy={py + 10} r="7" fill={cols[(i + 4) % 5]} /></g>)}
     </g>
   );
 }
@@ -189,6 +211,8 @@ export function GreenhouseArt({ level, frame, decor, gardens, calm, life }: { le
       ))}
 
       {life && <RoomCritters light={life.light} />}
+      {life && <PlanterShelf />}
+      {life && plantsComplete(game) && <FlowerArch />}
       {life && level >= 2 && <Snail />}
 
       {/* Deko */}
@@ -266,11 +290,12 @@ export function GreenhouseScene() {
   };
   const ready = gardenAvailable(game);
   const life = roomLife();
+  const blooms = bloomingPots(game, Date.now());
   return (
     <section class={`card greenhouse ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.green.title}>
       <RoomStage light={life.light} pages={L.life.rooms.pagesGreen}
         art={<GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} />}
-        pets={g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines }] : []} />
+        pets={g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines, onPoke: () => { recordEarl(game, life.weather === 'rain'); notify(); } }] : []} />
       <div class="gh-panel">
         <div class="gh-title">
           <strong>{L.green.levelNames[g.level - 1]}</strong>
@@ -285,6 +310,11 @@ export function GreenhouseScene() {
           <button type="button" class={`btn small ${ready ? 'garden-go' : ''}`} onClick={() => openModal({ kind: 'garden' })}>
             {ready ? L.green.play : fill(L.green.rest, { t: clock(gardenCooldownLeft(game)) })}
           </button>
+          {plantsUnlocked(game) && (
+            <button type="button" class={`btn small ${blooms ? 'garden-go' : ''}`} onClick={() => openModal({ kind: 'planter' })}>
+              {L.dex.plants.open}{blooms > 0 && <span class="news-tag">{blooms}</span>}
+            </button>
+          )}
           <button type="button" class="btn small ghost" onClick={() => openModal({ kind: 'greenDecor' })}>{L.green.decorate}</button>
         </div>
       </div>

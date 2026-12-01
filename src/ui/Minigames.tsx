@@ -613,7 +613,7 @@ function RatingGuide({ sig, decor, done }: { sig: string; decor: CupDecor; done?
   );
 }
 
-function PourArt({ level, pouring, tea, cupColor }: { level: number; pouring: boolean; tea: string; cupColor: string }) {
+export function PourArt({ level, pouring, tea, cupColor }: { level: number; pouring: boolean; tea: string; cupColor: string }) {
   const top = 40;
   const bottom = 128;
   const h = bottom - top;
