@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.14.0',
+        date: '01.12.2026',
+        title: 'Großalarm',
+        items: [
+          'Die Piratenabwehr ist gewachsen: drei neue Anlagen (Funkenkessel mit Kettenblitz, Löffelharpune mit riesiger Reichweite, Samowar, der Anlagen in der Nähe stärkt), jeweils mit zwei Ausbaupfaden.',
+          'Vier neue Schiffstypen: Kaperschwärme, Panzerkreuzer, Flickschiffe und Glutkutter. Panzerung schwächt kleine Treffer, manche Schiffe lassen sich kaum bremsen.',
+          'Vier Karten: Teehaus-Hafen, Asteroidengürtel, Ringstation und Zwillingsnebel mit zwei Bahnen. Nach der Kampagne wählst du die Karte für Patrouille und Endlosmodus selbst.',
+          'Werte sichtbar: Beim Bauen und Verbessern siehst du Reichweite als Kreis auf der Karte, dazu Schaden, Schüsse pro Sekunde, Schaden pro Sekunde und mehr, beim Verbessern mit alt → neu. Ein Knopf zeigt alle Reichweiten.',
+          'Balancing: Der Dampfwerfer reicht weiter und erreicht die Bahn von jedem Bauplatz. Frostdampf bremst stark, macht aber kaum noch Schaden und schafft nicht mehr alles allein. Das Briefing zeigt, welche Schiffe kommen.',
+        ],
+      },
+      {
         version: '1.13.1',
         date: '01.12.2026',
         title: 'Ruhe beim Verlassen',
