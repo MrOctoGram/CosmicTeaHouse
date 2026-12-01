@@ -22,6 +22,9 @@ import { useL } from './hooks';
 import { CloudBox } from './Cloud';
 import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
+import { resetIntros } from './collections';
+import { WelcomeSummary } from './Komfort';
+import { StatsCurve, StatsRecords } from './Rueckmeldung';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -54,6 +57,8 @@ export function Stats() {
           <tr><th scope="row">{L.ui.statsPlaytime}</th><td>{ft(game.time)}</td></tr>
         </tbody>
       </table>
+      <StatsCurve />
+      <StatsRecords />
       <h3>{L.ui.regular}</h3>
       <ul class="favor-list">
         {SPECIES.filter((sp) => hasArrived(game, sp.id)).map(({ id }) => (
@@ -211,6 +216,13 @@ export function SettingsPanel() {
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>
         </label>
+        <label>
+          <span>{L.kanne.rate}</span>
+          <select value={settings.potThoughts ?? 'some'} onChange={(e) => set('potThoughts', (e.target as HTMLSelectElement).value as 'often' | 'some' | 'off')}>
+            {(['often', 'some', 'off'] as const).map((r) => <option key={r} value={r}>{L.kanne.rates[r]}</option>)}
+          </select>
+          <small class="muted">{L.kanne.rateHint}</small>
+        </label>
         <NebenbeiSettings />
       </div>
 
@@ -218,6 +230,7 @@ export function SettingsPanel() {
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'teapot' }); }}>{L.pot.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'shop' }); }}>{L.shop.open}</button>
         <button type="button" class="btn" onClick={() => { closeModal(); openModal({ kind: 'changelog' }); }}>{L.changelog.button}</button>
+        <button type="button" class="btn" onClick={() => { resetIntros(); toast(L.orient.introsResetDone, 'info', 'intros'); }}>{L.orient.introsReset}</button>
       </div>
 
       <h3>{L.install.title}</h3>
@@ -341,6 +354,7 @@ export function Welcome({ seconds, coins, away, capped }: { seconds: number; coi
       <p><strong>{fill(L.ui.earnedAway, { n: f(coins) })}</strong></p>
       <p class="muted small-text">{fill(L.offline.info, { h: offlineCapHours(game), pct: pct(offlineEfficiency(game)) })}</p>
       {capped && <p class="offline-capped">{fill(L.offline.capped, { time: ft(seconds) })}</p>}
+      <WelcomeSummary />
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
     </Modal>
   );

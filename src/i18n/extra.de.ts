@@ -10,6 +10,62 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Fortschritt spüren',
+        items: [
+          'Meilensteine feiern mit: Neue Gebäudestufen, Erfolge und neue Gäste bringen eine kleine Konfetti-Wolke, einen kurzen Zoom und einen Klang. Mit „Weniger Bewegung“ leuchtet die Szene nur sanft auf.',
+          'Gebäude, die du dir noch nicht leisten kannst, zeigen einen kleinen Spar-Balken, wie viel vom Preis schon zusammen ist.',
+          'In der Statistik gibt es jetzt eine Kurve deiner Produktion im Verlauf (letzte 7 Tage, solange das Spiel offen ist) und eine Rekord-Tafel: höchste Produktion, größter Fang, beste Piratenwelle, Kekse, Bestellungen, legendäre Kellertees, Sternenreisen und Sternschnuppen.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Mehr Komfort',
+        items: [
+          'Die Postkarten am Tresen lassen sich jetzt antippen: Jeder Stammgast schreibt dir einen kleinen Gruß, der mit der Geschichte wächst, und einmal am Tag liegt ein Trinkgeld bei. Ein gelber Punkt zeigt neue Post. Auch Fischfoto, Wimpel, Medaille und Ticket führen jetzt zur passenden Stelle.',
+          'Rückkehr-Zusammenfassung: Nach einer Pause siehst du, was inzwischen gereift, bereit oder neu ist, mit Knopf zum Hingehen. „Alles einsammeln“ liest alle Postkarten und verkostet legendäre Tees auf einmal.',
+          'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
+          'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
+          '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
+        ],
+      },
+      {
+        version: '1.21.0',
+        date: '01.12.2026',
+        title: 'Kanne mit Herz',
+        items: [
+          'Die Kanne denkt jetzt manchmal laut: kleine Gedankenblasen, passend zu Tageszeit, Wetter, Sektor, Gästen und ihrem Aussehen. Manchmal ist es nur ein kleines Bild. Wie oft, stellst du in den Einstellungen ein (oft, manchmal, aus).',
+          'Sie reagiert mit eigener Mimik: Staunen bei Sternschnuppen, Lampenfieber beim Kritiker, Stolz bei Erfolgen, Sorgen beim Piratenalarm, ein Zwinkern beim Servieren. Wer zu schnell klickt, macht sie schwindelig.',
+          'Ihre Augen folgen dem Mauszeiger oder deinem Finger. Döst der Laden, schläft auch die Kanne und wacht mit einem Hopser wieder auf.',
+          'Saison-Outfits nach echtem Kalender: Winter, Frühling, Sommer, Herbst, dazu Weihnachten, Silvester und Halloween. Ein eigener Hut bleibt auf. Jedes einmal getragene Outfit bleibt im neuen Saison-Kleiderschrank beim Kannen-Gestalten.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Besser zurechtfinden',
+        items: [
+          'Die Sammlung (Pokal-Knopf) ist jetzt die Zentrale für alles Gesammelte: Von dort geht es auch ins Rezeptbuch, ins Geschichtenbuch und ins Kellerbuch.',
+          'Neu-Punkte: Ein roter Punkt am Pokal- und Rezeptbuch-Knopf zeigt, dass es Neues gibt. In der Sammlung steht an jedem Reiter, wie viel neu ist, und sie öffnet direkt dort. Mit „Alles gesehen“ verschwinden alle Punkte auf einmal.',
+          'Kurze Einführungen beim ersten Besuch von Laden, Teeküche, Gewächshaus, Teekeller, Vorratskammer, Spielen, Talenten, Sternenreise, Sammlung und Angel-Lexikon. In den Fenstern holt „Kurz erklärt“ sie jederzeit zurück, in den Einstellungen lassen sich alle wieder einschalten.',
+          'Suche und Filter (Alle, Entdeckt, Fehlend) im Rezeptbuch und im Angel-Lexikon. Die Suche findet Namen, Zutaten, Gäste und Hinweise.',
+        ],
+      },
+      {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Gut lesbar, Tag und Nacht',
+        items: [
+          'Alle Texte sind jetzt im hellen und im dunklen Modus gut lesbar, auf PC und Handy, mit und ohne Skizzenbuch-Look. Besonders die Talente waren im Dunkelmodus schwer zu erkennen.',
+          'Gesperrtes und Ausgegrautes (Talente, Werkzeuge, Ausstattung, Kapitel, gesperrte Knöpfe) wird nicht mehr blass, sondern bleibt lesbar und ist an gestrichelten Rändern und gedämpften Bildern zu erkennen.',
+          'Das Neonschild und die Sternenkarte hängen jetzt etwas tiefer, damit die Bilderleisten mit deinen Erinnerungen sie nicht mehr verdecken (vor allem auf dem Handy).',
+          'Earl ist jetzt eindeutig eine Schnecke: großes Spiralhaus, Fühler mit Kulleraugen und eine glänzende Schleimspur.',
+          'Der Kochtopf in der Teeküche hat einen echten Deckel bekommen, der hüpft und klappert, während darunter Dampf entweicht.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Angel-Lexikon',

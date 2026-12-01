@@ -1,5 +1,5 @@
 // Zustand der Oberfläche (offene Fenster, Hinweise). Unabhängig vom Spielstand.
-import { notify } from '../store';
+import { debugEnabled, notify } from '../store';
 import type { SpeciesId } from '../game/data';
 import type { FishId } from '../game/engine';
 
@@ -30,6 +30,8 @@ export type ModalState =
   | { kind: 'kitchenDecor' }
   | { kind: 'pantry' }
   | { kind: 'fishdex'; id?: FishId }
+  | { kind: 'postcard'; species: SpeciesId }
+  | { kind: 'keys' }
   | { kind: 'cellar' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
@@ -98,3 +100,6 @@ export function toast(text: string, tone: Toast['tone'] = 'info', key?: string):
     notify();
   }, 4500);
 }
+
+// Debug (?debug): Fenster und Orte von außen öffnen, z. B. für den automatischen Kontrast-Check.
+if (debugEnabled && typeof window !== 'undefined') Object.assign(window, { __ui: ui, __notify: notify });

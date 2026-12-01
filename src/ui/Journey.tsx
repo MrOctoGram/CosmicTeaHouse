@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { FestJourneyBox } from './Festival';
 import { useL } from './hooks';
 import { closeModal, toast, ui } from './uistate';
+import { PlaceIntro } from './Intro';
 
 const INK = '#3B2A2F';
 const SECTOR_COLORS: Record<SectorId, [string, string]> = {
@@ -215,6 +216,7 @@ export function JourneyModal() {
   const j = game.journey;
   return (
     <Modal title={L.journey.title} wide>
+      <PlaceIntro id="journey" />
       <p class="muted small-text">{fill(L.journey.count, { n: j.count, pct: pct(journeyMultiplier(game) - 1) })} · {fill(L.journey.marks, { n: j.marks })}</p>
       <div class="chips tabbar" role="tablist">
         {(['go', 'book', 'map'] as const).map((t) => (

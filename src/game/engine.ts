@@ -2,6 +2,7 @@
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
 import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
+import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import { FestState, InviteId, migrateFest, newFest, rebaseBitter, steepMultiplier, tickFest } from './finale';
 import {
@@ -132,6 +133,8 @@ export interface TeapotStyle {
   body: number; lid: number; pattern: TeapotPattern; face: TeapotFace; hat: TeapotHat;
   /** v1.11: Musterfarbe, Accessoire und ein eigener Name (alles optional für alte Spielstände). */
   accent?: number; acc?: TeapotAcc; name?: string;
+  /** v1.20: Saison-Outfit (automatisch nach Kalender, aus oder ein festes, schon gesehenes). */
+  outfit?: PotOutfitChoice;
 }
 
 export const DEFAULT_TEAPOT: TeapotStyle = { body: 0, lid: 0, pattern: 'dots', face: 'smile', hat: 'none', accent: 0, acc: 'none', name: '' };
@@ -173,6 +176,7 @@ export function setTeapot(s: GameState, style: TeapotStyle): boolean {
   if (!TEAPOT_PATTERNS.includes(style.pattern) || !TEAPOT_FACES.includes(style.face) || !TEAPOT_HATS.includes(style.hat) || !TEAPOT_ACCS.includes(acc)) return false;
   const accent = style.accent ?? 0;
   if (!TEAPOT_BODIES[style.body] || !TEAPOT_LIDS[style.lid] || accent < 0 || accent >= TEAPOT_ACCENTS.length) return false;
+  if (style.outfit !== undefined && !isOutfitChoice(style.outfit)) return false;
   s.teapot = { ...style, accent, acc, name: cleanSignText(style.name, TEAPOT_NAME_MAX) };
   return true;
 }
@@ -241,6 +245,8 @@ export interface GameState {
   talents: TalentState;
   /** v1.19: Vorratskammer, verbindet die Minispiele (bleibt über Reisen erhalten). */
   pantry: PantryState;
+  /** v1.21: Postkarten am Tresen: Tag (daySeed), an dem die Karte eines Volks zuletzt gelesen wurde. */
+  postcards: Record<string, number>;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
   /** v1.20: Das Große Fest, Neuer Aufguss und Krümels Lehrjahr (bleibt über alle Reisen erhalten). */
@@ -324,6 +330,7 @@ export function newGame(now = Date.now()): GameState {
     mastery: { garden: 0, cups: 0, weeds: 0 },
     talents: newTalents(),
     pantry: newPantry(),
+    postcards: {},
     cellar: newCellar(),
     fest: newFest(),
     fishing: newFishing(),
@@ -1328,6 +1335,7 @@ export function deserialize(json: string): GameState {
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
     fest: migrateFest(raw.fest),
+    postcards: { ...(raw.postcards ?? {}) },
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -2025,6 +2033,7 @@ export function embark(s: GameState, sector: SectorId, force = false): GameState
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
   n.fest = migrateFest(s.fest);
   n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
+  n.postcards = { ...s.postcards };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };

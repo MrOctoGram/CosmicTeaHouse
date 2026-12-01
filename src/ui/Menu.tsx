@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { BASE_IDS, BaseTea, IngredientId, Recipe, SIGNATURES, SPECIES, TEMP_IDS, Temp } from '../game/data';
 import {
   bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
@@ -18,6 +18,8 @@ import { DecorCup } from './Minigames';
 import { OrdersStrip, orderText } from './Orders';
 import { CookieArt, JarStatus } from './Bakery';
 import { DayBoard, TeaFactLine } from './Life';
+import { markSeen, matches } from './collections';
+import { potReact } from './PotMind';
 
 export function MenuPanel() {
   const { L, ft, fill, pct, lang } = useL();
@@ -280,6 +282,7 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
       if (!res || !o) return;
       brewed = res.brewed;
       play('serve');
+      potReact('served');
       buzz([20, 40, 20]);
       toast(fill(L.v1.orders.served, { name: L.species[o.species].regular, c: f(res.coins) }), 'good');
     }
@@ -396,14 +399,39 @@ export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget })
 
 export function RecipeBook() {
   const { L, fill } = useL();
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<'all' | 'got' | 'missing'>('all');
+  useEffect(() => { markSeen('recipes'); }, [game.discovered.length]);
+  const visible = (sigId: string, spId: typeof SPECIES[number]['id']) => {
+    const known = game.discovered.includes(sigId);
+    if (filter === 'got' && !known) return false;
+    if (filter === 'missing' && known) return false;
+    if (!q.trim()) return true;
+    const s = SIGNATURES.find((x) => x.id === sigId)!;
+    const t = sigText(sigId, L);
+    const arrived = hasArrived(game, spId);
+    return matches(q, arrived ? L.species[spId].name : undefined, known ? t.name : undefined, known ? t.blurb : undefined, known ? recipeTags(s, L) : undefined, arrived && !known ? t.hint : undefined);
+  };
+  const groups = SPECIES.filter((sp) => SIGNATURES.some((s) => s.species === sp.id && visible(s.id, sp.id)));
   return (
     <Modal title={L.ui.recipeBook} wide>
       <p>{L.ui.recipeBookBonus} <strong>{game.discovered.length}/{SIGNATURES.length}</strong></p>
-      {SPECIES.map((sp) => (
+      <div class="search-row">
+        <input type="search" class="search-input" value={q} placeholder={L.orient.searchRecipes} aria-label={L.orient.searchRecipes} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+        <div class="chips" role="radiogroup">
+          {(['all', 'got', 'missing'] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={filter === k} class={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>
+              {k === 'all' ? L.orient.filterAll : k === 'got' ? L.orient.filterGot : L.orient.filterMissing}
+            </button>
+          ))}
+        </div>
+      </div>
+      {groups.length === 0 && <p class="muted">{L.orient.noHits}</p>}
+      {groups.map((sp) => (
         <div key={sp.id} class="book-group">
-          <h3 style={{ color: sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
+          <h3 class="sp-head" style={{ '--sp': sp.color }}>{hasArrived(game, sp.id) ? L.species[sp.id].name : '???'}</h3>
           <ul class="book">
-            {SIGNATURES.filter((s) => s.species === sp.id).map((s) => {
+            {SIGNATURES.filter((s) => s.species === sp.id && visible(s.id, sp.id)).map((s) => {
               const known = game.discovered.includes(s.id);
               const t = sigText(s.id, L);
               return (

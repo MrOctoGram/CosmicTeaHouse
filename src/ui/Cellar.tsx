@@ -13,6 +13,7 @@ import { useL } from './hooks';
 import { sigText } from './text';
 import { TEA_COLORS } from './cups';
 import { toast } from './uistate';
+import { PlaceIntro } from './Intro';
 
 const INK = '#3B2A2F';
 const CLAY = ['#C8693F', '#B07A4A', '#8A5A3C', '#A99BD6', '#5B7DB8'];
@@ -95,8 +96,13 @@ export function CellarModal() {
 
   return (
     <Modal title={T.title} wide>
+      <PlaceIntro id="cellar" />
       <p class="muted">{T.intro}</p>
       <p class="small-text muted">{T.stageTimes}</p>
+      {(() => {
+        const ripe = slots.map((x, i) => (x && cellarStage(x, now) >= CELLAR_MAX_STAGE ? i : -1)).filter((i) => i >= 0);
+        return ripe.length >= 2 && <button type="button" class="btn small primary cellar-all" onClick={() => ripe.forEach(open)}>{fill(L.komfort.cellarAll, { n: ripe.length })}</button>;
+      })()}
       <div class="cellar-shelf">
         {slots.map((slot, i) => {
           const st = slot ? cellarStage(slot, now) : 0;

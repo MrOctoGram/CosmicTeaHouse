@@ -191,9 +191,19 @@ export function KitchenArt({ level, tiles, decor, calm, life }: { level: number;
           <rect x="128" y="232" width="114" height="38" rx="4" fill="#E86A3A" opacity="0.6" stroke-width="2" />
           <rect x="96" y="190" width="178" height="14" rx="4" fill="#5C5F6E" />
           {[140, 230].map((x) => <ellipse key={x} cx={x} cy={190} rx="26" ry="4" fill="#E86A3A" stroke-width="2" />)}
-          <path d="M160 160 q0 -26 30 -26 h10 q24 0 24 26 v30 h-64 z" fill="#C8693F" />
-          <g class="kt-lid"><path d="M150 160 h84" stroke-width="4" /><circle cx="192" cy="130" r="5" fill="#C8693F" /></g>
-          <g class="kt-bubbles" fill="#FFFFFF" stroke-width="1.5">{[176, 196, 214].map((x, i) => <circle key={x} class={`kt-bubble b${i}`} cx={x} cy="150" r={4 + (i % 2) * 2} />)}</g>
+          {/* Topf und Deckel getrennt: Der Deckel hüpft und klappert, Dampf und Blasen entweichen darunter. */}
+          <path d="M158 160 h68 v24 q0 6 -6 6 h-56 q-6 0 -6 -6 z" fill="#C8693F" />
+          <path d="M158 166 q-10 0 -10 6 M226 166 q10 0 10 6" fill="none" stroke-width="3.5" />
+          <path d="M162 172 h60" stroke="#A9532F" stroke-width="2" opacity="0.6" />
+          <g class="kt-bubbles" fill="#FFFFFF" stroke-width="1.5">{[176, 196, 214].map((x, i) => <circle key={x} class={`kt-bubble b${i}`} cx={x} cy="158" r={4 + (i % 2) * 2} />)}</g>
+          <g class="kt-lid">
+            <path d="M152 159 q2 -22 40 -22 q38 0 40 22 z" fill="#D9824F" />
+            <path d="M166 150 q10 -8 22 -8" fill="none" stroke="#FFF3D6" stroke-width="2.5" opacity="0.7" />
+            <rect x="185" y="128" width="14" height="9" rx="4" fill="#3B2A2F" />
+          </g>
+          <g class="kt-puff" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0">
+            <path d="M150 156 q-8 -6 -2 -12 q6 -6 0 -12" /><path d="M234 156 q8 -6 2 -12 q-6 -6 0 -12" />
+          </g>
         </g>
       )}
 

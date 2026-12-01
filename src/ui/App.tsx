@@ -24,6 +24,8 @@ import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
 import { PantryModal } from './Pantry';
 import { FishDexModal } from './FishDex';
+import { albumNews, initSeen, newIn } from './collections';
+import { PlaceIntro } from './Intro';
 import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
@@ -49,6 +51,9 @@ import { maybeNotifyReady, startNebenbei } from './nebenbei';
 import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact';
 import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
+import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
+import { celebrate } from './Juice';
+import { useHistorySampler } from './Rueckmeldung';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -94,6 +99,7 @@ function MoreMenu() {
           {fishingUnlocked(game) && <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'fishdex' }))}><TopIcon name="book" />{L.vorrat.lexicon.title}<span class="news-tag">{Object.keys(game.fishing.caught).length}/{FISH.length}</span></button>}
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
+          <button type="button" role="menuitem" class="more-keys" onClick={pick(() => openModal({ kind: 'keys' }))}><TopIcon name="news" />{L.komfort.keys.open}<span class="news-tag">?</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
         </div>
       )}
@@ -103,7 +109,7 @@ function MoreMenu() {
 
 /** Teeblätter-Zähler, der zwischen den Spielschritten flüssig mitzählt (mit der eingestellten Bildrate). */
 function LiveCoins({ title }: { title: string }) {
-  const { f } = useL();
+  const { f, fill, L } = useL();
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef('');
   const draw = () => {
@@ -115,7 +121,7 @@ function LiveCoins({ title }: { title: string }) {
   };
   useLayoutEffect(draw);
   useFrame(draw, true);
-  return <span class="coins" title={title} ref={ref} />;
+  return <span class="coins" title={`${title} · ${fill(L.komfort.exact, { n: exactNumber(game.coins) })}`} ref={ref} />;
 }
 
 function Header() {
@@ -140,6 +146,7 @@ function Header() {
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>
         <button type="button" class="btn pink top-btn" onClick={() => openModal({ kind: 'book' })} title={L.ui.recipeBook}>
           <TopIcon name="book" /><span class="top-label">{L.ui.recipeBook}</span><span class="top-label-short">{L.topbar.recipes}</span><span class="count">{game.discovered.length}/{SIGNATURES.length}</span>
+          {newIn('recipes') > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}
         </button>
         {journeyVisible(game) && (
           <button type="button" class={`btn journey-btn top-btn ${journeyAvailable(game) ? 'ready' : ''}`} onClick={() => openModal({ kind: 'journey' })} title={L.journey.button}>
@@ -151,6 +158,7 @@ function Header() {
         </button>
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
+          {albumNews() > 0 && <span class="new-dot" aria-label={L.orient.newTag} />}
         </button>
         <CompactToggle />
         <button type="button" class="icon-btn sound-btn" aria-label={settings.muted ? L.ui.soundOn : L.ui.soundOff} title={settings.muted ? L.ui.soundOn : L.ui.soundOff}
@@ -284,6 +292,8 @@ function Modals() {
     case 'kitchenDecor': return <KitchenDecorModal />;
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
+    case 'postcard': return <PostcardModal species={m.species} />;
+    case 'keys': return <KeysModal />;
     case 'cellar': return <CellarModal />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
@@ -324,6 +334,7 @@ function Places() {
           ))}
         </div>
       )}
+      <PlaceIntro key={place} id={place} help={false} />
       {place === 'greenhouse' ? <GreenhouseScene /> : place === 'kitchen' ? <KitchenScene /> : <Scene />}
     </>
   );
@@ -348,10 +359,13 @@ function Tabs() {
 
 export function App() {
   useTick();
+  useShortcuts();
+  useHistorySampler();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 
   useEffect(() => {
+    initSeen();
     startLoop();
     if (cloudAvailable()) {
       const link = takeSyncLink();
@@ -385,7 +399,7 @@ export function App() {
           // Auf späteren Reisen kennt man die Gäste schon: nur eine kurze Meldung statt der Vorstellung.
           const known = game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
           if (known) toast(fill(Lx.journey.welcomeBack, { name: Lx.species[e.species].name }), 'good');
-          else openModal({ kind: 'arrival', species: e.species });
+          else { openModal({ kind: 'arrival', species: e.species }); celebrate('big'); }
           break;
         }
         case 'chapter':
@@ -493,6 +507,7 @@ export function App() {
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
+          celebrate('small');
           toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'ach');
           break;
         }

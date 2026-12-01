@@ -11,6 +11,62 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Feel your progress',
+        items: [
+          'Milestones now celebrate with you: new building stages, achievements and new guests bring a little burst of confetti, a quick zoom and a sound. With “Reduce motion” the scene just glows softly.',
+          'Buildings you can’t afford yet show a small savings bar with how much of the price you already have.',
+          'The stats now include a curve of your production over time (last 7 days, while the game is open) and a records board: highest production, biggest catch, best pirate wave, cookies, orders, legendary cellar teas, star journeys and shooting stars.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'More comfort',
+        items: [
+          'The postcards at the counter can now be tapped: every regular writes you a little note that grows with their story, and once a day a tip is tucked inside. A yellow dot shows new post. The fish photo, pennant, medal and ticket now lead to the right place too.',
+          'Return summary: after a break you see what has matured, become ready or is new in the meantime, with a button to go there. “Collect everything” reads all postcards and tastes legendary teas in one go.',
+          'In the tea cellar, one button tastes all legendary teas at once.',
+          'Keyboard shortcuts on PC: 1/2/3 for the places, Space brews tea, B, S, T, G, V, L, K, R, A and E open the recipe book, collection, talents, games and more. Press ? (or use the ⋯ menu) for an overview.',
+          '“Up next” above the buildings shows which building you can afford next and when. Hover over your coins to see the exact number.',
+        ],
+      },
+      {
+        version: '1.21.0',
+        date: '01.12.2026',
+        title: 'A Teapot with Heart',
+        items: [
+          'The teapot now sometimes thinks out loud: small thought bubbles that fit the time of day, the weather, the sector, your guests and its look. Sometimes it is just a little picture. Choose how often in the settings (often, sometimes, off).',
+          'It reacts with its own expressions: amazed by shooting stars, stage fright when the critic comes, proud of achievements, worried during pirate alarms, a wink when you serve. Tap too fast and it gets dizzy.',
+          'Its eyes follow your mouse pointer or finger. When the shop dozes, the teapot falls asleep too and wakes up with a little hop.',
+          'Seasonal outfits by the real calendar: winter, spring, summer, autumn, plus Christmas, New Year’s Eve and Halloween. Your own hat stays on. Every outfit it has worn once stays in the new seasonal wardrobe when styling the teapot.',
+        ],
+      },
+      {
+        version: '1.20.0',
+        date: '01.12.2026',
+        title: 'Finding your way',
+        items: [
+          'The collection (trophy button) is now the hub for everything you’ve collected: from there you can also open the recipe book, the story book and the cellar book.',
+          'New dots: a red dot on the trophy and recipe book buttons shows there’s something new. In the collection, each tab shows how much is new, and it opens right there. “Mark all as seen” clears every dot at once.',
+          'Short introductions on your first visit to the shop, kitchen, greenhouse, tea cellar, pantry, games, talents, star journey, collection and fishing lexicon. In the windows, “Quick guide” brings them back any time, and the settings can turn them all on again.',
+          'Search and filters (All, Discovered, Missing) in the recipe book and the fishing lexicon. Search finds names, ingredients, guests and hints.',
+        ],
+      },
+      {
+        version: '1.19.2',
+        date: '01.12.2026',
+        title: 'Easy to read, day and night',
+        items: [
+          'All text is now easy to read in light and dark mode, on PC and phone, with and without the sketchbook look. The talents in particular were hard to read in dark mode.',
+          'Locked and greyed-out things (talents, tools, decorations, chapters, disabled buttons) no longer fade out. They stay readable and are marked by dashed borders and muted pictures.',
+          'The neon sign and the star map now hang a little lower, so the picture ledges with your memories no longer cover them (especially on phones).',
+          'Earl is now clearly a snail: a big spiral shell, eye stalks with googly eyes and a shiny slime trail.',
+          'The pot in the tea kitchen now has a real lid that hops and rattles while steam escapes underneath.',
+        ],
+      },
+      {
         version: '1.19.1',
         date: '01.12.2026',
         title: 'Fishing lexicon',
