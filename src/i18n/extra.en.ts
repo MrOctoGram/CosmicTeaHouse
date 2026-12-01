@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.23.0',
+        version: '1.24.0',
         date: '01.12.2026',
         title: 'Tea Cup of the Galaxy',
         items: [
@@ -20,6 +20,16 @@ export const extraEn: typeof extraDe = {
           'The special rules bring in the tea cellar, the cookie jars and the pantry. Ticks while you get ready show what pleases the jury; after the show you see exactly what cost points.',
           'Losing costs nothing, and you can try again right away. Wins earn bronze, silver or gold trophies for the picture ledges in your shop and lasting trophy shine (up to +24% production, kept across journeys). After the final, Silvio invites you to a tea evening now and then.',
           'The Tea Cup lives under “Activities”. Three new achievements.',
+        ],
+      },
+      {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Feel your progress',
+        items: [
+          'Milestones now celebrate with you: new building stages, achievements and new guests bring a little burst of confetti, a quick zoom and a sound. With “Reduce motion” the scene just glows softly.',
+          'Buildings you can’t afford yet show a small savings bar with how much of the price you already have.',
+          'The stats now include a curve of your production over time (last 7 days, while the game is open) and a records board: highest production, biggest catch, best pirate wave, cookies, orders, legendary cellar teas, star journeys and shooting stars.',
         ],
       },
       {

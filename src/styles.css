@@ -2276,3 +2276,30 @@ kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6
   .teapot .pot-gaze { transition: none; }
 }
 /* Kleiderschrank im Kannen-Gestalter */
+
+/* ---------- v1.23 Rückmeldung: Spar-Balken, Feier-Momente, Verlauf, Rekorde ---------- */
+.afford { display: block; margin-top: 3px; }
+.afford-bar { display: block; height: 6px; max-width: 200px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--paper); overflow: hidden; }
+.afford-bar i { display: block; height: 100%; background: var(--amber); transition: width 0.4s; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.confetti i { position: fixed; width: 9px; height: 5px; border-radius: 1px; animation: confetti-fly 1.5s cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes confetti-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * 0.7), var(--dy)) rotate(calc(var(--r) * 0.5)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) * -0.6 + 160px)) rotate(var(--r)); opacity: 0; }
+}
+.juice-zoom { animation: juice-zoom 0.6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes juice-zoom { 0% { transform: scale(1); } 35% { transform: scale(1.025); } 100% { transform: scale(1); } }
+.juice-glow { animation: juice-glow 0.9s ease-out; }
+@keyframes juice-glow { 0% { box-shadow: 0 0 0 0 rgba(255, 212, 71, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(255, 212, 71, 0); } }
+.stats-curve, .stats-records { margin-top: 14px; }
+.stats-curve h3, .stats-records h3 { margin: 0 0 6px; }
+.spark { width: 100%; max-width: 520px; height: auto; display: block; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+.spark-line { fill: none; stroke: #3F6FB0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-fill { fill: rgba(91, 125, 184, 0.18); stroke: none; }
+@media (prefers-color-scheme: dark) { .spark-line { stroke: #9CC4FF; } .spark-fill { fill: rgba(156, 196, 255, 0.16); } }
+.spark-labels { display: flex; justify-content: space-between; max-width: 520px; margin: 4px 0; }
+.stats-records dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 14px; margin: 0; }
+.stats-records dl > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+.stats-records dt { color: var(--muted); }
+.stats-records dd { margin: 0; font-weight: 800; }

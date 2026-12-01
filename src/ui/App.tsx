@@ -50,6 +50,8 @@ import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact'
 import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
 import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
+import { celebrate } from './Juice';
+import { useHistorySampler } from './Rueckmeldung';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -348,6 +350,7 @@ function Tabs() {
 export function App() {
   useTick();
   useShortcuts();
+  useHistorySampler();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 
@@ -386,7 +389,7 @@ export function App() {
           // Auf späteren Reisen kennt man die Gäste schon: nur eine kurze Meldung statt der Vorstellung.
           const known = game.journey.lifetimeEarned >= (SPECIES.find((sp) => sp.id === e.species)?.threshold ?? Infinity);
           if (known) toast(fill(Lx.journey.welcomeBack, { name: Lx.species[e.species].name }), 'good');
-          else openModal({ kind: 'arrival', species: e.species });
+          else { openModal({ kind: 'arrival', species: e.species }); celebrate('big'); }
           break;
         }
         case 'chapter':
@@ -485,6 +488,7 @@ export function App() {
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];
           play('upgrade');
+          celebrate('small');
           toast(fill(Lx.ach.unlocked, { name: a?.name ?? e.id }), 'ach');
           break;
         }

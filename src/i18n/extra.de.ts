@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.23.0',
+        version: '1.24.0',
         date: '01.12.2026',
         title: 'Teepokal der Galaxis',
         items: [
@@ -19,6 +19,16 @@ export const extraDe = {
           'Die Sonderregeln holen Teekeller, Keksdosen und Vorratskammer mit ins Spiel. Haken in der Vorbereitung zeigen, was die Jury freut; nach der Show steht genau da, was Punkte gekostet hat.',
           'Verlieren kostet nichts, du kannst sofort nochmal antreten. Siege bringen Bronze-, Silber- oder Gold-Pokale für die Bilderleisten im Laden und dauerhaften Pokalglanz (bis +24 % Produktion, bleibt über Reisen). Nach dem Finale lädt Silvio ab und zu zum Teeabend ein.',
           'Der Teepokal steht unter „Aktivitäten“. Drei neue Erfolge.',
+        ],
+      },
+      {
+        version: '1.23.0',
+        date: '01.12.2026',
+        title: 'Fortschritt spüren',
+        items: [
+          'Meilensteine feiern mit: Neue Gebäudestufen, Erfolge und neue Gäste bringen eine kleine Konfetti-Wolke, einen kurzen Zoom und einen Klang. Mit „Weniger Bewegung“ leuchtet die Szene nur sanft auf.',
+          'Gebäude, die du dir noch nicht leisten kannst, zeigen einen kleinen Spar-Balken, wie viel vom Preis schon zusammen ist.',
+          'In der Statistik gibt es jetzt eine Kurve deiner Produktion im Verlauf (letzte 7 Tage, solange das Spiel offen ist) und eine Rekord-Tafel: höchste Produktion, größter Fang, beste Piratenwelle, Kekse, Bestellungen, legendäre Kellertees, Sternenreisen und Sternschnuppen.',
         ],
       },
       {
