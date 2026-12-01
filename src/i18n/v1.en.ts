@@ -48,7 +48,7 @@ export const v1En: typeof v1De = {
     fpsValue: '{n} frames per second',
     fpsNative: 'Native: as fast as your screen',
     fpsScreen: 'Your screen manages about {n} Hz. Higher values look smoother in minigames but use more battery.',
-    haptics: 'Vibration in minigames',
+    haptics: 'Vibration (catching stars, buying, achievements, minigames)',
     allGoals: 'Show all goals at the top instead of just the next one',
   },
   upgrades: { showAll: 'Show all {n}', showLess: 'Show less' },
