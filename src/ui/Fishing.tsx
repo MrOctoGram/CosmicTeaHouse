@@ -451,6 +451,7 @@ export function FishingGame() {
             <p>{L.v1.fishing.how2}</p>
             <p>{L.v1.fishing.how3}</p>
             {sectorFish && <p class="good">{fill(L.v1.fishing.sectorHint, { name: L.v1.fishing.fish[sectorFish.id].name })}</p>}
+            <p class="pt-status">{game.pantry.items.bait > 0 ? fill(game.pantry.baitOn ? L.vorrat.baitStatus : L.vorrat.baitOff, { n: game.pantry.items.bait }) : L.vorrat.baitNone}</p>
             <p class="garden-stats">{game.fishing.rounds ? fill(L.v1.fishing.stats, { n: known, total: FISH.length, rounds: game.fishing.rounds }) : L.v1.fishing.first}</p>
             {wait > 0 && <p class="garden-wait" role="status">{fill(L.v1.fishing.readyIn, { t: clock(wait) })}</p>}
             <div class="row">

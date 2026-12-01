@@ -1,5 +1,6 @@
 // Reine Spiellogik ohne Oberfläche und ohne Texte.
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
+import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHerbs, useCompost, weedsCompost, useHerbs, bakeBait, useBait, fishIngredient, HERB_UNLOCK } from './pantry';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -13,7 +14,7 @@ import {
 export type Rng = () => number;
 
 export interface Buff {
-  id: 'rush' | 'ceremony' | 'herbs' | 'comet';
+  id: 'rush' | 'ceremony' | 'herbs' | 'comet' | 'seabrew';
   prodMult: number;
   clickMult: number;
   until: number;
@@ -234,6 +235,8 @@ export interface GameState {
   autoBuyAt?: number;
   /** v1.15: Talentbaum (bleibt über alle Reisen erhalten). */
   talents: TalentState;
+  /** v1.19: Vorratskammer, verbindet die Minispiele (bleibt über Reisen erhalten). */
+  pantry: PantryState;
 }
 
 export type GameEvent =
@@ -255,6 +258,7 @@ export type GameEvent =
   | { type: 'order'; species: SpeciesId }
   | { type: 'jarEmpty' }
   | { type: 'achievement'; id: string }
+  | { type: 'pantry'; item: PantryItem; n: number }
   | { type: 'mainReady'; chapter: number }
   | { type: 'questReady'; species: SpeciesId }
   | { type: 'chat'; species: SpeciesId }
@@ -307,6 +311,7 @@ export function newGame(now = Date.now()): GameState {
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
     mastery: { garden: 0, cups: 0, weeds: 0 },
     talents: newTalents(),
+    pantry: newPantry(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -741,7 +746,9 @@ export function finishGarden(s: GameState, points: number): GardenResult {
   const best = Math.max(s.garden.best, p);
   const score = Math.min(1, best / GARDEN_FULL_POINTS);
   s.garden = { played: true, score, best, last: p, rounds: s.garden.rounds + 1, readyAt: s.time + gardenCooldown(s) };
-  const boost = herbBoostMax(s) * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s) * masteryRewardMult(s, 'garden');
+  const compost = p > 0 ? useCompost(s) : 1;
+  const boost = herbBoostMax(s) * Math.min(1, p / GARDEN_FULL_POINTS) * minigameMultiplier(s) * masteryRewardMult(s, 'garden') * compost;
+  addPantry(s, 'herbs', gardenHerbs(p, GARDEN_FULL_POINTS));
   s.buffs = s.buffs.filter((b) => b.id !== 'herbs');
   if (boost > 0) s.buffs.push({ id: 'herbs', prodMult: 1 + boost, clickMult: 1, until: s.time + HERB_BOOST_SECONDS });
   return { points: p, best, prevBest, newBest, score, boost };
@@ -1191,6 +1198,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
+  for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
   const st = steadyTps(s);
@@ -1301,6 +1309,7 @@ export function deserialize(json: string): GameState {
     talents: { ranks: { ...(raw.talents?.ranks ?? {}) }, peak: { ...(raw.talents?.peak ?? {}) } },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
     album: { gear: [...(raw.album?.gear ?? [])] },
+    pantry: migratePantry(raw.pantry),
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -1631,6 +1640,7 @@ export function finishWeeds(s: GameState, pulled: number, flowers: number): numb
   const net = Math.max(0, p - 3 * Math.max(0, Math.floor(flowers)));
   const coins = Math.max(15 * net, steadyTps(s) * 2 * net) * minigameMultiplier(s) * masteryRewardMult(s, 'weeds');
   s.weedGame = { readyAt: s.time + WEEDS_COOLDOWN * minigameCooldownMult(s), best: Math.max(s.weedGame.best, p), rounds: s.weedGame.rounds + 1 };
+  addPantry(s, 'compost', weedsCompost(net));
   if (coins > 0) earn(s, coins);
   return coins;
 }
@@ -1974,6 +1984,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
+  n.pantry = { ...s.pantry, items: { ...s.pantry.items }, news: [] };
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
@@ -2130,19 +2141,21 @@ export function fishingAvailable(s: GameState): boolean { return fishingUnlocked
 export function fishingCooldownLeft(s: GameState): number { return Math.max(0, s.fishing.readyAt - s.time); }
 
 /** Welcher Fisch beißt? Weite Würfe locken seltene Fische, der Sektor bringt seinen eigenen Fisch öfter. */
-export function pickFish(s: GameState, distance: number, rng: Rng): { id: FishId; size: number } {
+export function pickFish(s: GameState, distance: number, rng: Rng): { id: FishId; size: number; bait?: boolean } {
+  const bait = useBait(s);
   const weights = FISH.map((f) => {
     const near = 1 - Math.min(1, Math.abs(f.depth - distance) * 1.6);
     let w = RARITY_WEIGHT[f.rarity] * (0.15 + near);
     if (f.sector && f.sector === s.journey.sector) w *= 3;
     if (f.rarity >= 3 && distance < 0.5) w *= 0.2;
+    if (f.rarity >= 3) w *= bait;
     return w;
   });
   let r = rng() * weights.reduce((a, b) => a + b, 0);
   let i = 0;
   for (; i < FISH.length - 1; i++) { r -= weights[i]; if (r <= 0) break; }
   const f = FISH[i];
-  return { id: f.id, size: Math.round(f.min + (f.max - f.min) * Math.pow(rng(), 1.6)) };
+  return { id: f.id, size: Math.round(f.min + (f.max - f.min) * Math.pow(rng(), 1.6)), bait: bait > 1 };
 }
 
 export function fishValue(s: GameState, id: FishId): number {
@@ -2158,6 +2171,8 @@ export function finishFishing(s: GameState, catches: { id: FishId; size: number 
     if (!prev && !fresh.includes(c.id)) fresh.push(c.id);
     s.fishing.caught[c.id] = { n: (prev?.n ?? 0) + 1, best: Math.max(prev?.best ?? 0, c.size) };
     coins += fishValue(s, c.id);
+    const ing = fishIngredient(c.id);
+    if (ing) addPantry(s, ing, 1);
   }
   s.fishing = { ...s.fishing, readyAt: s.time + FISH_COOLDOWN * minigameCooldownMult(s), rounds: s.fishing.rounds + 1 };
   if (coins > 0) earn(s, coins);
@@ -2197,7 +2212,7 @@ export function newBakery(): BakeryState { return { readyAt: 0, rounds: 0, total
 export function bakeryUnlocked(s: GameState): boolean { return kitchenUnlocked(s) || s.bakery.rounds > 0; }
 export function bakeryAvailable(s: GameState): boolean { return bakeryUnlocked(s) && s.time >= s.bakery.readyAt; }
 export function bakeryCooldownLeft(s: GameState): number { return Math.max(0, s.bakery.readyAt - s.time); }
-export function doughUnlocked(s: GameState, d: Dough): boolean { return s.bakery.rounds >= DOUGH_UNLOCK[d]; }
+export function doughUnlocked(s: GameState, d: Dough): boolean { return s.bakery.rounds >= DOUGH_UNLOCK[d] || (s.pantry.herbsTotal >= HERB_UNLOCK[d] && HERB_UNLOCK[d] > 0); }
 export function jarFor(s: GameState, d: Dough): CookieJar | undefined { return s.bakery.jars.find((j) => j.dough === d && j.n > 0); }
 
 /** Alte Spielstände hatten eine einzige Dose (bakery.jar). */
@@ -2263,7 +2278,7 @@ export function pairingMultiplier(s: GameState): number {
  *  Die Kekse kommen in die Dose ihrer Teigsorte. Ist das Regal voll, wird die leerste Dose ersetzt. */
 export function finishBaking(s: GameState, dough: Dough, shape: Shape, perfect: number, good: number, lucky = 0): number {
   const raw = (Math.max(0, Math.floor(perfect)) * 2 + Math.max(0, Math.floor(good)) + Math.max(0, Math.floor(lucky)) * 3) * (shape === 'planet' ? 1.3 : 1);
-  const n = Math.round(raw);
+  const n = Math.round(raw > 0 ? raw * useHerbs(s) : 0);
   const id = `${dough}-${shape}`;
   if (n > 0) {
     const jars = s.bakery.jars.filter((j) => j.n > 0).map((j) => ({ ...j }));
@@ -2282,6 +2297,7 @@ export function finishBaking(s: GameState, dough: Dough, shape: Shape, perfect: 
     if (!s.bakery.baked.includes(id)) s.bakery.baked = [...s.bakery.baked, id];
   }
   s.bakery = { ...s.bakery, readyAt: s.time + BAKE_COOLDOWN * minigameCooldownMult(s), rounds: s.bakery.rounds + 1, total: s.bakery.total + n };
+  addPantry(s, 'bait', bakeBait(n));
   return n;
 }
 

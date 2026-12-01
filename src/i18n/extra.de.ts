@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.19.0',
+        date: '01.12.2026',
+        title: 'Alles hängt zusammen',
+        items: [
+          'Neu: die Vorratskammer (über die Aktivitäten). Was du in einem Minispiel sammelst, hilft dir im nächsten, und alles wird von selbst verwendet.',
+          'Garten → Kräuter → Backstube: 2 Kräuter im Teig bringen 25 % mehr Kekse, und gesammelte Kräuter schalten Zimt- und Zitronenteig früher frei. Unkraut → Kompost → Garten: Der Kräuter-Boost wird 25 % stärker.',
+          'Backstube → Lockkekse → Angeln: Mit einem Lockkeks am Haken beißen seltene Fische deutlich öfter. Angeln → Sternensalz, Perlmutt und Koigold → Teehaus: Ein Meeresaufguss gibt 10 bis 15 Minuten lang einen Produktionsschub.',
+          'Das Fangbuch ist jetzt ein Angel-Lexikon: Zu jedem Fisch steht, wo er schwimmt, wie weit du werfen musst, wie er zieht, in welchem Sektor er häufiger ist und welche Zutat er bringt. Auch für Fische, die du noch nicht gefangen hast.',
+        ],
+      },
+      {
         version: '1.15.0',
         date: '01.12.2026',
         title: 'Talentbaum',

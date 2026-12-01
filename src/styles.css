@@ -1947,3 +1947,23 @@ html.resting .pop { display: none; }
   .top-actions > .top-btn.talent-btn { display: none; }
   .more-menu .more-talents { display: flex; }
 }
+
+/* ---------- v1.19 Vorratskammer und Angel-Lexikon ---------- */
+.pt-open { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.pt-ico { width: 20px; height: 20px; flex: none; vertical-align: -5px; }
+.pt-big { width: 48px; height: 48px; flex: none; }
+.pt-flow { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+.pt-flow > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.pt-step { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); font-weight: 800; font-size: 13px; background: var(--paper); }
+.pt-step.item { background: #E6EFD8; }
+.pt-arrow { font-weight: 900; color: var(--muted); }
+.pt-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.pt-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
+.pt-item.empty .pt-big { opacity: 0.45; }
+.pt-main { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pt-count { display: inline-block; min-width: 24px; padding: 0 7px; border-radius: 999px; background: var(--amber, #E9A23B); text-align: center; font-size: 13px; }
+.pt-item .btn { align-self: center; }
+.pt-status { margin: 4px 0; padding: 4px 10px; border-radius: 10px; background: #E6EFD8; font-size: 13px; font-weight: 700; }
+.fish-lex { display: flex; flex-direction: column; gap: 3px; text-align: left; margin-top: 4px; }
+.fish-tip { font-family: var(--hand, inherit); font-size: 14px; color: #6B4F45; }
+.fish-gives { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }

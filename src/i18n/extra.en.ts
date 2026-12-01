@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.19.0',
+        date: '01.12.2026',
+        title: 'It all connects',
+        items: [
+          'New: the pantry (via activities). What you gather in one minigame helps you in the next, and everything is used automatically.',
+          'Garden → herbs → bakery: 2 herbs in the dough give 25% more cookies, and collected herbs unlock cinnamon and lemon dough sooner. Weeding → compost → garden: the herb boost gets 25% stronger.',
+          'Bakery → lure cookies → fishing: with a lure cookie on the hook, rare fish bite much more often. Fishing → star salt, pearl flakes and koi gold → tea house: a sea brew gives a production boost for 10 to 15 minutes.',
+          'The fish log is now a fishing lexicon: for every fish it shows where it swims, how far to cast, how it pulls, which sector it’s more common in and which ingredient it gives. Even for fish you haven’t caught yet.',
+        ],
+      },
+      {
         version: '1.15.0',
         date: '01.12.2026',
         title: 'Talent tree',
