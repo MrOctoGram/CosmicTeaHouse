@@ -11,6 +11,8 @@ import { FishArt } from './Fishing';
 import { PantryIcon } from './Pantry';
 import { closeModal } from './uistate';
 import { openActivity } from './Activities';
+import { PlaceIntro } from './Intro';
+import { matches } from './collections';
 
 const num = (i: number) => String(i + 1).padStart(3, '0');
 
@@ -39,6 +41,14 @@ export function FishDex({ initial }: { initial?: FishId }) {
   const where = d.depth < 0.35 ? X.near : d.depth < 0.75 ? X.mid : X.far;
   const how = d.pull < 0.4 ? X.gentle : d.pull < 0.7 ? X.strong : X.wild;
   const ing = fishIngredient(sel);
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<'all' | 'got' | 'missing'>('all');
+  const shown = FISH.filter((f) => {
+    const got = !!caught[f.id];
+    if (filter === 'got' && !got) return false;
+    if (filter === 'missing' && got) return false;
+    return matches(q, got ? L.v1.fishing.fish[f.id].name : undefined, got ? L.v1.fishing.fish[f.id].desc : undefined, X.rarity[f.rarity], f.sector && L.journey.sectors[f.sector].name);
+  });
   return (
     <div class="dex">
       <div class="dex-head">
@@ -46,9 +56,21 @@ export function FishDex({ initial }: { initial?: FishId }) {
         <span class="dex-bar" aria-hidden="true"><i style={{ width: `${(100 * found) / FISH.length}%` }} /></span>
         {found === FISH.length && <span class="good small-text">{X.complete}</span>}
       </div>
+      <div class="search-row">
+        <input type="search" class="search-input" value={q} placeholder={L.orient.searchFish} aria-label={L.orient.searchFish} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+        <div class="chips" role="radiogroup">
+          {(['all', 'got', 'missing'] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={filter === k} class={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>
+              {k === 'all' ? L.orient.filterAll : k === 'got' ? L.orient.filterGot : L.orient.filterMissing}
+            </button>
+          ))}
+        </div>
+      </div>
       <div class="dex-body">
         <ul class="dex-grid" role="listbox" aria-label={X.title}>
-          {FISH.map((f, k) => {
+          {shown.length === 0 && <li class="muted dex-none">{L.orient.noHits}</li>}
+          {shown.map((f) => {
+            const k = FISH.indexOf(f);
             const got = !!caught[f.id];
             return (
               <li key={f.id}>
@@ -100,6 +122,7 @@ export function FishDexModal({ id }: { id?: FishId }) {
   const ready = fishingAvailable(game);
   return (
     <Modal title={L.vorrat.lexicon.title} wide>
+      <PlaceIntro id="fishdex" help={false} />
       <FishDex initial={id} />
       <div class="row dex-foot">
         {ready && <button type="button" class="btn primary" onClick={() => { closeModal(); openActivity('fishing'); }}>{L.vorrat.lexicon.goFish}</button>}
