@@ -42,6 +42,8 @@ export interface Settings {
   /** v1.20: gesehene Anzahl je Sammlung (für „neu“-Punkte) und schon gezeigte Einführungen. */
   collSeen?: Record<string, number>;
   introsSeen?: string[];
+  /** v1.20: Wie oft die Kanne laut denkt (Standard: manchmal). */
+  potThoughts?: 'often' | 'some' | 'off';
 }
 
 function defaultSettings(): Settings {
