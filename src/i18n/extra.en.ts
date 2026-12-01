@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.14.0',
+        date: '01.12.2026',
+        title: 'Full alert',
+        items: [
+          'Pirate defense has grown: three new defenses (spark kettle with chain lightning, spoon harpoon with huge range, and a samovar that boosts nearby defenses), each with two upgrade paths.',
+          'Four new ship types: privateer swarms, armored cruisers, patch-up ships and ember cutters. Armor weakens small hits, and some ships can hardly be slowed.',
+          'Four maps: tea house harbor, asteroid belt, ring station and the two-lane twin nebula. After the campaign you pick the map for patrol and endless mode yourself.',
+          'Stats you can see: when building and upgrading, the range shows as a circle on the map, along with damage, shots per second, damage per second and more, with old → new when upgrading. A button shows all ranges.',
+          'Balancing: the steam thrower reaches further and covers the lane from every build spot. Frost steam slows a lot but barely deals damage, so it can no longer win alone. The briefing shows which ships are coming.',
+        ],
+      },
+      {
         version: '1.13.1',
         date: '01.12.2026',
         title: 'Quiet when you leave',

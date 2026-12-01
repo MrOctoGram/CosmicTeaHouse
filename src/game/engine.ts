@@ -1962,7 +1962,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.fishing = { ...newFishing(), caught: JSON.parse(JSON.stringify(s.fishing.caught)), rounds: s.fishing.rounds };
   n.bakery = { ...newBakery(), baked: [...s.bakery.baked], rounds: s.bakery.rounds, total: s.bakery.total };
   n.menuCookies = [];
-  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy };
+  n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
@@ -2308,6 +2308,8 @@ export interface PirateState {
   endless: number;
   /** Gemütlich: schwächere Schiffe, mehr Schilde. */
   cozy: boolean;
+  /** v1.14: zuletzt gewählte Karte für Patrouille und Endlosmodus. */
+  map?: string;
 }
 export function newPirates(): PirateState { return { readyAt: 0, rounds: 0, best: 0, wins: 0, mission: 0, endless: 0, cozy: false }; }
 export function piratesUnlocked(s: GameState): boolean { return s.totalEarned >= PIRATE_UNLOCK_EARNED || s.pirates.rounds > 0; }

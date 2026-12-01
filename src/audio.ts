@@ -3,7 +3,7 @@ import { game, settings } from './store';
 import { MusicTrack, trackUnlocked } from './game/engine';
 import { rainyDay } from './life';
 
-export type Sfx = 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page'
+export type Sfx = 'zap' | 'harpoon' | 'click' | 'buy' | 'upgrade' | 'star' | 'catch' | 'discover' | 'arrival' | 'critic' | 'page'
   | 'splash' | 'bite' | 'reel' | 'snap' | 'ding' | 'burnt' | 'cannon' | 'boom' | 'alarm' | 'hit' | 'order' | 'serve';
 
 let ctx: AudioContext | null = null;
@@ -190,6 +190,14 @@ export function play(name: Sfx): void {
       break;
     case 'hit':
       tone(220, t, 0.12, 'square', 0.12, d, 110);
+      break;
+    case 'zap':
+      tone(1800, t, 0.09, 'sawtooth', 0.05, d, 500);
+      sfxNoise(t, 0.08, 0.06, 3000, 0.6);
+      break;
+    case 'harpoon':
+      tone(520, t, 0.14, 'triangle', 0.16, d, 160);
+      sfxNoise(t, 0.06, 0.08, 1200, 0.9);
       break;
     case 'order':
       tone(1046, t, 0.12, 'sine', 0.14, d);
