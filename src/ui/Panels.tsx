@@ -141,6 +141,10 @@ export function SettingsPanel() {
           <span>{L.ui.reduceMotion}</span>
         </label>
         <label class="check">
+          <input type="checkbox" checked={!settings.plainArt} onChange={(e) => set('plainArt', !(e.target as HTMLInputElement).checked)} />
+          <span>{L.mastery.inkLook}</span>
+        </label>
+        <label class="check">
           <input type="checkbox" checked={settings.ambience !== false} onChange={(e) => set('ambience', (e.target as HTMLInputElement).checked)} />
           <span>{L.life.settings.ambience}</span>
         </label>

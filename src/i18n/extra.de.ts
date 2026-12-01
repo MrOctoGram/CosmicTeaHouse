@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.8.0',
+        date: '30.11.2026',
+        title: 'Tusche & Tee',
+        items: [
+          'Das Spiel hat jetzt eine eigene Handschrift: Rahmen und Knöpfe sind mit leicht zittriger Tusche gezogen, statt mit dem Lineal.',
+          'Feines Papierkorn überall, kleine Kritzeleien am Seitenrand und hier und da ein Teefleck, als hätte jemand neben dem Skizzenbuch Tee getrunken.',
+          'Die gezeichneten Szenen bekommen eine weiche Aquarell-Lasur, der Tresen eine Tusche-Schraffur im Schatten.',
+          'Überschriften sind jetzt handgeschrieben und mit einem Pinselstrich unterstrichen.',
+          'Wer es lieber klar mag: In den Einstellungen lässt sich „Papier & Tusche“ abschalten.',
+        ],
+      },
+      {
         version: '1.7.0',
         date: '30.11.2026',
         title: 'Werkzeugkiste',

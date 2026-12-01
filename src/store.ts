@@ -32,6 +32,8 @@ export interface Settings {
   fps?: number;
   /** Umgebungsgeräusche im Laden (Kessel, Porzellan, Gäste, Regen). */
   ambience?: boolean;
+  /** v1.8: klare Darstellung ohne Papierkorn, Tuscherahmen und Aquarell-Lasur. */
+  plainArt?: boolean;
 }
 
 function defaultSettings(): Settings {

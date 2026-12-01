@@ -27,6 +27,7 @@ export const masteryEn = {
     flowerFence: { name: 'Flower fence', desc: 'Tap a flower by mistake and it stays.' },
     rake: { name: 'Rake', desc: 'Pulling a big clump takes small neighbouring sprouts with it, and rounds last 5 seconds longer.' },
   },
+  inkLook: 'Paper & ink (hand-drawn look)',
   hud: {
     score: 'Points',
     misses: 'Slips',
