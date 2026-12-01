@@ -19,6 +19,7 @@ import { komfortEn } from './komfort.en';
 import { rueckEn } from './rueck.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { contestEn } from './contest.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -40,6 +41,7 @@ export const en: Dict = {
   kritik: kritikEn,
   talente: talenteEn,
   keller: kellerEn,
+  contest: contestEn,
   memories: albumEn,
   vorrat: vorratEn,
   orient: orientEn,
@@ -48,7 +50,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.23.0',
+    version: 'Prototype v1.24.0',
   },
   ui: {
     updateReady: 'A new version is available.',
