@@ -81,7 +81,7 @@ export const komfortEn: typeof komfortDe = {
       ['E', 'Settings'],
       ['?', 'This overview'],
       ['Esc', 'Close window'],
-      ['Space / P', 'Pause (pirate defense)'],
+      ['Space / P', 'Pause (pirate defence)'],
     ],
   },
 };

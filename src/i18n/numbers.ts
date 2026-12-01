@@ -56,3 +56,14 @@ export function formatTime(seconds: number, L: Dict): string {
   if (h < 48) return L.time.hours.replace('{h}', String(h)).replace('{m}', String(Math.floor((s % 3600) / 60)));
   return L.time.days.replace('{n}', String(Math.floor(h / 24)));
 }
+
+// ---------- v1.31 Einheitliche Formate: überall dieselbe Schreibweise für Uhrzeit, Datum und Kommazahlen ----------
+/** Ein Gebietsschema je Sprache (Englisch durchgängig britisch, passend zu den Texten). */
+export const localeOf = (lang: string): string => (lang === 'de' ? 'de-DE' : 'en-GB');
+export const fmtClock = (t: number, lang: string): string => new Date(t).toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' });
+export const fmtDate = (t: number, lang: string): string => new Date(t).toLocaleDateString(localeOf(lang));
+export const fmtDateTime = (t: number, lang: string): string => new Date(t).toLocaleString(localeOf(lang), { dateStyle: 'short', timeStyle: 'short' });
+/** Kommazahl mit höchstens `max` (und mindestens `min`) Nachkommastellen. */
+export const fmtDecimal = (n: number, lang: string, max = 2, min = 0): string => n.toLocaleString(localeOf(lang), { maximumFractionDigits: max, minimumFractionDigits: min });
+/** Prozent mit schmalem Leerzeichen im Deutschen („12 %“), ohne im Englischen („12%“). */
+export const fmtPercent = (x: number, lang: string, max = 0): string => `${fmtDecimal(x * 100, lang, max)}${lang === 'de' ? ' %' : '%'}`;

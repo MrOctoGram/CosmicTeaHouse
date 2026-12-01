@@ -5,6 +5,15 @@ import { startUpdateChecks } from './update';
 
 render(<App />, document.getElementById('app')!);
 
+// Ladebildschirm mit Teetipp sanft ausblenden, sobald das Spiel steht.
+const splash = document.getElementById('splash');
+// Kurz stehen lassen, damit man den Tipp lesen kann; ein Tipp blendet ihn sofort aus.
+if (splash) {
+  const hide = () => { splash.classList.add('gone'); setTimeout(() => splash.remove(), 400); };
+  splash.addEventListener('pointerdown', hide, { once: true });
+  setTimeout(hide, Math.max(0, 1400 - performance.now()));
+}
+
 // iPhone: schnelles Tippen soll nicht zoomen. Den Doppeltipp-Zoom verhindert touch-action im CSS;
 // Safari ignoriert user-scalable=no, daher Pinch-Gesten hier abfangen (Scrollen bleibt erlaubt).
 const stop = (e: Event) => e.preventDefault();

@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.32.0',
+        date: '01.12.2026',
+        title: 'Feinschliff und kleine Geheimnisse',
+        items: [
+          'Beim Laden zeigt ein kleiner Bildschirm einen Teetipp oder eine Mini-Geschichte aus dem Teehaus. Antippen blendet ihn aus.',
+          'Uhrzeiten, Daten, Prozente und Kommazahlen sehen jetzt überall gleich aus.',
+          'Alle deutschen und englischen Texte durchgesehen: Platzhalter, Schreibweisen und Anführungszeichen sind einheitlich.',
+          'Im Teehaus verstecken sich ein paar Kleinigkeiten. Wer genau hinschaut, findet sie.',
+        ],
+      },
+      {
         version: '1.31.0',
         date: '01.12.2026',
         title: 'Das Große Fest',

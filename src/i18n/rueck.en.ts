@@ -2,7 +2,7 @@
 import type { rueckDe } from './rueck.de';
 
 export const rueckEn: typeof rueckDe = {
-  afford: '{pct} % saved',
+  afford: '{pct} saved',
   curve: 'Production over time',
   curveHint: 'One data point every 5 minutes while the game is open (last 7 days, this device only). The height is logarithmic so early and late values both stay visible.',
   curveEmpty: 'The history fills up while the game is open. Check back in a few minutes.',

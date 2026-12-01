@@ -3,6 +3,7 @@ import { useEffect } from 'preact/hooks';
 import { cloud, cloudAvailable, cs } from '../cloud';
 import { game, settings } from '../store';
 import { useL } from './hooks';
+import { fmtClock } from '../i18n/numbers';
 
 export type TextSize = 'm' | 'l' | 'xl';
 export const TEXT_SIZES: TextSize[] = ['m', 'l', 'xl'];
@@ -25,13 +26,12 @@ type SaveState = { tone: 'good' | 'muted' | 'bad'; text: string };
 export function useSaveState(): SaveState {
   const { L, fill, lang } = useL();
   const Z = L.zugang.save;
-  const fmt = (t: number) => new Date(t).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
   if (cloudAvailable() && cs.mode !== 'off') {
     if (cloud.status === 'syncing') return { tone: 'muted', text: Z.cloudSyncing };
     if (cloud.status === 'error') return { tone: 'bad', text: Z.cloudError };
-    if (cs.syncedAt) return { tone: 'good', text: fill(Z.cloudOk, { time: fmt(cs.syncedAt) }) };
+    if (cs.syncedAt) return { tone: 'good', text: fill(Z.cloudOk, { time: fmtClock(cs.syncedAt, lang) }) };
   }
-  return { tone: 'muted', text: fill(Z.local, { time: fmt(game.lastSaved) }) };
+  return { tone: 'muted', text: fill(Z.local, { time: fmtClock(game.lastSaved, lang) }) };
 }
 
 /** Kleiner Hinweis mit Wolke oder Haus, z. B. im Mehr-Menü und in den Einstellungen. */

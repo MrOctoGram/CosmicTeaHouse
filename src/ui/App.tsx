@@ -65,6 +65,7 @@ import { SwipeDots, useSwipeTabs } from './Handy';
 import { SaveStatus, useAccessClasses } from './Zugang';
 import { celebrate } from './Juice';
 import { useHistorySampler } from './Rueckmeldung';
+import { fmtDecimal } from '../i18n/numbers';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
 function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
@@ -152,7 +153,7 @@ function Header() {
           <span class="money-sub"><span class="coins-label">{L.ui.coins}</span> <span class="rate"><span class="rate-long">{fill(L.topbar.perSecondShort, { n: f(rate) })}</span><span class="rate-tiny">{fill(L.topbar.perSecondTiny, { n: f(rate) })}</span></span></span>
         </div>
         {game.buffs.filter((b) => b.until > game.time).map((b) => (
-          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${b.prodMult.toLocaleString(settings.lang)}` : b.id === 'farbrew' ? `${L.expe.buff} ×${(b.prodMult > 1 ? b.prodMult : b.clickMult).toLocaleString(settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
+          <span key={b.id} class="buff">{b.id === 'rush' ? L.ui.buffRush : b.id === 'comet' ? L.sog.buffComet : b.id === 'herbs' ? fill(L.ui.buffHerbs, { pct: `+${pct(b.prodMult - 1)}` }) : b.id === 'seabrew' ? `${L.vorrat.buff} ×${fmtDecimal(b.prodMult, settings.lang)}` : b.id === 'farbrew' ? `${L.expe.buff} ×${fmtDecimal(b.prodMult > 1 ? b.prodMult : b.clickMult, settings.lang)}` : L.ui.buffCeremony} · {b.until - game.time > 99 ? clock(b.until - game.time) : `${Math.ceil(b.until - game.time)} s`}</span>
         ))}
       </div>
       <nav class={`top-actions ${journeyVisible(game) ? 'n3' : 'n2'}`}>

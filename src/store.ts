@@ -29,6 +29,7 @@ export interface Settings {
   textSize?: 'm' | 'l' | 'xl';
   colorblind?: boolean;
   ambienceVol?: number;
+  eggs?: string[];
   /** Eigene Klangschicht je Sektor. */
   sectorSound?: boolean;
   /** Alle Ziele statt nur des wichtigsten zeigen. */
