@@ -4,7 +4,7 @@ import {
   ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
 } from '../game/engine';
 import { debug, debugEnabled, game, initialOffline, lastTickAt, notify, onGameEvent, onOffline, saveSettings, settings, startLoop } from '../store';
-import { applyVolumes, play, unlockAudio, wakeAudio } from '../audio';
+import { applyVolumes, buzz, play, unlockAudio, wakeAudio } from '../audio';
 import { Coin, setGuestGear } from './art';
 import { useL, useTick } from './hooks';
 import { formatNumber } from '../i18n/numbers';
@@ -49,6 +49,7 @@ import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact'
 import { TalentsModal } from './Talents';
 import { TALENT_TREES, talentFree } from '../game/talents';
 import { KeysModal, PostcardModal, exactNumber, useShortcuts } from './Komfort';
+import { SwipeDots, useSwipeTabs } from './Handy';
 import { celebrate } from './Juice';
 import { useHistorySampler } from './Rueckmeldung';
 
@@ -338,8 +339,9 @@ function Tabs() {
   ];
   return (
     <nav class="tabs" aria-label="Navigation">
+      <SwipeDots current={ui.tab} />
       {tabs.map((t) => (
-        <button key={t.id} type="button" class={ui.tab === t.id ? 'on' : ''} aria-pressed={ui.tab === t.id} onClick={() => { ui.tab = t.id; notify(); }}>{t.label}</button>
+        <button key={t.id} type="button" class={ui.tab === t.id ? 'on' : ''} aria-pressed={ui.tab === t.id} onClick={() => { if (ui.tab !== t.id) buzz(8); ui.tab = t.id; notify(); }}>{t.label}</button>
       ))}
     </nav>
   );
@@ -349,6 +351,7 @@ export function App() {
   useTick();
   useShortcuts();
   useHistorySampler();
+  useSwipeTabs();
   const { L, f, fill } = useL();
   setGuestGear(game.journey.sector);
 

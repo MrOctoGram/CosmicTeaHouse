@@ -1,6 +1,7 @@
 // v1.23 Rückmeldung: kleine Feier-Momente (Konfetti, kurzer Zoom, Klang) für Meilensteine.
 // Mit „Weniger Bewegung“ bleibt nur ein sanftes Aufleuchten, ganz ohne Konfetti und Zoom.
 import { settings } from '../store';
+import { buzz } from '../audio';
 
 const COLORS = ['#E9A23B', '#F2B5B0', '#9CC08B', '#A99BD6', '#A9D8E0', '#FFD447'];
 let last = 0;
@@ -10,6 +11,7 @@ export function celebrate(size: 'small' | 'big' = 'small'): void {
   const now = performance.now();
   if (now - last < 700) return; // mehrere Meilensteine auf einmal: nur eine Feier
   last = now;
+  buzz(size === 'big' ? [20, 50, 20, 50, 60] : [15, 40, 15]);
   const stage = document.querySelector<HTMLElement>('.scene-wrap, .room-stage, .gh-stage');
   if (settings.reduceMotion) {
     stage?.classList.add('juice-glow');

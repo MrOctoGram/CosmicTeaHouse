@@ -2302,3 +2302,22 @@ kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6
 .stats-records dl > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
 .stats-records dt { color: var(--muted); }
 .stats-records dd { margin: 0; font-weight: 800; }
+
+/* ---------- v1.24 Handy: Tippflächen, Daumenzone, Wisch-Punkte ---------- */
+.swipe-dots { display: none; }
+@media (max-width: 900px) {
+  /* Daumenzone: Ortswahl unter die Szene, direkt über die Reiterleiste, wo der Daumen ohnehin ist. */
+  .area-shop { display: flex; flex-direction: column; }
+  .area-shop > .place-tabs { order: 3; margin: 8px 0 0; }
+  .tabs { padding-top: 12px; }
+  .swipe-dots { display: flex; gap: 6px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); }
+  .swipe-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); opacity: .55; transition: width .2s; }
+  .swipe-dots i.on { width: 18px; background: var(--ink); opacity: 1; }
+}
+@media (pointer: coarse) {
+  /* Jede Tippfläche mindestens 44 × 44 Pixel. */
+  .place-tab, .scene-pages button, .scene-bar .scene-btn, .chip, .goals-more, .link-btn { min-height: 44px; }
+  .scene-pages button { min-width: 44px; padding: 3px 10px; }
+  .link-btn { padding: 8px 10px; }
+  .goals-more { padding: 6px 14px; }
+}

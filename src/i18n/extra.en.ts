@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.24.0',
+        date: '01.12.2026',
+        title: 'Made for thumbs',
+        items: [
+          'On phones you can now swipe sideways between Shop, Buildings, Upgrades and Map. Small dots above the bar show where you are.',
+          'Tea shop, tea kitchen and greenhouse now sit below the scene on phones, right where your thumb is.',
+          'Every button on touch devices is at least a fingertip wide.',
+          'A short buzz when catching stars, buying and earning achievements. You can turn it off in the settings.',
+        ],
+      },
+      {
         version: '1.23.0',
         date: '01.12.2026',
         title: 'Feel your progress',

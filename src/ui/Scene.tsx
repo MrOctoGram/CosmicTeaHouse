@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
-import { play, unlockAudio } from '../audio';
+import { buzz, play, unlockAudio } from '../audio';
 import { Critic as CriticArt, GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
 import { CupArt, lookForRecipe } from './cups';
 import { StagedBuilding, StagedLantern } from './stageArt';
@@ -79,6 +79,7 @@ export function Scene() {
     unlockAudio();
     const r = catchStar(game, rng);
     play('catch');
+    buzz([12, 30, 18]);
     potReact(r.kind === 'comet' || r.kind === 'shower' ? 'comet' : 'star');
     const secs = (base: number) => Math.round(base * buffDuration(game));
     if (r.kind === 'tip') toast(fill(L.ui.starTip, { n: f(r.amount) }), 'good');

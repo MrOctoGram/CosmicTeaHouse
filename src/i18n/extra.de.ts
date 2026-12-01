@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.24.0',
+        date: '01.12.2026',
+        title: 'Für den Daumen',
+        items: [
+          'Auf dem Handy wischst du jetzt seitlich zwischen Laden, Gebäuden, Upgrades und Karte. Kleine Punkte über der Leiste zeigen, wo du bist.',
+          'Teeladen, Teeküche und Gewächshaus sitzen auf dem Handy unter der Szene, gut erreichbar mit dem Daumen.',
+          'Alle Knöpfe sind auf Touch-Geräten mindestens fingerbreit groß.',
+          'Kurze Vibration beim Sternefangen, Kaufen und bei Erfolgen. Abschaltbar in den Einstellungen.',
+        ],
+      },
+      {
         version: '1.23.0',
         date: '01.12.2026',
         title: 'Fortschritt spüren',

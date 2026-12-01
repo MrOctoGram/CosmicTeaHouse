@@ -47,7 +47,7 @@ export const v1De = {
     fpsValue: '{n} Bilder pro Sekunde',
     fpsNative: 'Nativ: so schnell wie der Bildschirm',
     fpsScreen: 'Dein Bildschirm schafft etwa {n} Hz. Höhere Werte sehen in Minispielen flüssiger aus, brauchen aber mehr Akku.',
-    haptics: 'Vibration in Minispielen',
+    haptics: 'Vibration (Sterne fangen, Kaufen, Erfolge, Minispiele)',
     allGoals: 'Alle Ziele oben anzeigen statt nur des nächsten',
   },
   upgrades: { showAll: 'Alle {n} zeigen', showLess: 'Weniger zeigen' },
