@@ -1,0 +1,80 @@
+// v1.18 Fotoalbum der Stammgäste: Geschenke und Schnappschüsse, die man im Laden aufstellen kann.
+// Rein kosmetisch: Nichts davon gibt Boni (außer den zwei Sammel-Erfolgen).
+// Achtung: engine.ts importiert diese Datei; Werte aus engine.ts nur innerhalb von Funktionen benutzen.
+import type { GameState } from './engine';
+import { hasArrived } from './engine';
+import { SPECIES, STORY_CHAPTERS, SpeciesId } from './data';
+
+export type GiftKind =
+  | 'mug' | 'patch' | 'rocket' | 'globe' | 'jar' | 'plush' | 'lantern' | 'wreath' | 'scroll'
+  | 'crystal' | 'vase' | 'prism' | 'geode' | 'bonsai' | 'stone' | 'shell' | 'inkwell' | 'kite';
+
+/** Drei Geschenke je Stammgast: nach Kapitel 1, 2 und 3 ihrer Geschichte. */
+export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
+  crew: ['mug', 'patch', 'rocket'],
+  glorbs: ['jar', 'globe', 'plush'],
+  vexari: ['wreath', 'scroll', 'lantern'],
+  lumids: ['vase', 'prism', 'crystal'],
+  pebbles: ['stone', 'bonsai', 'geode'],
+  squids: ['shell', 'inkwell', 'kite'],
+};
+
+export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden';
+export const SPECIAL_PHOTOS = ['garden', 'fish', 'cookie', 'critic', 'pirates', 'journey'] as const;
+
+export interface MementoDef { id: string; kind: 'gift' | 'photo'; species?: SpeciesId; gift?: GiftKind; photo?: PhotoId; check: (s: GameState) => boolean }
+
+export const MEMENTOS: MementoDef[] = [
+  ...SPECIES.flatMap((sp) => GIFTS[sp.id].map((g, i): MementoDef => ({
+    id: `gift:${sp.id}:${i}`, kind: 'gift', species: sp.id, gift: g,
+    check: (s) => s.readChapters[sp.id] >= Math.min(STORY_CHAPTERS, i + 1),
+  }))),
+  ...SPECIES.map((sp): MementoDef => ({ id: `photo:arrive_${sp.id}`, kind: 'photo', species: sp.id, photo: `arrive_${sp.id}`, check: (s) => hasArrived(s, sp.id) })),
+  { id: 'photo:garden', kind: 'photo', photo: 'garden', check: (s) => s.garden.rounds >= 1 },
+  { id: 'photo:fish', kind: 'photo', photo: 'fish', check: (s) => Object.keys(s.fishing.caught).length >= 1 },
+  { id: 'photo:cookie', kind: 'photo', photo: 'cookie', check: (s) => s.bakery.rounds >= 1 },
+  { id: 'photo:critic', kind: 'photo', photo: 'critic', check: (s) => s.criticStars >= 1 },
+  { id: 'photo:pirates', kind: 'photo', photo: 'pirates', check: (s) => s.pirates.wins >= 1 },
+  { id: 'photo:journey', kind: 'photo', photo: 'journey', check: (s) => s.journey.count >= 1 },
+];
+
+export const GIFT_COUNT = MEMENTOS.filter((m) => m.kind === 'gift').length;
+export const PHOTO_COUNT = MEMENTOS.filter((m) => m.kind === 'photo').length;
+/** So viele Stücke passen auf die zwei Bilderleisten im Laden. */
+export const SHELF_MAX = 6;
+/** Neue Stücke wandern von selbst auf die Leiste, solange dort weniger als so viele stehen. */
+const AUTO_PLACE = 3;
+
+export const mementoDef = (id: string) => MEMENTOS.find((m) => m.id === id);
+
+/** Bekommen = einmal freigeschaltet (bleibt, auch wenn z. B. eine Reise Zähler zurücksetzt). */
+export function hasMemento(s: GameState, id: string): boolean {
+  return (s.album.seen ?? []).includes(id) || !!mementoDef(id)?.check(s);
+}
+
+/** Neu freigeschaltete Stücke eintragen (und ggf. aufstellen); gibt ihre IDs zurück. */
+export function newMementos(s: GameState): string[] {
+  const seen = (s.album.seen ??= []);
+  const shelf = (s.album.shelf ??= []);
+  const got: string[] = [];
+  for (const m of MEMENTOS) {
+    if (seen.includes(m.id) || !m.check(s)) continue;
+    seen.push(m.id);
+    got.push(m.id);
+    if (shelf.length < AUTO_PLACE) shelf.push(m.id);
+  }
+  return got;
+}
+
+/** Ein Stück auf die Leiste stellen oder wieder abnehmen. */
+export function toggleShelf(s: GameState, id: string): boolean {
+  const shelf = (s.album.shelf ??= []);
+  const i = shelf.indexOf(id);
+  if (i >= 0) { shelf.splice(i, 1); return true; }
+  if (!hasMemento(s, id) || shelf.length >= SHELF_MAX) return false;
+  shelf.push(id);
+  return true;
+}
+
+export const giftsOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'gift' && hasMemento(s, m.id)).length;
+export const photosOwned = (s: GameState) => MEMENTOS.filter((m) => m.kind === 'photo' && hasMemento(s, m.id)).length;

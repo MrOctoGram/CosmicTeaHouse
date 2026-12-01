@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.18.0',
+        date: '01.12.2026',
+        title: 'Erinnerungen',
+        items: [
+          'Neu im Album: der Reiter „Erinnerungen“. Deine Stammgäste schenken dir etwas, sobald du Kapitel ihrer Geschichte liest: 18 Geschenke, von der Stationstasse über die Glibber-Schneekugel bis zum Sternendrachen.',
+          'Zwölf Schnappschüsse halten besondere Momente fest: der erste Besuch jeder Gästeart, die erste Ernte, der erste Fang, das erste Blech Kekse, Monsieur Infusés Lob, ein Sieg gegen die Piraten und die erste Sternenreise.',
+          'Zwei Bilderleisten im Laden: Bis zu sechs Geschenke und Fotos kannst du dort aufstellen. Neue Stücke wandern von selbst dorthin, bis drei stehen. Ein Tipp auf ein Stück öffnet das Album.',
+          'Rein kosmetisch, dazu drei neue Erfolge. Bisherige Kapitel und Momente zählen sofort mit.',
+        ],
+      },
+      {
         version: '1.17.0',
         date: '01.12.2026',
         title: 'Teekeller',
@@ -528,6 +539,9 @@ export const extraDe = {
       journey1: { name: 'Fernweh', desc: 'Brich zu deiner ersten Sternenreise auf.' },
       journey3: { name: 'Weitgereist', desc: 'Schließe drei Sternenreisen ab.' },
       allSectors: { name: 'Postkartensammlung', desc: 'Besuche jeden Sektor einmal.' },
+      gifts6: { name: 'Gute Freunde', desc: 'Bekomme sechs Geschenke von deinen Stammgästen.' },
+      giftsAll: { name: 'Volle Vitrine', desc: 'Bekomme alle Geschenke deiner Stammgäste.' },
+      photosAll: { name: 'Lauter schöne Momente', desc: 'Sammle alle Schnappschüsse fürs Album.' },
       cellar1: { name: 'Erster Jahrgang', desc: 'Verkoste einen gereiften Tee aus dem Teekeller.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },

@@ -1,5 +1,6 @@
 // Reine Spiellogik ohne Oberfläche und ohne Texte.
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
+import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
@@ -224,7 +225,8 @@ export interface GameState {
   bakery: BakeryState;
   pirates: PirateState;
   orders: OrderState;
-  album: { gear: string[] };
+  /** gear: Ausrüstung je Sektor; v1.18 seen: erhaltene Geschenke/Fotos, shelf: im Laden aufgestellt. */
+  album: { gear: string[]; seen?: string[]; shelf?: string[] };
   /** v1.1: Hauptgeschichte (Opa Oolongs Rezeptbuch), Bitten der Gäste, Plaudereien am Tresen. */
   story: StoryState;
   /** v1.5: Wie viele Sterne eines Sternenregens noch kommen. */
@@ -258,6 +260,7 @@ export type GameEvent =
   | { type: 'order'; species: SpeciesId }
   | { type: 'jarEmpty' }
   | { type: 'achievement'; id: string }
+  | { type: 'memento'; id: string }
   | { type: 'mainReady'; chapter: number }
   | { type: 'questReady'; species: SpeciesId }
   | { type: 'chat'; species: SpeciesId }
@@ -1195,6 +1198,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   tickAuto(s, dt, rng, events);
   tickStory(s, rng, visible, events);
+  for (const id of newMementos(s)) events.push({ type: 'memento', id });
   for (const id of checkAchievements(s)) events.push({ type: 'achievement', id });
   // Rekorde: jede neue Zehnerpotenz der dauerhaften Produktion ab 1.000 pro Sekunde.
   const st = steadyTps(s);
@@ -1304,7 +1308,7 @@ export function deserialize(json: string): GameState {
     pirates: { ...newPirates(), ...(raw.pirates ?? {}) },
     talents: { ranks: { ...(raw.talents?.ranks ?? {}) }, peak: { ...(raw.talents?.peak ?? {}) } },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
-    album: { gear: [...(raw.album?.gear ?? [])] },
+    album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     story: migrateStory(raw.story),
     version: 1,
@@ -1313,6 +1317,11 @@ export function deserialize(json: string): GameState {
     const sh = s.shop;
     s.journey.unlocked = [`wall-${sh.wall}`, `counter-${sh.counter}`, sh.pattern, sh.view, sh.light, sh.sign === 'stars' ? 'sign-stars' : sh.sign, ...sh.outside,
       `pot-${s.teapot.pattern}`, `pot-${s.teapot.face}`, `pot-${s.teapot.hat}`];
+  }
+  // v1.18: Bestehende Spielstände bekommen ihre Erinnerungsstücke still dazu (ohne Hinweis-Flut).
+  if (!raw.album?.seen) {
+    s.album.seen = MEMENTOS.filter((m) => m.check(s)).map((m) => m.id);
+    if (!s.album.shelf?.length) s.album.shelf = s.album.seen.slice(0, 3);
   }
   migrateMarks(s, raw.journey);
   repairUpgradeChain(s);
@@ -1978,7 +1987,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.menuCookies = [];
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map, off: s.pirates.off };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
-  n.album = { gear: [...s.album.gear] };
+  n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
@@ -2092,6 +2101,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'waiter10', check: (s) => s.orders.served >= 10 },
   { id: 'waiter50', check: (s) => s.orders.served >= 50 },
   { id: 'album', check: (s) => s.album.gear.length >= 12 },
+  { id: 'gifts6', check: (s) => giftsOwned(s) >= 6 },
+  { id: 'giftsAll', check: (s) => giftsOwned(s) >= GIFT_COUNT },
+  { id: 'photosAll', check: (s) => photosOwned(s) >= PHOTO_COUNT },
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },

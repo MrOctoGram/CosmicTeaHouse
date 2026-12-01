@@ -19,6 +19,7 @@ import { OutsideModal, ShopStyler } from './ShopStyler';
 import { CupsGame } from './CupsGame';
 import { GreenDecorModal, GreenhouseScene } from './Greenhouse';
 import { KitchenDecorModal, KitchenScene } from './Kitchen';
+import { mementoToast } from './Mementos';
 import { CellarModal } from './Cellar';
 import { cellarNews, cellarUnlocked } from '../game/cellar';
 import { WeedsGame } from './WeedsGame';
@@ -450,6 +451,10 @@ export function App() {
         case 'record':
           play('discover');
           toast(fill(Lx.sog.record, { n: formatNumber(Math.pow(10, e.exp), settings.numberFormat, settings.lang, Lx) }), 'good', 'record');
+          break;
+        case 'memento':
+          play('discover');
+          mementoToast(e.id, Lx, fill);
           break;
         case 'achievement': {
           const a = (Lx.ach.list as Record<string, { name: string }>)[e.id];

@@ -1948,6 +1948,28 @@ html.resting .pop { display: none; }
   .more-menu .more-talents { display: flex; }
 }
 
+/* ---------- v1.18 Erinnerungen: Bilderleisten im Laden, Album ---------- */
+.mm-ledge { position: absolute; top: 24%; width: 25%; height: 11%; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+.mm-ledge.l { left: 3.5%; } .mm-ledge.r { right: 3.5%; }
+.mm-items { display: flex; justify-content: space-evenly; align-items: flex-end; height: 100%; }
+.mm-board { display: block; height: 9%; min-height: 4px; border-radius: 3px; background: #B07A4A; border: 2px solid var(--ink, #3B2A2F); box-shadow: 0 3px 0 rgba(59, 42, 47, 0.2); }
+.mm-item { pointer-events: auto; background: none; border: none; padding: 0; height: 100%; aspect-ratio: 1 / 1; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; transition: transform 0.2s; }
+.mm-item:hover { transform: translateY(-3px); }
+.mm-item:focus-visible { outline: 2px dashed var(--amber, #E9A23B); outline-offset: 2px; }
+.mm-gift { display: block; width: 100%; height: 100%; }
+.mm-gift svg { width: 100%; height: 100%; overflow: visible; }
+.mm-polaroid { display: flex; flex-direction: column; width: 82%; aspect-ratio: 0.86; padding: 7% 7% 18%; background: #FFFDF6; border: 1.5px solid var(--ink, #3B2A2F); border-radius: 2px; box-shadow: 1px 2px 0 rgba(59, 42, 47, 0.25); box-sizing: border-box; }
+.mm-pic { flex: 1; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid rgba(59, 42, 47, 0.4); }
+.mm-photo-art { width: 92%; height: 92%; }
+.mm-glow { animation: glow-pulse 2.6s ease-in-out infinite; }
+.calm .mm-glow { animation: none; }
+.mm-head { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; font-family: Fredoka, sans-serif; }
+.mm-head small { color: var(--muted); font-size: 13px; }
+.mm-card .mm-gift, .mm-card .mm-polaroid { width: 74px; height: 74px; margin: 0 auto; }
+.mm-card .mm-polaroid { width: 64px; height: auto; }
+.mm-card.on { box-shadow: 0 0 0 3px var(--amber, #E9A23B), 3px 3px 0 var(--drop, rgba(0,0,0,0.25)); }
+.mm-card .btn { margin-top: auto; }
+@media (max-width: 900px) { .mm-ledge { top: 25%; height: 12%; } }
 /* ---------- v1.17 Teekeller ---------- */
 .cellar-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 6px; padding: 12px; border-radius: 14px; background: linear-gradient(180deg, #4A3646, #3A2A38); border: 3px solid var(--line); }
 .cellar-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; text-align: center; background: var(--paper); }

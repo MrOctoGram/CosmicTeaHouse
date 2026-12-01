@@ -14,6 +14,7 @@ import { TasksButton } from './Tasks';
 import { OrderBubble } from './Orders';
 import { CookieArt, CookieJarArt } from './Bakery';
 import { criticExit, openModal, toast } from './uistate';
+import { MementoLedges } from './Mementos';
 import { CounterTraces, CounterWear, SpeechBubble, WindowMeteors, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
@@ -195,6 +196,7 @@ export function Scene() {
       </svg>
 
       <Shelves />
+      <MementoLedges />
 
       {drones > 0 && (
         <div class={`drones st${buildingStage(game.buildings.drone)}`} aria-hidden="true">
