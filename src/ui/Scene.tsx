@@ -18,6 +18,8 @@ import { MementoLedges } from './Mementos';
 import { CounterTraces, CounterWear, SpeechBubble, WindowMeteors, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
+import { birthdayDone, birthdayToday, bondCue, pairDef, coupleVisible, seatNeighbours, seatOrder } from '../game/bonds';
+import { BirthdayBubble, BondHeart, BondsCounter, GuestPartyHat, WeddingDecor, WindowCouple, gossipLine, useClink } from './Bonds';
 import { PotThought, pot, potClicked, potMoodNow, potOutfitNow, potReact, usePotMind } from './PotMind';
 
 interface Pop {
@@ -38,6 +40,7 @@ function shownRegulars(): SpeciesId[] {
 }
 
 let popId = 1;
+const PAIRS_BY_ID = (id: import('../game/bonds').PairId) => pairDef(id);
 
 export function Scene() {
   const { L, f, fill } = useL();
@@ -115,9 +118,11 @@ export function Scene() {
     talkSalt.current++;
     const name = game.teapot.name?.trim();
     // Hat die Kanne einen Namen, sprechen Stammgäste sie ab und zu damit an.
-    const text = name && Math.random() < 0.2
+    // v1.20: Freunde erzählen ab und zu voneinander.
+    const gossip = Math.random() < 0.35 ? gossipLine(sp, L, talkSalt.current) : null;
+    const text = gossip ?? (name && Math.random() < 0.2
       ? fill(L.meins.greet[talkSalt.current % L.meins.greet.length], { name })
-      : pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current);
+      : pickMemory(sp, L, fill, f, REGULAR_CUPS[sp].kind, talkSalt.current));
     setTalk({ sp, text });
   };
   useEffect(() => {
@@ -137,8 +142,21 @@ export function Scene() {
   const drones = Math.min(5, game.buildings.drone);
   const decor = visibleDecor(game);
   const dv = (id: AnyDecor) => decorVariant(game, id);
-  const regulars = shownRegulars();
+  // v1.20: Freunde stehen nebeneinander; wartet eine Szene, rücken die beiden schon zusammen.
+  const now = new Date();
+  const cue = bondCue(game, now);
+  const regulars = seatOrder(game, shownRegulars(), cue);
   const pos = regulars.length <= 4 ? POS_WIDE : POS_NARROW;
+  const guestW = regulars.length > 4 ? 13 : 16;
+  const clinkLeft = useClink(regulars, seatNeighbours(regulars.length), !!settings.reduceMotion);
+  const clinkRight = clinkLeft === null ? null : seatNeighbours(regulars.length).find(([a]) => a === clinkLeft)?.[1] ?? null;
+  const bday = birthdayToday(game, now);
+  const pairIdx = cue?.kind === 'pair' ? (() => { const p = PAIRS_BY_ID(cue.pair); return [regulars.indexOf(p.a), regulars.indexOf(p.b)]; })()
+    : cue?.kind === 'love' ? [regulars.indexOf('pebbles'), regulars.indexOf('lumids')] : null;
+  useEffect(() => {
+    const b = birthdayToday(game, new Date());
+    if (b && !birthdayDone(game, b, new Date())) toast(fill(L.bonds.birthday.toast, { name: L.species[b].regular }), 'good', 'birthday');
+  }, []);
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   // Auf dem Handy ist der Laden breiter als der Bildschirm: zu Beginn auf die Theke (Mitte) schauen.
@@ -201,6 +219,7 @@ export function Scene() {
 
       <Shelves />
       <MementoLedges />
+      <WeddingDecor />
 
       {drones > 0 && (
         <div class={`drones st${buildingStage(game.buildings.drone)}`} aria-hidden="true">
@@ -209,6 +228,7 @@ export function Scene() {
       )}
 
       <Crowd />
+      <WindowCouple />
 
       <div class="guests">
         {regulars.map((id, i) => {
@@ -216,7 +236,7 @@ export function Scene() {
           const G = GUESTS[id];
           const name = L.species[id].regular;
           return (
-            <div key={id} class={`guest has-cup sp-${id}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
+            <div key={id} class={`guest has-cup sp-${id} ${clinkLeft === i ? 'clink-l' : clinkRight === i ? 'clink-r' : ''}`} style={{ left: `${pos[i]}%`, ...sipVars(pos[i] + i * 3) }}>
               {game.orders.list.some((o) => o.species === id) && <OrderBubble species={id} />}
               {regularPresent(game, sp.id) && unreadChapter(game, sp.id) && (
                 <button type="button" class="bubble" onClick={() => openModal({ kind: 'story', species: sp.id, chapter: game.readChapters[sp.id] })}
@@ -224,14 +244,17 @@ export function Scene() {
                   <svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M4 4 h32 v16 h-20 l-8 7 v-7 h-4 z" fill="#FFFFFF" stroke="#3B2A2F" stroke-width="3" stroke-linejoin="round" /><circle cx="13" cy="12" r="2" fill="#3B2A2F" /><circle cx="20" cy="12" r="2" fill="#3B2A2F" /><circle cx="27" cy="12" r="2" fill="#3B2A2F" /></svg>
                 </button>
               )}
-              {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const cue = guestCue(id, L, fill); return cue && <CueBubble cue={cue} />; })()}
+              {!(regularPresent(game, sp.id) && unreadChapter(game, sp.id)) && (() => { const c = guestCue(id, L, fill); return c ? <CueBubble cue={c} /> : bday === id && <BirthdayBubble species={id} />; })()}
               {talk?.sp === id && <SpeechBubble text={talk.text} edge={pos[i] < 20 ? 'l' : pos[i] > 70 ? 'r' : undefined} />}
               <G class="guest-art" />
+              {bday === id && <GuestPartyHat species={id} />}
               <HeldCup cup={REGULAR_CUPS[sp.id]} recipe={guestRecipe(game, sp.id)} />
+              {clinkLeft === i && <span class="clink-spark" style={{ left: `${50 + ((pos[clinkRight ?? i] - pos[i]) / guestW) * 50}%` }} aria-hidden="true" />}
               {regularPresent(game, id) && <button type="button" class="guest-talk" aria-label={name} title={name} onClick={() => { unlockAudio(); say(id); }} />}
             </div>
           );
         })}
+        {cue && pairIdx && pairIdx[0] >= 0 && pairIdx[1] >= 0 && <BondHeart cue={cue} mid={(pos[pairIdx[0]] + pos[pairIdx[1]]) / 2} />}
       </div>
 
       <CriticVisitor />
@@ -242,6 +265,7 @@ export function Scene() {
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
       <CounterTraces />
+      <BondsCounter />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}
       <div class="light-overlay" aria-hidden="true" />
@@ -453,6 +477,7 @@ interface Visitor { id: number; species: SpeciesId; v: number; cup: CupStyle; sl
 
 // Plätze links und rechts der Teekanne, damit niemand ganz verdeckt wird.
 const SLOTS = [7, 15, 25, 33, 67, 75, 85, 93];
+const COUPLE_SLOTS = [6, 7];
 let visitorId = 1;
 
 function pickSpecies(): SpeciesId {
@@ -483,6 +508,8 @@ function Crowd() {
   useEffect(() => {
     const spawn = (seated: boolean): Visitor | null => {
       const used = new Set(listRef.current.filter((x) => !x.leaving).map((x) => x.slot));
+      // v1.20: Am Fensterplatz sitzen Quarz und Funkel, dort setzt sich niemand hin.
+      if (coupleVisible(game, new Date())) COUPLE_SLOTS.forEach((i) => used.add(i));
       const free = SLOTS.map((_, i) => i).filter((i) => !used.has(i));
       if (!free.length) return null;
       const slot = free[Math.floor(Math.random() * free.length)];

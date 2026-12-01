@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.25.0',
+        date: '01.12.2026',
+        title: 'Ties at the Counter',
+        items: [
+          'Your regulars now share their lives: six friendships with three small scenes each, from getting to know each other through a harmless quarrel to a lasting bond. A heart between two guests shows that something is happening. Your answers echo in later scenes.',
+          'Friends stand next to each other at the counter, clink cups now and then and talk about each other in their speech bubbles.',
+          'A love story: Quartz, Grandpa Gneiss’s impetuous great-grandson, and Twinkle, One-Who-Glows’s niece. From their first collision to the proposal, where you choose the tea, and the tea wedding in the decorated shop the next day. And afterwards, someone very small drops by.',
+          'Regulars’ birthdays follow the real calendar (with cake and party hats), there is a dice game on the counter every Sunday, and Ada and Grandpa Gneiss play slow-motion chess: one move per real day.',
+          'In the story book, “Who’s Who” shows the web of your regulars, every moment to reread, their birthdays and the state of the chess game. Every moment counts as tea scent. New: four achievements and two snapshots for the album.',
+        ],
+      },
+      {
         version: '1.24.0',
         date: '01.12.2026',
         title: 'Tea Cup of the Galaxy',
@@ -638,6 +650,10 @@ export const extraEn: typeof extraDe = {
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
+      friends1: { name: 'Good Neighbours', desc: 'Share the first moment between two regulars.' },
+      peacemaker: { name: 'Peacemaker', desc: 'Settle the quarrel or see them through the test in every friendship.' },
+      friendsAll: { name: 'One Heart, One Teapot', desc: 'Share every moment of all six friendships.' },
+      wedding: { name: 'Tea Wedding', desc: 'Celebrate Quartz and Twinkle’s wedding.' },
     },
   },
   shop: {

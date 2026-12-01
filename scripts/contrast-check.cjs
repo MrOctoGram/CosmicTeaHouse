@@ -11,6 +11,7 @@ const VIEWS = [
   ['shopstyle', { kind: 'shop' }], ['teapot', { kind: 'teapot' }], ['inventory', { kind: 'inventory' }], ['tasks', { kind: 'tasks' }], ['storybook', { kind: 'storybook' }],
   ['fishdex', { kind: 'fishdex' }], ['fishing', { kind: 'fishing' }], ['bakery', { kind: 'bakery' }], ['garden', { kind: 'garden' }], ['cups', { kind: 'cups' }], ['weeds', { kind: 'weeds' }], ['pirates', { kind: 'pirates' }], ['brewing', { kind: 'brewing' }], ['orders', { kind: 'orders' }], ['cloud', { kind: 'cloud' }], ['postcard', { kind: 'postcard', species: 'crew' }], ['keys', { kind: 'keys' }], ['welcome', { kind: 'welcome', seconds: 3600, coins: 123456 }],
   ['contest', { kind: 'contest' }], ['contest-poster', { kind: 'contest', round: 0, view: 'poster' }], ['contest-prep', { kind: 'contest', round: 0, view: 'prep' }], ['contest-prep2', { kind: 'contest', round: 1, view: 'prep' }], ['contest-poster2', { kind: 'contest', round: 1, view: 'poster' }],
+  ['bond', { kind: 'bond', pair: 'blubb_eins', step: 1, replay: true }], ['bond-love', { kind: 'bond', love: true, step: 0, replay: true }], ['birthday', { kind: 'birthday', species: 'crew' }],
 ];
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 (async () => {

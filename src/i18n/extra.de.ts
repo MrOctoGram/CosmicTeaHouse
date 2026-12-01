@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.25.0',
+        date: '01.12.2026',
+        title: 'Am Tresen verbandelt',
+        items: [
+          'Deine Stammgäste leben jetzt miteinander: sechs Freundschaften mit je drei kleinen Szenen, vom Kennenlernen über einen harmlosen Zank bis zum festen Band. Ein Herz zwischen zwei Gästen zeigt, dass gerade etwas passiert. Deine Antworten wirken in späteren Szenen nach.',
+          'Freunde stehen am Tresen nebeneinander, stoßen ab und zu mit den Tassen an und erzählen in ihren Sprechblasen voneinander.',
+          'Eine Liebesgeschichte: Quarz, Opa Gneis’ ungestümer Urenkel, und Funkel, die Nichte von Eins-das-Leuchtet. Vom ersten Zusammenstoß bis zum Antrag, bei dem du den Tee aussuchst, und zur Teehochzeit im geschmückten Laden am nächsten Tag. Und danach kommt noch jemand Kleines vorbei.',
+          'Geburtstage der Stammgäste nach echtem Kalender (mit Torte und Partyhütchen), sonntags eine Würfelrunde auf dem Tresen und eine Schachpartie von Ada und Opa Gneis in Zeitlupe: ein Zug pro echtem Tag.',
+          'Im Geschichtenbuch zeigt „Wer mit wem“ das Netz deiner Stammgäste, alle Momente zum Nachlesen, die Geburtstage und den Schachstand. Jeder Moment zählt als Teeduft. Neu: vier Erfolge und zwei Schnappschüsse fürs Album.',
+        ],
+      },
+      {
         version: '1.24.0',
         date: '01.12.2026',
         title: 'Teepokal der Galaxis',
@@ -637,6 +649,10 @@ export const extraDe = {
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
+      friends1: { name: 'Gute Nachbarn', desc: 'Erlebe den ersten Moment zwischen zwei Stammgästen.' },
+      peacemaker: { name: 'Friedensstifter', desc: 'Schlichte in jeder Freundschaft den Zank oder hilf durch die Prüfung.' },
+      friendsAll: { name: 'Ein Herz und eine Kanne', desc: 'Erlebe alle Momente aller sechs Freundschaften.' },
+      wedding: { name: 'Teehochzeit', desc: 'Feiere die Hochzeit von Quarz und Funkel.' },
     },
   },
   shop: {

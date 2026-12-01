@@ -6,6 +6,7 @@ import {
 } from '../game/mementos';
 import { game, notify } from '../store';
 import { play } from '../audio';
+import { CoupleArt, StammtischArt } from './bondsArt';
 import { GUESTS, Critic } from './art';
 import { Bitterblatt } from './characters';
 import { FishArt } from './Fishing';
@@ -55,11 +56,13 @@ function PhotoScene({ m }: { m: MementoDef }) {
     case 'critic': return <Critic mood="happy" class="mm-photo-art" />;
     case 'pirates': return <Bitterblatt mood="soft" class="mm-photo-art" />;
     case 'journey': return <GiftArt kind="rocket" color="#A99BD6" class="mm-photo-art" />;
+    case 'wedding': return <CoupleArt class="mm-photo-art" wedding />;
+    case 'stammtisch': return <StammtischArt class="mm-photo-art" />;
     default: return <GiftArt kind="vase" color="#9CC08B" class="mm-photo-art" />;
   }
 }
 
-const PHOTO_BG: Record<string, string> = { garden: '#DDF3EC', fish: '#DFE6F7', cookie: '#FFF4CF', critic: '#F3E3D3', pirates: '#2E2440', journey: '#232650' };
+const PHOTO_BG: Record<string, string> = { garden: '#DDF3EC', fish: '#DFE6F7', cookie: '#FFF4CF', critic: '#F3E3D3', pirates: '#2E2440', journey: '#232650', wedding: '#FBE3EC', stammtisch: '#FFF4CF' };
 
 export function MementoArt({ id, tilt = 0 }: { id: string; tilt?: number }) {
   const m = mementoDef(id);

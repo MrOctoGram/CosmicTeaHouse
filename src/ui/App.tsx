@@ -36,6 +36,8 @@ import { FishingGame } from './Fishing';
 import { BakeryGame } from './Bakery';
 import { PiratesGame } from './Pirates';
 import { ChatModal, MainChapterModal, QuestModal, StoryBook } from './Campaign';
+import { BirthdayModal, BondSceneModal } from './Bonds';
+import { pairDef } from '../game/bonds';
 import { OrdersModal } from './Orders';
 import { AlbumModal } from './Album';
 import { CloudModal, CloudOverlay } from './Cloud';
@@ -295,6 +297,8 @@ function Modals() {
     case 'campaign': return <MainChapterModal key={m.chapter} chapter={m.chapter} />;
     case 'quest': return <QuestModal key={m.species} species={m.species} />;
     case 'chat': return <ChatModal key={m.species} species={m.species} />;
+    case 'bond': return <BondSceneModal key={`${m.pair}${m.love}${m.step}${m.replay}`} pair={m.pair} love={m.love} step={m.step} replay={m.replay} />;
+    case 'birthday': return <BirthdayModal key={m.species} species={m.species} />;
     case 'storybook': return <StoryBook />;
     case 'cloud': return <CloudModal link={m.link} />;
     case 'tasks': return <TasksModal />;
@@ -448,6 +452,15 @@ export function App() {
         case 'questReady':
           play('discover');
           toast(fill(Lx.story.ui.questReadyToast, { name: Lx.species[e.species].regular }), 'good', `quest-${e.species}`);
+          break;
+        case 'bond': {
+          const p = pairDef(e.pair);
+          toast(fill(Lx.bonds.ui.toastPair, { a: Lx.species[p.a].regular, b: Lx.species[p.b].regular }), 'info', 'bond');
+          break;
+        }
+        case 'love':
+          if (e.step === 4) play('discover');
+          toast(e.step === 4 ? Lx.bonds.ui.toastWedding : Lx.bonds.ui.toastLove, e.step === 4 ? 'good' : 'info', 'bond');
           break;
         case 'chat':
           toast(fill(Lx.story.ui.chatToast, { name: Lx.species[e.species].regular }), 'info', 'chat');
