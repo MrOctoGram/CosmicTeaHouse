@@ -1,9 +1,9 @@
 // Optionale Minispiele: Kräutergarten anlegen (einmalig) und neue Signaturrezepte anrichten.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { SIGNATURES } from '../game/data';
 import {
-  CUP_KINDS, CUP_PATTERNS, CupDecor, CupKind, CupPattern, DecorRating, FOAM_ARTS, FoamArt, INGREDIENT_TOPPING, SIDE_TREATS, SideTreat, decorRating, GARDEN_BONUS_MAX, GARDEN_FULL_POINTS, GardenResult, HERBS, HerbId, MAX_TOPPINGS, MOONLILY_AT, TOPPINGS, ToppingKind,
+  CARE_TOUCHES, RATING_WEIGHTS, STAR_AT, decorBreakdown, CUP_KINDS, CUP_PATTERNS, CupDecor, CupKind, CupPattern, DecorRating, FOAM_ARTS, FoamArt, INGREDIENT_TOPPING, SIDE_TREATS, SideTreat, decorRating, GARDEN_BONUS_MAX, GARDEN_FULL_POINTS, GardenResult, HERBS, HerbId, MAX_TOPPINGS, MOONLILY_AT, TOPPINGS, ToppingKind,
   addMastery, gardenRules, masteryRewardMult, finishDecor, finishGarden, herbBoostMax, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, pourAccuracy,
 } from '../game/engine';
 import { game, notify } from '../store';
@@ -331,7 +331,7 @@ const POUR_SPEED = 0.42;
 type DecorTab = 'cup' | 'foam' | 'toppings' | 'side';
 
 export function DecorateGame({ sig }: { sig: string }) {
-  const { L, f, fill, pct } = useL();
+  const { L, f, fill } = useL();
   const def = SIGNATURES.find((s) => s.id === sig);
   const existing = game.decor[sig];
   const [phase, setPhase] = useState<'pour' | 'decorate' | 'served'>('pour');
@@ -530,6 +530,7 @@ export function DecorateGame({ sig }: { sig: string }) {
                 </div>
               </fieldset>
             )}
+            <RatingGuide sig={sig} decor={decor} />
             <div class="row">
               <button type="button" class="btn" onClick={() => setPhase('pour')}>{L.mini.backToPour}</button>
               <button type="button" class="btn primary" onClick={serve}>{L.mini.serve}</button>
@@ -548,11 +549,7 @@ export function DecorateGame({ sig }: { sig: string }) {
               {[1, 2, 3].map((n) => <span key={n} class={n <= outcome.rating.stars ? 'on' : ''}>★</span>)}
             </div>
             <h3>{L.mini.verdicts[outcome.rating.stars - 1]}</h3>
-            <ul class="rating-list">
-              <li>{L.mini.ratePour}: <strong>{pct(outcome.rating.pour)}</strong></li>
-              <li>{L.mini.rateMatch}: <strong>{pct(outcome.rating.match)}</strong></li>
-              <li>{L.mini.rateCare}: <strong>{pct(outcome.rating.care)}</strong></li>
-            </ul>
+            <RatingGuide sig={sig} decor={decor} done />
             <p>{outcome.tip > 0 ? fill(L.mini.served, { n: f(outcome.tip) }) : outcome.prevStars >= outcome.rating.stars && outcome.prevStars > 0 ? fill(L.mini.noTipAgain, { n: outcome.prevStars }) : ''}</p>
             {outcome.rating.stars < 3 && <p class="small-text muted">{L.mini.betterHint}</p>}
             <div class="row">
@@ -563,6 +560,56 @@ export function DecorateGame({ sig }: { sig: string }) {
         </div>
       )}
     </Modal>
+  );
+}
+
+function RateRow({ label, weight, value, v, children }: { label: string; weight: string; value: string; v: number; children?: ComponentChildren }) {
+  return (
+    <li class="rate-row">
+      <div class="rate-head"><strong>{label}</strong><small class="muted">{weight}</small><b>{value}</b></div>
+      <span class="progress rate-bar"><span style={{ width: `${v * 100}%` }} /></span>
+      {children && <div class="rate-more small-text">{children}</div>}
+    </li>
+  );
+}
+
+/** Erklärt die Gäste-Wertung live: drei Teile mit Gewicht, was fehlt und wie weit der nächste Stern ist. */
+function RatingGuide({ sig, decor, done }: { sig: string; decor: CupDecor; done?: boolean }) {
+  const { L, fill, pct } = useL();
+  const b = decorBreakdown(sig, decor);
+  const pts = Math.round(b.score * 100);
+  const next = b.stars < 3 ? Math.ceil(STAR_AT[b.stars] * 100 - pts) : 0;
+  const wt = (w: number) => fill(L.deko.weight, { pct: pct(w) });
+  const check = (ok: boolean, text: string) => <span class={`rate-check ${ok ? 'ok' : ''}`}>{ok ? '✓' : '○'} {text}</span>;
+  return (
+    <details class="rate-guide" open>
+      <summary>
+        <strong>{L.deko.rateTitle}</strong>
+        <span class="rate-stars" aria-label={fill(L.mini.starsLabel, { n: b.stars })}>{done ? '' : `${L.deko.preview} `}{[1, 2, 3].map((n) => <span key={n} class={n <= b.stars ? 'on' : ''}>★</span>)}</span>
+      </summary>
+      <p class="small-text muted">{fill(L.deko.rateIntro, { two: Math.round(STAR_AT[1] * 100), three: Math.round(STAR_AT[2] * 100) })}</p>
+      <ul class="rate-list">
+        <RateRow label={L.mini.ratePour} weight={wt(RATING_WEIGHTS.pour)} value={pct(b.pour)} v={b.pour}>{L.deko.pourLine}</RateRow>
+        <RateRow label={L.mini.rateMatch} weight={wt(RATING_WEIGHTS.match)} value={pct(b.match)} v={b.match}>
+          {b.want.length ? (<>
+            <span>{L.deko.matchLine} </span>
+            {b.want.map((k) => (
+              <span key={k} class={`rate-check ${b.wantHave.includes(k) ? 'ok' : ''}`}>
+                <svg viewBox="-12 -12 24 24" width="16" height="16" aria-hidden="true"><Topping kind={k} /></svg>{b.wantHave.includes(k) ? '✓' : '○'} {L.mini.toppings[k]}
+              </span>
+            ))}
+          </>) : <span>{L.deko.matchNone}</span>}
+        </RateRow>
+        <RateRow label={L.mini.rateCare} weight={wt(RATING_WEIGHTS.care)} value={pct(b.care)} v={b.care}>
+          <span>{fill(L.deko.careLine, { n: CARE_TOUCHES })} </span>
+          {check(b.touches.toppings > 0, fill(L.deko.careToppings, { n: b.touches.toppings }))}
+          {check(b.touches.art, L.deko.careArt)}
+          {check(b.touches.side, L.deko.careSide)}
+          {check(b.touches.pattern, L.deko.carePattern)}
+        </RateRow>
+      </ul>
+      <p class="rate-total"><strong>{fill(L.deko.score, { n: pts })}</strong> · {next > 0 ? fill(L.deko.nextStar, { n: next }) : L.deko.maxStars}</p>
+    </details>
   );
 }
 

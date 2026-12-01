@@ -1751,3 +1751,19 @@ html:not(.plain) .counter:not(.mosaic)::after {
 .jar-shelf .jar-cookie { width: 28px; height: 26px; }
 .pair-chip { padding: 2px 8px 2px 4px; }
 .pair-chip span { color: #C8693F; font-size: 12px; }
+
+/* v1.10 Anrichten: Bewertung erklärt */
+.rate-guide { background: var(--card); border: 2.5px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 10px 0; }
+.rate-guide summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-family: Fredoka, sans-serif; }
+.rate-stars { font-size: 15px; white-space: nowrap; }
+.rate-stars span { color: #D8CDBE; font-size: 20px; }
+.rate-stars span.on { color: var(--amber); -webkit-text-stroke: 1px var(--ink); }
+.rate-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rate-head { display: flex; align-items: baseline; gap: 8px; }
+.rate-head b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.rate-bar { height: 10px; margin: 3px 0; }
+.rate-bar > span { background: var(--matcha); }
+.rate-more { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; line-height: 1.3; }
+.rate-check { display: inline-flex; align-items: center; gap: 3px; opacity: 0.7; }
+.rate-check.ok { opacity: 1; color: var(--good); font-weight: 800; }
+.rate-total { margin: 8px 0 0; font-size: 14px; }

@@ -8,6 +8,7 @@ import { sogDe } from './sog.de';
 import { reiseDe } from './reise.de';
 import { masteryDe } from './mastery.de';
 import { kekseDe } from './kekse.de';
+import { dekoDe } from './deko.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -20,10 +21,11 @@ export const de = {
   reise: reiseDe,
   mastery: masteryDe,
   kekse: kekseDe,
+  deko: dekoDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.9.0',
+    version: 'Prototyp v1.10.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -220,7 +222,7 @@ export const de = {
     cupPatterns: { plain: 'Schlicht', dots: 'Punkte', stripes: 'Streifen', rim: 'Goldrand' },
     foam: 'Schaumkunst',
     foamHint: 'Ein Bild aus Milchschaum auf dem Tee.',
-    foams: { none: 'Keine', heart: 'Herz', leaf: 'Blatt', spiral: 'Spirale', star: 'Stern' },
+    foams: { none: 'Keine', heart: 'Herz', leaf: 'Blatt', spiral: 'Spirale', star: 'Stern', tulip: 'Tulpe', rosetta: 'Rosetta', moon: 'Mondsichel', cat: 'Katze', planet: 'Planet' },
     side: 'Beilage',
     sides: { none: 'Keine', cookie: 'Keks', macaron: 'Macaron', mooncake: 'Mondkuchen', sugar: 'Zuckerwürfel' },
     clearToppings: 'Alle entfernen',

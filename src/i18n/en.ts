@@ -7,6 +7,7 @@ import { sogEn } from './sog.en';
 import { reiseEn } from './reise.en';
 import { masteryEn } from './mastery.en';
 import { kekseEn } from './kekse.en';
+import { dekoEn } from './deko.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -21,10 +22,11 @@ export const en: Dict = {
   reise: reiseEn,
   mastery: masteryEn,
   kekse: kekseEn,
+  deko: dekoEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.9.0',
+    version: 'Prototype v1.10.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -221,7 +223,7 @@ export const en: Dict = {
     cupPatterns: { plain: 'Plain', dots: 'Dots', stripes: 'Stripes', rim: 'Gold rim' },
     foam: 'Foam art',
     foamHint: 'A milk-foam picture on top of the tea.',
-    foams: { none: 'None', heart: 'Heart', leaf: 'Leaf', spiral: 'Spiral', star: 'Star' },
+    foams: { none: 'None', heart: 'Heart', leaf: 'Leaf', spiral: 'Spiral', star: 'Star', tulip: 'Tulip', rosetta: 'Rosetta', moon: 'Crescent', cat: 'Cat', planet: 'Planet' },
     side: 'On the side',
     sides: { none: 'Nothing', cookie: 'Cookie', macaron: 'Macaron', mooncake: 'Mooncake', sugar: 'Sugar cubes' },
     clearToppings: 'Remove all',

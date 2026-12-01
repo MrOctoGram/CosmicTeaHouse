@@ -3,7 +3,7 @@ import {
   embark, journeyMarks, buyPerk, journeyAvailable, setJourneyKeep, upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
   marksForLifetime, lifetimeForMarks, nextMarkIn, journeyMultiplier, buyTreasure, treasureCost, teeduftPoints, scentMultiplier, GRAND_GOAL_MARKS,
   buildingExtraId, buildingGain, catchStar, buffProdMult, SHOWER_STARS,
-  offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, decorBreakdown, RATING_WEIGHTS, STAR_AT, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -93,6 +93,16 @@ describe('Minispiele', () => {
     expect(pourAccuracy(1.05)).toBe(0);
     expect(pourAccuracy(0.6)).toBeGreaterThan(0);
     expect(pourAccuracy(0.6)).toBeLessThan(0.5);
+  });
+  it('Anrichten: Aufschlüsselung entspricht der Sternewertung', () => {
+    expect(RATING_WEIGHTS.pour + RATING_WEIGHTS.match + RATING_WEIGHTS.care).toBeCloseTo(1);
+    const sig = SIGNATURES.find((x) => x.id === 'honey_white')!;
+    const d = { cup: 1, pour: 0.85, art: 'tulip' as const, pattern: 'stripes' as const, toppings: [{ kind: INGREDIENT_TOPPING[sig.ingredients[0]], x: 0, y: 0 }] };
+    const b = decorBreakdown('honey_white', d);
+    expect(b.stars).toBe(decorRating('honey_white', d).stars);
+    expect(b.stars).toBe(b.score >= STAR_AT[2] ? 3 : b.score >= STAR_AT[1] ? 2 : 1);
+    expect(b.wantHave.length).toBe(1);
+    expect(b.touches).toEqual({ toppings: 1, art: true, side: false, pattern: true });
   });
   it('Anrichten: nur für entdeckte Rezepte, Trinkgeld nur beim ersten Mal oder für mehr Sterne', () => {
     const s = newGame(0);

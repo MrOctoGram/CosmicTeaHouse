@@ -13,7 +13,9 @@ export const TEA_COLORS: Record<BaseTea, string> = { green: '#B5CF8E', black: '#
 
 interface Surface { cx: number; cy: number; rx: number; ry: number }
 /** `wall`: Unterkante der geraden Wand, `bottom`: tiefster Punkt der Rundung (für Muster, die der Form folgen). */
-interface Geom { body: string; surface: Surface; wall: number; bottom: number; handle?: string; extra?: (color: string, w: number) => JSX.Element }
+interface Geom { body: string; surface: Surface; wall: number; bottom: number; handle?: string; extra?: (color: string, w: number) => JSX.Element;
+  /** Gerade, schräge Wand (Glas): Halbbreite oben und unten, statt Rundung. */
+  taper?: { y0: number; hw0: number; y1: number; hw1: number } }
 
 /** Form jeder Tasse im 50×50-Raster; `surface` ist die Teeoberfläche, auf der die Deko liegt. */
 export const CUP_GEOM: Record<CupKind, Geom> = {
@@ -39,7 +41,8 @@ export const CUP_GEOM: Record<CupKind, Geom> = {
   glass: {
     wall: 12, bottom: 46,
     body: 'M12 12 h24 l-3 34 h-18 z',
-    surface: { cx: 24, cy: 21, rx: 10.8, ry: 3.2 },
+    surface: { cx: 24, cy: 21, rx: 11.2, ry: 3.2 },
+    taper: { y0: 12, hw0: 12, y1: 46, hw1: 9 },
   },
   bowl: {
     wall: 22, bottom: 44,
@@ -91,6 +94,11 @@ export function surfacePoint(kind: CupKind, x: number, y: number): { x: number; 
 
 /** Halbe Breite des Tassenkörpers auf Höhe y: gerade Wand, darunter die Rundung (quadratische Kurve wie im Pfad). */
 function halfWidth(g: Geom, y: number): number {
+  if (g.taper) {
+    const t = g.taper;
+    if (y < t.y0 || y > t.y1) return 0;
+    return t.hw0 + ((y - t.y0) / (t.y1 - t.y0)) * (t.hw1 - t.hw0);
+  }
   const rx = g.surface.rx;
   if (y <= g.wall) return rx;
   if (y >= g.bottom) return 0;
@@ -107,6 +115,13 @@ function ringPath(g: Geom, y: number): string {
   if (hw < 1) return '';
   const ry = s.ry * (hw / s.rx);
   return `M${s.cx - hw - 0.6} ${y} A${hw + 0.6} ${ry} 0 0 0 ${s.cx + hw + 0.6} ${y}`;
+}
+
+/** Zwei Farben mischen (t = Anteil von b). */
+function mix(a: string, b: string, t: number): string {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Helle Tassen bekommen farbige statt weiße Streifen, sonst sieht man sie nicht. */
@@ -130,13 +145,13 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
   const tk = (s.rx / 44) * (large ? 1.25 : 1.6);
   const toppings = d ? d.toppings : (look.garnish ?? []).map((kind, i) => ({ kind, x: GARNISH_SPOTS[i][0], y: GARNISH_SPOTS[i][1] }));
   const flat = Math.min(1, (s.ry / s.rx) * 1.25);
-  const stripe = isLight(look.color) ? '#A99BD6' : '#FFFFFF';
+  const stripe = glass ? (isLight(look.color) ? '#A99BD6' : look.color) : isLight(look.color) ? '#A99BD6' : '#FFFFFF';
   const viewBox = large ? (showSide ? '-1 -4 74 54' : '-1 -4 52 54') : '0 0 50 50';
   return (
     <svg viewBox={viewBox} aria-hidden="true" {...props}>
       <defs>
         <clipPath id={`b${uid}`}><path d={g.body} /></clipPath>
-        <clipPath id={`t${uid}`}><ellipse cx={s.cx} cy={s.cy + 0.4} rx={s.rx - 1.2} ry={s.ry - 0.6} /></clipPath>
+        <clipPath id={`t${uid}`}><ellipse cx={s.cx} cy={s.cy + 0.4} rx={s.rx - (glass ? 0.6 : 1.2)} ry={s.ry - 0.6} /></clipPath>
       </defs>
       {hot && (
         <g class="cup-steam" fill="none" stroke="#FFFFFF" stroke-width={large ? 2 : 2.5} stroke-linecap="round" opacity="0.85">
@@ -145,11 +160,13 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
       )}
       {look.kind === 'goblet' && <circle cx="25" cy="22" r="15" fill="#FFF8D6" opacity="0.55" />}
       {g.extra?.(look.color, w)}
-      {glass && <path d="M30 2 l-4 20" fill="none" stroke={look.color} stroke-width={large ? 2.4 : 3.5} stroke-linecap="round" />}
+      {glass && <path d="M30 2 l-4 20" fill="none" stroke={isLight(look.color) ? '#E9A23B' : look.color} stroke-width={large ? 2.4 : 3.5} stroke-linecap="round" />}
       {g.handle && <path d={g.handle} fill="none" stroke={INK} stroke-width={look.kind === 'mug' ? w * 1.3 : w} stroke-linecap="round" />}
-      <path d={g.body} fill={glass ? '#E6F7FA' : look.color} fill-opacity={glass ? 0.85 : 1} />
-      {glass && <path d="M13.3 21 h21.4 l-2.1 24 h-17.2 z" fill={look.tea} fill-opacity="0.8" />}
-      {!glass && pattern !== 'plain' && (
+      {/* Glas: leicht in der Tassenfarbe getönt, der Tee steht satt darin wie in den anderen Tassen. */}
+      <path d={g.body} fill={glass ? mix('#F4FBFD', look.color, 0.28) : look.color} fill-opacity={glass ? 0.92 : 1} />
+      {glass && <rect x="0" y={s.cy} width="50" height="30" fill={look.tea} clip-path={`url(#b${uid})`} />}
+      {glass && <path d="M15.5 24 l-1.2 18" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />}
+      {pattern !== 'plain' && (
         <g clip-path={`url(#b${uid})`} opacity="0.9">
           {pattern === 'dots' && [0, 1, 2].flatMap((row) => {
             const y = s.cy + 5 + row * 7;
@@ -169,10 +186,13 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
       {look.kind === 'mug' && pattern === 'plain' && <path d="M10 27 h25" fill="none" stroke="#FFFFFF" stroke-width="4" />}
       <path d={g.body} fill="none" stroke={INK} stroke-width={w} stroke-linejoin="round" />
       {!glass && <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={look.color} stroke={INK} stroke-width={w} />}
-      <ellipse cx={s.cx} cy={s.cy + (glass ? 0 : 0.4)} rx={s.rx - (glass ? 0 : 1.8)} ry={s.ry - (glass ? 0 : 1.1)} fill={look.tea} stroke={glass ? 'none' : INK} stroke-width={w * 0.4} />
+      <ellipse cx={s.cx} cy={s.cy + (glass ? 0 : 0.4)} rx={s.rx - (glass ? 0.4 : 1.8)} ry={s.ry - (glass ? 0 : 1.1)} fill={glass ? mix(look.tea, '#FFFFFF', 0.12) : look.tea} stroke={INK} stroke-width={w * 0.4} />
       {glass && <ellipse cx="24" cy="12" rx="12" ry="2.6" fill="none" stroke={INK} stroke-width={w} />}
       {art !== 'none' && (
-        <g transform={`translate(${s.cx} ${s.cy + 0.3}) scale(${(s.rx - 2) / 12} ${(s.ry - 1) / 12})`}><Foam art={art} /></g>
+        // Schaumbild liegt auf dem Tee und wird auf die Oberfläche zugeschnitten, damit es nie über den Rand ragt.
+        <g clip-path={`url(#t${uid})`}>
+          <g transform={`translate(${s.cx} ${s.cy + 0.3}) scale(${(s.rx - 2) / 12} ${(s.ry - 1) / 12})`}><Foam art={art} /></g>
+        </g>
       )}
       {look.temp === 'iced' && (
         <g {...ink} stroke-width={w * 0.5}>
@@ -182,7 +202,7 @@ export function CupArt({ look, large, showSide, ...props }: { look: CupLook; lar
       )}
       {toppings.length > 0 && (
         // Deko schwimmt flach auf dem Tee: gestaucht wie die Oberfläche und auf sie zugeschnitten.
-        <g clip-path={glass ? undefined : `url(#t${uid})`}>
+        <g clip-path={`url(#t${uid})`}>
           {toppings.map((t, i) => (
             <g key={i} transform={`translate(${s.cx + t.x * s.rx * 0.8} ${s.cy + t.y * s.ry * 0.8}) scale(${tk * 1.15} ${tk * 1.15 * flat})`}><Topping kind={t.kind} /></g>
           ))}
@@ -208,6 +228,44 @@ function Foam({ art }: { art: FoamArt }) {
       return <g fill="none" stroke-linecap="round"><path d={d} stroke="#B08A5A" stroke-width="4" /><path d={d} stroke="#FFF8EC" stroke-width="2.4" /></g>;
     }
     case 'star': return <path d="M0 -10 l3 6.5 7 .8 -5.2 4.8 1.5 7 -6.3 -3.6 -6.3 3.6 1.5 -7 -5.2 -4.8 7 -.8 z" {...c} />;
+    case 'tulip': return (
+      // Schaumbilder werden stark gestaucht (Blick schräg auf den Tee), darum hoch gezeichnet.
+      <g {...c}>
+        <path d="M-9 10 q0 -9 9 -9 q9 0 9 9 q-9 3 -18 0 z" />
+        <path d="M-6.5 1 q0 -8 6.5 -8 q6.5 0 6.5 8 q-6.5 3 -13 0 z" />
+        <path d="M-4 -7 q0 -6 4 -6 q4 0 4 6 q-4 2.4 -8 0 z" />
+      </g>
+    );
+    case 'rosetta': return (
+      <g {...c}>
+        {[10, 5, 0, -5, -10].map((y, i) => {
+          const w = 10 - i * 1.6;
+          return <path key={y} d={`M${-w} ${y - 3.5} Q0 ${y + 5} ${w} ${y - 3.5} Q0 ${y - 0.5} ${-w} ${y - 3.5} z`} />;
+        })}
+        <path d="M0 12 V-13" fill="none" stroke-width="1.6" />
+      </g>
+    );
+    case 'moon': return (
+      <g {...c}>
+        <path d="M3 -9 a9 9 0 1 0 6 15 a7.5 7.5 0 1 1 -6 -15 z" />
+        <circle cx="7" cy="-6" r="1.4" /><circle cx="9" cy="1" r="1" />
+      </g>
+    );
+    case 'cat': return (
+      <g {...c}>
+        <path d="M-8 6 q-1 -10 2 -14 l3 4 q3 -1 6 0 l3 -4 q3 4 2 14 q-8 4 -16 0 z" />
+        <circle cx="-3" cy="0" r="1" fill="#B08A5A" stroke="none" /><circle cx="3" cy="0" r="1" fill="#B08A5A" stroke="none" />
+        <path d="M-1.4 3 q1.4 1.2 2.8 0" fill="none" />
+      </g>
+    );
+    case 'planet': return (
+      <g {...c}>
+        <ellipse cx="0" cy="0" rx="6.5" ry="9" />
+        <path d="M-11 4 q11 -14 22 -8" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" />
+        <path d="M-11 4 q11 -14 22 -8" fill="none" stroke="#B08A5A" stroke-width="1.2" stroke-linecap="round" />
+        <circle cx="8" cy="9" r="1.6" /><circle cx="-8" cy="-9" r="1.2" />
+      </g>
+    );
     default: return null;
   }
 }
