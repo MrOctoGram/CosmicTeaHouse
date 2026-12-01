@@ -1,3 +1,4 @@
+import { ferneAchievementsDe } from './ferne.de';
 // Zusätzliche Texte ab v0.6 (Deutsch): Changelog, Erfolge, Laden gestalten, Tassen-Minispiel.
 
 export const extraDe = {
@@ -565,6 +566,7 @@ export const extraDe = {
       cellar1: { name: 'Erster Jahrgang', desc: 'Verkoste einen gereiften Tee aus dem Teekeller.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
+      ...ferneAchievementsDe,
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
     },
   },

@@ -1,6 +1,7 @@
 // v1.1 campaign (English): main story "Grandpa Oolong's Recipe Book", guest requests, counter chats.
 import type { SpeciesId } from '../game/data';
 import type { ChatText, Line, MainChapter, QuestText, storyDe } from './story.de';
+import { ferneQuestsEn, ferneChatsEn } from './ferne.en';
 
 const ada = (text: string): Line => ({ who: 'crew', text });
 const bit = (text: string): Line => ({ who: 'bitter', text });
@@ -206,6 +207,7 @@ export const storyEn: typeof storyDe = {
     },
   ] as MainChapter[],
   quests: {
+    ...ferneQuestsEn,
     crew1: {
       title: 'Lantern Fish',
       goal: 'Catch {n} fish while star fishing.',
@@ -281,6 +283,7 @@ export const storyEn: typeof storyDe = {
     },
   } as Record<string, QuestText>,
   chats: {
+    ...ferneChatsEn,
     crew: [
       { line: 'You know what I like best at the end of a shift? The first cup afterwards.', choices: [{ label: '“And the second?”', reply: 'The second I drink slowly. That one’s for me, not for the tiredness.' }, { label: '“I’ll make you one right now.”', reply: 'You know me too well. With honey, please.' }] },
       { line: 'On the station you can hear the pipes singing at night. Here you only hear the teapot humming.', choices: [{ label: '“Which is nicer?”', reply: 'The teapot. But don’t tell the pipes.' }, { label: '“The teapot hums?”', reply: 'Listen closely once everyone has gone.' }] },

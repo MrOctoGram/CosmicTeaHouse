@@ -1,5 +1,6 @@
 // Additional texts from v0.6 (English). Same structure as extra.de.ts.
 import type { extraDe } from './extra.de';
+import { ferneAchievementsEn } from './ferne.en';
 
 export const extraEn: typeof extraDe = {
   changelog: {
@@ -566,6 +567,7 @@ export const extraEn: typeof extraDe = {
       cellar1: { name: 'First Vintage', desc: 'Taste a matured tea from the tea cellar.' },
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
+      ...ferneAchievementsEn,
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
     },
   },

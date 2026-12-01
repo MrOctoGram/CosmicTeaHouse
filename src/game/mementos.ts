@@ -7,7 +7,10 @@ import { SPECIES, STORY_CHAPTERS, SpeciesId } from './data';
 
 export type GiftKind =
   | 'mug' | 'patch' | 'rocket' | 'globe' | 'jar' | 'plush' | 'lantern' | 'wreath' | 'scroll'
-  | 'crystal' | 'vase' | 'prism' | 'geode' | 'bonsai' | 'stone' | 'shell' | 'inkwell' | 'kite';
+  | 'crystal' | 'vase' | 'prism' | 'geode' | 'bonsai' | 'stone' | 'shell' | 'inkwell' | 'kite'
+  // v1.20 Ferne Gäste
+  | 'cocoon' | 'mothlamp' | 'fogbell' | 'thawcube' | 'hotbottle' | 'alarmclock'
+  | 'sparkler' | 'glassflake' | 'firework' | 'musicbox' | 'tuningfork' | 'songshell';
 
 /** Drei Geschenke je Stammgast: nach Kapitel 1, 2 und 3 ihrer Geschichte. */
 export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
@@ -17,6 +20,10 @@ export const GIFTS: Record<SpeciesId, [GiftKind, GiftKind, GiftKind]> = {
   lumids: ['vase', 'prism', 'crystal'],
   pebbles: ['stone', 'bonsai', 'geode'],
   squids: ['shell', 'inkwell', 'kite'],
+  moths: ['cocoon', 'mothlamp', 'fogbell'],
+  tardis: ['thawcube', 'hotbottle', 'alarmclock'],
+  newts: ['sparkler', 'glassflake', 'firework'],
+  whales: ['musicbox', 'tuningfork', 'songshell'],
 };
 
 export type PhotoId = `arrive_${SpeciesId}` | 'critic' | 'fish' | 'cookie' | 'pirates' | 'journey' | 'garden';

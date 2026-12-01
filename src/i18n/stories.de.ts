@@ -2,12 +2,14 @@
 // `echo`: Zeilen, die nur erscheinen, wenn früher eine bestimmte Antwort gewählt wurde
 // (Schlüssel „spezies:kapitel:antwort“). So greifen die Geschichten ineinander.
 import type { SpeciesId } from '../game/data';
+import { ferneStoriesDe } from './ferne.de';
 
 export interface StoryChoice { label: string; reply: string }
 export interface StoryChapter { title: string; lines: string[]; echo: Record<string, string>; choices: StoryChoice[] }
 export interface Finale { title: string; intro: string; echo: Record<string, string>; outro: string }
 
 export const storiesDe: Record<SpeciesId, StoryChapter[]> = {
+  ...ferneStoriesDe,
   crew: [
     {
       title: 'Die letzte Schicht',

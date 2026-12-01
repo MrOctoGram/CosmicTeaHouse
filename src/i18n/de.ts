@@ -17,6 +17,7 @@ import { vorratDe } from './vorrat.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { finaleDe, storiesDe } from './stories.de';
+import { ferneDe, ferneSpeciesDe, ferneIngredientsDe, ferneSignaturesDe } from './ferne.de';
 
 export const de = {
   ...extraDe,
@@ -359,7 +360,9 @@ export const de = {
     candle4: { name: 'Duftkerze Kometenblüte', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
     candle5: { name: 'Duftkerze Sternennacht', desc: 'Noch einmal +1 % je Punkt Teeduft.' },
   },
+  ferne: ferneDe,
   species: {
+    ...ferneSpeciesDe,
     crew: { name: 'Stationscrew', regular: 'Kapitänin Ada', bonus: '+2 % Klickwert je Gunst-Stufe, +5 % je Kapitel' },
     glorbs: { name: 'Glorbs', regular: 'Blubb', bonus: '+3 % Offline-Ertrag je Gunst-Stufe, +5 % je Kapitel' },
     vexari: { name: 'Vexari', regular: 'Z’ix die Händlerin', bonus: 'Gebäude 1 % günstiger je Gunst-Stufe, 2 % je Kapitel' },
@@ -368,6 +371,7 @@ export const de = {
     squids: { name: 'Tintlinge', regular: 'Ink', bonus: 'Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel' },
   },
   ingredients: {
+    ...ferneIngredientsDe,
     honey: 'Honig',
     lemon: 'Zitrone',
     mint: 'Minze',
@@ -393,6 +397,7 @@ export const de = {
   recipeWith: '{base} mit {list}',
   listJoin: ' & ',
   signatures: {
+    ...ferneSignaturesDe,
     honey_white: { name: 'Honig-Weißer', hint: 'Heiß, hell und ein Löffel von etwas Goldenem.', blurb: 'Schmeckt nach dem ersten Morgen auf der Station.' },
     mint_morning: { name: 'Minz-Morgenrunde', hint: 'Grün, heiß und frisch wie ein kühler Gang.', blurb: 'Weckt auch die müdeste Nachtschicht.' },
     lemon_sun: { name: 'Zitronen-Sonnentee', hint: 'Nur warm, hell und ein Spritzer Sonne.', blurb: 'Für Pausen, die länger dauern sollten.' },

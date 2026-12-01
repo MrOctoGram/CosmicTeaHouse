@@ -555,6 +555,10 @@ const REGULAR_CUPS: Record<SpeciesId, CupStyle> = {
   lumids: { kind: 'goblet', color: '#A99BD6' },
   pebbles: { kind: 'bowl', color: '#9CC08B' },
   squids: { kind: 'glass', color: '#5B7DB8' },
+  moths: { kind: 'saucer', color: '#FFF8D6' },
+  tardis: { kind: 'mug', color: '#A9D8E0' },
+  newts: { kind: 'glass', color: '#E9A23B' },
+  whales: { kind: 'bowl', color: '#A9D8E0' },
 };
 const CUP_POOL: Record<SpeciesId, CupKind[]> = {
   crew: ['cup', 'mug', 'saucer'],
@@ -563,6 +567,10 @@ const CUP_POOL: Record<SpeciesId, CupKind[]> = {
   lumids: ['goblet', 'saucer', 'cup'],
   pebbles: ['bowl', 'mug', 'cup'],
   squids: ['glass', 'goblet', 'saucer'],
+  moths: ['saucer', 'cup'],
+  tardis: ['mug', 'bowl'],
+  newts: ['glass', 'goblet'],
+  whales: ['bowl', 'mug'],
 };
 const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B', '#E9A23B', '#5B7DB8', '#FFFFFF'];
 

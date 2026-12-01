@@ -17,6 +17,7 @@ import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
+import { ferneEn, ferneSpeciesEn, ferneIngredientsEn, ferneSignaturesEn } from './ferne.en';
 
 // English texts. Same structure as de.ts.
 export const en: Dict = {
@@ -360,7 +361,9 @@ export const en: Dict = {
     candle4: { name: 'Comet Blossom Candle', desc: 'Another +1 % per point of tea aroma.' },
     candle5: { name: 'Starry Night Candle', desc: 'Another +1 % per point of tea aroma.' },
   },
+  ferne: ferneEn,
   species: {
+    ...ferneSpeciesEn,
     crew: { name: 'Station Crew', regular: 'Captain Ada', bonus: '+2% click value per favour level, +5% per chapter' },
     glorbs: { name: 'Glorbs', regular: 'Blubb', bonus: '+3% offline earnings per favour level, +5% per chapter' },
     vexari: { name: 'Vexari', regular: 'Z’ix the Trader', bonus: 'Buildings 1% cheaper per favour level, 2% per chapter' },
@@ -369,6 +372,7 @@ export const en: Dict = {
     squids: { name: 'Inklings', regular: 'Ink', bonus: 'Minigame rewards +5 % per favour level, +10 % per chapter' },
   },
   ingredients: {
+    ...ferneIngredientsEn,
     honey: 'Honey',
     lemon: 'Lemon',
     mint: 'Mint',
@@ -394,6 +398,7 @@ export const en: Dict = {
   recipeWith: '{base} with {list}',
   listJoin: ' & ',
   signatures: {
+    ...ferneSignaturesEn,
     honey_white: { name: 'Honey White', hint: 'Hot, pale and a spoonful of something golden.', blurb: 'Tastes like your first morning on the station.' },
     mint_morning: { name: 'Mint Morning Round', hint: 'Green, hot and fresh as a cool corridor.', blurb: 'Wakes up even the sleepiest night shift.' },
     lemon_sun: { name: 'Lemon Sun Tea', hint: 'Just warm, pale and a splash of sunshine.', blurb: 'For breaks that ought to last longer.' },
