@@ -4,16 +4,18 @@ import {
   bestMatch, brew, criticSatisfiedBy, hasArrived, ingredientSlotCount, matchScore, menuMultiplier, menuSlotCount,
   recipeKey, setMenuSlot, speciesDef, signatureFor, speciesShares, unlockedIngredients,
   Dough, PAIR_BONUS, PAIR_BONUS_BEST, isBestPair, jarFor, pairBonus, pairingMultiplier, setMenuCookie,
+  normalizeRecipe, recipeMeetsWant, serveCritic, serveOrderWith,
 } from '../game/engine';
 import { game, notify } from '../store';
-import { play, unlockAudio } from '../audio';
+import { buzz, play, unlockAudio } from '../audio';
+import { GUESTS } from './art';
 import { Critic as CriticArt } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
-import { closeModal, openModal, toast } from './uistate';
+import { ServeTarget, closeModal, criticLeaves, openModal, toast } from './uistate';
 import { recipeName, recipeTags, sigText } from './text';
 import { DecorCup } from './Minigames';
-import { OrdersStrip } from './Orders';
+import { OrdersStrip, orderText } from './Orders';
 import { CookieArt, JarStatus } from './Bakery';
 import { DayBoard, TeaFactLine } from './Life';
 
@@ -53,6 +55,9 @@ export function MenuPanel() {
             <span>{fill(L.ui.criticWants, { temp: L.temps[critic.temp], aroma: L.aromas[critic.aroma] })}</span>
             <span class="muted">{fill(L.ui.criticTime, { time: ft(critic.until - game.time) })}</span>
           </div>
+          {!game.menu.some((r) => r && criticSatisfiedBy(critic, r)) && (
+            <button type="button" class="btn small primary" onClick={() => openModal({ kind: 'brewing', serve: { kind: 'critic' } })}>{L.kritik.toBrew}</button>
+          )}
         </div>
       )}
 
@@ -134,8 +139,89 @@ function CookiePair({ slot, recipe }: { slot: number; recipe: Recipe }) {
   );
 }
 
-export function Brewing({ slot }: { slot?: number }) {
-  const { L, fill, pct } = useL();
+/** Alle Rezepte, die man schon kennt: entdeckte Signaturtees und „Meine Rezepte“, ohne Doppelte. */
+function knownRecipes(): { recipe: Recipe; sig?: string }[] {
+  const out: { recipe: Recipe; sig?: string }[] = [];
+  const seen = new Set<string>();
+  for (const sg of SIGNATURES) {
+    if (!game.discovered.includes(sg.id)) continue;
+    const r = normalizeRecipe({ base: sg.base, temp: sg.temp, ingredients: [...sg.ingredients] });
+    seen.add(recipeKey(r));
+    out.push({ recipe: r, sig: sg.id });
+  }
+  for (const r of game.myRecipes) {
+    const k = recipeKey(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ recipe: r });
+  }
+  return out;
+}
+
+/** v1.13: Rezeptliste mit Eigenschaften (Temperatur, Aromen) und Markierung, ob es zum Wunsch passt. */
+function RecipeList({ items, fits, onPick }: { items: { recipe: Recipe; sig?: string }[]; fits?: (r: Recipe) => boolean; onPick: (r: Recipe) => void }) {
+  const { L } = useL();
+  return (
+    <ul class="recipe-list">
+      {items.map(({ recipe, sig }) => {
+        const ok = fits?.(recipe);
+        return (
+          <li key={recipeKey(recipe)}>
+            <button type="button" class={`recipe-card ${ok ? 'fits' : ''}`} onClick={() => onPick(recipe)}>
+              {sig && <DecorCup sigId={sig} class="recipe-cup" />}
+              <span class="recipe-text">
+                <strong>{sig ? sigText(sig, L).name : recipeName(recipe, L)}</strong>
+                <small>{recipeTags(recipe, L)}</small>
+              </span>
+              {ok && <span class="fit-mark">✓ {L.kritik.fitMark}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** v1.13: Wunsch-Banner oben am Brühtisch: für wen, was, und ob der aktuelle Tee passt. */
+function ServeBanner({ target, recipe, onServe }: { target: ServeTarget; recipe: Recipe; onServe: () => void }) {
+  const { L, fill } = useL();
+  if (target.kind === 'critic') {
+    const c = game.critic;
+    if (!c) return null;
+    const ok = criticSatisfiedBy(c, normalizeRecipe(recipe));
+    const p = { temp: L.temps[c.temp], aroma: L.aromas[c.aroma] };
+    return (
+      <div class={`serve-banner ${ok ? 'ok' : ''}`}>
+        <CriticArt class="serve-face" mood={ok ? 'happy' : 'neutral'} />
+        <div class="serve-text">
+          <strong>{fill(L.kritik.serveFor, { name: L.kritik.criticName })}</strong>
+          <span>{fill(L.kritik.wantsLine, { want: fill(L.kritik.criticWish, p) })}</span>
+          <span class={ok ? 'good-text' : 'muted'}>{ok ? L.kritik.fits : fill(L.kritik.notYet, { missing: fill(L.kritik.criticMissing, p) })}</span>
+        </div>
+        <button type="button" class="btn primary" disabled={!ok} onClick={onServe}>{L.kritik.serveCritic}</button>
+      </div>
+    );
+  }
+  const o = game.orders.list.find((x) => x.id === target.id);
+  if (!o) return null;
+  const G = GUESTS[o.species];
+  const ok = recipeMeetsWant(o.want, normalizeRecipe(recipe));
+  const t = orderText(o, L, fill);
+  return (
+    <div class={`serve-banner ${ok ? 'ok' : ''}`}>
+      <G class="serve-face" />
+      <div class="serve-text">
+        <strong>{fill(L.kritik.serveFor, { name: L.species[o.species].regular })}</strong>
+        <span>{fill(L.kritik.wantsLine, { want: t.want })}</span>
+        <span class={ok ? 'good-text' : 'muted'}>{ok ? L.kritik.fits : fill(L.kritik.notYet, { missing: t.missing })}</span>
+      </div>
+      <button type="button" class="btn primary" disabled={!ok} onClick={onServe}>{L.kritik.serve}</button>
+    </div>
+  );
+}
+
+export function Brewing({ slot, serve }: { slot?: number; serve?: ServeTarget }) {
+  const { L, f, fill, pct } = useL();
   const initial: Recipe = (slot !== undefined && game.menu[slot]) || { base: 'white', temp: 'hot', ingredients: [] };
   const [base, setBase] = useState<BaseTea>(initial.base);
   const [temp, setTemp] = useState<Temp>(initial.temp);
@@ -168,11 +254,59 @@ export function Brewing({ slot }: { slot?: number }) {
     if (toSlot !== undefined) closeModal();
   };
 
+  // v1.13: Wunsch direkt servieren (Bestellung eines Stammgasts oder Monsieur Infusé).
+  const target = serve && (serve.kind === 'critic' ? (game.critic ? serve : undefined) : (game.orders.list.some((o) => o.id === serve.id) ? serve : undefined));
+  const fitsTarget = (r: Recipe): boolean => {
+    if (!target) return false;
+    const n = normalizeRecipe(r);
+    if (target.kind === 'critic') return !!game.critic && criticSatisfiedBy(game.critic, n);
+    const o = game.orders.list.find((x) => x.id === target.id);
+    return !!o && recipeMeetsWant(o.want, n);
+  };
+  const load = (r: Recipe) => { play('page'); setBase(r.base); setTemp(r.temp); setIngs([...r.ingredients].slice(0, max)); };
+  const doServe = () => {
+    if (!target) return;
+    unlockAudio();
+    let brewed;
+    if (target.kind === 'critic') {
+      brewed = serveCritic(game, recipe);
+      if (!brewed) { toast(L.kritik.wrongCritic); return; }
+      criticLeaves('happy');
+      play('discover');
+      toast(L.kritik.servedCritic, 'good');
+    } else {
+      const o = game.orders.list.find((x) => x.id === target.id);
+      const res = serveOrderWith(game, target.id, recipe);
+      if (!res || !o) return;
+      brewed = res.brewed;
+      play('serve');
+      buzz([20, 40, 20]);
+      toast(fill(L.v1.orders.served, { name: L.species[o.species].regular, c: f(res.coins) }), 'good');
+    }
+    notify();
+    closeModal();
+    if (brewed.newDiscovery && brewed.signature) {
+      toast(fill(L.ui.newSignature, { name: sigText(brewed.signature.id, L).name }), 'good');
+      openModal({ kind: 'decorate', sig: brewed.signature.id });
+    }
+  };
+  const known = knownRecipes();
+  const fitting = target ? known.filter((k) => fitsTarget(k.recipe)) : [];
+
   const openHints = SIGNATURES.filter((sg) => hasArrived(game, sg.species) && !game.discovered.includes(sg.id));
   const pinnedSig = openHints.find((sg) => sg.id === pinned);
 
   return (
     <Modal title={L.ui.brewing} wide>
+      {target && (
+        <>
+          <ServeBanner target={target} recipe={recipe} onServe={doServe} />
+          <div class="serve-book">
+            <h4>{L.kritik.fromBook}</h4>
+            {fitting.length ? <RecipeList items={fitting} fits={fitsTarget} onPick={load} /> : <p class="muted small-text">{L.kritik.noneFit}</p>}
+          </div>
+        </>
+      )}
       {/* Rezept-Hinweise direkt beim Brühen: angetippter Hinweis bleibt oben stehen (wichtig auf dem Handy). */}
       <div class="brew-hints">
         {pinnedSig ? (
@@ -182,7 +316,7 @@ export function Brewing({ slot }: { slot?: number }) {
             <span class="hint-x" aria-label={L.brewHints.unpin}>×</span>
           </button>
         ) : (
-          <details class="hint-list" open>
+          <details class="hint-list" open={!target}>
             <summary>{openHints.length ? fill(L.brewHints.title, { n: openHints.length }) : L.brewHints.none}</summary>
             {openHints.length > 0 && <p class="small-text muted">{L.brewHints.pinHelp}</p>}
             <ul>
@@ -254,16 +388,8 @@ export function Brewing({ slot }: { slot?: number }) {
           </div>
         </div>
       </div>
-      <h3>{L.ui.myRecipes}</h3>
-      {game.myRecipes.length === 0 ? <p class="muted">{L.ui.noRecipes}</p> : (
-        <div class="chips">
-          {game.myRecipes.map((r) => (
-            <button key={recipeKey(r)} type="button" class="chip recipe-chip" onClick={() => { setBase(r.base); setTemp(r.temp); setIngs(r.ingredients); }}>
-              {recipeName(r, L)}
-            </button>
-          ))}
-        </div>
-      )}
+      <h3>{target ? L.kritik.allRecipes : L.ui.myRecipes}</h3>
+      {known.length === 0 ? <p class="muted">{L.ui.noRecipes}</p> : <RecipeList items={known} fits={target ? fitsTarget : undefined} onPick={load} />}
     </Modal>
   );
 }

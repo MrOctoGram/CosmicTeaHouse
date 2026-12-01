@@ -10,6 +10,7 @@ import { kekseEn } from './kekse.en';
 import { dekoEn } from './deko.en';
 import { meinsEn } from './meins.en';
 import { nebenbeiEn } from './nebenbei.en';
+import { kritikEn } from './kritik.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -27,10 +28,11 @@ export const en: Dict = {
   deko: dekoEn,
   meins: meinsEn,
   nebenbei: nebenbeiEn,
+  kritik: kritikEn,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.12.0',
+    version: 'Prototype v1.13.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -138,12 +140,12 @@ export const en: Dict = {
     buffRush: 'Rush hour ×7',
     buffCeremony: 'Tea ceremony ×40',
     buffHerbs: 'Fresh Herbs {pct}',
-    critic: 'Food critic',
+    critic: 'Monsieur Infusé (tea critic)',
     criticWants: 'Would like a tea that is {temp} and {aroma}.',
     criticTime: '{time} left',
-    criticSuccess: 'The critic is delighted! +1 critic star (+1% production).',
-    criticGone: 'The critic has moved on. They will be back.',
-    criticArrived: 'A food critic has arrived! Check your menu.',
+    criticSuccess: 'Monsieur Infusé is delighted! +1 critic star (+1% production).',
+    criticGone: 'Monsieur Infusé has moved on. He’ll be back.',
+    criticArrived: 'Monsieur Infusé strolls in! The tea critic has a wish.',
     chapterReady: '{name} has something to tell you.',
     chapterOf: 'Chapter {n}',
     yourAnswer: 'Your reply',

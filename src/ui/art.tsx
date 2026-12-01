@@ -572,15 +572,42 @@ export function Coin(props: SvgProps) {
   );
 }
 
-export function Critic(props: SvgProps) {
+/**
+ * v1.13: Monsieur Infusé, der Teekritiker. Ein Teebeutling, eine sehr seltene Sonderspezies:
+ * ein lebendiger Teebeutel mit Monokel, Schnurrbart, Notizblock und Etikett an der Schnur.
+ */
+export function Critic({ mood = 'neutral', ...props }: SvgProps & { mood?: 'neutral' | 'happy' | 'sad' }) {
   return (
-    <svg viewBox="0 0 60 60" aria-hidden="true" {...props}>
+    <svg viewBox="0 0 120 150" aria-hidden="true" {...props}>
       <g {...ink} stroke-width="3.5">
-        <circle cx="30" cy="34" r="18" fill="#F3D9C1" />
-        <path d="M10 22 h40 l-6 -12 h-28 z" fill={INK} />
-        <circle cx="23" cy="34" r="6" fill="#FFFFFF" fill-opacity="0.6" />
-        <circle cx="37" cy="34" r="6" fill="#FFFFFF" fill-opacity="0.6" />
-        <path d="M24 46 h12" fill="none" />
+        {/* Schnur mit Etikett */}
+        <path d="M60 22 q4 -14 18 -14" fill="none" stroke-width="2.5" />
+        <g transform="rotate(12 90 10)"><rect x="78" y="0" width="24" height="20" rx="3" fill="#C8693F" stroke-width="3" /><path d={starPath(90, 10, 5)} fill="#FFE08A" stroke-width="1.5" /></g>
+        {/* Beine */}
+        <path d="M46 120 v14 M74 120 v14" fill="none" />
+        <ellipse cx="42" cy="137" rx="9" ry="5" fill={INK} />
+        <ellipse cx="78" cy="137" rx="9" ry="5" fill={INK} />
+        {/* Beutel mit gefalteter Oberkante */}
+        <path d="M28 32 L60 22 L92 32 L96 116 Q60 128 24 116 Z" fill="#EFDDB4" />
+        <path d="M28 32 L92 32" fill="none" stroke-width="2.5" />
+        <rect x="55" y="23" width="10" height="7" rx="1.5" fill="#C9CED6" stroke-width="2" />
+        <g fill="#6B7F5A" stroke="none" opacity="0.55">
+          {[[38, 96], [52, 106], [70, 102], [84, 92], [42, 50], [80, 48], [62, 112], [34, 74], [88, 74]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1.8 : 2.6} />)}
+        </g>
+        {/* Gesicht */}
+        {mood === 'happy'
+          ? <path d="M42 70 q6 -7 12 0 M66 70 q6 -7 12 0" fill="none" stroke-width="3.5" />
+          : <><circle cx="48" cy="68" r="4.5" fill={INK} stroke="none" /><circle cx="72" cy="68" r="4.5" fill={INK} stroke="none" /></>}
+        <circle cx="72" cy="68" r="10" fill="#FFFFFF" fill-opacity="0.3" stroke="#E9A23B" stroke-width="3" />
+        <path d="M80 74 q8 10 4 22" fill="none" stroke="#E9A23B" stroke-width="2" stroke-dasharray="2 3" />
+        <path d="M44 84 q8 -8 16 -2 q8 -6 16 2 q-8 4 -16 0 q-8 4 -16 0 z" fill="#8A5A3C" stroke-width="2.5" />
+        {mood === 'sad' && <path d="M52 96 q8 -5 16 0" fill="none" stroke-width="3" />}
+        {mood === 'happy' && <path d="M50 92 q10 9 20 0" fill="none" stroke-width="3" />}
+        {/* Arm mit Notizblock */}
+        <path d="M94 88 l10 4" fill="none" stroke-width="3" />
+        <rect x="100" y="80" width="16" height="22" rx="2" fill="#FFFDF6" stroke-width="2.5" />
+        <path d="M104 87 h8 M104 92 h8 M104 97 h5" fill="none" stroke-width="1.6" />
+        <path d="M26 88 l-8 8" fill="none" stroke-width="3" />
       </g>
     </svg>
   );

@@ -4,7 +4,7 @@ import type { SpeciesId } from '../game/data';
 
 export type ModalState =
   | { kind: 'none' }
-  | { kind: 'brewing'; slot?: number }
+  | { kind: 'brewing'; slot?: number; serve?: ServeTarget }
   | { kind: 'book' }
   | { kind: 'stats' }
   | { kind: 'settings' }
@@ -44,6 +44,16 @@ export interface Toast {
   text: string;
   tone?: 'good' | 'info' | 'alert' | 'ach';
   key?: string;
+}
+
+/** v1.13: Wunsch, der direkt vom Brühtisch aus serviert wird. */
+export type ServeTarget = { kind: 'order'; id: number } | { kind: 'critic' };
+
+/** v1.13: Monsieur Infusé geht gerade (glücklich oder enttäuscht); die Szene zeigt ihn kurz beim Hinausgehen. */
+export const criticExit = { mood: null as null | 'happy' | 'sad', until: 0 };
+export function criticLeaves(mood: 'happy' | 'sad'): void {
+  criticExit.mood = mood;
+  criticExit.until = Date.now() + 2600;
 }
 
 export const ui = {

@@ -7,7 +7,7 @@ import { GUESTS } from './art';
 import { Modal } from './Modal';
 import { useL } from './hooks';
 import { clock } from './Minigames';
-import { openModal, toast } from './uistate';
+import { closeModal, openModal, toast } from './uistate';
 import { sigText } from './text';
 import { CookieArt } from './Bakery';
 import type { Dict } from '../i18n';
@@ -62,12 +62,15 @@ function OrderCard({ o }: { o: Order }) {
         <span class="muted small">{fill(L.v1.orders.reward, { c: f(orderReward(game, o)) })} · {fill(L.v1.orders.left, { t: clock(o.until - game.time) })}</span>
       </div>
       <div class="order-btns">
-        <button type="button" class={`btn ${ok ? 'primary' : ''}`} disabled={!ok}
+        {!ok && o.want.kind !== 'cookie' && (
+          <button type="button" class="btn primary" onClick={() => { unlockAudio(); play('page'); closeModal(); openModal({ kind: 'brewing', serve: { kind: 'order', id: o.id } }); }}>{L.kritik.toBrew}</button>
+        )}
+        {(ok || o.want.kind === 'cookie') && <button type="button" class={`btn ${ok ? 'primary' : ''}`} disabled={!ok}
           onClick={() => {
             unlockAudio();
             const c = serveOrder(game, o.id);
             if (c !== null) { play('serve'); buzz([20, 40, 20]); toast(fill(L.v1.orders.served, { name, c: f(c) }), 'good'); notify(); }
-          }}>{L.v1.orders.serve}</button>
+          }}>{L.v1.orders.serve}</button>}
         <button type="button" class="link-btn small" onClick={() => { dismissOrder(game, o.id); play('page'); notify(); }}>{L.v1.orders.later}</button>
       </div>
     </li>

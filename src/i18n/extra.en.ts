@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.13.0',
+        date: '01.12.2026',
+        title: 'Monsieur Infusé',
+        items: [
+          'Tea wishes from regulars and the critic no longer have to go on the daily menu. “To the brewing table” takes you straight there: mix something fresh or load a matching recipe from your recipe book, then serve.',
+          'The brewing table now shows the properties of every known recipe (temperature and aromas), and matching recipes are marked.',
+          'The critic has a face: Monsieur Infusé, a teabagling. The very rare special species strolls into the shop, waits at the counter with his notepad and shows his wish in a speech bubble. When he’s delighted, he hops off happily.',
+        ],
+      },
+      {
         version: '1.12.0',
         date: '01.12.2026',
         title: 'On the side',

@@ -3,7 +3,7 @@ import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAvailable, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, rng, settings } from '../store';
 import { play, unlockAudio } from '../audio';
-import { GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
+import { Critic as CriticArt, GUESTS, Jar, MiniDrone, ShootingStar, StageStars, Teapot } from './art';
 import { CupArt, lookForRecipe } from './cups';
 import { StagedBuilding, StagedLantern } from './stageArt';
 import { CounterDecor, CounterRunner, Curtains, WallDecor, WallDefs, WallFill, WindowObservatory, WindowPlanet, WindowPortal, WindowSky, counterStyle } from './shopArt';
@@ -13,7 +13,7 @@ import { CueBubble, guestCue } from './Campaign';
 import { TasksButton } from './Tasks';
 import { OrderBubble } from './Orders';
 import { CookieArt, CookieJarArt } from './Bakery';
-import { openModal, toast } from './uistate';
+import { criticExit, openModal, toast } from './uistate';
 import { CounterTraces, CounterWear, SpeechBubble, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
@@ -227,6 +227,8 @@ export function Scene() {
         })}
       </div>
 
+      <CriticVisitor />
+
       <div class={`counter ${decor.has('mosaic') ? `mosaic mv${dv('mosaic')}` : ''}`} style={counterStyle(game.shop)} aria-hidden="true">
       </div>
       <CounterRunner shop={game.shop} />
@@ -272,6 +274,27 @@ export function Scene() {
       </div>
       </div>
     </section>
+  );
+}
+
+/** v1.13: Monsieur Infusé spaziert herein, wartet mit Notizblock und geht wieder (glücklich oder enttäuscht). */
+function CriticVisitor() {
+  const { L, fill } = useL();
+  const c = game.critic;
+  const leaving = !c && criticExit.mood && Date.now() < criticExit.until ? criticExit.mood : null;
+  if (!c && !leaving) return null;
+  const label = c ? `${L.kritik.criticBubble}: ${fill(L.kritik.criticWish, { temp: L.temps[c.temp], aroma: L.aromas[c.aroma] })}` : '';
+  return (
+    <div class={`critic-visitor ${leaving ? `leaving ${leaving}` : 'arriving'}`}>
+      {c && (
+        <button type="button" class="bubble critic-bubble" aria-label={label} title={label}
+          onClick={() => { unlockAudio(); openModal({ kind: 'brewing', serve: { kind: 'critic' } }); }}>
+          <span class="critic-wish">{fill(L.kritik.criticWish, { temp: L.temps[c.temp], aroma: L.aromas[c.aroma] })}</span>
+        </button>
+      )}
+      {leaving && <span class="critic-say">{leaving === 'happy' ? L.kritik.criticHappy : L.kritik.criticSad}</span>}
+      <span class="critic-walk"><CriticArt class="critic-art" mood={leaving ?? 'neutral'} /></span>
+    </div>
   );
 }
 

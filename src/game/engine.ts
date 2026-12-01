@@ -592,7 +592,8 @@ export function criticMultiplier(s: GameState): number {
 }
 
 /** Setzt ein Rezept zusammen; neue Rezepte landen in „Meine Rezepte“. */
-export function brew(s: GameState, raw: Recipe): { recipe: Recipe; signature?: SignatureDef; newDiscovery: boolean } {
+export type BrewResult = { recipe: Recipe; signature?: SignatureDef; newDiscovery: boolean };
+export function brew(s: GameState, raw: Recipe): BrewResult {
   const allowed = new Set(unlockedIngredients(s));
   const recipe = normalizeRecipe({ ...raw, ingredients: raw.ingredients.filter((i) => allowed.has(i)).slice(0, ingredientSlotCount(s)) });
   const key = recipeKey(recipe);
@@ -1170,9 +1171,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     if (s.critic) {
       const c = s.critic;
       if (s.menu.some((r) => r && criticSatisfiedBy(c, r))) {
-        s.critic = null;
-        s.criticStars = Math.min(CRITIC_STARS_MAX, s.criticStars + 1);
-        s.nextCriticAt = s.time + 1200 + rng() * 1200;
+        criticDelighted(s, rng);
         events.push({ type: 'criticSuccess' });
       } else if (c.until <= s.time) {
         s.critic = null;
@@ -2383,10 +2382,49 @@ export function orderReward(s: GameState, o: Order): number {
   return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1);
 }
 
+/** v1.13: Passt ein frisch gebrühter Tee zu einem Teewunsch? (Kekswünsche nie.) */
+export function recipeMeetsWant(w: OrderWant, r: Recipe): boolean {
+  if (w.kind === 'cookie') return false;
+  if (w.kind === 'sig') return signatureFor(r)?.id === w.sig;
+  return r.temp === w.temp && recipeAromas(r).includes(w.aroma);
+}
+
 /** Bestellung servieren: Trinkgeld und ein ordentlicher Schub Freundschaft. */
 export function serveOrder(s: GameState, id: number): number | null {
   const o = s.orders.list.find((x) => x.id === id);
   if (!o || !orderSatisfied(s, o)) return null;
+  return completeOrder(s, o);
+}
+
+/**
+ * v1.13: Bestellung direkt vom Brühtisch servieren, ohne den Tee auf die Karte zu setzen.
+ * Der Tee wird dabei gebrüht (zählt also auch als Entdeckung) und landet in „Meine Rezepte“.
+ */
+export function serveOrderWith(s: GameState, id: number, recipe: Recipe): { coins: number; brewed: BrewResult } | null {
+  const o = s.orders.list.find((x) => x.id === id);
+  if (!o || !recipeMeetsWant(o.want, normalizeRecipe(recipe))) return null;
+  const brewed = brew(s, recipe);
+  return { coins: completeOrder(s, o), brewed };
+}
+
+/** v1.13: Dem Kritiker direkt einen Tee servieren. Gibt das Brühergebnis zurück, wenn er begeistert ist. */
+export function serveCritic(s: GameState, recipe: Recipe, rng: Rng = Math.random): BrewResult | null {
+  const c = s.critic;
+  const r = normalizeRecipe(recipe);
+  if (!c || !criticSatisfiedBy(c, r)) return null;
+  const brewed = brew(s, r);
+  criticDelighted(s, rng);
+  return brewed;
+}
+
+function criticDelighted(s: GameState, rng: Rng): void {
+  s.critic = null;
+  s.criticStars = Math.min(CRITIC_STARS_MAX, s.criticStars + 1);
+  s.nextCriticAt = s.time + 1200 + rng() * 1200;
+}
+
+function completeOrder(s: GameState, o: Order): number {
+  const id = o.id;
   const coins = orderReward(s, o);
   if (o.want.kind === 'cookie') {
     const d = o.want.dough;

@@ -3,7 +3,7 @@ import {
   embark, journeyMarks, buyPerk, journeyAvailable, setJourneyKeep, upgradeKitchen, kitchenMultiplier, cupsCooldown, CUPS_COOLDOWN, finishWeeds, weedsAvailable, weedsUnlocked, toggleDecorHidden, visibleDecor, setDecorVariant, decorVariant, buyUpgrade as buyUp,
   marksForLifetime, lifetimeForMarks, nextMarkIn, journeyMultiplier, buyTreasure, treasureCost, teeduftPoints, scentMultiplier, GRAND_GOAL_MARKS,
   buildingExtraId, buildingGain, catchStar, buffProdMult, SHOWER_STARS,
-  offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, decorBreakdown, RATING_WEIGHTS, STAR_AT, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
+  offlineCapHours, offlineEfficiency, chaptersUnlocked, applyOffline, upgradeGreenhouse, greenDecorUnlocked, toggleGreenDecor, setShop, cupsAvailable, finishCups, chooseStory, checkAchievements, achievementMultiplier, setTeapot, teapotUnlocked, availableUpgrades, brew, buildingProduction, buildingStage, buyUpgrade, finishDecor, decorRating, decorBreakdown, serveOrderWith, serveCritic, recipeMeetsWant, RATING_WEIGHTS, STAR_AT, guestRecipe, INGREDIENT_TOPPING, finishGarden, gardenAvailable, gardenBeds, gardenCooldownLeft, harvestPoints, herbUnlocked, GARDEN_BONUS_MAX, GARDEN_COOLDOWN, GARDEN_FULL_POINTS, MOONLILY_AT, nextStageAt, pourAccuracy, buildingCost, buyBuilding, click, deserialize, exportCode, importCode, matchScore,
   menuMultiplier, menuSlotCount, newGame, serialize, setMenuSlot, tick, tps, undoPurchase,
 } from '../src/game/engine';
 import { ACTIVE, CASUAL, botStep, seededRng } from '../src/game/bot';
@@ -1001,5 +1001,39 @@ describe('v1.9 Keksregal', () => {
     old.bakery = { readyAt: 0, rounds: 2, total: 9, baked: ['butter-star'], jar: { dough: 'choco', shape: 'moon', n: 7 }, nibble: 5 };
     const loaded = deserialize(JSON.stringify(old));
     expect(loaded.bakery.jars).toEqual([{ dough: 'choco', shape: 'moon', n: 7, nibble: 5 }]);
+  });
+});
+
+describe('v1.13: Wünsche direkt vom Brühtisch servieren', () => {
+  it('Bestellung ohne Tageskarte erfüllen, falscher Tee wird abgelehnt', () => {
+    const s = newGame(0);
+    s.orders.list = [{ id: 7, species: 'crew', want: { kind: 'wish', aroma: 'sweet', temp: 'warm' }, until: 999 }];
+    const before = s.coins;
+    expect(serveOrderWith(s, 7, { base: 'white', temp: 'hot', ingredients: ['honey'] })).toBeNull();
+    const res = serveOrderWith(s, 7, { base: 'white', temp: 'warm', ingredients: ['honey'] });
+    expect(res).not.toBeNull();
+    expect(s.coins).toBeGreaterThan(before);
+    expect(s.orders.list.length).toBe(0);
+    expect(s.orders.served).toBe(1);
+    expect(s.myRecipes.length).toBeGreaterThan(0);
+  });
+  it('Signaturwunsch: erst die Signatur zählt und wird dabei entdeckt', () => {
+    const s = newGame(0);
+    const want = { kind: 'sig' as const, sig: 'honey_white' };
+    expect(recipeMeetsWant(want, { base: 'white', temp: 'hot', ingredients: ['honey'] })).toBe(true);
+    expect(recipeMeetsWant({ kind: 'cookie', dough: 'butter' } as never, { base: 'white', temp: 'hot', ingredients: [] })).toBe(false);
+    s.orders.list = [{ id: 3, species: 'crew', want, until: 999 }];
+    const res = serveOrderWith(s, 3, { base: 'white', temp: 'hot', ingredients: ['honey'] });
+    expect(res?.brewed.newDiscovery).toBe(true);
+    expect(s.discovered).toContain('honey_white');
+  });
+  it('Monsieur Infusé direkt bedienen gibt einen Kritikerstern', () => {
+    const s = newGame(0);
+    s.critic = { temp: 'hot', aroma: 'sweet', until: 999 };
+    expect(serveCritic(s, { base: 'white', temp: 'iced', ingredients: ['honey'] }, () => 0.5)).toBeNull();
+    expect(s.critic).not.toBeNull();
+    expect(serveCritic(s, { base: 'white', temp: 'hot', ingredients: ['honey'] }, () => 0.5)).not.toBeNull();
+    expect(s.critic).toBeNull();
+    expect(s.criticStars).toBe(1);
   });
 });
