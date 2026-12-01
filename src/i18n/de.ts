@@ -20,6 +20,7 @@ import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
+import { festeDe } from './feste.de';
 import { bondsDe } from './bonds.de';
 import { contestDe } from './contest.de';
 import { finaleDe, storiesDe } from './stories.de';
@@ -50,7 +51,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.25.0',
+    version: 'Prototyp v1.26.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -397,6 +398,10 @@ export const de = {
     ink_berry: 'Tintenbeere',
     nebula_foam: 'Nebelschaum',
     tide_pepper: 'Gezeitenpfeffer',
+    kluntje: 'Kluntje',
+    tea_bud: 'Teeknospe',
+    stardust: 'Sternenstaub',
+    osmanthus: 'Osmanthusblüte',
   },
   bases: { green: 'Grüntee', black: 'Schwarztee', white: 'Weißtee' },
   temps: { iced: 'eiskalt', warm: 'warm', hot: 'heiß', boiling: 'kochend' },
@@ -429,6 +434,7 @@ export const de = {
     deep_current: { name: 'Tiefenströmung', hint: 'Schwarz, eiskalt, mit Gezeiten und Beeren.', blurb: 'Für Gäste mit acht Armen und großen Gefühlen.' },
     eight_arms: { name: 'Acht Arme', hint: 'Grün, eiskalt, mit Nebel und Gezeitenpfeffer.', blurb: 'Wird traditionell mit allen Armen gleichzeitig getrunken.' },
   },
+  feste: festeDe,
   bonds: bondsDe,
   stories: storiesDe,
   finale: finaleDe,

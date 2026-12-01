@@ -10,7 +10,7 @@ import {
 import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
 import { debugBondNow } from '../game/bonds';
-import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
+import { applyFestSetting, debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
 import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
@@ -213,6 +213,10 @@ export function SettingsPanel() {
             <span>{L.v1.settings.haptics}</span>
           </label>
         )}
+        <label class="check" title={L.feste.settingHint}>
+          <input type="checkbox" checked={settings.festivals !== false} onChange={(e) => { set('festivals', (e.target as HTMLInputElement).checked); applyFestSetting(); notify(); }} />
+          <span>{L.feste.settingLabel}</span>
+        </label>
         <label class="check">
           <input type="checkbox" checked={!!settings.allGoals} onChange={(e) => set('allGoals', (e.target as HTMLInputElement).checked)} />
           <span>{L.v1.settings.allGoals}</span>

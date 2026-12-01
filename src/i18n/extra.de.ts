@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.26.0',
+        date: '01.12.2026',
+        title: 'Feste im Teeladen',
+        items: [
+          'Vier Feste nach echtem Kalender: Wintermarkt (1.12.–6.1.), Teeblütenfest (21.3.–21.4.), Sternschnuppennacht (1.–24.8.) und Laternenfest (8.9.–8.10.). Der Laden schmückt sich, draußen steht ein Stand, und es klingt ein wenig anders.',
+          'Jedes Fest bringt eine eigene Zutat, einen eigenen Festtee und einen Festgast mit einer kleinen Geschichte in drei Besuchen. Nach dem letzten Besuch bleibt ein Geschenk an der Wand.',
+          'Festmünzen sammelst du nebenbei: schwebende Fundstücke anklicken, Festtee auf der Karte haben, auch ein paar während du weg bist. Damit kaufst du in der Festbude Deko, die für immer bleibt. Was du magst, stellst du im Festkalender auch ganzjährig auf.',
+          'Außerhalb der Feste gibt es jede Woche ein kleines Wochenereignis, etwa die Kometenwoche oder den Keksbasar, mit einem sanften Bonus und einem freiwilligen Wochenziel für einen Stempel.',
+          'Neujahr, der Tag des Tees und der Geburtstag deines Ladens werden kurz gefeiert. Den Festkalender öffnest du am Wandkalender. Kein Fest läuft weg: verpasste Stücke kommen im nächsten Jahr wieder. In den Einstellungen lässt sich alles abschalten.',
+        ],
+      },
+      {
         version: '1.25.0',
         date: '01.12.2026',
         title: 'Am Tresen verbandelt',

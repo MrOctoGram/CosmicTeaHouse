@@ -1,6 +1,7 @@
 // Ladengestaltung und Einrichtung: Wand, Fensterblick, sichtbare Einrichtungs-Upgrades
 // und die Außenansicht. Alles im Stil „Tusche & Tee“.
 import type { JSX } from 'preact';
+import { FestOutside } from './Festivals';
 import type { BuildingId, SpeciesId } from '../game/data';
 import { AWNING_COLORS, AnyDecor, COUNTER_COLORS, CurtainStyle, FACADE_COLORS, RunnerStyle, ShopStyle, WALL_COLORS, WindowView, buildingStage, effectiveLight } from '../game/engine';
 import { GUESTS } from './art';
@@ -645,6 +646,7 @@ export function OutsideView({ shop, name, guests, buildings, teapot, weeds }: Ou
           {Array.from({ length: 24 }, (_, i) => <path key={i} class={`flake f${i % 4}`} d={starPath((i * 97) % 800, (i * 61) % 380, 4 + (i % 3))} />)}
         </g>
       )}
+      <FestOutside />
     </svg>
   );
 }

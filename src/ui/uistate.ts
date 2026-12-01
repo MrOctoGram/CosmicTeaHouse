@@ -47,7 +47,10 @@ export type ModalState =
   | { kind: 'tasks' }
   | { kind: 'talents'; tree?: import('../game/talents').TalentTree }
   | { kind: 'contest'; round?: number; view?: 'poster' | 'prep' }
-  | { kind: 'album'; tab?: 'guests' | 'memories' | 'fish' | 'cookies' | 'ach' };
+  | { kind: 'album'; tab?: 'guests' | 'memories' | 'fish' | 'cookies' | 'ach' }
+  | { kind: 'fest' }
+  | { kind: 'festVisit' }
+  | { kind: 'festHoliday'; id: import('../game/festivals').HolidayId };
 
 export interface Toast {
   id: number;
