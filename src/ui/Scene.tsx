@@ -15,6 +15,7 @@ import { OrderBubble } from './Orders';
 import { CookieArt, CookieJarArt } from './Bakery';
 import { criticExit, openModal, toast } from './uistate';
 import { MementoLedges } from './Mementos';
+import { FestBackdrop, FestFront, FestWindow } from './Festivals';
 import { CounterTraces, CounterWear, SpeechBubble, WindowMeteors, WindowRain, pickMemory } from './Life';
 import { crowdFactor } from '../life';
 import { setAmbienceGuests } from '../audio';
@@ -180,6 +181,7 @@ export function Scene() {
           <SectorWindow sector={game.journey.sector} />
           <WindowRain />
           <WindowMeteors />
+          <FestWindow />
           {ASTEROIDS.slice(0, Math.min(ASTEROIDS.length, game.buildings.asteroid)).map((a, i) => (
             <g key={i} class="space-item" stroke="#3B2A2F" stroke-width="4" stroke-linejoin="round" transform={`translate(${a.x} ${a.y}) scale(${a.s})`}>
               <path d="M-40 10 q0 -30 36 -34 q40 -2 48 26 q4 24 -26 32 q-38 8 -58 -24 z" fill="#9AA3B5" />
@@ -197,6 +199,7 @@ export function Scene() {
         </g>
         <Curtains kind={game.shop.curtain ?? 'none'} />
         <WallDecor has={(id) => decor.has(id)} v={dv} label={game.shop.neonText?.trim() || L.shop.neonText} />
+        <FestBackdrop />
       </svg>
 
       <Shelves />
@@ -241,6 +244,7 @@ export function Scene() {
       <CounterRunner shop={game.shop} />
       <CounterWear />
       <CounterDecor has={(id) => decor.has(id)} v={dv} />
+      <FestFront />
       <CounterTraces />
       {game.bakery.jars.map((j, i) => <CookieJarArt key={j.dough} n={j.n} dough={j.dough} slot={i} />)}
       {piratesAlarm(game) && <span class="alarm-light" aria-hidden="true" />}

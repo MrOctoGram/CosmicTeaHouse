@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { FestCalendar, FestHoliday, FestVisit, handleFestEvent } from './Festivals';
 import { BUILDINGS, PROTOTYPE_GOAL, SIGNATURES, SPECIES } from '../game/data';
 import {
   ACHIEVEMENTS, FISH, fishingUnlocked, availableUpgrades, buildingCost, buildingUnlocked, cupsAvailable, gardenAvailable, greenhouseUnlocked, journeyAvailable, journeyMarks, journeyVisible, marksForLifetime, lifetimeTotal, GRAND_GOAL_MARKS, kitchenUnlocked, hasArrived, menuSlotCount, tps,
@@ -277,6 +278,9 @@ function Modals() {
     case 'pantry': return <PantryModal />;
     case 'fishdex': return <FishDexModal id={m.id} />;
     case 'cellar': return <CellarModal />;
+    case 'fest': return <FestCalendar />;
+    case 'festVisit': return <FestVisit />;
+    case 'festHoliday': return <FestHoliday id={m.id} />;
     case 'weeds': return <WeedsGame />;
     case 'inventory': return <Inventory />;
     case 'journey': return <JourneyModal />;
@@ -465,6 +469,9 @@ export function App() {
           break;
         case 'pantry':
           toast(fill(Lx.vorrat.gained, { n: e.n, item: Lx.vorrat.items[e.item].name }), 'info', `pantry-${e.item}`);
+          break;
+        case 'fest':
+          handleFestEvent(e, Lx);
           break;
         case 'memento':
           play('discover');

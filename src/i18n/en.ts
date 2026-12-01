@@ -17,6 +17,7 @@ import { vorratEn } from './vorrat.en';
 import { orientEn } from './orient.en';
 import { albumEn } from './album.en';
 import { kellerEn } from './keller.en';
+import { festeEn } from './feste.en';
 import { finaleEn, storiesEn } from './stories.en';
 import type { Dict } from './de';
 
@@ -44,7 +45,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.21.0',
+    version: 'Prototype v1.22.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -391,6 +392,10 @@ export const en: Dict = {
     ink_berry: 'Ink berry',
     nebula_foam: 'Nebula foam',
     tide_pepper: 'Tide pepper',
+    kluntje: 'Kluntje rock sugar',
+    tea_bud: 'Tea bud',
+    stardust: 'Stardust',
+    osmanthus: 'Osmanthus blossom',
   },
   bases: { green: 'Green tea', black: 'Black tea', white: 'White tea' },
   temps: { iced: 'iced', warm: 'warm', hot: 'hot', boiling: 'boiling' },
@@ -423,6 +428,7 @@ export const en: Dict = {
     deep_current: { name: 'Deep Current', hint: 'Black, ice-cold, with tides and berries.', blurb: 'For guests with eight arms and big feelings.' },
     eight_arms: { name: 'Eight Arms', hint: 'Green, ice-cold, with nebula and tide pepper.', blurb: 'Traditionally drunk with all arms at once.' },
   },
+  feste: festeEn,
   stories: storiesEn,
   finale: finaleEn,
 };

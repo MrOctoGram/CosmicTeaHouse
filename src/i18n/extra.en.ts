@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Festivals at the Tea Shop',
+        items: [
+          'Four festivals by the real calendar: Winter Market (Dec 1 to Jan 6), Tea Blossom Festival (Mar 21 to Apr 21), Night of Shooting Stars (Aug 1 to 24) and Lantern Festival (Sep 8 to Oct 8). The shop dresses up, a stall appears outside, and the music changes a little.',
+          'Each festival brings its own ingredient, its own festival tea and a festival guest with a small story told over three visits. After the last visit, a gift stays on your wall.',
+          'You collect festival coins on the side: click floating finds, keep the festival tea on your menu, and get a few while you are away. Spend them at the festival stall on decorations that stay forever. Anything you like can be shown all year in the festival calendar.',
+          'Between festivals, each week brings a small weekly event, such as Comet Week or the Cookie Bazaar, with a gentle bonus and an optional weekly goal that earns a stamp.',
+          'New Year’s Day, International Tea Day and your shop’s birthday get a little celebration. Open the festival calendar from the wall calendar. Nothing runs away: missed pieces return next year. Everything can be turned off in the settings.',
+        ],
+      },
+      {
         version: '1.21.0',
         date: '01.12.2026',
         title: 'A Teapot with Heart',
