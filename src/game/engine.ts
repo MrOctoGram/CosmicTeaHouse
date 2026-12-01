@@ -6,6 +6,9 @@ import {
   OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
   STORY_CHAPTERS, SignatureDef, DecorId, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
 } from './data';
+import {
+  TalentState, newTalents, syncTalents, TalentTree, talentProdMult, talentClickMult, talentOrderMult, talentBuffTime, talentMinigameMult, talentMasteryXp, talentCooldownMult, talentPirateCoins,
+} from './talents';
 
 export type Rng = () => number;
 
@@ -229,6 +232,8 @@ export interface GameState {
   bestTpsExp: number;
   /** v1.6: Sekunden seit dem letzten automatischen Kauf. */
   autoBuyAt?: number;
+  /** v1.15: Talentbaum (bleibt über alle Reisen erhalten). */
+  talents: TalentState;
 }
 
 export type GameEvent =
@@ -246,6 +251,7 @@ export type GameEvent =
   | { type: 'fishReady' }
   | { type: 'bakeReady' }
   | { type: 'piratesReady' }
+  | { type: 'talentPoint'; tree: TalentTree }
   | { type: 'order'; species: SpeciesId }
   | { type: 'jarEmpty' }
   | { type: 'achievement'; id: string }
@@ -300,6 +306,7 @@ export function newGame(now = Date.now()): GameState {
     journey: newJourney(),
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
     mastery: { garden: 0, cups: 0, weeds: 0 },
+    talents: newTalents(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -827,7 +834,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -851,7 +858,7 @@ export function pebbleMultiplier(s: GameState): number {
 
 /** Tintlinge: Minispiel-Belohnungen +5 % je Gunst-Stufe, +10 % je Kapitel. */
 export function minigameMultiplier(s: GameState): number {
-  return (1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids')) * (hasPerk(s, 'rested') ? 2 : 1) * (1 + 0.25 * cookiePower(s, 'lemon'));
+  return (1 + 0.05 * favorLevel(s, 'squids') + 0.1 * chaptersUnlocked(s, 'squids')) * (hasPerk(s, 'rested') ? 2 : 1) * (1 + 0.25 * cookiePower(s, 'lemon')) * talentMinigameMult(s);
 }
 
 // ---------- Einrichtung: Inventar (rein kosmetisch) ----------
@@ -925,7 +932,7 @@ export function clickValue(s: GameState): number {
   const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
   const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
-  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s);
+  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s) * talentClickMult(s);
 }
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
@@ -1009,7 +1016,7 @@ export const SHOWER_CHANCE = 0.06;
 
 /** Wie lange Sternschnuppen-Buffs halten (Sternenstaub verlängert sie). */
 export function buffDuration(s: GameState): number {
-  return 1 + upgradeSum(s, 'buffTime') + (hasPerk(s, 'longnights') ? 0.25 : 0) + 0.25 * cookiePower(s, 'cinnamon');
+  return 1 + upgradeSum(s, 'buffTime') + (hasPerk(s, 'longnights') ? 0.25 : 0) + 0.25 * cookiePower(s, 'cinnamon') + talentBuffTime(s);
 }
 
 export function starLuck(s: GameState): number {
@@ -1192,6 +1199,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     if (s.bestTpsExp > 0 || exp === 3) events.push({ type: 'record', exp });
     s.bestTpsExp = exp;
   }
+  for (const tree of syncTalents(s)) events.push({ type: 'talentPoint', tree });
   return events;
 }
 
@@ -1290,6 +1298,7 @@ export function deserialize(json: string): GameState {
     bakery: migrateBakery(raw.bakery),
     menuCookies: [...(raw.menuCookies ?? [])],
     pirates: { ...newPirates(), ...(raw.pirates ?? {}) },
+    talents: { ranks: { ...(raw.talents?.ranks ?? {}) }, peak: { ...(raw.talents?.peak ?? {}) } },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
     album: { gear: [...(raw.album?.gear ?? [])] },
     story: migrateStory(raw.story),
@@ -1677,7 +1686,7 @@ export function masteryRewardMult(s: GameState, g: MasteryGame): number {
 
 /** Punkte gutschreiben; gibt die neu erreichten Stufen zurück (meist leer). */
 export function addMastery(s: GameState, g: MasteryGame, score: number): { xp: number; levels: number[] } {
-  const xp = Math.max(MASTERY_MIN_XP, Math.floor(score));
+  const xp = Math.floor(Math.max(MASTERY_MIN_XP, Math.floor(score)) * talentMasteryXp(s));
   const before = masteryLevel(s, g);
   s.mastery = { ...s.mastery, [g]: (s.mastery?.[g] ?? 0) + xp };
   const after = masteryLevel(s, g);
@@ -1914,7 +1923,7 @@ export function sectorClickMult(s: GameState): number {
 }
 
 export function minigameCooldownMult(s: GameState): number {
-  return hasPerk(s, 'quick') ? 0.75 : 1;
+  return (hasPerk(s, 'quick') ? 0.75 : 1) * talentCooldownMult(s);
 }
 
 export function buyPerk(s: GameState, id: PerkId): boolean {
@@ -1965,6 +1974,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
+  n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
   // Freiwillig (Kosmetik).
@@ -2325,7 +2335,7 @@ export function finishPirates(s: GameState, waves: number, won: boolean, mode: P
   const raw = Math.max(0, Math.floor(waves));
   const w = mode.kind === 'endless' ? Math.min(12, raw) * 0.75 : Math.min(PIRATE_WAVES, raw);
   const win = won && mode.kind !== 'endless';
-  const coins = Math.max(400 * w + (win ? 3000 : 0), steadyTps(s) * (45 * w + (win ? 240 : 0))) * minigameMultiplier(s);
+  const coins = Math.max(400 * w + (win ? 3000 : 0), steadyTps(s) * (45 * w + (win ? 240 : 0))) * minigameMultiplier(s) * talentPirateCoins(s);
   const p = s.pirates;
   const cooldown = PIRATE_COOLDOWN * minigameCooldownMult(s) * (won || mode.kind === 'endless' ? 1 : 0.35);
   s.pirates = {
@@ -2381,7 +2391,7 @@ export function orderSatisfied(s: GameState, o: Order): boolean {
 
 export function orderReward(s: GameState, o: Order): number {
   const k = o.want.kind === 'sig' ? 1.5 : o.want.kind === 'cookie' ? 1.25 : 1;
-  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1);
+  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1) * talentOrderMult(s);
 }
 
 /** v1.13: Passt ein frisch gebrühter Tee zu einem Teewunsch? (Kekswünsche nie.) */

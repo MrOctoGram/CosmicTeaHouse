@@ -39,11 +39,14 @@ import { dict } from '../i18n';
 import { reloadNow, update } from '../update';
 import { maybeNotifyReady, startNebenbei } from './nebenbei';
 import { CompactBar, CompactToggle, MINIGAME_MODALS, tabTitle } from './Compact';
+import { TalentsModal } from './Talents';
+import { TALENT_TREES, talentFree } from '../game/talents';
 
 /** Kleine Strich-Symbole für die Kopfzeile. */
-function TopIcon({ name }: { name: 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
+function TopIcon({ name }: { name: 'tree' | 'book' | 'rocket' | 'trophy' | 'more' | 'stats' | 'news' | 'gear' | 'sound' | 'mute' }) {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      {name === 'tree' && <><path d="M12 21 V11" /><path d="M12 14 l-5 -4 M12 12 l5 -4" /><circle cx="6" cy="8" r="2.6" /><circle cx="18" cy="7" r="2.6" /><circle cx="12" cy="5" r="2.6" /></>}
       {name === 'book' && <><path d="M4 5 q4 -2 8 1 q4 -3 8 -1 v14 q-4 -2 -8 1 q-4 -3 -8 -1 z" /><path d="M12 6 v14" /></>}
       {name === 'rocket' && <><path d="M12 3 q6 4 5 12 h-10 q-1 -8 5 -12 z" /><circle cx="12" cy="10" r="2" /><path d="M9 18 l-2 3 M15 18 l2 3 M12 18 v3" /></>}
       {name === 'trophy' && <><path d="M7 4 h10 v5 q0 5 -5 5 q-5 0 -5 -5 z" /><path d="M7 6 h-3 q0 4 3 4 M17 6 h3 q0 4 -3 4 M12 14 v4 M8 20 h8" /></>}
@@ -79,6 +82,7 @@ function MoreMenu() {
       {open && (
         <div class="more-menu card" role="menu">
           <button type="button" role="menuitem" class="more-sound" onClick={pick(() => { unlockAudio(); settings.muted = !settings.muted; saveSettings(); applyVolumes(); notify(); })}><TopIcon name={settings.muted ? 'mute' : 'sound'} />{settings.muted ? L.ui.soundOn : L.ui.soundOff}</button>
+          <button type="button" role="menuitem" class="more-talents" onClick={pick(() => openModal({ kind: 'talents' }))}><TopIcon name="tree" />{L.talente.button}{TALENT_TREES.some((t) => talentFree(game, t) > 0) && <span class="news-tag talent-tag">{TALENT_TREES.reduce((a, t) => a + Math.max(0, talentFree(game, t)), 0)}</span>}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'stats' }))}><TopIcon name="stats" />{L.ui.stats}</button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'changelog' }))}><TopIcon name="news" />{L.changelog.button}<span class="news-tag">v{APP_VERSION}</span></button>
           <button type="button" role="menuitem" onClick={pick(() => openModal({ kind: 'settings' }))}><TopIcon name="gear" />{L.ui.settings}</button>
@@ -133,6 +137,9 @@ function Header() {
             <TopIcon name="rocket" /><span class="top-label">{L.journey.button}</span><span class="top-label-short">{L.topbar.journey}</span>{journeyMarks(game) > 0 ? <span class="news-tag pending-tag">{fill(L.reise.pendingShort, { n: journeyMarks(game) })}</span> : game.journey.count > 0 && <span class="news-tag">{L.journey.sectors[game.journey.sector].name}</span>}
           </button>
         )}
+        <button type="button" class="btn top-btn talent-btn" onClick={() => openModal({ kind: 'talents' })} title={L.talente.button}>
+          <TopIcon name="tree" /><span class="top-label">{L.talente.button}</span><span class="top-label-short">{L.talente.button}</span>{TALENT_TREES.some((t) => talentFree(game, t) > 0) && <span class="news-tag pending-tag talent-tag">{TALENT_TREES.reduce((a, t) => a + Math.max(0, talentFree(game, t)), 0)}</span>}
+        </button>
         <button type="button" class="btn top-btn" onClick={() => openModal({ kind: 'album' })} title={L.v1.album.button} aria-label={`${L.v1.album.button} · ${L.ach.button} ${game.achievements.length}/${ACHIEVEMENTS.length}`}>
           <TopIcon name="trophy" /><span class="count">{game.achievements.length}/{ACHIEVEMENTS.length}</span>
         </button>
@@ -272,6 +279,7 @@ function Modals() {
     case 'tasks': return <TasksModal />;
     case 'orders': return <OrdersModal />;
     case 'album': return <AlbumModal tab={m.tab} />;
+    case 'talents': return <TalentsModal tree={m.tree} />;
     default: return null;
   }
 }
@@ -393,6 +401,9 @@ export function App() {
           break;
         case 'fishReady':
         case 'bakeReady':
+          break;
+        case 'talentPoint':
+          toast(fill(Lx.talente.toast, { tree: Lx.talente.trees[e.tree].name }), 'good', `talent-${e.tree}`);
           break;
         case 'piratesReady':
           play('alarm');

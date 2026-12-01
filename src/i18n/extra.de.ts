@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.15.0',
+        date: '01.12.2026',
+        title: 'Talentbaum',
+        items: [
+          'Neu: der Talentbaum mit drei Bäumen für Teehaus, Minispiele und Piratenabwehr. Du findest ihn oben unter „Talente“ (auf dem Handy im Mehr-Menü).',
+          'Talentpunkte verdienst du in jedem Bereich durch Spielen: verdiente Münzen, Erfolge, Gäste, Bestellungen und Rezepte fürs Teehaus, Meisterschaft, Angeln und Backen für die Minispiele, Einsätze, Siege und Endlos-Wellen für die Piraten.',
+          'Die Punkte gehen nie verloren, auch nicht auf der Sternenreise, und du kannst sie jederzeit kostenlos neu verteilen.',
+          'Im Minispiel-Baum siehst du auch alle Werkzeuge der Meisterschaft. Piraten-Talente geben mehr Startblätter, Schild, Rabatt, Kopfgeld und Schaden.',
+        ],
+      },
+      {
         version: '1.14.0',
         date: '01.12.2026',
         title: 'Großalarm',

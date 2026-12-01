@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaignDone, piratesAvailable, piratesCooldownLeft } from '../game/engine';
 import {
   COZY_SHIELDS, ENEMIES, EnemyKind, LH, LW, MAPS, MAP_IDS, MISSIONS, MapDef, MapId, Mod, RAID_LEAVES, SHIELDS, Sim, SimEvent, Stats, TOWERS, TOWER_KINDS,
-  TowerKind, Wave, baseStats, buildTower, dps, enemiesIn, enemyPos, liveStats, newSim, posAt, raidWaves, sellTower, sellValue, step, upgradeTower, visible,
+  TowerKind, Wave, baseStats, buildCost, upCost, buildTower, dps, enemiesIn, enemyPos, liveStats, newSim, posAt, raidWaves, sellTower, sellValue, step, upgradeTower, visible,
 } from '../game/pirates';
 import { game, notify } from '../store';
 import { buzz, play, setMood, setMoodLevel, unlockAudio } from '../audio';
@@ -18,6 +18,7 @@ import { clock } from './Minigames';
 import { closeModal } from './uistate';
 import { Bitterblatt } from './characters';
 import { dict } from '../i18n';
+import { pirateTalents } from '../game/talents';
 
 const INK = '#1A1424';
 type PT = ReturnType<typeof dict>['v1']['pirates'];
@@ -416,7 +417,7 @@ export function PiratesGame() {
     if (pm.kind === 'raid') return { map: raidMap, mod: raidMod, waves: raidWaves(raidMod), leaves: RAID_LEAVES };
     return { map: raidMap, mod: null, waves: null, leaves: RAID_LEAVES };
   };
-  const sim = useRef<Sim>(newSim({ ...setup(mode.current), cozy: game.pirates.cozy }));
+  const sim = useRef<Sim>(newSim({ ...setup(mode.current), cozy: game.pirates.cozy, bonus: pirateTalents(game) }));
   const s = sim.current;
   const m = mode.current;
   const map = s.map;
@@ -460,7 +461,7 @@ export function PiratesGame() {
     unlockAudio();
     mode.current = pm;
     if (pm.kind !== 'mission') game.pirates.map = raidMap;
-    sim.current = newSim({ ...setup(pm), cozy: game.pirates.cozy });
+    sim.current = newSim({ ...setup(pm), cozy: game.pirates.cozy, bonus: pirateTalents(game) });
     closeMenu();
     setPhase('play');
   };
@@ -541,7 +542,7 @@ export function PiratesGame() {
                   <p>{T.raidBrief}</p>
                   <p class="mod-hint">{T.mods[raidMod]}</p>
                 </>)}
-                <p class="muted">{fill(T.intro, { hp: game.pirates.cozy ? COZY_SHIELDS : SHIELDS })}</p>
+                <p class="muted">{fill(T.intro, { hp: (game.pirates.cozy ? COZY_SHIELDS : SHIELDS) + pirateTalents(game).shields })}</p>
               </div>
             </div>
             {done && (
@@ -722,12 +723,12 @@ export function PiratesGame() {
                       {TOWER_KINDS.map((k) => (
                         <button key={k} type="button" class="td-opt" aria-pressed={pick === k} onClick={() => { setPick(k); play('page'); }}>
                           <svg viewBox="-26 -30 52 64" aria-hidden="true"><TowerArt kind={k} lvl={1} branch={-1} aim={0} /></svg>
-                          <span>{T.towers[k].name}<small class={s.leaves < TOWERS[k].cost ? 'short' : ''}>🍃 {TOWERS[k].cost}</small></span>
+                          <span>{T.towers[k].name}<small class={s.leaves < buildCost(s, k) ? 'short' : ''}>🍃 {buildCost(s, k)}</small></span>
                         </button>
                       ))}
                     </div>
                     {pick ? (<>
-                      <button type="button" class="btn small primary" disabled={s.leaves < TOWERS[pick].cost} onClick={() => build(menu, pick)}>{fill(T.build, { c: TOWERS[pick].cost })}</button>
+                      <button type="button" class="btn small primary" disabled={s.leaves < buildCost(s, pick)} onClick={() => build(menu, pick)}>{fill(T.build, { c: buildCost(s, pick) })}</button>
                       <p class="td-desc">{T.towers[pick].desc}</p>
                       <StatList T={T} lang={lang} kind={pick} st={{ ...TOWERS[pick].lv[0], range: TOWERS[pick].lv[0].range * s.rangeMult }} />
                     </>) : <p class="muted small">{T.pickHint}</p>}
@@ -739,12 +740,12 @@ export function PiratesGame() {
                       <strong class="td-title">{menuTower.lvl >= 3 && menuTower.branch >= 0 ? T.branches[menuTower.kind][menuTower.branch].name : T.towers[menuTower.kind].name} {'★'.repeat(menuTower.lvl)}</strong>
                       <StatList T={T} lang={lang} kind={menuTower.kind} st={liveStats(s, menuTower)} buff={menuTower.buff} />
                       {menuTower.lvl === 1 && (<>
-                        <button type="button" class="btn small primary" disabled={s.leaves < def.up[0]} onClick={() => upgrade(menu)}>{fill(T.upgrade, { c: def.up[0] })}</button>
+                        <button type="button" class="btn small primary" disabled={s.leaves < upCost(s, menuTower.kind, 1)!} onClick={() => upgrade(menu)}>{fill(T.upgrade, { c: upCost(s, menuTower.kind, 1)! })}</button>
                         <span class="td-sub">{T.nextLevel}</span>
                         <StatList T={T} lang={lang} kind={menuTower.kind} st={def.lv[1]} prev={cur} />
                       </>)}
                       {menuTower.lvl === 2 && (<>
-                        <span class="td-sub">{fill(T.branchPick, { c: def.up[1] })}</span>
+                        <span class="td-sub">{fill(T.branchPick, { c: upCost(s, menuTower.kind, 2)! })}</span>
                         {([0, 1] as const).map((b) => (
                           <button key={b} type="button" class="td-opt td-branch" aria-pressed={bpick === b} onClick={() => { setBpick(b); play('page'); }}>
                             <svg viewBox="-26 -30 52 64" aria-hidden="true"><TowerArt kind={menuTower.kind} lvl={3} branch={b} aim={0} /></svg>
@@ -752,12 +753,12 @@ export function PiratesGame() {
                           </button>
                         ))}
                         {bpick !== null && (<>
-                          <button type="button" class="btn small primary" disabled={s.leaves < def.up[1]} onClick={() => upgrade(menu, bpick)}>{fill(T.upgradeTo, { name: T.branches[menuTower.kind][bpick].name, c: def.up[1] })}</button>
+                          <button type="button" class="btn small primary" disabled={s.leaves < upCost(s, menuTower.kind, 2)!} onClick={() => upgrade(menu, bpick)}>{fill(T.upgradeTo, { name: T.branches[menuTower.kind][bpick].name, c: upCost(s, menuTower.kind, 2)! })}</button>
                           <StatList T={T} lang={lang} kind={menuTower.kind} st={def.branch[bpick]} prev={cur} />
                         </>)}
                       </>)}
                       {menuTower.lvl >= 3 && <span class="muted small">{T.maxed}</span>}
-                      <button type="button" class="btn small ghost" onClick={() => sell(menu)}>{fill(T.sell, { c: sellValue(menuTower) })}</button>
+                      <button type="button" class="btn small ghost" onClick={() => sell(menu)}>{fill(T.sell, { c: sellValue(s, menuTower) })}</button>
                     </>);
                   })()}
                   <button type="button" class="link-btn small" onClick={closeMenu}>{T.cancel}</button>

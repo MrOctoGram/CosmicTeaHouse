@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.15.0',
+        date: '01.12.2026',
+        title: 'Talent tree',
+        items: [
+          'New: the talent tree with three trees for the tea house, minigames and pirate defense. You’ll find it at the top under “Talents” (in the More menu on phones).',
+          'You earn talent points in each area by playing: coins earned, achievements, guests, orders and recipes for the tea house; mastery, fishing and baking for the minigames; missions, victories and endless waves for the pirates.',
+          'Points are never lost, not even on a star journey, and you can reassign them for free at any time.',
+          'The minigame tree also shows all mastery tools. Pirate talents give more starting leaves, shield, discounts, bounty and damage.',
+        ],
+      },
+      {
         version: '1.14.0',
         date: '01.12.2026',
         title: 'Full alert',
