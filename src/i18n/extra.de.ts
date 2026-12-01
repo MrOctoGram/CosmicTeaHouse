@@ -10,6 +10,15 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.15.1',
+        date: '01.12.2026',
+        title: 'Ruhe vor Piraten',
+        items: [
+          'Der Piratenalarm lässt sich jetzt ausschalten, in den Einstellungen (Gruppe „Nebenbei“) oder direkt im Piraten-Briefing. Dann gibt es keinen Alarm, kein rotes Licht und keine Hinweise mehr.',
+          'Die Piratenabwehr bleibt freiwillig spielbar. Die Hauptgeschichte geht auch ohne Piraten-Einsätze weiter, und Opa Gneis wünscht sich statt eines Sieges eine Sternschnuppe.',
+        ],
+      },
+      {
         version: '1.15.0',
         date: '01.12.2026',
         title: 'Talentbaum',

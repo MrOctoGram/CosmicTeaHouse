@@ -4,7 +4,7 @@
 // v1.1: Kampagne mit fünf Einsätzen gegen Käpt'n Bitterblatt, Ausbaupfade, Patrouille und Endlosmodus.
 // v1.14: Spiellogik in game/pirates.ts, sechs Anlagen, zehn Schiffstypen, vier Karten, Werte und Reichweiten sichtbar.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaignDone, piratesAvailable, piratesCooldownLeft } from '../game/engine';
+import { PIRATE_MISSIONS, PIRATE_WAVES, PirateMode, finishPirates, pirateCampaignDone, piratesAvailable, piratesCooldownLeft, setPiratesOff } from '../game/engine';
 import {
   COZY_SHIELDS, ENEMIES, EnemyKind, LH, LW, MAPS, MAP_IDS, MISSIONS, MapDef, MapId, Mod, RAID_LEAVES, SHIELDS, Sim, SimEvent, Stats, TOWERS, TOWER_KINDS,
   TowerKind, Wave, baseStats, buildCost, upCost, buildTower, dps, enemiesIn, enemyPos, liveStats, newSim, posAt, raidWaves, sellTower, sellValue, step, upgradeTower, visible,
@@ -581,6 +581,10 @@ export function PiratesGame() {
             <label class="check cozy-toggle">
               <input type="checkbox" checked={game.pirates.cozy} onChange={(e) => { game.pirates.cozy = (e.target as HTMLInputElement).checked; notify(); force((n) => n + 1); }} />
               <span><strong>{T.cozy}</strong> · {T.cozyHint}</span>
+            </label>
+            <label class="check cozy-toggle">
+              <input type="checkbox" checked={!game.pirates.off} onChange={(e) => { setPiratesOff(game, !(e.target as HTMLInputElement).checked); notify(); force((n) => n + 1); }} />
+              <span><strong>{T.alarmToggle}</strong> · {T.alarmToggleHint}</span>
             </label>
             <p class="garden-stats">{game.pirates.rounds ? fill(T.stats, { wins: game.pirates.wins, best: game.pirates.endless }) : T.first}</p>
             {wait > 0 && <p class="garden-wait" role="status">{fill(T.readyIn, { t: clock(wait) })}</p>}

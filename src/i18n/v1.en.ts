@@ -13,6 +13,7 @@ export const v1En: typeof v1De = {
     play: 'Go',
     look: 'Look',
     alarm: 'Alarm!',
+    alarmOff: 'Alarm off · play whenever you like',
     names: {
       cups: 'Collect cups',
       garden: 'Tend the garden',
@@ -219,6 +220,8 @@ export const v1En: typeof v1De = {
     },
     cozy: 'Cozy',
     cozyHint: 'Weaker ships and 15 shields, for everyone who mainly wants to enjoy the story.',
+    alarmToggle: 'Pirate alarm',
+    alarmToggleHint: 'When it’s off, there’s no alarm, no red light and no reminders. You can still play the defense whenever you like. The main story continues without the pirate missions, and Grandpa Gneiss asks for a shooting star instead of a victory.',
     wave: 'Wave {n}/{total}',
     waveEndless: 'Wave {n}',
     shields: 'Shield {n}',

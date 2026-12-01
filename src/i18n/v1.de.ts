@@ -12,6 +12,7 @@ export const v1De = {
     play: 'Los',
     look: 'Ansehen',
     alarm: 'Alarm!',
+    alarmOff: 'Alarm aus · freiwillig spielbar',
     names: {
       cups: 'Tassen einsammeln',
       garden: 'Garten pflegen',
@@ -218,6 +219,8 @@ export const v1De = {
     },
     cozy: 'Gemütlich',
     cozyHint: 'Schwächere Schiffe und 15 Schilde, für alle, die vor allem die Geschichte erleben wollen.',
+    alarmToggle: 'Piratenalarm',
+    alarmToggleHint: 'Ausgeschaltet gibt es keinen Alarm, kein rotes Licht und keine Hinweise mehr. Du kannst die Abwehr trotzdem jederzeit freiwillig spielen. Die Hauptgeschichte geht ohne Piraten-Einsätze weiter, und Opa Gneis wünscht sich statt eines Sieges eine Sternschnuppe.',
     wave: 'Welle {n}/{total}',
     waveEndless: 'Welle {n}',
     shields: 'Schild {n}',

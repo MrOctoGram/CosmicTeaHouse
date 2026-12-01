@@ -11,6 +11,7 @@ import { LANGS, Lang } from '../i18n';
 import type { NumberFormat } from '../i18n/numbers';
 import { debug, game, notify, replaceGame, rng, saveSettings, settings } from '../store';
 import { askNotifyPermission, recheckRest } from './nebenbei';
+import { piratesUnlocked, setPiratesOff } from '../game/engine';
 import { setCompact } from './Compact';
 import { applyVolumes, play } from '../audio';
 import { GUESTS } from './art';
@@ -120,6 +121,13 @@ function NebenbeiSettings() {
   return (
     <fieldset class="settings-group">
       <legend>{T.title}</legend>
+      {piratesUnlocked(game) && (<>
+        <label class="check">
+          <input type="checkbox" checked={!game.pirates.off} onChange={(e) => { setPiratesOff(game, !(e.target as HTMLInputElement).checked); notify(); }} />
+          <span>{L.v1.pirates.alarmToggle}</span>
+        </label>
+        <small class="muted">{L.v1.pirates.alarmToggleHint}</small>
+      </>)}
       <label class="check">
         <input type="checkbox" checked={settings.saver !== false} onChange={(e) => set('saver', (e.target as HTMLInputElement).checked)} />
         <span>{T.saver}</span>
