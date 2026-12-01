@@ -11,7 +11,7 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.24.0',
         date: '01.12.2026',
         title: 'Ties at the Counter',
         items: [
@@ -20,6 +20,18 @@ export const extraEn: typeof extraDe = {
           'A love story: Quartz, Grandpa Gneiss’s impetuous great-grandson, and Twinkle, One-Who-Glows’s niece. From their first collision to the proposal, where you choose the tea, and the tea wedding in the decorated shop the next day. And afterwards, someone very small drops by.',
           'Regulars’ birthdays follow the real calendar (with cake and party hats), there is a dice game on the counter every Sunday, and Ada and Grandpa Gneiss play slow-motion chess: one move per real day.',
           'In the story book, “Who’s Who” shows the web of your regulars, every moment to reread, their birthdays and the state of the chess game. Every moment counts as tea scent. New: four achievements and two snapshots for the album.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'More comfort',
+        items: [
+          'The postcards at the counter can now be tapped: every regular writes you a little note that grows with their story, and once a day a tip is tucked inside. A yellow dot shows new post. The fish photo, pennant, medal and ticket now lead to the right place too.',
+          'Return summary: after a break you see what has matured, become ready or is new in the meantime, with a button to go there. “Collect everything” reads all postcards and tastes legendary teas in one go.',
+          'In the tea cellar, one button tastes all legendary teas at once.',
+          'Keyboard shortcuts on PC: 1/2/3 for the places, Space brews tea, B, S, T, G, V, L, K, R, A and E open the recipe book, collection, talents, games and more. Press ? (or use the ⋯ menu) for an overview.',
+          '“Up next” above the buildings shows which building you can afford next and when. Hover over your coins to see the exact number.',
         ],
       },
       {

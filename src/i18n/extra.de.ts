@@ -10,7 +10,7 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
-        version: '1.22.0',
+        version: '1.24.0',
         date: '01.12.2026',
         title: 'Am Tresen verbandelt',
         items: [
@@ -19,6 +19,18 @@ export const extraDe = {
           'Eine Liebesgeschichte: Quarz, Opa Gneis’ ungestümer Urenkel, und Funkel, die Nichte von Eins-das-Leuchtet. Vom ersten Zusammenstoß bis zum Antrag, bei dem du den Tee aussuchst, und zur Teehochzeit im geschmückten Laden am nächsten Tag. Und danach kommt noch jemand Kleines vorbei.',
           'Geburtstage der Stammgäste nach echtem Kalender (mit Torte und Partyhütchen), sonntags eine Würfelrunde auf dem Tresen und eine Schachpartie von Ada und Opa Gneis in Zeitlupe: ein Zug pro echtem Tag.',
           'Im Geschichtenbuch zeigt „Wer mit wem“ das Netz deiner Stammgäste, alle Momente zum Nachlesen, die Geburtstage und den Schachstand. Jeder Moment zählt als Teeduft. Neu: vier Erfolge und zwei Schnappschüsse fürs Album.',
+        ],
+      },
+      {
+        version: '1.22.0',
+        date: '01.12.2026',
+        title: 'Mehr Komfort',
+        items: [
+          'Die Postkarten am Tresen lassen sich jetzt antippen: Jeder Stammgast schreibt dir einen kleinen Gruß, der mit der Geschichte wächst, und einmal am Tag liegt ein Trinkgeld bei. Ein gelber Punkt zeigt neue Post. Auch Fischfoto, Wimpel, Medaille und Ticket führen jetzt zur passenden Stelle.',
+          'Rückkehr-Zusammenfassung: Nach einer Pause siehst du, was inzwischen gereift, bereit oder neu ist, mit Knopf zum Hingehen. „Alles einsammeln“ liest alle Postkarten und verkostet legendäre Tees auf einmal.',
+          'Im Teekeller verkostet ein Knopf alle legendären Tees auf einmal.',
+          'Tastenkürzel am PC: 1/2/3 für die Orte, Leertaste brüht Tee, B, S, T, G, V, L, K, R, A und E öffnen Rezeptbuch, Sammlung, Talente, Spiele und mehr. Mit ? (oder im Menü ⋯) gibt es eine Übersicht.',
+          '„Als Nächstes“ über den Gebäuden zeigt, welches Gebäude du dir als Nächstes leisten kannst und wann. Fährst du mit der Maus über deine Münzen, siehst du die genaue Zahl.',
         ],
       },
       {

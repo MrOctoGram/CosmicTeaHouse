@@ -24,6 +24,7 @@ import { CloudBox } from './Cloud';
 import { cloudAvailable } from '../cloud';
 import { closeModal, openModal, toast } from './uistate';
 import { resetIntros } from './collections';
+import { WelcomeSummary } from './Komfort';
 
 export function Stats() {
   const { L, f, ft, lang } = useL();
@@ -351,6 +352,7 @@ export function Welcome({ seconds, coins, away, capped }: { seconds: number; coi
       <p><strong>{fill(L.ui.earnedAway, { n: f(coins) })}</strong></p>
       <p class="muted small-text">{fill(L.offline.info, { h: offlineCapHours(game), pct: pct(offlineEfficiency(game)) })}</p>
       {capped && <p class="offline-capped">{fill(L.offline.capped, { time: ft(seconds) })}</p>}
+      <WelcomeSummary />
       <button type="button" class="btn primary" onClick={closeModal}>{L.ui.continue}</button>
     </Modal>
   );

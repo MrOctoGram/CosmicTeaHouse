@@ -1,0 +1,86 @@
+// Texte für v1.21 Komfort: Postkarten, Rückkehr-Zusammenfassung, Alles einsammeln, Tastenkürzel, genaue Zahlen.
+
+export const komfortDe = {
+  postcard: {
+    title: 'Postkarte von {name}',
+    from: 'Herzliche Grüße, {name}',
+    tip: 'Ein kleines Trinkgeld lag bei: {n} Münzen.',
+    tipDone: 'Das Trinkgeld von heute hast du schon. Morgen kommt wieder Post.',
+    hint: 'Postkarte lesen',
+    readAll: 'Alle Postkarten lesen',
+    readAllDone: '{n} Postkarten gelesen: {coins} Münzen Trinkgeld.',
+    messages: {
+      crew: [
+        'Liebe Teeladen-Leute, die Station summt heute so friedlich. Ich glaube, das liegt an eurem Honigtee. Bitte nicht verraten, dass ich zwei Tassen hatte.',
+        'Wir sind am Ringnebel vorbeigeflogen. Die ganze Brücke hat nach Zitrone und Minze geduftet, weil ich eine Thermoskanne von euch dabeihatte.',
+        'Manchmal denke ich, euer Laden ist der eigentliche Mittelpunkt der Station. Die Navigation sagt etwas anderes, aber die Navigation trinkt auch keinen Tee.',
+      ],
+      glorbs: [
+        'Blubb! Die Postkarte ist ein bisschen feucht, Entschuldigung. Ich habe sie im Kometeneis aufbewahrt, damit sie frisch bleibt.',
+        'Meine Tante hat euren Eistee probiert und ist vor Freude dreimal geplatzt. Keine Sorge, Glorbs setzen sich wieder zusammen.',
+        'Heute habe ich eine Geleeperle gefunden, die genau wie eure Kanne aussieht. Ich bringe sie nächstes Mal mit. Vielleicht. Sie ist sehr hübsch.',
+      ],
+      vexari: [
+        'Händlerin Z’ix grüßt. Auf dem Glutmarkt fragen alle nach eurem Pfeffertee. Ich sage, es ist ein Geheimnis. Das treibt den Preis.',
+        'Ich habe drei Monde lang verhandelt und dann alles gegen eine Dose eurer Teemischung getauscht. Bester Handel meines Lebens.',
+        'Ein Vexari-Sprichwort: Wer guten Tee hat, braucht keine Karte. Ich habe es mir gerade ausgedacht, aber es stimmt.',
+      ],
+      lumids: [
+        'Wir leuchten heute etwas heller als sonst. Das liegt an eurem Blütentee, glauben wir. Oder an der Sonne. Eher am Tee.',
+        'Gestern haben wir für euch ein kleines Sternbild gebaut. Es sieht aus wie eine Teetasse, wenn man die Augen zusammenkneift.',
+        'Leise Grüße aus der Lichtung. Wir haben eure Laterne im Fenster gesehen und uns gleich zu Hause gefühlt.',
+      ],
+      pebbles: [
+        'Opa Gneis hier. Ich bin gestern drei Zentimeter gerollt. Für einen Kiesel ist das ein Abenteuer. Danach brauchte ich einen Tee.',
+        'Mein Enkel hat gefragt, wo der beste Tee der Galaxie ist. Ich habe sehr lange nachgedacht. Etwa vierzig Jahre. Dann habe ich euch genannt.',
+        'Ich habe einen sehr glatten Stein gefunden und an euch gedacht. Ich weiß nicht genau, warum. Vielleicht, weil er so gemütlich ist.',
+      ],
+      squids: [
+        'Ink schreibt mit acht Armen gleichzeitig, deshalb ist diese Karte etwas wild geworden. Hauptsache: Danke für den Tee!',
+        'Wir haben eure Kanne nachgemalt. In Tinte. Auf einer Muschel. Sie hängt jetzt in unserer Höhle und alle bewundern sie.',
+        'Kleiner Tipp vom Meeresgrund: Wer beim Angeln summt, fängt öfter etwas. Ich habe es nie bewiesen, aber es macht gute Laune.',
+      ],
+    },
+  },
+  welcome: {
+    meanwhile: 'Während du weg warst',
+    cellar: '{n} Tees im Keller sind eine Stufe weiter gereift.',
+    cellarLegend: '{n} Tees im Keller sind legendär und warten aufs Verkosten.',
+    games: '{n} Spiele sind wieder bereit.',
+    postcards: '{n} Postkarten mit Trinkgeld liegen am Tresen.',
+    talents: '{n} Talentpunkte warten auf dich.',
+    collection: '{n} neue Einträge in der Sammlung.',
+    go: 'Hin',
+    collectAll: 'Alles einsammeln',
+    collected: 'Eingesammelt: {coins} Münzen.',
+  },
+  cellarAll: 'Alle legendären verkosten ({n})',
+  next: {
+    label: 'Als Nächstes',
+    affordable: '{name} jetzt bezahlbar',
+    in: '{name} in {time}',
+  },
+  exact: 'Genau: {n}',
+  keys: {
+    title: 'Tastenkürzel',
+    open: 'Tastenkürzel',
+    intro: 'Am PC geht vieles schneller mit der Tastatur. Die Kürzel wirken, solange kein Textfeld aktiv ist.',
+    list: [
+      ['1 / 2 / 3', 'Teeladen, Teeküche, Gewächshaus'],
+      ['Leertaste', 'Tee brühen (im Laden)'],
+      ['B', 'Rezeptbuch'],
+      ['S', 'Sammlung'],
+      ['T', 'Talente'],
+      ['G', 'Spiele'],
+      ['V', 'Vorratskammer'],
+      ['L', 'Angel-Lexikon'],
+      ['K', 'Teekeller'],
+      ['R', 'Sternenreise'],
+      ['A', 'Aufgaben'],
+      ['E', 'Einstellungen'],
+      ['?', 'Diese Übersicht'],
+      ['Esc', 'Fenster schließen'],
+      ['Leertaste / P', 'Pause (Piratenabwehr)'],
+    ],
+  },
+};
