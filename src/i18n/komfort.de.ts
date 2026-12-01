@@ -66,7 +66,7 @@ export const komfortDe = {
     open: 'Tastenkürzel',
     intro: 'Am PC geht vieles schneller mit der Tastatur. Die Kürzel wirken, solange kein Textfeld aktiv ist.',
     list: [
-      ['1 / 2 / 3', 'Teeladen, Teeküche, Gewächshaus'],
+      ['1 / 2 / 3 / 4', 'Teeladen, Teeküche, Gewächshaus, Sternenhafen'],
       ['Leertaste', 'Tee brühen (im Laden)'],
       ['B', 'Rezeptbuch'],
       ['S', 'Sammlung'],

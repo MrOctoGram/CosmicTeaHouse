@@ -11,6 +11,22 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.28.0',
+        date: '01.12.2026',
+        title: 'Tea Expeditions',
+        items: [
+          'New place: the Star Harbour. As soon as Z’ix the trader comes to visit, she gives you her old flying saucer. From here you send your regulars to faraway planets.',
+          'Expeditions run in real time, from 10 minutes to 8 hours, even when the game is closed. They always end well and bring back far ingredients, coins and a postcard with a little story.',
+          'Every regular has a favourite landscape and a quirk: Ada flies faster, Blubb is lucky, Z’ix trades on the way, One-Who-Glows finds more on long trips, Grandpa Gneiss saves provisions, Ink brings back star salt. Herbs and lure cookies from the pantry serve as provisions.',
+          'The fleet of flying tableware grows with the harbour: Saucer, Milk Jug and Sugar Bowl. Five levels, from the little jetty to the Star Harbour.',
+          'Twelve planets with 36 postcards. Three are in reach right away, each sector of the star journey reveals two more. Being in the matching sector gives a home advantage. And at the very end, Captain Bitterleaf flies you somewhere special.',
+          'Far ingredients: in the tea cellar they refine tea (matures twice as fast, worth 25% more), in the pantry they become a far brew, and each one works differently.',
+          'Star atlas: all planets, postcards and far ingredients. Every planet you discover gives +1% production for good. Plus four new achievements.',
+          'Returned expeditions show up in the return summary, and key 4 opens the Star Harbour.',
+          'Tea cellar easier to read in dark mode.',
+        ],
+      },
+      {
         version: '1.27.0',
         date: '01.12.2026',
         title: 'Collection books',
@@ -673,6 +689,10 @@ export const extraEn: typeof extraDe = {
       cup30: { name: 'Perfect Score', desc: 'Get all 30 points from the jury in a contest.' },
       cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
       cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
+      exp1: { name: 'Cast Off', desc: 'Collect your first expedition at the Star Harbour.' },
+      expAll: { name: 'Well Travelled', desc: 'Discover all eleven planets on the star chart.' },
+      expSecret: { name: 'Two Cups, Never Just One', desc: 'Visit Grandpa’s first tea garden with Captain Bitterleaf.' },
+      expCards: { name: 'Postcard Collection', desc: 'Read all 36 postcards in the star atlas.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
       friends1: { name: 'Good Neighbours', desc: 'Share the first moment between two regulars.' },
       peacemaker: { name: 'Peacemaker', desc: 'Settle the quarrel or see them through the test in every friendship.' },

@@ -4,6 +4,7 @@ import { PantryState, PantryItem, newPantry, migratePantry, addPantry, gardenHer
 import { MEMENTOS, GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned, newMementos } from './mementos';
 import { PotOutfitChoice, isOutfitChoice } from './potmind';
 import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
+import { ExpeditionState, newExpeditions, migrateExpeditions, carryExpeditions, atlasMultiplier, syncHarbor, ATLAS_PLANETS, atlasComplete } from './expeditions';
 import { allBooksComplete, DexState, DexEvent, newDex, migrateDex, syncDex, dexMultiplier, dexTeeduft, dexOrderMult, dexCookieMult, dexHerbMult, dexFishMult, recordBake, recordWish } from './dex';
 import { PlantState, PlantId, newPlants, migratePlants, syncPlantGifts, gardenSeeds, weedSeeds } from './herbarium';
 import { BondState, newBonds, migrateBonds, tickBonds, bondMoments, pairsComplete, quarrelsSettled, BOND_STEPS, LOVE_WEDDING, PAIRS } from './bonds';
@@ -25,7 +26,7 @@ import {
 export type Rng = () => number;
 
 export interface Buff {
-  id: 'rush' | 'ceremony' | 'herbs' | 'comet' | 'seabrew';
+  id: 'rush' | 'ceremony' | 'herbs' | 'comet' | 'seabrew' | 'farbrew';
   prodMult: number;
   clickMult: number;
   until: number;
@@ -259,6 +260,8 @@ export interface GameState {
   postcards: Record<string, number>;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
+  /** v1.20: Tee-Expeditionen (Atlas, Vorräte und laufende Reisen bleiben über alle Reisen erhalten). */
+  expeditions: ExpeditionState;
   /** v1.20: Sammelbücher (bleiben über alle Reisen erhalten). */
   dex: DexState;
   /** v1.20: Pflanztisch und Herbarium (bleiben über alle Reisen erhalten, wachsen in echter Zeit). */
@@ -299,6 +302,8 @@ export type GameEvent =
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
   | { type: 'finale' }
+  | { type: 'harbor' }
+  | { type: 'expedition'; planet: import('./expeditions').PlanetId }
   | { type: 'seeds'; plant: PlantId; n: number; from: string }
   | DexEvent
   | { type: 'fest'; kind: 'start' | 'visit' | 'holiday' | 'week' | 'weekDone'; id: string }
@@ -353,6 +358,7 @@ export function newGame(now = Date.now()): GameState {
     pantry: newPantry(),
     postcards: {},
     cellar: newCellar(),
+    expeditions: newExpeditions(),
     dex: newDex(),
     plants: newPlants(),
     fest: newFest(now),
@@ -890,7 +896,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult();
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1250,6 +1256,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   festTick(s, dt, rng, visible, events);
   tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  if (syncHarbor(s)) events.push({ type: 'harbor' });
   for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
   syncPlantGifts(s);
@@ -1368,6 +1375,7 @@ export function deserialize(json: string): GameState {
     album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
+    expeditions: migrateExpeditions(raw.expeditions),
     dex: migrateDex(raw.dex),
     plants: migratePlants(raw.plants),
     fest: migrateFest(raw.fest),
@@ -2057,6 +2065,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.expeditions = carryExpeditions(s.expeditions);
   n.fest = migrateFest(JSON.parse(JSON.stringify(s.fest)));
   n.fest.drift = null;
   n.fest.nextDriftAt = s.time + 60;
@@ -2185,6 +2194,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  { id: 'exp1', check: (s) => s.expeditions.sent >= 1 },
+  { id: 'expAll', check: (s) => s.expeditions.planets.filter((p) => p !== 'garden').length >= ATLAS_PLANETS - 1 },
+  { id: 'expSecret', check: (s) => s.expeditions.planets.includes('garden') },
+  { id: 'expCards', check: (s) => atlasComplete(s) },
   { id: 'friends1', check: (s) => bondMoments(s) - (s.bonds?.love ?? 0) >= 1 },
   { id: 'peacemaker', check: (s) => quarrelsSettled(s) >= PAIRS.length },
   { id: 'friendsAll', check: (s) => pairsComplete(s) >= PAIRS.length && PAIRS.length * BOND_STEPS > 0 },

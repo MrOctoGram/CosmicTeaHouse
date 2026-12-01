@@ -31,6 +31,9 @@ export type ModalState =
   | { kind: 'postcard'; species: SpeciesId }
   | { kind: 'keys' }
   | { kind: 'cellar' }
+  | { kind: 'expedition'; planet?: import('../game/expeditions').PlanetId }
+  | { kind: 'tripcard'; planet: import('../game/expeditions').PlanetId; card: number; result?: import('../game/expeditions').TripResult }
+  | { kind: 'atlas' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
   | { kind: 'journey' }
@@ -77,7 +80,7 @@ export const ui = {
   toasts: [] as Toast[],
   tab: 'shop' as 'shop' | 'buildings' | 'upgrades' | 'menu',
   /** Welcher Ort in der Szene gezeigt wird: Teeladen oder Gewächshaus. */
-  place: 'shop' as 'shop' | 'greenhouse' | 'kitchen',
+  place: 'shop' as 'shop' | 'greenhouse' | 'kitchen' | 'harbor',
 };
 
 let toastId = 1;

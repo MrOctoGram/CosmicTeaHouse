@@ -10,6 +10,22 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.28.0',
+        date: '01.12.2026',
+        title: 'Tee-Expeditionen',
+        items: [
+          'Neuer Ort: der Sternenhafen. Sobald Z’ix die Händlerin zu Besuch kommt, schenkt sie dir ihre alte fliegende Untertasse. Von hier schickst du Stammgäste zu fernen Planeten.',
+          'Expeditionen laufen in echter Zeit, von 10 Minuten bis 8 Stunden, auch wenn das Spiel geschlossen ist. Sie gehen immer gut aus und bringen Fernzutaten, Münzen und eine Postkarte mit einer kleinen Geschichte mit.',
+          'Jeder Stammgast hat eine Lieblingslandschaft und eine Eigenheit: Ada fliegt schneller, Blubb hat Glück, Z’ix handelt unterwegs, Eins-das-Leuchtet findet mehr auf langen Reisen, Opa Gneis spart Proviant, Ink bringt Sternensalz mit. Kräuter und Lockkekse aus der Vorratskammer dienen als Proviant.',
+          'Die Flotte aus fliegendem Teegeschirr wächst mit dem Hafen: Untertasse, Milchkännchen und Zuckerdose. Fünf Ausbaustufen, vom kleinen Steg bis zum Sternenhafen.',
+          'Zwölf Planeten mit 36 Postkarten. Drei sind gleich erreichbar, jeder Sektor der Sternenreise deckt zwei weitere auf. Wer im passenden Sektor ist, hat Heimvorteil. Und ganz am Ende fliegt dich Käpt’n Bitterblatt zu einem besonderen Ort.',
+          'Fernzutaten: Im Teekeller veredeln sie Tee (reift doppelt so schnell, bringt 25 % mehr), in der Vorratskammer werden sie zum Fernaufguss, und jede wirkt anders.',
+          'Sternatlas: alle Planeten, Postkarten und Fernzutaten. Jeder entdeckte Planet gibt dauerhaft +1 % Produktion. Dazu vier neue Erfolge.',
+          'Zurückgekehrte Expeditionen stehen in der Rückkehr-Zusammenfassung, und Taste 4 öffnet den Sternenhafen.',
+          'Teekeller im Dunkelmodus besser lesbar.',
+        ],
+      },
+      {
         version: '1.27.0',
         date: '01.12.2026',
         title: 'Sammelbücher',
@@ -672,6 +688,10 @@ export const extraDe = {
       cup30: { name: 'Volle Punktzahl', desc: 'Hol in einem Wettbewerb alle 30 Punkte der Jury.' },
       cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
       cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
+      exp1: { name: 'Leinen los', desc: 'Hol deine erste Expedition im Sternenhafen ab.' },
+      expAll: { name: 'Weit gereist', desc: 'Entdecke alle elf Planeten der Sternkarte.' },
+      expSecret: { name: 'Zwei Tassen, nie nur eine', desc: 'Besuche mit Käpt’n Bitterblatt Opas ersten Teegarten.' },
+      expCards: { name: 'Postkartensammlung', desc: 'Lies alle 36 Postkarten im Sternatlas.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
       friends1: { name: 'Gute Nachbarn', desc: 'Erlebe den ersten Moment zwischen zwei Stammgästen.' },
       peacemaker: { name: 'Friedensstifter', desc: 'Schlichte in jeder Freundschaft den Zank oder hilf durch die Prüfung.' },

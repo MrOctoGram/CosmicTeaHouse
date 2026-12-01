@@ -57,7 +57,7 @@ export function markSeen(...keys: CollKey[]): void {
 }
 
 // ---- Einführungen ----
-export const INTRO_IDS = ['shop', 'kitchen', 'greenhouse', 'cellar', 'pantry', 'album', 'activities', 'talents', 'journey', 'fishdex'] as const;
+export const INTRO_IDS = ['shop', 'kitchen', 'greenhouse', 'cellar', 'pantry', 'album', 'activities', 'talents', 'journey', 'fishdex', 'harbor'] as const;
 export type IntroId = (typeof INTRO_IDS)[number];
 export const introSeen = (id: IntroId) => !!settings.introsSeen?.includes(id);
 export function markIntro(id: IntroId): void {

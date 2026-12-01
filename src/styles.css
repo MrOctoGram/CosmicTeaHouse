@@ -2168,6 +2168,109 @@ html.plain .td-paused { border-width: 1px; }
   .dex-big { height: 100px; }
 }
 
+/* ---------- v1.20 Tee-Expeditionen ---------- */
+.hb-art .hb-ship { animation: hb-hover 3.2s ease-in-out infinite; }
+.hb-art .ship-flame { animation: hb-flame 0.5s ease-in-out infinite alternate; }
+.hb-art .hb-beacon { animation: glow-pulse 2s ease-in-out infinite; transform-origin: 400px 20px; }
+.hb-art .hb-bolt { animation: hb-hover 4s ease-in-out infinite; }
+@keyframes hb-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes hb-flame { from { opacity: 0.55; } to { opacity: 1; } }
+.hb-trips { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.hb-trip { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+.hb-trip.done { background: var(--good-bg); }
+.hb-trip-ship { width: 44px; height: 40px; flex: none; background: #F6EBDD; border-radius: 10px; }
+.hb-trip-main { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.hb-trip-main strong { font-size: 14px; }
+.hb-plan-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.hb-map { width: 100%; height: auto; border-radius: 14px; border: 3px solid var(--line); display: block; }
+.hb-map-planet { cursor: pointer; outline: none; }
+.hb-map-planet:focus-visible > circle:first-child, .hb-map-planet:hover > g { filter: brightness(1.12); }
+.hb-map-planet:focus-visible { outline: none; }
+.hb-map-planet:focus-visible::after { content: ''; }
+.hb-map-planet.unknown { opacity: 0.85; }
+.hb-detail { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.hb-detail-planet { width: 120px; height: 96px; align-self: center; background: #2E2F5B; border-radius: 12px; }
+.hb-detail-name { font-family: Fredoka, sans-serif; font-size: 18px; display: block; }
+.hb-detail p { margin: 4px 0; }
+.hb-biomes { display: flex; flex-wrap: wrap; gap: 4px; }
+.hb-biome { font-size: 12px; font-weight: 800; padding: 1px 9px; border-radius: 999px; border: 2px solid #3B2A2F; color: #3B2A2F; background: #EFE4D0; }
+.hb-biome.b-flower { background: #F7D6E0; } .hb-biome.b-ice { background: #DDF1F6; } .hb-biome.b-fire { background: #FFD9BF; }
+.hb-biome.b-light { background: #FFF1B8; } .hb-biome.b-rock { background: #E3E7D6; } .hb-biome.b-ocean { background: #D6E0F5; }
+.hb-secret, .hb-good { color: var(--good); font-weight: 700; }
+.hb-err { color: var(--copper); font-weight: 700; }
+.hb-crews { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.hb-crew { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px 6px 6px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; min-height: 64px; }
+.hb-crew:hover:not(:disabled) { background: var(--hover); }
+.hb-crew.on { background: var(--hi); box-shadow: 0 0 0 3px var(--amber); }
+.hb-crew:disabled { opacity: 0.5; cursor: default; }
+.hb-crew-face { width: 50px; height: 56px; flex: none; background: #F6EBDD; border-radius: 12px; overflow: hidden; }
+.hb-crew-face svg { width: 100%; height: 100%; }
+.hb-crew-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hb-crew-text strong { font-size: 14px; }
+.hb-crew-text small { font-size: 12px; line-height: 1.25; }
+.hb-match { color: var(--good); }
+.hb-prov { display: flex; flex-direction: column; gap: 4px; }
+.hb-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; margin-top: 12px; }
+.hb-summary > div { display: flex; flex-direction: column; }
+.hb-summary strong { font-family: Fredoka, sans-serif; font-size: 16px; }
+.hb-summary p { grid-column: 1 / -1; margin: 0; }
+.hb-finds { display: flex; align-items: center; gap: 4px; }
+.hb-ico { width: 22px; height: 22px; flex: none; vertical-align: middle; }
+.hb-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.hb-send .btn { min-width: 160px; }
+@media (max-width: 700px) {
+  .hb-plan-top { grid-template-columns: 1fr; }
+  .hb-summary { grid-template-columns: 1fr 1fr; }
+  .hb-crews { grid-template-columns: 1fr 1fr; }
+  .hb-crew { padding: 4px 6px 4px 4px; }
+  .hb-crew-face { width: 40px; height: 46px; }
+}
+@media (max-width: 420px) { .hb-crews { grid-template-columns: 1fr; } }
+
+/* Postkarte: bleibt in beiden Modi hell wie Papier. */
+.tripcard { --ink: #3B2A2F; --muted: #6B5249; color: #3B2A2F; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0; background: #FFFBF2; border: 3px solid #3B2A2F; border-radius: 10px; box-shadow: 4px 4px 0 var(--drop); overflow: hidden; }
+.tc-pic svg { display: block; width: 100%; height: 100%; min-height: 160px; }
+.tc-text { position: relative; padding: 16px 18px 14px; border-left: 2px dashed #B9A78C; background: repeating-linear-gradient(180deg, transparent 0 27px, rgba(91, 125, 184, 0.14) 27px 28px); }
+.tc-stamp { position: absolute; top: 10px; right: 10px; width: 52px; height: 58px; padding: 4px; background: #FFFFFF; border: 2px dashed #C8693F; transform: rotate(4deg); }
+.tc-stamp svg { width: 100%; height: 100%; background: #2E2F5B; }
+.tc-n { color: #6B5249; font-weight: 700; }
+.tc-body { font-family: var(--hand, 'Kalam', cursive); font-size: 18px; line-height: 1.55; margin: 8px 64px 10px 0; }
+.tc-sign { font-family: var(--hand, 'Kalam', cursive); font-size: 17px; text-align: right; margin: 0; color: #5B3F38; }
+.tc-again { display: block; margin-top: 6px; color: #6B5249; }
+.tc-loot { margin-top: 12px; padding: 10px 14px; }
+.tc-loot ul { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.tc-loot li { display: flex; align-items: center; gap: 6px; }
+.tc-lucky { margin-left: 8px; min-height: 0; padding: 2px 10px; font-size: 12px; }
+@media (max-width: 700px) {
+  .tripcard { grid-template-columns: 1fr; }
+  .tc-pic svg { max-height: 150px; min-height: 0; }
+  .tc-text { border-left: 0; border-top: 2px dashed #B9A78C; }
+  .tc-body { font-size: 17px; margin-right: 56px; }
+}
+.atlas-grid { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.atlas-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; text-align: center; }
+.atlas-item > svg { width: 100px; height: 76px; background: #2E2F5B; border-radius: 10px; }
+.atlas-item strong { font-family: Fredoka, sans-serif; font-size: 14px; line-height: 1.2; }
+.atlas-item.unknown strong { color: var(--muted); }
+.atlas-item-far { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.atlas-dots { display: flex; gap: 4px; }
+.atlas-dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: transparent; }
+.atlas-dots i.on { background: var(--amber); }
+.atlas-cards { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.tripcard.mini { display: block; padding: 12px 16px; }
+.tripcard.mini .tc-body { margin: 0; }
+.cellar-refined { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 1px 8px 1px 4px; border-radius: 999px; background: #E6F7FA; color: #3B2A2F; border: 2px solid #3B2A2F; }
+.cellar-pick .chip .hb-ico { margin-right: 4px; }
+/* Vier Orte nebeneinander: auf schmalen Handys enger setzen, damit alle Reiter sichtbar bleiben. */
+@media (max-width: 560px) {
+  .place-tabs:has(> :nth-child(4)) { gap: 4px; }
+  .place-tabs:has(> :nth-child(4)) .place-tab { flex: 1 1 auto; min-width: 0; padding: 4px 5px; font-size: 13.5px; letter-spacing: -0.1px; }
+}
+@media (max-width: 360px) { .place-tabs:has(> :nth-child(4)) .place-tab { font-size: 12.5px; padding: 4px 3px; } }
+@media (prefers-color-scheme: dark) {
+  .cellar-stage { color: #3B2A2F; }
+  .cellar-notes { color: #E2CDBB; }
+}
 /* ---------- v1.20 Sammelbücher ---------- */
 .dex { --book: #DCEAF5; --book-ink: #5B7DB8; }
 .dex.book-guests, .dex-head.book-guests, .dex-spine.book-guests { --book: #F9E1DE; --book-ink: #C8693F; }
