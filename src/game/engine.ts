@@ -1,5 +1,6 @@
 // Reine Spiellogik ohne Oberfläche und ohne Texte.
 // Wird vom Spiel, von den Tests und von der Balancing-Simulation genutzt.
+import { CellarState, newCellar, cellarMultiplier, cellarLegends } from './cellar';
 import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
@@ -234,6 +235,8 @@ export interface GameState {
   autoBuyAt?: number;
   /** v1.15: Talentbaum (bleibt über alle Reisen erhalten). */
   talents: TalentState;
+  /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
+  cellar: CellarState;
 }
 
 export type GameEvent =
@@ -307,6 +310,7 @@ export function newGame(now = Date.now()): GameState {
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
     mastery: { garden: 0, cups: 0, weeds: 0 },
     talents: newTalents(),
+    cellar: newCellar(),
     fishing: newFishing(),
     bakery: newBakery(),
     pirates: newPirates(),
@@ -834,7 +838,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1301,6 +1305,7 @@ export function deserialize(json: string): GameState {
     talents: { ranks: { ...(raw.talents?.ranks ?? {}) }, peak: { ...(raw.talents?.peak ?? {}) } },
     orders: { ...newOrders(), ...(raw.orders ?? {}), list: [...(raw.orders?.list ?? [])], bySpecies: { ...(raw.orders?.bySpecies ?? {}) } },
     album: { gear: [...(raw.album?.gear ?? [])] },
+    cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     story: migrateStory(raw.story),
     version: 1,
   };
@@ -1974,6 +1979,7 @@ export function embark(s: GameState, sector: SectorId): GameState | null {
   n.pirates = { ...newPirates(), rounds: s.pirates.rounds, best: s.pirates.best, wins: s.pirates.wins, mission: s.pirates.mission, endless: s.pirates.endless, cozy: s.pirates.cozy, map: s.pirates.map, off: s.pirates.off };
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear] };
+  n.cellar = JSON.parse(JSON.stringify(s.cellar));
   n.talents = { ranks: { ...s.talents.ranks }, peak: { ...s.talents.peak } };
   // Die Geschichte läuft über alle Reisen weiter. Nur die Plauderei am Tresen beginnt neu.
   n.story = { ...migrateStory(s.story), chat: null, chatAt: 120 };
@@ -2086,6 +2092,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'waiter10', check: (s) => s.orders.served >= 10 },
   { id: 'waiter50', check: (s) => s.orders.served >= 50 },
   { id: 'album', check: (s) => s.album.gear.length >= 12 },
+  { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
+  { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
+  { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
   { id: 'fullMenu', check: (s) => menuSlotCount(s) >= 4 && s.menu.length >= menuSlotCount(s) && s.menu.every((r) => !!r) },
 ];
 

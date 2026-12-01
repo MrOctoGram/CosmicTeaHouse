@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.17.0',
+        date: '01.12.2026',
+        title: 'Teekeller',
+        items: [
+          'Neu unter der Teeküche: der Teekeller (ab Küchenstufe 2). Lagere entdeckte Tees in Tonkrügen ein, sie reifen in echter Zeit weiter, auch wenn das Spiel geschlossen ist.',
+          'Fünf Reifestufen: Frisch, Gereift (1 Std.), Edel (4 Std.), Kostbar (12 Std.) und Legendär (24 Std.). Verkosten bringt so viel, wie dein Teehaus in 10 Minuten bis 6 Stunden herstellt. Nichts verdirbt, ein Tee wartet geduldig.',
+          'Kellerbuch: Jeder Tee, den du einmal legendär verkostest, gibt dauerhaft +0,5 % Produktion. Keller und Kellerbuch bleiben über alle Sternenreisen erhalten.',
+          '2 bis 5 Regalplätze (mehr mit Küchenstufe 3 und 5 und nach 10 Verkostungen), kleine Duftnotizen zu jedem Jahrgang und drei neue Erfolge.',
+        ],
+      },
+      {
         version: '1.16.0',
         date: '01.12.2026',
         title: 'Lebendige Räume',
@@ -517,6 +528,9 @@ export const extraDe = {
       journey1: { name: 'Fernweh', desc: 'Brich zu deiner ersten Sternenreise auf.' },
       journey3: { name: 'Weitgereist', desc: 'Schließe drei Sternenreisen ab.' },
       allSectors: { name: 'Postkartensammlung', desc: 'Besuche jeden Sektor einmal.' },
+      cellar1: { name: 'Erster Jahrgang', desc: 'Verkoste einen gereiften Tee aus dem Teekeller.' },
+      cellarLegend: { name: 'Legendärer Schluck', desc: 'Verkoste einen Tee auf der Stufe „Legendär“.' },
+      cellarBook: { name: 'Kellermeisterei', desc: 'Verkoste sechs verschiedene Tees legendär.' },
       fullMenu: { name: 'Volle Tafel', desc: 'Fülle alle Plätze einer Tageskarte mit mindestens 4 Plätzen.' },
     },
   },

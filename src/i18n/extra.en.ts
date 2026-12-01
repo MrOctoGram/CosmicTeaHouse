@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.17.0',
+        date: '01.12.2026',
+        title: 'Tea cellar',
+        items: [
+          'New below the tea kitchen: the tea cellar (from kitchen level 2). Store discovered teas in clay jars, and they keep maturing in real time, even while the game is closed.',
+          'Five stages: fresh, matured (1 h), fine (4 h), precious (12 h) and legendary (24 h). A tasting brings as much as your tea house makes in 10 minutes up to 6 hours. Nothing spoils, a tea waits patiently.',
+          'Cellar book: every tea you taste at legendary once gives a permanent +0.5% production. The cellar and its book stay with you across all star journeys.',
+          '2 to 5 shelf spaces (more at kitchen level 3 and 5 and after 10 tastings), little scent notes for every vintage and three new achievements.',
+        ],
+      },
+      {
         version: '1.16.0',
         date: '01.12.2026',
         title: 'Rooms come alive',
@@ -518,6 +529,9 @@ export const extraEn: typeof extraDe = {
       journey1: { name: 'Wanderlust', desc: 'Set off on your first star journey.' },
       journey3: { name: 'Well Travelled', desc: 'Complete three star journeys.' },
       allSectors: { name: 'Postcard Collection', desc: 'Visit every sector once.' },
+      cellar1: { name: 'First Vintage', desc: 'Taste a matured tea from the tea cellar.' },
+      cellarLegend: { name: 'Legendary Sip', desc: 'Taste a tea at the “legendary” stage.' },
+      cellarBook: { name: 'Cellar Master', desc: 'Taste six different teas at legendary.' },
       fullMenu: { name: 'Full Board', desc: 'Fill every slot of a menu with at least 4 slots.' },
     },
   },

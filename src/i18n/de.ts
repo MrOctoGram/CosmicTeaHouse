@@ -13,6 +13,7 @@ import { meinsDe } from './meins.de';
 import { nebenbeiDe } from './nebenbei.de';
 import { kritikDe } from './kritik.de';
 import { talenteDe } from './talente.de';
+import { kellerDe } from './keller.de';
 import { finaleDe, storiesDe } from './stories.de';
 
 export const de = {
@@ -30,10 +31,11 @@ export const de = {
   nebenbei: nebenbeiDe,
   kritik: kritikDe,
   talente: talenteDe,
+  keller: kellerDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.16.0',
+    version: 'Prototyp v1.17.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
