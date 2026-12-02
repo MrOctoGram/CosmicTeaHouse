@@ -9,21 +9,8 @@ import { GUESTS } from './art';
 import { shade } from './shopArt';
 
 const INK = '#3B2A2F';
-/** Wie weit die Ansicht je Stufe herauszoomt (Index = Stufe - 1). Teil 2 ergänzt die Stufen 5–10. */
-export const HOUSE_ZOOM = [1, 1.22, 1.45, 1.7];
-export const houseZoom = (stage: number): number => HOUSE_ZOOM[Math.max(0, Math.min(HOUSE_ZOOM.length - 1, stage - 1))];
-
-/** Sichtbarer Ausschnitt der Welt als viewBox (der alte Raum bleibt unten mittig). */
-export function worldBox(stage: number, w = 800, h = 420): { x: number; y: number; w: number; h: number } {
-  const z = houseZoom(stage);
-  return { x: -(w / 2) * (z - 1), y: -h * (z - 1), w: w * z, h: h * z };
-}
-
-/** Prozent-Position eines Weltpunkts im sichtbaren Ausschnitt. */
-export function worldPct(stage: number, x: number, y: number, w = 800, h = 420): { left: number; top: number } {
-  const b = worldBox(stage, w, h);
-  return { left: ((x - b.x) / b.w) * 100, top: ((y - b.y) / b.h) * 100 };
-}
+export { HOUSE_ZOOM, houseZoom, worldBox, worldPct } from './houseZoom';
+import { houseZoom, worldBox, worldPct } from './houseZoom';
 
 type Place = 'shop' | 'kitchen' | 'greenhouse';
 
@@ -91,19 +78,23 @@ function ShopWorld({ stage }: { stage: number }) {
   const b = worldBox(stage);
   const wall = WALL_COLORS[game.shop.wall] ?? WALL_COLORS[0];
   const outer = shade(wall, -0.07);
+  const top = stage >= 5 ? -200 : b.y;
+  /** Das Glasdach wird mit jeder großen Stufe höher. */
+  const rd = 120 + 40 * Math.max(0, stage - 4);
   return (
     <g>
       <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={outer} />
       {/* Holzboden über die ganze Breite */}
       <rect x={b.x} y="380" width={b.w} height="40" fill="#B9855A" stroke={INK} stroke-width="3" />
       <path d={Array.from({ length: Math.ceil(b.w / 60) }, (_, i) => `M${b.x + i * 60} 380 v40`).join(' ')} stroke={INK} stroke-width="1.5" opacity="0.35" />
+      {stage >= 5 && <ShopHigh stage={stage} />}
       {stage >= 4 && (
         <g>
           {/* Glasdach mit Sternen */}
-          <path d={`M${b.x} ${b.y + 120} Q400 ${b.y - 40} ${b.x + b.w} ${b.y + 120} V${b.y} H${b.x} Z`} fill="#2E2F5B" />
-          <Stars pts={[[-150, -270], [40, -285], [260, -276], [520, -282], [760, -270], [960, -262], [-40, -250], [640, -255]]} />
-          <path d={`M${b.x} ${b.y + 120} Q400 ${b.y - 40} ${b.x + b.w} ${b.y + 120}`} fill="none" stroke={INK} stroke-width="6" />
-          <path d={[-120, 120, 400, 680, 920].map((x) => `M${x} ${b.y} L${x + (400 - x) * 0.12} ${b.y + 110}`).join(' ')} stroke="#FBF4E6" stroke-width="5" opacity="0.8" />
+          <path d={`M${b.x} ${b.y + rd} Q400 ${b.y - 40} ${b.x + b.w} ${b.y + rd} V${b.y} H${b.x} Z`} fill="#2E2F5B" />
+          <Stars pts={[[-150, 24], [40, 10], [260, 18], [520, 12], [760, 24], [960, 32], [-40, 44], [640, 40]].map(([x, y]) => [x, b.y + y] as [number, number])} />
+          <path d={`M${b.x} ${b.y + rd} Q400 ${b.y - 40} ${b.x + b.w} ${b.y + rd}`} fill="none" stroke={INK} stroke-width="6" />
+          <path d={[-120, 120, 400, 680, 920].map((x) => `M${x} ${b.y} L${x + (400 - x) * 0.12} ${b.y + rd - 10}`).join(' ')} stroke="#FBF4E6" stroke-width="5" opacity="0.8" />
           <path d={`M${b.x} -180 Q400 -130 ${b.x + b.w} -180`} fill="none" stroke={INK} stroke-width="2" />
           {Array.from({ length: 16 }, (_, i) => {
             const x = b.x + 30 + i * ((b.w - 60) / 15);
@@ -123,6 +114,7 @@ function ShopWorld({ stage }: { stage: number }) {
           <RoundWindow x={1030} y={150} r={34} />
         </g>
       )}
+      {stage >= 9 && <ShopSky stage={stage} />}
       {stage >= 3 && (
         <g>
           {/* Galerie über dem Laden */}
@@ -130,10 +122,10 @@ function ShopWorld({ stage }: { stage: number }) {
           <path d={`M${Math.max(b.x, -180)} -58 H${Math.min(b.x + b.w, 980)}`} stroke={INK} stroke-width="4" />
           <path d={Array.from({ length: 48 }, (_, i) => -170 + i * 24).filter((x) => x < 980).map((x) => `M${x} -58 v44`).join(' ')} stroke={INK} stroke-width="2.5" />
           <RoundWindow x={140} y={-120} r={28} /><RoundWindow x={400} y={-128} r={34} /><RoundWindow x={660} y={-120} r={28} />
-          <Lantern x={20} y={b.y} len={Math.max(30, -150 - b.y)} c="#F2B5B0" />
-          <Lantern x={270} y={b.y} len={Math.max(30, -175 - b.y)} c="#FFE08A" />
-          <Lantern x={530} y={b.y} len={Math.max(30, -175 - b.y)} c="#A9D8E0" />
-          <Lantern x={780} y={b.y} len={Math.max(30, -150 - b.y)} c="#A99BD6" />
+          <Lantern x={20} y={top} len={Math.max(30, -150 - top)} c="#F2B5B0" />
+          <Lantern x={270} y={top} len={Math.max(30, -175 - top)} c="#FFE08A" />
+          <Lantern x={530} y={top} len={Math.max(30, -175 - top)} c="#A9D8E0" />
+          <Lantern x={780} y={top} len={Math.max(30, -150 - top)} c="#A99BD6" />
           {/* Treppe links */}
           <path d="M-178 380 L-90 0 H-74 L-162 380 Z" fill="#B9855A" stroke={INK} stroke-width="3.5" stroke-linejoin="round" />
           <path d={Array.from({ length: 12 }, (_, i) => { const y = 380 - (i + 1) * 31; const x = -178 + ((380 - y) / 380) * 88; return `M${x} ${y} h16`; }).join(' ')} stroke={INK} stroke-width="2.5" />
@@ -170,6 +162,141 @@ function ShopWorld({ stage }: { stage: number }) {
   );
 }
 
+function Awning({ x, y, w, c }: { x: number; y: number; w: number; c: string }) {
+  const n = Math.max(3, Math.round(w / 22));
+  return (
+    <g stroke={INK} stroke-width="3" stroke-linejoin="round">
+      <path d={`M${x} ${y} h${w} l8 26 h${-w - 16} z`} fill={c} />
+      {Array.from({ length: n }, (_, i) => i % 2 === 0 && <path key={i} d={`M${x + (i * w) / n} ${y} h${w / n} l${8 * ((i + 1) / n * 2 - 1) + 1} 26 h${-w / n - 1} z`} fill="#FBF4E6" stroke="none" opacity="0.85" />)}
+      <path d={Array.from({ length: n }, (_, i) => `M${x - 8 + (i * (w + 16)) / n} ${y + 26} q${(w + 16) / n / 2} 12 ${(w + 16) / n} 0`).join(' ')} fill={c} />
+    </g>
+  );
+}
+
+function Porthole({ x, y, r, planet }: { x: number; y: number; r: number; planet: string }) {
+  return (
+    <g stroke={INK} stroke-width="5">
+      <circle cx={x} cy={y} r={r + 12} fill="#9AA3B5" />
+      <circle cx={x} cy={y} r={r} fill="#1F2B55" />
+      <circle cx={x + r * 0.25} cy={y + r * 0.15} r={r * 0.42} fill={planet} stroke-width="3" />
+      <circle cx={x - r * 0.5} cy={y - r * 0.4} r="3" fill="#FFF8D6" stroke="none" />
+      {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={x + Math.cos(i * 1.047) * (r + 6)} cy={y + Math.sin(i * 1.047) * (r + 6)} r="2.5" fill={INK} stroke="none" />)}
+    </g>
+  );
+}
+
+/** Was am Himmel über dem Glasdach passiert: Mond (9), Feuerwerk (10). */
+function ShopSky({ stage }: { stage: number }) {
+  const b = worldBox(stage);
+  const R = b.x + b.w;
+  return (
+    <g>
+      {stage >= 9 && (
+        <g stroke={INK} stroke-width="3.5">
+          <circle cx={b.x + 110} cy={b.y + 62} r="36" fill="#E9E4D0" />
+          <circle cx={b.x + 98} cy={b.y + 54} r="7" fill="#D2CBB0" stroke-width="2.5" /><circle cx={b.x + 122} cy={b.y + 74} r="5" fill="#D2CBB0" stroke-width="2.5" />
+        </g>
+      )}
+      {stage >= 10 && (
+        <g>
+          {[[b.x + 260, b.y + 60, '#F2B5B0'], [R - 260, b.y + 56, '#A9D8E0'], [b.x + 470, b.y + 34, '#FFE08A'], [R - 480, b.y + 36, '#9CC08B']].map(([x, y, c], i) => (
+            <g key={i} class="hw-firework" style={{ animationDelay: `${i * 0.7}s` }} stroke={c as string} stroke-width="5" stroke-linecap="round">
+              {Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return <path key={k} d={`M${(x as number) + Math.cos(a) * 8} ${(y as number) + Math.sin(a) * 8} L${(x as number) + Math.cos(a) * 24} ${(y as number) + Math.sin(a) * 24}`} />; })}
+            </g>
+          ))}
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** Stufen 5–10 im Teeladen: Obergeschoss, Viertel, Stationsring, Bahn, Mondhafen, riesige Station. */
+function ShopHigh({ stage }: { stage: number }) {
+  const b = worldBox(stage);
+  const R = b.x + b.w;
+  return (
+    <g>
+      {stage >= 10 && (
+        <g>
+          {/* Goldene Kanne als Kronleuchter, Feuerwerk */}
+          <path d={`M400 ${b.y} V-440`} stroke={INK} stroke-width="4" />
+          <g transform="translate(400 -400)" stroke={INK} stroke-width="5" stroke-linejoin="round">
+            <circle r="56" fill="#FFD447" />
+            <path d="M-50 -10 q-40 -6 -44 30 q20 -6 44 -2" fill="#FFD447" />
+            <path d="M50 -4 q30 0 36 -26" fill="none" stroke-width="10" />
+            <path d="M-34 -50 h68" stroke-width="7" />
+            <circle cx="-18" cy="0" r="6" fill={INK} /><circle cx="18" cy="0" r="6" fill={INK} />
+            <path d="M-12 18 q12 12 24 0" fill="none" />
+            <circle class="hw-glow" r="110" fill="#FFE9A8" opacity="0.2" stroke="none" />
+          </g>
+        </g>
+      )}
+      {stage >= 9 && (
+        <g stroke={INK} stroke-width="4" stroke-linejoin="round">
+          {/* Mondhafen: Mond links, angedocktes Schiff rechts */}
+          <rect x={R - 230} y={b.y + 200} width="170" height="22" rx="8" fill="#9AA3B5" />
+          <path d={`M${R - 220} ${b.y + 200} q10 -60 80 -60 h40 l40 30 l-40 30 h-40 z`} fill="#A99BD6" />
+          <circle cx={R - 130} cy={b.y + 168} r="10" fill="#FFF8D6" />
+          <path d={`M${R - 60} ${b.y + 211} h40`} stroke-width="6" />
+        </g>
+      )}
+      {stage >= 8 && (
+        <g>
+          {/* Teebahn unter dem Dach */}
+          <path d={`M${b.x} -470 H${R}`} stroke={INK} stroke-width="8" />
+          <path d={Array.from({ length: Math.ceil(b.w / 50) }, (_, i) => `M${b.x + i * 50} -466 v10`).join(' ')} stroke={INK} stroke-width="3" />
+          <g class="hw-train" stroke={INK} stroke-width="3.5" stroke-linejoin="round">
+            {[0, 1, 2].map((i) => (
+              <g key={i} transform={`translate(${-60 - i * 92} -530)`}>
+                <rect width="86" height="56" rx="16" fill={['#F2B5B0', '#A9D8E0', '#FFE08A'][i]} />
+                <rect x="14" y="12" width="22" height="20" rx="5" fill="#FFF8D6" /><rect x="48" y="12" width="22" height="20" rx="5" fill="#FFF8D6" />
+              </g>
+            ))}
+          </g>
+        </g>
+      )}
+      {stage >= 7 && (
+        <g>
+          {/* Stationsring: gewölbte Außenwände mit Bullaugen, Teekapsel-Röhre */}
+          <path d={`M${b.x} ${b.y} H${b.x + 70} Q${b.x + 10} 0 ${b.x + 70} 380 H${b.x} Z`} fill="#9AA3B5" stroke={INK} stroke-width="5" />
+          <path d={`M${R} ${b.y} H${R - 70} Q${R - 10} 0 ${R - 70} 380 H${R} Z`} fill="#9AA3B5" stroke={INK} stroke-width="5" />
+          <Porthole x={b.x + 120} y={60} r={40} planet="#F2B5B0" />
+          <Porthole x={R - 120} y={-60} r={44} planet="#9CC08B" />
+          <rect x={b.x} y={b.y + 150} width={b.w} height="26" rx="13" fill="#A9D8E0" fill-opacity="0.5" stroke={INK} stroke-width="3.5" />
+          <g class="hw-capsules" style={{ '--step': `${b.w / 8}px` } as JSX.CSSProperties}>
+            {Array.from({ length: 8 }, (_, i) => <rect key={i} x={b.x + i * (b.w / 8)} y={b.y + 156} width="30" height="14" rx="7" fill={['#E9A23B', '#9CC08B', '#A99BD6', '#F2B5B0'][i % 4]} stroke={INK} stroke-width="2.5" />)}
+          </g>
+        </g>
+      )}
+      {stage >= 6 && (
+        <g stroke={INK} stroke-width="3.5" stroke-linejoin="round">
+          {/* Teehaus-Viertel: Marktstände links und rechts */}
+          <rect x="-440" y="290" width="110" height="90" rx="6" fill="#F6E3C4" />
+          <Awning x={-446} y={262} w={122} c="#F2B5B0" />
+          <path d="M-430 310 q14 -12 28 0 q14 -12 28 0 q14 -12 28 0" fill="#E9A23B" />
+          <rect x="1130" y="290" width="110" height="90" rx="6" fill="#DDE6F3" />
+          <Awning x={1124} y={262} w={122} c="#A9D8E0" />
+          {[0, 1, 2].map((i) => <path key={i} d={`M${1146 + i * 32} 330 h22 v10 q0 10 -11 10 q-11 0 -11 -10 z`} fill={['#9CC08B', '#A99BD6', '#FFE08A'][i]} />)}
+          <path d={`M-360 380 V200 M1160 380 V200`} stroke-width="4" />
+          <circle class="hw-glow" cx="-360" cy="196" r="10" fill="#FFE08A" /><circle class="hw-glow" cx="1160" cy="196" r="10" fill="#FFE08A" />
+        </g>
+      )}
+      {/* Stufe 5: Obergeschoss mit Leseecke, Fenstern und Aufzug */}
+      <g stroke={INK} stroke-linejoin="round">
+        <rect x="-300" y="-212" width="1400" height="14" fill="#C8693F" stroke-width="3.5" />
+        {[20, 260, 540, 780].map((x) => <RoundWindow key={x} x={x} y={-282} r={22} />)}
+        <rect x="120" y="-252" width="130" height="40" rx="12" fill="#A99BD6" stroke-width="3.5" />
+        <rect x="112" y="-270" width="146" height="22" rx="10" fill="#B9A9E6" stroke-width="3.5" />
+        <rect x="600" y="-300" width="70" height="88" rx="4" fill="#8A5A3C" stroke-width="3" />
+        {[0, 1, 2].map((r) => <path key={r} d={`M600 ${-272 + r * 28} h70`} stroke-width="2.5" />)}
+        <rect x="-330" y={b.y + 60} width="60" height={380 - b.y - 60} fill="#A9D8E0" fill-opacity="0.35" stroke-width="3.5" />
+        <rect class="hw-lift" x="-324" y="-120" width="48" height="60" rx="6" fill="#E9A23B" stroke-width="3" />
+        <Plant x={1130} y={-212} s={1.1} />
+      </g>
+    </g>
+  );
+}
+
 /** Teeküche: Vorratskammer (2), zweite Kochzeile mit Koch-Roboter (3), große Fensterfront (4). */
 function KitchenWorld({ stage }: { stage: number }) {
   const b = worldBox(stage);
@@ -185,6 +312,7 @@ function KitchenWorld({ stage }: { stage: number }) {
           <circle cx="980" cy="-250" r="26" fill="#FFE08A" stroke={INK} stroke-width="3" />
         </g>
       )}
+      {stage >= 5 && <KitchenHigh stage={stage} />}
       {stage >= 3 && (
         <g stroke={INK} stroke-width="3.5" stroke-linejoin="round">
           <rect x={Math.max(b.x, -180)} y="-150" width={Math.min(b.w, 1160)} height="12" rx="4" fill="#B9855A" />
@@ -218,6 +346,129 @@ function KitchenWorld({ stage }: { stage: number }) {
   );
 }
 
+/** Stufen 5–10 der Teeküche: Kisten, Lieferdrohnen, Braukessel, Förderband, Personaltisch, Riesen-Samowar. */
+function KitchenHigh({ stage }: { stage: number }) {
+  const b = worldBox(stage);
+  const R = b.x + b.w;
+  return (
+    <g stroke={INK} stroke-width="3.5" stroke-linejoin="round">
+      {stage >= 10 && (
+        <g transform="translate(400 -330)">
+          <path d="M-70 120 h140 l-14 -26 h-112 z" fill="#8A5A3C" />
+          <path d="M-60 94 q-10 -110 60 -120 q70 10 60 120 z" fill="#E9A23B" />
+          <path d="M-30 -26 h60 l-10 -24 h-40 z" fill="#C8693F" />
+          <circle cy="-58" r="10" fill="#C8693F" />
+          <path d="M60 40 h30 v14" fill="none" stroke-width="6" />
+          <circle cx="-20" cy="30" r="6" fill={INK} /><circle cx="20" cy="30" r="6" fill={INK} /><path d="M-12 50 q12 10 24 0" fill="none" />
+          <circle class="hw-glow" cy="20" r="120" fill="#FFE9A8" opacity="0.15" stroke="none" />
+        </g>
+      )}
+      {stage >= 9 && <Table x={-440} y={400} />}
+      {stage >= 8 && (
+        <g>
+          <rect x={b.x} y="-112" width={b.w} height="16" rx="8" fill="#9AA3B5" />
+          <g class="hw-capsules" style={{ '--step': `${b.w / 10}px` } as JSX.CSSProperties}>
+            {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${b.x + i * (b.w / 10)} -112 h22 v-10 q0 -10 -11 -10 q-11 0 -11 10 z`} fill={['#F2B5B0', '#A9D8E0', '#FFE08A', '#9CC08B'][i % 4]} stroke-width="2.5" />)}
+          </g>
+        </g>
+      )}
+      {stage >= 7 && [b.x + 70, R - 70].map((x) => (
+        <g key={x}>
+          <path d={`M${x - 46} 400 v-120 q0 -40 46 -40 q46 0 46 40 v120 z`} fill="#C8693F" />
+          <path d={`M${x - 46} 300 h92 M${x - 46} 350 h92`} stroke-width="2.5" opacity="0.6" />
+          <path d={`M${x} 240 v-60 h${x < 400 ? 80 : -80}`} fill="none" stroke-width="6" />
+          <path class="ov-steam" d={`M${x - 10} 230 q-10 -14 0 -28`} fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.8" />
+        </g>
+      ))}
+      {stage >= 6 && (
+        <g>
+          <circle cx="-120" cy="-330" r="48" fill="#A99BD6" />
+          <ellipse cx="-120" cy="-326" rx="80" ry="15" fill="none" stroke="#F2B5B0" stroke-width="6" transform="rotate(-12 -120 -326)" />
+          <path d="M20 -250 q120 -40 240 -10 q120 30 260 -20" fill="none" stroke="#FFE9A8" stroke-width="2.5" />
+          {Array.from({ length: 9 }, (_, i) => <circle key={i} class="hw-glow" cx={40 + i * 60} cy={-252 + Math.sin(i) * 14} r="6" fill={['#FFE08A', '#F2B5B0', '#A9D8E0'][i % 3]} stroke-width="2" />)}
+        </g>
+      )}
+      {stage >= 6 && [[120, -330], [640, -360]].map(([x, y], i) => (
+        <g key={i} class="hw-drone" style={{ animationDelay: `${i * 1.2}s` }}>
+          <path d={`M${x - 30} ${y - 18} h60`} stroke-width="3" />
+          <rect x={x - 24} y={y - 12} width="48" height="26" rx="10" fill="#9AA3B5" />
+          <circle cx={x} cy={y + 1} r="6" fill="#FFF8D6" />
+          <rect x={x - 16} y={y + 20} width="32" height="26" rx="3" fill="#E3C49A" />
+          <path d={`M${x} ${y + 20} v26`} stroke-width="2" />
+        </g>
+      ))}
+      {[-260, 1060].map((x) => (
+        <g key={x}>
+          <rect x={x - 40} y="330" width="80" height="70" rx="4" fill="#C9A06E" />
+          <rect x={x - 30} y="270" width="60" height="60" rx="4" fill="#D9B482" />
+          <path d={`M${x - 40} 365 h80 M${x - 30} 300 h60`} stroke-width="2.5" opacity="0.6" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Stufen 5–10 im Gewächshaus: zweite Ebene, Bäume, Teich, Bienen, Mondblume, Teebaum. */
+function GreenHigh({ stage }: { stage: number }) {
+  const b = worldBox(stage);
+  const R = b.x + b.w;
+  return (
+    <g stroke={INK} stroke-width="3" stroke-linejoin="round">
+      {stage >= 10 && (
+        <g>
+          <path d={`M400 -60 V${b.y + 260}`} stroke="#7A4E32" stroke-width="26" />
+          <path d={`M400 ${b.y + 300} q-60 -30 -120 -10 M400 ${b.y + 320} q70 -30 130 -6`} fill="none" stroke="#7A4E32" stroke-width="12" />
+          <ellipse cx="400" cy={b.y + 200} rx="260" ry="120" fill="#6FA35A" />
+          <ellipse cx="300" cy={b.y + 170} rx="120" ry="70" fill="#86B86F" stroke-width="2.5" />
+          <ellipse cx="510" cy={b.y + 180} rx="120" ry="70" fill="#86B86F" stroke-width="2.5" />
+          {Array.from({ length: 16 }, (_, i) => <circle key={i} cx={180 + (i * 37) % 440} cy={b.y + 130 + ((i * 53) % 150)} r="7" fill="#FFFFFF" stroke-width="2" />)}
+        </g>
+      )}
+      {stage >= 9 && (
+        <g transform={`translate(${R - 110} 356)`}>
+          <path d="M0 0 q-8 -120 6 -200" fill="none" stroke="#3E7A2E" stroke-width="7" />
+          {[0, 1, 2, 3, 4, 5].map((i) => <ellipse key={i} cx={6 + Math.cos(i * 1.047) * 34} cy={-210 + Math.sin(i * 1.047) * 34} rx="26" ry="14" transform={`rotate(${i * 60} ${6 + Math.cos(i * 1.047) * 34} ${-210 + Math.sin(i * 1.047) * 34})`} fill="#E6E9FF" />)}
+          <circle cx="6" cy="-210" r="16" fill="#FFE08A" />
+          <circle class="hw-glow" cx="6" cy="-210" r="70" fill="#E6E9FF" opacity="0.2" stroke="none" />
+        </g>
+      )}
+      {stage >= 8 && (
+        <g>
+          <path d="M-300 356 v-60 q0 -16 16 -16 h48 q16 0 16 16 v60 z" fill="#FFD447" />
+          <path d="M-300 316 h80 M-300 336 h80" stroke-width="2.5" />
+          {[[-240, -60], [60, -120], [760, -110], [1020, -40]].map(([x, y], i) => (
+            <g key={i} class="hw-drone" style={{ animationDelay: `${i * 0.8}s` }}>
+              <path d={`M${x} ${y} q-14 -14 -20 0 q6 14 20 0 q14 -14 20 0 q-6 14 -20 0`} fill={['#F2B5B0', '#A9D8E0', '#FFE08A', '#A99BD6'][i]} stroke-width="2" />
+            </g>
+          ))}
+        </g>
+      )}
+      {stage >= 7 && (
+        <g>
+          <path d={`M${b.x + 20} 356 q0 -30 60 -30 h80 q60 0 60 30 z`} fill="#5B7DB8" />
+          <path d={`M${b.x + 60} 330 V${b.y + 300}`} stroke="#A9D8E0" stroke-width="18" opacity="0.8" />
+          <rect x={b.x + 30} y={b.y + 270} width="70" height="40" rx="8" fill="#9AA3B5" />
+        </g>
+      )}
+      {stage >= 6 && [-340, 1140].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 356 V200`} stroke="#7A4E32" stroke-width="16" />
+          <circle cx={x} cy="170" r="70" fill="#6FA35A" />
+          <circle cx={x - 30} cy="150" r="10" fill="#F2B5B0" stroke-width="2" /><circle cx={x + 26} cy="186" r="9" fill="#FFE08A" stroke-width="2" />
+        </g>
+      ))}
+      <rect x="-300" y="-196" width="1400" height="12" rx="4" fill="#B07A4A" />
+      {Array.from({ length: 10 }, (_, i) => -260 + i * 140).map((x, i) => (
+        <g key={x}>
+          <path d={`M${x - 26} -196 h52 l-6 -24 h-40 z`} fill="#C8693F" />
+          <path d={`M${x} -220 q-4 -24 2 -40`} fill="none" stroke="#3E7A2E" stroke-width="4" />
+          <circle cx={x + 2} cy="-262" r="7" fill={['#F2B5B0', '#FFE08A', '#FFFFFF', '#A99BD6'][i % 4]} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /** Gewächshaus: zusätzliche Beete (2), hängende Gärten oben (3), große Glaskuppel (4). */
 function GreenWorld({ stage }: { stage: number }) {
   const b = worldBox(stage);
@@ -229,6 +480,7 @@ function GreenWorld({ stage }: { stage: number }) {
       {stage >= 4 && (
         <path d={`M${b.x + 10} 0 Q400 ${b.y - 60} ${b.x + b.w - 10} 0`} fill="#A9D8E0" fill-opacity="0.18" stroke="#FBF4E6" stroke-width="7" />
       )}
+      {stage >= 5 && <GreenHigh stage={stage} />}
       {stage >= 4 && <path d={[-200, 0, 200, 400, 600, 800, 1000].map((x) => `M${x} ${x < 400 ? -40 + (x + 280) * 0.1 : -40 + (1080 - x) * 0.1} Q${(x + 400) / 2} ${b.y + 40} 400 ${b.y + 30}`).join(' ')} fill="none" stroke="#FBF4E6" stroke-width="3" opacity="0.6" />}
       {stage >= 3 && (
         <g stroke={INK} stroke-width="3" stroke-linejoin="round">
@@ -279,14 +531,28 @@ const CROWD_SPOTS: Record<Place, { stage: number; x: number; y: number; w: numbe
     { stage: 3, x: 110, y: -6, w: 58 }, { stage: 3, x: 330, y: -6, w: 58, walk: true }, { stage: 3, x: 560, y: -6, w: 58 }, { stage: 3, x: 740, y: -6, w: 58, walk: true },
     { stage: 3, x: -130, y: 392, w: 70, walk: true }, { stage: 3, x: 936, y: 392, w: 70 },
     { stage: 4, x: -150, y: -6, w: 58, walk: true }, { stage: 4, x: 940, y: -6, w: 58 }, { stage: 4, x: 1010, y: 392, w: 76, walk: true }, { stage: 4, x: -200, y: 392, w: 76 },
+    { stage: 5, x: 60, y: -206, w: 52 }, { stage: 5, x: 180, y: -252, w: 50 }, { stage: 5, x: 420, y: -206, w: 52, walk: true }, { stage: 5, x: 720, y: -206, w: 52 }, { stage: 5, x: 960, y: -206, w: 52, walk: true },
+    { stage: 6, x: -390, y: 392, w: 74 }, { stage: 6, x: 1190, y: 392, w: 74, walk: true }, { stage: 6, x: -300, y: 392, w: 74, walk: true }, { stage: 6, x: -80, y: -206, w: 52 },
+    { stage: 7, x: 1060, y: 392, w: 76 }, { stage: 7, x: 880, y: -206, w: 52, walk: true }, { stage: 7, x: -240, y: -6, w: 58 },
+    { stage: 8, x: -420, y: -6, w: 58, walk: true }, { stage: 8, x: 1220, y: -6, w: 58 }, { stage: 8, x: 300, y: -206, w: 52 },
+    { stage: 9, x: 1250, y: 392, w: 76, walk: true }, { stage: 9, x: -470, y: 392, w: 76 }, { stage: 9, x: 1100, y: -206, w: 52 },
+    { stage: 10, x: -560, y: 392, w: 78, walk: true }, { stage: 10, x: 1360, y: 392, w: 78 }, { stage: 10, x: -260, y: -206, w: 52, walk: true }, { stage: 10, x: 1240, y: -206, w: 52 },
   ],
   kitchen: [
     { stage: 3, x: -140, y: 400, w: 66, walk: true },
     { stage: 4, x: 1000, y: 400, w: 70 },
+    { stage: 6, x: -330, y: 400, w: 70, walk: true },
+    { stage: 8, x: 1200, y: 400, w: 72 },
+    { stage: 9, x: -470, y: 400, w: 72 }, { stage: 9, x: -400, y: 400, w: 72, walk: true },
+    { stage: 10, x: 1320, y: 400, w: 74, walk: true },
   ],
   greenhouse: [
     { stage: 3, x: -60, y: 362, w: 60, walk: true },
     { stage: 4, x: 1020, y: 362, w: 66, walk: true },
+    { stage: 5, x: 200, y: -190, w: 50 }, { stage: 5, x: 600, y: -190, w: 50, walk: true },
+    { stage: 7, x: -380, y: 362, w: 66, walk: true },
+    { stage: 9, x: 1230, y: 362, w: 68 },
+    { stage: 10, x: -560, y: 362, w: 70, walk: true },
   ],
 };
 

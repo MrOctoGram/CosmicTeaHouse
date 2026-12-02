@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.35.0',
+        date: '01.12.2026',
+        title: 'All the way to the enormous station',
+        items: [
+          'The tea house expansion continues: stages 5 to 10, from an upper storey through a quarter of its own, a station ring and a tea train, to the moon harbour and the enormous station.',
+          'From stage 5 the view zooms out more gently so the teapot stays easy to tap.',
+          'The tea kitchen and greenhouse grow all the way: delivery drones, brewing vats, a conveyor belt, a giant samovar, a waterfall, bees, a moon flower and a tea tree.',
+          'From outside it becomes a station too: neighbouring houses, a station ring with a train, towers, a moon harbour and fireworks.',
+        ],
+      },
+      {
         version: '1.34.0',
         date: '01.12.2026',
         title: 'The tea house grows',
