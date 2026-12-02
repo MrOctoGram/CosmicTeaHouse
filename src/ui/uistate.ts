@@ -1,5 +1,5 @@
 // Zustand der Oberfläche (offene Fenster, Hinweise). Unabhängig vom Spielstand.
-import { debugEnabled, notify } from '../store';
+import { debugEnabled, game, notify } from '../store';
 import type { SpeciesId } from '../game/data';
 import type { FishId } from '../game/engine';
 
@@ -90,8 +90,12 @@ export const ui = {
 
 let toastId = 1;
 
+/** Fenster mit Reitern: Ein zweiter Aufruf springt im offenen Fenster zum gewünschten Reiter, statt sich anzustellen. */
+const TABBED: ModalState['kind'][] = ['album', 'dex', 'journey', 'shop', 'talents'];
+
 export function openModal(m: ModalState): void {
   if (ui.modal.kind === 'none') ui.modal = m;
+  else if (ui.modal.kind === m.kind && TABBED.includes(m.kind)) ui.modal = m;
   else ui.queue.push(m);
   notify();
 }
@@ -103,6 +107,8 @@ export function closeModal(): void {
 
 /** `key`: ein älterer Hinweis mit gleichem Schlüssel wird ersetzt statt gestapelt. */
 export function toast(text: string, tone: Toast['tone'] = 'info', key?: string): void {
+  // Ruhiger Start: Bis die erste Münze verdient ist, keine Erfolgs-Hinweise über der Kanne.
+  if ((tone === 'good' || tone === 'ach') && game.totalEarned <= 0) return;
   const id = toastId++;
   const rest = key ? ui.toasts.filter((t) => t.key !== key) : ui.toasts;
   ui.toasts = [...rest.slice(-3), { id, text, tone, key }];

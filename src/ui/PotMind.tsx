@@ -37,6 +37,8 @@ const sceneVisible = () => ui.modal.kind === 'none' && !settings.compact && !doc
 
 /** Kurz Mimik wechseln und manchmal etwas sagen. */
 export function potReact(kind: PotReaction): void {
+  // Vor dem allerersten Aufguss reagiert die Kanne noch nicht, sonst stehen Sätze ohne Zusammenhang da.
+  if (game.totalEarned <= 0) return;
   const now = Date.now();
   const last = pot.lastReact[kind] ?? 0;
   if (now - last < (COOLDOWN[kind] ?? 6_000)) return;

@@ -432,6 +432,7 @@ export function BookSpines({ book, onPick }: { book: BookId; onPick: (b: BookId)
 export function DexModal({ book: initial, id }: { book?: BookId; id?: string }) {
   const { L } = useL();
   const [book, setBook] = useState<BookId>(initial ?? 'guests');
+  useEffect(() => { if (initial) setBook(initial); }, [initial]);
   return (
     <Modal title={L.dex.shelf} wide>
       <BookSpines book={book} onPick={setBook} />

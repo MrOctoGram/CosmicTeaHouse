@@ -368,6 +368,8 @@ export const v1De = {
     served: '{name} freut sich riesig! +{c}',
     newToast: '{name} hat einen Wunsch.',
     none: 'Gerade hat niemand einen besonderen Wunsch.',
+    noneNext: 'Gäste äußern alle paar Minuten einen Wunsch, solange der Laden offen ist. Der nächste kommt in etwa {t}.',
+    noneSoon: 'Gäste äußern alle paar Minuten einen Wunsch, solange der Laden offen ist. Gleich meldet sich bestimmt jemand.',
     later: 'Ablehnen',
     bubble: 'Wunsch von {name}',
   },

@@ -1,5 +1,5 @@
 // v1.15 Talentbaum: drei Bäume mit Punkten aus dem eigenen Spiel, dazu die Werkzeuge der Meisterschaft.
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { MASTERY_GAMES, MASTERY_TOOLS, masteryLevel } from '../game/engine';
 import {
   TALENTS, TALENT_SOURCES, TALENT_TREES, TIER_NEED, TalentDef, TalentTree, canLearn, learnTalent, resetTalents, talentFree, talentMaxPoints,
@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { useL } from './hooks';
 import { ToolGlyph } from './Mastery';
 import { PlaceIntro } from './Intro';
+import { introSeen } from './collections';
 
 const ICONS: Record<string, string> = {
   steep: '🫖', warmHands: '✋', regularsJoy: '💌', longBrew: '⏳', grandTeahouse: '🏮',
@@ -24,6 +25,7 @@ export function TalentsModal({ tree: start }: { tree?: TalentTree }) {
   const { L, f, fill, pct } = useL();
   const T = L.talente;
   const [tree, setTree] = useState<TalentTree>(start ?? 'shop');
+  useEffect(() => { if (start) setTree(start); }, [start]);
   const free = talentFree(game, tree);
   const total = talentPoints(game, tree);
 
@@ -40,7 +42,7 @@ export function TalentsModal({ tree: start }: { tree?: TalentTree }) {
   return (
     <Modal title={T.title} wide>
       <PlaceIntro id="talents" />
-      <p class="muted">{T.intro}</p>
+      {introSeen('talents') && <p class="muted">{T.intro}</p>}
       <div class="talent-tabs" role="tablist">
         {TALENT_TREES.map((t) => {
           const n = talentFree(game, t);

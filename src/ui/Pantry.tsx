@@ -7,6 +7,7 @@ import { useL } from './hooks';
 import { toast } from './uistate';
 import { FarSection } from './Expeditions';
 import { PlaceIntro } from './Intro';
+import { introSeen } from './collections';
 
 const INK = '#3B2A2F';
 
@@ -55,7 +56,7 @@ export function PantryModal() {
   return (
     <Modal title={T.title} wide>
       <PlaceIntro id="pantry" />
-      <p class="muted">{T.intro}</p>
+      {introSeen('pantry') && <p class="muted">{T.intro}</p>}
       <h3 class="mm-head">{T.flow}</h3>
       <Flow />
       <ul class="pt-list">

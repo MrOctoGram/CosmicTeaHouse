@@ -19,6 +19,8 @@ export const orientEn: typeof orientDe = {
   introsReset: 'Show introductions again',
   introsResetDone: 'The introductions will show up again on your next visit.',
   introGotIt: 'Got it',
+  introMore: 'Read more',
+  introLess: 'Less',
   introHelp: 'Quick guide',
   intros: {
     shop: { title: 'Your tea shop', text: 'Tap the teapot to brew tea. Spend the coins on helpers and upgrades on the right, and they keep brewing on their own.' },

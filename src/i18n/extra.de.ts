@@ -10,6 +10,18 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.36.0',
+        date: '01.12.2026',
+        title: 'Aufgeräumt nach dem UX-Test',
+        items: [
+          'Ruhiger Start: Vor der ersten Münze erscheinen keine Hinweise über der Kanne, die Kanne sagt noch nichts ohne Zusammenhang und kein roter Punkt leuchtet ohne Grund.',
+          'Einführungskarten sind auf dem Handy kompakt, der Rest lässt sich aufklappen. Doppelte Erklärungen bei Talenten, Vorratskammer und Teekeller sind weg.',
+          'PC: Die Produktionsrate oben wird nicht mehr abgeschnitten, Teeküche und Gewächshaus passen samt Knöpfen auf niedrige Bildschirme.',
+          'Minispiel-Einführungen auf dem PC als ruhige Karte mit großem Start-Knopf. Einstellungen in einem sauberen Raster.',
+          'Das Mehr-Menü schließt sich, wenn ein Fenster aufgeht. Leere Bestellungen sagen, wann der nächste Wunsch kommt. Kleine Zähler sind größer und besser lesbar.',
+        ],
+      },
+      {
         version: '1.35.0',
         date: '01.12.2026',
         title: 'Bis zur riesigen Station',

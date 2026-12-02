@@ -16,6 +16,7 @@ import { toast } from './uistate';
 import { FAR_ITEMS, FarItem } from '../game/expeditions';
 import { FarIcon } from './Expeditions';
 import { PlaceIntro } from './Intro';
+import { introSeen } from './collections';
 import { fmtPercent } from '../i18n/numbers';
 
 const INK = '#3B2A2F';
@@ -111,7 +112,7 @@ export function CellarModal() {
   return (
     <Modal title={T.title} wide>
       <PlaceIntro id="cellar" />
-      <p class="muted">{T.intro}</p>
+      {introSeen('cellar') && <p class="muted">{T.intro}</p>}
       <p class="small-text muted">{T.stageTimes}</p>
       {(() => {
         const ripe = slots.map((x, i) => (x && cellarStage(x, now) >= CELLAR_MAX_STAGE ? i : -1)).filter((i) => i >= 0);

@@ -18,6 +18,8 @@ export const orientDe = {
   introsReset: 'Einführungen erneut zeigen',
   introsResetDone: 'Die Einführungen erscheinen wieder beim nächsten Besuch.',
   introGotIt: 'Verstanden',
+  introMore: 'Mehr lesen',
+  introLess: 'Weniger',
   introHelp: 'Kurz erklärt',
   intros: {
     shop: { title: 'Dein Teeladen', text: 'Tipp auf die Kanne, um Tee zu brühen. Mit den Münzen kaufst du rechts Helfer und Verbesserungen, die von selbst weiterbrühen.' },
