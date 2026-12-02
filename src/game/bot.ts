@@ -3,7 +3,7 @@ import { BUILDINGS, Recipe, BASE_IDS, TEMP_IDS, IngredientId, BuildingId } from 
 import {
   GameState, availableUpgrades, buildingCost, buildingGain, buildingUnlocked, buyBuilding,
   buyUpgrade, click, catchStar, ingredientSlotCount, menuMultiplier, menuSlotCount, setMenuSlot, tick,
-  unlockedIngredients, brew, Rng, steadyTps, PERKS, perkOpen, buyPerk, journeyMarks, journeyAvailable, SECTORS, embark, buyTreasure,
+  unlockedIngredients, brew, Rng, steadyTps, PERKS, perkOpen, buyPerk, journeyMarks, journeyAvailable, SECTORS, embark, buyTreasure, buildHouse,
 } from './engine';
 
 export interface BotProfile {
@@ -78,6 +78,8 @@ export function botStep(s: GameState, p: BotProfile, dt: number, rng: Rng, since
   sinceCheck.t += dt;
   if (sinceCheck.t >= p.checkEvery) {
     sinceCheck.t = 0;
+    // Teehaus ausbauen, sobald es geht (feste Kosten, dauerhaft +5 % je Stufe bis zur nächsten Reise).
+    for (let g = 0; g < 10 && buildHouse(s); g++);
     for (let guard = 0; guard < 200; guard++) {
       const b = bestPurchase(s);
       if (!b || b.cost > s.coins) break;

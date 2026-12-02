@@ -65,7 +65,7 @@ export const en: Dict = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'A cosy tea shop at the edge of the galaxy',
-    version: 'Prototype v1.36.0',
+    version: 'Prototype v1.37.0',
   },
   ui: {
     updateReady: 'A new version is available.',
@@ -188,7 +188,7 @@ export const en: Dict = {
     favor: 'Favour {n}',
     regular: 'Regular',
     goalTitle: 'The Star Festival',
-    goalText: 'The first Krr’Tak appear on the horizon … You made it to the Star Festival, thank you for playing! Your next big goal: the Grand Tea House of the Galaxy. Set off on star journeys to new sectors and collect 2,000 travel stamps.',
+    goalText: 'The first Krr’Tak appear on the horizon … You made it to the Star Festival, thank you for playing! Your next big goal: the Grand Tea House of the Galaxy. Set off on star journeys to new sectors and collect 4,000 travel stamps.',
     debug: 'Debug',
     speed: 'Speed',
     debugCoins: '+1 h of production',

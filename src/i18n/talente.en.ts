@@ -39,7 +39,7 @@ export const talenteEn = {
     bakery: 'Baking shifts (per 4)',
     missions: 'Campaign missions won',
     pirateWins: 'Victories over the pirates (per 3)',
-    endless: 'Endless mode (per 5 waves)',
+    endless: 'Endless mode (per 4 waves)',
   },
   toolsTitle: 'Mastery tools',
   toolsHint: 'You earn these talents right in the minigame: every mastery level unlocks a tool and brings a talent point.',

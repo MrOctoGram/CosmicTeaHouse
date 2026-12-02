@@ -11,6 +11,16 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.37.0',
+        date: '01.12.2026',
+        title: 'More road to enjoy',
+        items: [
+          'The Grand Tea House of the Galaxy now waits at 4,000 instead of 2,000 travel stamps, so the first road to the festival takes about 20 hours. After a New Steep the goal rises to 8,000, then 12,000 and so on.',
+          'Pirate endless mode is much harder: ships get noticeably tougher every wave, frigates, grappling hooks, fire ships, ghosts, medics and armoured ships join earlier, and from wave 20 several flagships attack at once.',
+          'In return, endless mode now awards talent points every 4 waves instead of every 5.',
+        ],
+      },
+      {
         version: '1.36.0',
         date: '01.12.2026',
         title: 'Tidied up after the UX review',

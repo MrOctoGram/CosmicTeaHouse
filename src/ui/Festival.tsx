@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, JSX } from 'preact';
 import { SPECIES } from '../game/data';
 import {
-  FISH, GRAND_GOAL_MARKS, STEEP_GOAL_STEP, grandGoal, SectorId, WALL_COLORS, lifetimeTotal,
+  FISH, grandGoal, grandGoalFor, SectorId, WALL_COLORS, lifetimeTotal,
 } from '../game/engine';
 import {
   INVITES, InviteId, KRUEMEL_CHAPTERS, STEEP_BONUS, celebrateFest, festReady, finishKruemel, inviteDef, inviteDone, inviteProgress,
@@ -707,7 +707,7 @@ export function SteepModal() {
         <section class="card"><h3>{S.resetHead}</h3><ul>{S.reset.map((k) => <li key={k}>{k}</li>)}</ul></section>
       </div>
       <p><strong>{fill(S.bonus, { pct: pct(STEEP_BONUS), x: x(steepMultiplier(game)) })}</strong></p>
-      <p>{fill(S.nextGoal, { n: (GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * game.grand.aufguss)).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB') })}</p>
+      <p>{fill(S.nextGoal, { n: grandGoalFor(game.grand.aufguss + 1).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB') })}</p>
       {palette && <p>{fill(S.palette, { name: palette })}</p>}
       <div class="row-btns">
         <button type="button" class="btn primary" disabled={!steepAvailable(game)} onClick={go}>{S.confirm}</button>

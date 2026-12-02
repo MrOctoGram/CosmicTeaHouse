@@ -1958,13 +1958,15 @@ export function newJourney(): JourneyState {
 
 /** Bonus je gesammelter Reisemarke. */
 export const MARK_BONUS = 0.01;
-/** Ende des Spiels: das Große Teehaus der Galaxis. */
-export const GRAND_GOAL_MARKS = 2000;
-/** Jeder Neue Aufguss verlangt mehr Reichweite fürs nächste Fest (2000, 6000, 10000 …). */
-export const STEEP_GOAL_STEP = 2;
+/** Ende des Spiels: das Große Teehaus der Galaxis. v1.37: 4000 statt 2000, damit der erste Weg etwa 20 Stunden dauert. */
+export const GRAND_GOAL_MARKS = 4000;
+/** Jeder Neue Aufguss verlangt mehr Reichweite fürs nächste Fest (4000, 8000, 12000 …). */
+export const STEEP_GOAL_STEP = 1;
+export function grandGoalFor(aufguss: number): number {
+  return Math.round(GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * (Math.max(1, aufguss) - 1)));
+}
 export function grandGoal(s: GameState): number {
-  const a = s.grand?.aufguss ?? 1;
-  return Math.round(GRAND_GOAL_MARKS * (1 + STEEP_GOAL_STEP * (a - 1)));
+  return grandGoalFor(s.grand?.aufguss ?? 1);
 }
 
 /** Exponent der Markenformel: je kleiner, desto stärker flacht der Zuwachs ab. */

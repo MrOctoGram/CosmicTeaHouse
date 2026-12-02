@@ -287,19 +287,28 @@ export function raidWaves(mod: Mod): Wave[] {
   });
 }
 
-/** Endlosmodus: jede Welle etwas größer, alle zehn Wellen kommt das Flaggschiff. */
+/** Endlosmodus: jede Welle größer und zäher, neue Schiffstypen kommen früh dazu, alle zehn Wellen das Flaggschiff.
+ *  v1.37: deutlich schwerer, weil gute Abwehren die Piraten sonst über viele Wellen schon in den ersten Kurven versenkten. */
 export function endlessWave(n: number): Wave {
   const w: Wave = [['pod', 6 + 2 * n, Math.max(0.3, 0.8 - n * 0.02)], ['sloop', n, 1]];
   if (n >= 2) w.push(['swarm', 4 + n * 2, 0.25]);
-  if (n >= 3) w.push(['frigate', Math.floor(n / 3), 2.2]);
-  if (n >= 4) w.push(['hook', Math.floor(n / 2), 1.2]);
-  if (n >= 5) w.push(['blazer', Math.floor(n / 2), 1.1]);
-  if (n >= 6) w.push(['ghost', Math.floor(n / 2), 0.9]);
-  if (n >= 7) w.push(['medic', Math.floor(n / 4), 2]);
-  if (n >= 8) w.push(['armor', Math.floor(n / 4), 2.2]);
-  if (n % 10 === 0) w.push(['boss', 1, 1]);
+  if (n >= 2) w.push(['frigate', Math.ceil(n / 3), 2.2]);
+  if (n >= 3) w.push(['hook', Math.ceil(n / 2), 1.2]);
+  if (n >= 4) w.push(['blazer', Math.ceil(n / 2), 1.1]);
+  if (n >= 5) w.push(['ghost', Math.ceil(n / 2), 0.9]);
+  if (n >= 6) w.push(['medic', Math.ceil(n / 4), 2]);
+  if (n >= 6) w.push(['armor', Math.ceil(n / 4), 2.2]);
+  if (n % 10 === 0) w.push(['boss', Math.max(1, Math.floor(n / 10)), 3]);
   return w;
 }
+
+/** Lebenspunkte je Welle: Einsätze wachsen linear, der Endlosmodus zusätzlich quadratisch. */
+export function waveHpMult(wave: number, endless: boolean): number {
+  const w = Math.max(0, wave - 1);
+  return endless ? 1 + ENDLESS_HP_LIN * w + ENDLESS_HP_SQ * w * w : 1 + 0.18 * w;
+}
+export const ENDLESS_HP_LIN = 0.22;
+export const ENDLESS_HP_SQ = 0.01;
 
 // ---------- Simulation ----------
 
@@ -416,7 +425,7 @@ export function startWave(s: Sim, emit: Emit) {
 }
 
 function spawn(s: Sim, kind: EnemyKind, d = 0, path?: number) {
-  const hp = ENEMIES[kind].hp * (1 + 0.18 * (s.wave - 1)) * (s.cozy ? 0.7 : 1);
+  const hp = ENEMIES[kind].hp * waveHpMult(s.wave, !s.waves) * (s.cozy ? 0.7 : 1);
   const p = path ?? (s.spawned++ % s.map.paths.length);
   s.enemies.push({ id: s.id++, kind, path: p, hp, max: hp, d, slow: 0, hit: 0, reveal: 0, hooked: false, split: false, stun: 0, healCd: HEAL_EVERY, healed: 0 });
   if (kind === 'boss') { s.bubble = 3.5; s.bubbleLine = 0; }

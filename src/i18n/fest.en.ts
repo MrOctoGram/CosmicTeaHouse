@@ -19,7 +19,7 @@ export const festEn: FestTexts = {
   prep: {
     title: 'Invitations to the Grand Festival',
     intro: 'Ada found an empty page in Grandpa’s recipe book. All it says at the top is: “For the grand festival.” Her idea: when the tea house becomes the Grand Tea House of the Galaxy, we celebrate. With everyone.',
-    note: 'The festival starts at 2,000 travel stamps, and everyone comes either way. Guests who accept in advance give a toast and bring a gift. Later replies arrive by post.',
+    note: 'The festival starts at 4,000 travel stamps, and everyone comes either way. Guests who accept in advance give a toast and bring a gift. Later replies arrive by post.',
     progress: '{n} of {total}',
     accepted: 'Accepted',
     open: 'Invited',

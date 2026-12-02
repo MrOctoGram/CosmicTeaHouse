@@ -10,6 +10,16 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.37.0',
+        date: '01.12.2026',
+        title: 'Länger Freude am Weg',
+        items: [
+          'Das Große Teehaus der Galaxis wartet jetzt bei 4.000 statt 2.000 Reisemarken. Der erste Weg bis zum Fest dauert damit etwa 20 Stunden. Nach einem Neuen Aufguss steigt das Ziel auf 8.000, dann 12.000 und so weiter.',
+          'Piraten-Endlosmodus deutlich schwerer: Die Schiffe werden von Welle zu Welle spürbar zäher, Fregatten, Enterhaken, Feuerschiffe, Geister, Sanitäter und Panzerschiffe kommen früher dazu, und ab Welle 20 kommen mehrere Flaggschiffe auf einmal.',
+          'Dafür gibt es die Talentpunkte im Endlosmodus jetzt schon alle 4 statt alle 5 Wellen.',
+        ],
+      },
+      {
         version: '1.36.0',
         date: '01.12.2026',
         title: 'Aufgeräumt nach dem UX-Test',

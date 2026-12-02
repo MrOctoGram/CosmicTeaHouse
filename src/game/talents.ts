@@ -86,7 +86,7 @@ export const TALENT_SOURCES: TalentSource[] = [
   every('bakery', 'games', 4, 5, (s) => s.bakery?.rounds ?? 0),
   every('missions', 'pirates', 1, 5, (s) => s.pirates?.mission ?? 0),
   every('pirateWins', 'pirates', 3, 5, (s) => s.pirates?.wins ?? 0),
-  every('endless', 'pirates', 5, 4, (s) => s.pirates?.endless ?? 0),
+  every('endless', 'pirates', 4, 4, (s) => s.pirates?.endless ?? 0),
 ];
 
 /** Bestwerte der Quellen nachziehen. Gibt die Bäume zurück, in denen neue Punkte dazugekommen sind. */
