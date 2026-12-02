@@ -1,6 +1,7 @@
 // v1.20 Orientierung: zählt alle Sammlungen an einer Stelle und merkt sich, was schon gesehen wurde.
 // So können Sammlung, Rezeptbuch und Menü einen „neu“-Punkt zeigen, bis man hineinschaut.
 import { SIGNATURES } from '../game/data';
+import { MASTERS, PAIRS as FAR_PAIRS } from '../game/far';
 import { ACHIEVEMENTS, lifetimeTotal } from '../game/engine';
 import { BookId, bookNews, bookProgress, markBookViewed } from '../game/dex';
 import { GIFT_COUNT, PHOTO_COUNT, giftsOwned, photosOwned } from '../game/mementos';
@@ -22,7 +23,7 @@ export function collectionCounts(): Record<CollKey, [number, number]> {
     fish: book('fish'),
     memories: [giftsOwned(game) + photosOwned(game), GIFT_COUNT + PHOTO_COUNT],
     ach: [game.achievements.length, ACHIEVEMENTS.length],
-    recipes: [game.discovered.length, SIGNATURES.length],
+    recipes: [game.discovered.length + game.far.found.length + game.far.pairs.length, SIGNATURES.length + MASTERS.length + FAR_PAIRS.length],
   };
 }
 

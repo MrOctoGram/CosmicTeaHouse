@@ -15,10 +15,14 @@ import {
 } from './festivals';
 import { GrandState, InviteId, migrateGrand, newGrand, rebaseBitter, steepMultiplier, tickGrand } from './finale';
 import {
+  FarState, MasterId, newFar, newFarRun, migrateFar, canArrive, hasTrioPot, discoverMaster, masterMult, masterOnMenu, pairAt, PAIR_FAVORITE_MULT,
+  checkPairs, checkStamps, checkNotes, farScentPoints, farGuestStars, farGuestClick, farGuestFavor, farGuestOffline, treasureMult, farFriends, MASTERS, PAIRS as FAR_PAIRS, STAMPS, MASTER_EFFECT,
+} from './far';
+import {
   ARRIVAL_RAMP_SECONDS, Aroma, BASES, BUILDINGS, BUILDING_STAGES, BUILDING_UPGRADE_TIERS, BUILDING_EXTRA_TIERS, BUILDING_EXTRA_MULT, BUILDING_EXTRA_PRICE, BuildingId, CRITIC_STARS_MAX,
   CRITIC_WINDOW_SECONDS, INGREDIENTS, IngredientId, MENU_BASE_STRENGTH, MISC_UPGRADES, OFFLINE_CAP_HOURS,
   OFFLINE_EFFICIENCY, PRICE_GROWTH, PROTOTYPE_GOAL, REGULAR_FROM_LEVEL, Recipe, SIGNATURES, SPECIES,
-  STORY_CHAPTERS, SignatureDef, DecorId, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
+  STORY_CHAPTERS, SignatureDef, CORE_SPECIES, DecorId, SpeciesDef, SpeciesId, Temp, UNDO_SECONDS, favorThreshold,
 } from './data';
 import {
   TalentState, newTalents, syncTalents, TalentTree, talentProdMult, talentClickMult, talentOrderMult, talentBuffTime, talentMinigameMult, talentMasteryXp, talentCooldownMult, talentPirateCoins,
@@ -87,6 +91,7 @@ export const INGREDIENT_TOPPING: Record<IngredientId, ToppingKind> = {
   honey: 'honey', lemon: 'lemon', mint: 'leaf', comet_ice: 'ice', jelly_pearls: 'pearl', moon_sugar: 'moon',
   ember_pepper: 'ember', amber_resin: 'honey', roast_spores: 'spore', star_blossom: 'blossom', photon_nectar: 'sparkle', aurora_dew: 'star',
   geode_salt: 'crystal', moss_milk: 'moss', cave_honey: 'honey', ink_berry: 'berry', nebula_foam: 'cloud', tide_pepper: 'wave',
+  lantern_pollen: 'sparkle', glacier_mint: 'leaf', smoke_vanilla: 'ember', hum_lavender: 'blossom',
   kluntje: 'crystal', tea_bud: 'leaf', stardust: 'sparkle', osmanthus: 'blossom',
 };
 /** Höchster Dauerbonus für den Kräutergarten aus dem Garten-Minispiel (+50 %). */
@@ -261,6 +266,8 @@ export interface GameState {
   postcards: Record<string, number>;
   /** v1.17: Teekeller (bleibt über alle Reisen erhalten, reift in echter Zeit). */
   cellar: CellarState;
+  /** v1.20 Ferne Gäste: Meisterrezepte, Traumpaare, Reisepass (bleibt über Reisen erhalten). */
+  far: FarState;
   /** v1.20: Tee-Expeditionen (Atlas, Vorräte und laufende Reisen bleiben über alle Reisen erhalten). */
   expeditions: ExpeditionState;
   /** v1.20: Sammelbücher (bleiben über alle Reisen erhalten). */
@@ -278,7 +285,7 @@ export interface GameState {
 }
 
 export type GameEvent =
-  | { type: 'arrival'; species: SpeciesId }
+  | { type: 'arrival'; species: SpeciesId; first?: boolean }
   | { type: 'chapter'; species: SpeciesId }
   | { type: 'goal' }
   | { type: 'starSpawn' }
@@ -305,6 +312,11 @@ export type GameEvent =
   | { type: 'autoStar'; reward: StarReward }
   | { type: 'autoOrder'; species: SpeciesId; coins: number }
   | { type: 'finale' }
+  | { type: 'master'; id: MasterId }
+  | { type: 'pair'; id: string }
+  | { type: 'stamp'; id: string }
+  | { type: 'note'; id: MasterId }
+  | { type: 'trio' }
   | { type: 'harbor' }
   | { type: 'expedition'; planet: import('./expeditions').PlanetId }
   | { type: 'seeds'; plant: PlantId; n: number; from: string }
@@ -317,7 +329,7 @@ export type GameEvent =
   | { type: 'inviteDone'; id: InviteId }
   | { type: 'kruemelReady'; chapter: number };
 
-const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0 });
+const zeroSpecies = (): PerSpecies<number> => ({ crew: 0, glorbs: 0, vexari: 0, lumids: 0, pebbles: 0, squids: 0, moths: 0, tardis: 0, newts: 0, whales: 0 });
 
 export function newGame(now = Date.now()): GameState {
   return {
@@ -364,6 +376,7 @@ export function newGame(now = Date.now()): GameState {
     pantry: newPantry(),
     postcards: {},
     cellar: newCellar(),
+    far: newFar(),
     expeditions: newExpeditions(),
     dex: newDex(),
     plants: newPlants(),
@@ -424,7 +437,7 @@ export function buildingDiscount(s: GameState): number {
 }
 
 export function starFrequency(s: GameState): number {
-  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct')) * (hasPerk(s, 'compass') ? 1.4 : 1) * festStarMult(s);
+  return (1 + 0.03 * favorLevel(s, 'lumids') + 0.05 * chaptersUnlocked(s, 'lumids')) * (1 + upgradeSum(s, 'starPct')) * (hasPerk(s, 'compass') ? 1.4 : 1) * festStarMult(s) * farGuestStars(s) * masterMult(s, 'comet_tail');
 }
 
 // ---------- Gebäude ----------
@@ -605,6 +618,7 @@ export function menuSlotCount(s: GameState): number {
 }
 
 export function ingredientSlotCount(s: GameState): number {
+  if (hasTrioPot(s)) return 3;
   return hasArrived(s, 'vexari') ? 2 : 1;
 }
 
@@ -630,6 +644,8 @@ export function speciesShares(s: GameState): PerSpecies<number> {
     const at = s.arrived[sp.id];
     if (at === undefined) continue;
     weights[sp.id] = sp.id === 'crew' ? 1 : Math.min(1, Math.max(0.05, (s.time - at) / ARRIVAL_RAMP_SECONDS));
+    // v1.20: Sektorgäste sind seltener im Laden (verdünnen die Kartenpassung nur halb so stark).
+    if (sp.sector) weights[sp.id] *= 0.5;
   }
   const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
   const out = zeroSpecies();
@@ -665,7 +681,7 @@ export function criticMultiplier(s: GameState): number {
 }
 
 /** Setzt ein Rezept zusammen; neue Rezepte landen in „Meine Rezepte“. */
-export type BrewResult = { recipe: Recipe; signature?: SignatureDef; newDiscovery: boolean };
+export type BrewResult = { recipe: Recipe; signature?: SignatureDef; newDiscovery: boolean; master?: MasterId };
 export function brew(s: GameState, raw: Recipe): BrewResult {
   const allowed = new Set(unlockedIngredients(s));
   const recipe = normalizeRecipe({ ...raw, ingredients: raw.ingredients.filter((i) => allowed.has(i)).slice(0, ingredientSlotCount(s)) });
@@ -688,7 +704,8 @@ export function brew(s: GameState, raw: Recipe): BrewResult {
     s.discovered.push(signature.id);
     newDiscovery = true;
   }
-  return { recipe, signature, newDiscovery };
+  const master = discoverMaster(s, recipe) ?? undefined;
+  return { recipe, signature, newDiscovery, master };
 }
 
 export function setMenuSlot(s: GameState, slot: number, recipe: Recipe | null): void {
@@ -903,7 +920,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s) * steepMultiplier(s);
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s) * steepMultiplier(s) * masterMult(s, 'starleaf') * treasureMult(s, 'home');
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1001,7 +1018,7 @@ export function clickValue(s: GameState): number {
   const flat = MISC_UPGRADES.filter((u) => u.kind === 'click' && s.upgrades.includes(u.id)).reduce((m, u) => m * u.value, 1);
   const pct = MISC_UPGRADES.filter((u) => u.kind === 'clickPct' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0);
   const favor = 1 + 0.02 * favorLevel(s, 'crew') + 0.05 * chaptersUnlocked(s, 'crew');
-  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s) * talentClickMult(s) * festClickMult(s);
+  return (flat + pct * tps(s)) * favor * kitchenClickMultiplier(s) * sectorClickMult(s) * buffClickMult(s) * cookieClickMult(s) * talentClickMult(s) * festClickMult(s) * farGuestClick(s) * masterMult(s, 'spark_rain') * treasureMult(s, 'ember');
 }
 
 /** Zusätzliche Produktion pro Sekunde, wenn man ein Gebäude mehr kauft. */
@@ -1101,6 +1118,7 @@ export function catchStar(s: GameState, rng: Rng): StarReward {
   const wasShower = s.star?.mini === true;
   s.star = null;
   s.starsCaught++;
+  s.far.run.stars++;
   const t = steadyTps(s);
   if (wasShower) {
     // Sternenregen: viele kleine Trinkgelder, der nächste Stern folgt sofort.
@@ -1164,7 +1182,7 @@ export function spawnCritic(s: GameState, rng: Rng): boolean {
 
 function cupsRate(s: GameState): number {
   const buildings = Object.values(s.buildings).reduce((a, b) => a + b, 0);
-  return (0.5 + 0.02 * buildings) * (1 + upgradeSum(s, 'cupsPct')) * cookieFavorMult(s) * (hasPerk(s, 'favor') ? 1.5 : 1);
+  return (0.5 + 0.02 * buildings) * (1 + upgradeSum(s, 'cupsPct')) * cookieFavorMult(s) * (hasPerk(s, 'favor') ? 1.5 : 1) * farGuestFavor(s) * masterMult(s, 'guest_breeze');
 }
 
 /**
@@ -1214,10 +1232,12 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
     });
 
     for (const sp of SPECIES) {
-      if (!hasArrived(s, sp.id) && s.totalEarned >= sp.threshold) {
+      if (!hasArrived(s, sp.id) && s.totalEarned >= sp.threshold && canArrive(s, sp.id)) {
         s.arrived[sp.id] = s.time;
         syncMenuSlots(s);
-        events.push({ type: 'arrival', species: sp.id });
+        const first = sp.sector ? !s.far.met.includes(sp.id) : undefined;
+        if (first) s.far.met.push(sp.id);
+        events.push({ type: 'arrival', species: sp.id, first });
       }
     }
     if (!s.goalSeen && s.totalEarned >= PROTOTYPE_GOAL) {
@@ -1251,7 +1271,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
         events.push({ type: 'criticSuccess' });
       } else if (c.until <= s.time) {
         s.critic = null;
-        s.nextCriticAt = s.time + (900 + rng() * 600) * festCriticGapMult(s);
+        s.nextCriticAt = s.time + (900 + rng() * 600) * festCriticGapMult(s) / masterMult(s, 'critics_darling');
         events.push({ type: 'criticGone' });
       }
     } else if (visible && s.time >= s.nextCriticAt && s.criticStars < CRITIC_STARS_MAX && spawnCritic(s, rng)) {
@@ -1263,6 +1283,7 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   festTick(s, dt, rng, visible, events);
   tickBonds(s, visible, events);
   for (const nw of s.pantry.news.splice(0)) events.push({ type: 'pantry', item: nw.item, n: nw.n });
+  tickFar(s, events);
   if (syncHarbor(s)) events.push({ type: 'harbor' });
   for (const round of tickContest(s, rng, visible)) events.push({ type: 'contest', round });
   for (const id of newMementos(s)) events.push({ type: 'memento', id });
@@ -1279,6 +1300,14 @@ export function tick(s: GameState, dt: number, rng: Rng, visible = true): GameEv
   }
   for (const tree of syncTalents(s)) events.push({ type: 'talentPoint', tree });
   return events;
+}
+
+/** v1.20: Traumpaare, Reisepass, Rätselzettel und die Dreierkanne. */
+function tickFar(s: GameState, events: GameEvent[]): void {
+  if (hasTrioPot(s) && !s.far.notes.includes('trio')) { s.far.notes.push('trio'); events.push({ type: 'trio' }); }
+  for (const id of checkPairs(s)) events.push({ type: 'pair', id });
+  for (const id of checkStamps(s)) events.push({ type: 'stamp', id });
+  for (const id of checkNotes(s)) events.push({ type: 'note', id });
 }
 
 /** v1.6: Automatik aus dem Reisetagebuch und das Große Teehaus. */
@@ -1321,6 +1350,11 @@ export function offlineEfficiency(s: GameState): number {
   return Math.min(1, OFFLINE_EFFICIENCY * (1 + 0.03 * favorLevel(s, 'glorbs') + 0.05 * chaptersUnlocked(s, 'glorbs')) * 1.05 * (1 + dream + (hasPerk(s, 'dreams') ? 0.25 : 0)) * quiet);
 }
 
+/** v1.20: Frostbärtierchen, Stille Stunde und der Schatz der Stillen Bahn (über der Grenze von 100 %). */
+export function farOfflineMult(s: GameState): number {
+  return farGuestOffline(s) * masterMult(s, 'cozy_hour') * treasureMult(s, 'quiet');
+}
+
 /** Wie viele Stunden der Laden ohne dich weiterläuft (Grundzeit plus Nachtschicht-Upgrades). */
 export function offlineCapHours(s: GameState): number {
   return OFFLINE_CAP_HOURS + MISC_UPGRADES.filter((u) => u.kind === 'offlineHours' && s.upgrades.includes(u.id)).reduce((a, u) => a + u.value, 0) + (s.journey?.sector === 'quiet' ? 6 : 0) + (hasPerk(s, 'dreams') ? 4 : 0);
@@ -1338,8 +1372,9 @@ export function applyOffline(s: GameState, now: number): { seconds: number; coin
   s.fishing.readyAt = Math.max(Math.min(s.fishing.readyAt, s.time), s.fishing.readyAt - seconds);
   s.bakery.readyAt = Math.max(Math.min(s.bakery.readyAt, s.time), s.bakery.readyAt - seconds);
   s.pirates.readyAt = Math.max(Math.min(s.pirates.readyAt, s.time), s.pirates.readyAt - seconds);
-  const coins = steadyTps(s) * seconds * offlineEfficiency(s);
+  const coins = steadyTps(s) * seconds * offlineEfficiency(s) * farOfflineMult(s);
   earn(s, coins);
+  s.far.run.offline += seconds;
   festOffline(s, seconds);
   return { seconds, coins, away: elapsed, capped: elapsed > seconds + 1 };
 }
@@ -1383,6 +1418,7 @@ export function deserialize(json: string): GameState {
     album: { gear: [...(raw.album?.gear ?? [])], seen: raw.album?.seen ? [...raw.album.seen] : undefined, shelf: [...(raw.album?.shelf ?? [])] },
     cellar: { ...newCellar(), ...(raw.cellar ?? {}), slots: [...(raw.cellar?.slots ?? newCellar().slots)], best: { ...(raw.cellar?.best ?? {}) } },
     pantry: migratePantry(raw.pantry),
+    far: migrateFar(raw.far),
     expeditions: migrateExpeditions(raw.expeditions),
     dex: migrateDex(raw.dex),
     plants: migratePlants(raw.plants),
@@ -1467,7 +1503,7 @@ export function debugAddProduction(s: GameState, seconds: number): void {
 }
 
 export function debugNextSpecies(s: GameState): void {
-  const next = SPECIES.find((sp) => !hasArrived(s, sp.id));
+  const next = CORE_SPECIES.find((sp) => !hasArrived(s, sp.id));
   if (next && s.totalEarned < next.threshold) earn(s, next.threshold - s.totalEarned);
 }
 
@@ -1958,8 +1994,18 @@ export function hasPerk(s: GameState, id: PerkId): boolean {
 
 /** Neue Reisemarken, wenn man jetzt aufbricht: was der ganze Lebensverdienst wert ist, minus was man schon hat. */
 export function journeyMarks(s: GameState): number {
+  return journeyBaseMarks(s) + journeyBlendBonus(s);
+}
+
+/** Marken aus dem Lebensverdienst (ohne den Bonus des Großen Teehaus-Blends, der zählt extra). */
+export function journeyBaseMarks(s: GameState): number {
   if (s.totalEarned < JOURNEY_UNLOCK) return 0;
-  return Math.max(0, marksForLifetime(lifetimeTotal(s), s) - s.journey.marksTotal);
+  return Math.max(0, marksForLifetime(lifetimeTotal(s), s) - (s.journey.marksTotal - (s.far?.blendMarks ?? 0)));
+}
+
+/** v1.20: Großer Teehaus-Blend auf der Karte: +10 % Marken beim Aufbruch. */
+export function journeyBlendBonus(s: GameState): number {
+  return masterOnMenu(s, 'grand_blend') ? Math.floor(journeyBaseMarks(s) * MASTER_EFFECT.grand_blend) : 0;
 }
 
 export function journeyAvailable(s: GameState): boolean {
@@ -2011,7 +2057,7 @@ export function setJourneyAuto(s: GameState, auto: Partial<JourneyState['auto']>
 /** Teeduft: alles, was man über alle Reisen hinweg gesammelt hat. Duftkerzen machen daraus Produktion. */
 export function teeduftPoints(s: GameState): number {
   const chapters = Object.values(s.readChapters).reduce((a, b) => a + b, 0);
-  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + dexTeeduft(s) + bondMoments(s);
+  return s.achievements.length + Object.keys(s.fishing.caught).length + s.bakery.baked.length + s.album.gear.length + chapters + s.story.main + dexTeeduft(s) + bondMoments(s) + farScentPoints(s);
 }
 
 export function scentMultiplier(s: GameState): number {
@@ -2020,6 +2066,12 @@ export function scentMultiplier(s: GameState): number {
 }
 
 export function sectorBuildingMult(s: GameState, id: BuildingId): number {
+  // v1.20: Sektorschätze aus dem Reisepass gelten danach in jedem Sektor.
+  const treasure = id === 'garden' ? treasureMult(s, 'nebula') : id === 'icewell' ? treasureMult(s, 'frost') : 1;
+  return treasure * sectorQuirk(s, id);
+}
+
+function sectorQuirk(s: GameState, id: BuildingId): number {
   switch (s.journey?.sector) {
     case 'nebula': return id === 'garden' ? 2.5 : id === 'kettle' ? 0.5 : 1;
     case 'frost': return id === 'icewell' ? 3 : id === 'drone' ? 0.7 : 1;
@@ -2089,6 +2141,7 @@ export function embark(s: GameState, sector: SectorId, force = false): GameState
   n.orders = { ...newOrders(), served: s.orders.served, bySpecies: { ...s.orders.bySpecies }, last: { ...s.orders.last } };
   n.album = { gear: [...s.album.gear], seen: [...(s.album.seen ?? [])], shelf: [...(s.album.shelf ?? [])] };
   n.cellar = JSON.parse(JSON.stringify(s.cellar));
+  n.far = { ...migrateFar(s.far), blendMarks: (s.far?.blendMarks ?? 0) + journeyBlendBonus(s), run: newFarRun(s.cellar.opened) };
   n.expeditions = carryExpeditions(s.expeditions);
   n.fest = migrateFest(JSON.parse(JSON.stringify(s.fest)));
   n.fest.drift = null;
@@ -2117,7 +2170,7 @@ export function embark(s: GameState, sector: SectorId, force = false): GameState
   if (perks.includes('headstart')) { n.buildings.kettle = 10; n.buildings.drone = 3; n.coins = 500; n.totalEarned = 500; }
   if (perks.includes('recipes')) { n.discovered = [...s.discovered]; n.myRecipes = JSON.parse(JSON.stringify(s.myRecipes)); }
   if (perks.includes('regulars')) {
-    for (const sp of SPECIES) if (hasArrived(s, sp.id)) n.arrived[sp.id] = s.time - ARRIVAL_RAMP_SECONDS;
+    for (const sp of SPECIES) if (hasArrived(s, sp.id) && (!sp.sector || canArrive(n, sp.id))) n.arrived[sp.id] = s.time - ARRIVAL_RAMP_SECONDS;
   }
   if (perks.includes('places')) { n.greenhouse.level = 2; n.kitchen.level = 2; }
   if (perks.includes('luggage')) {
@@ -2188,7 +2241,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'busser', check: (s) => s.cupsGame.rounds >= 1 },
   { id: 'busser30', check: (s) => s.cupsGame.best >= 30 },
   { id: 'listener', check: (s) => readTotal(s) >= 6 },
-  { id: 'storyteller', check: (s) => readTotal(s) >= SPECIES.length * STORY_CHAPTERS },
+  { id: 'storyteller', check: (s) => CORE_SPECIES.every((sp) => s.readChapters[sp.id] >= STORY_CHAPTERS) },
   { id: 'stylist', check: (s) => JSON.stringify(s.teapot) !== JSON.stringify(DEFAULT_TEAPOT) },
   { id: 'decorator', check: (s) => JSON.stringify(s.shop) !== JSON.stringify(DEFAULT_SHOP) },
   { id: 'cozy', check: (s) => ownedDecor(s).size >= 6 },
@@ -2219,6 +2272,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cellar1', check: (s) => s.cellar.opened >= 1 },
   { id: 'cellarLegend', check: (s) => cellarLegends(s) >= 1 },
   { id: 'cellarBook', check: (s) => cellarLegends(s) >= 6 },
+  // v1.20 Ferne Gäste
+  { id: 'farGuest', check: (s) => (s.far?.met.length ?? 0) >= 1 },
+  { id: 'farFriends', check: (s) => farFriends(s) >= 4 },
+  { id: 'trioPot', check: (s) => hasTrioPot(s) },
+  { id: 'master1', check: (s) => (s.far?.found.length ?? 0) >= 1 },
+  { id: 'masterAll', check: (s) => (s.far?.found.length ?? 0) >= MASTERS.length },
+  { id: 'pairs4', check: (s) => (s.far?.pairs.length ?? 0) >= 4 },
+  { id: 'pairsAll', check: (s) => (s.far?.pairs.length ?? 0) >= FAR_PAIRS.length },
+  { id: 'passFull', check: (s) => (s.far?.stamps.length ?? 0) >= STAMPS.length },
   { id: 'exp1', check: (s) => s.expeditions.sent >= 1 },
   { id: 'expAll', check: (s) => s.expeditions.planets.filter((p) => p !== 'garden').length >= ATLAS_PLANETS - 1 },
   { id: 'expSecret', check: (s) => s.expeditions.planets.includes('garden') },
@@ -2398,7 +2460,10 @@ export function pairBonus(s: GameState, slot: number): number {
   const r = s.menu[slot];
   const d = s.menuCookies?.[slot];
   if (!r || !d || !jarFor(s, d)) return 0;
-  return (isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS) * festPairMult(s);
+  const base = (isBestPair(r, d) ? PAIR_BONUS_BEST : PAIR_BONUS) * festPairMult(s);
+  // v1.20: Ein entdecktes Traumpaar verdoppelt den Bonus.
+  const fav = pairAt(s, slot);
+  return fav && s.far?.pairs.includes(fav.id) ? base * PAIR_FAVORITE_MULT : base;
 }
 
 export function pairingMultiplier(s: GameState): number {
@@ -2546,7 +2611,7 @@ export function orderSatisfied(s: GameState, o: Order): boolean {
 
 export function orderReward(s: GameState, o: Order): number {
   const k = o.want.kind === 'sig' ? 1.5 : o.want.kind === 'cookie' ? 1.25 : 1;
-  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1) * talentOrderMult(s) * dexOrderMult(s) * festOrderRewardMult(s);
+  return Math.max(250, steadyTps(s) * 120) * k * minigameMultiplier(s) * (hasPerk(s, 'generous') ? 2 : 1) * talentOrderMult(s) * dexOrderMult(s) * festOrderRewardMult(s) * masterMult(s, 'golden_pour');
 }
 
 /** v1.13: Passt ein frisch gebrühter Tee zu einem Teewunsch? (Kekswünsche nie.) */
@@ -2587,7 +2652,7 @@ export function serveCritic(s: GameState, recipe: Recipe, rng: Rng = Math.random
 function criticDelighted(s: GameState, rng: Rng): void {
   s.critic = null;
   s.criticStars = Math.min(CRITIC_STARS_MAX, s.criticStars + 1);
-  s.nextCriticAt = s.time + (1200 + rng() * 1200) * festCriticGapMult(s);
+  s.nextCriticAt = s.time + (1200 + rng() * 1200) * festCriticGapMult(s) / masterMult(s, 'critics_darling');
 }
 
 function completeOrder(s: GameState, o: Order): number {
@@ -2600,6 +2665,7 @@ function completeOrder(s: GameState, o: Order): number {
   }
   const lvl = favorLevel(s, o.species);
   s.cups[o.species] += Math.max(5, (favorThreshold(lvl + 1) - favorThreshold(Math.max(1, lvl))) * 0.15);
+  s.far.run.orders++;
   s.orders = { ...s.orders, list: s.orders.list.filter((x) => x.id !== id), served: s.orders.served + 1, bySpecies: { ...s.orders.bySpecies, [o.species]: (s.orders.bySpecies[o.species] ?? 0) + 1 }, last: { ...s.orders.last, [o.species]: o.want } };
   earn(s, coins);
   return coins;
@@ -2621,7 +2687,7 @@ function tickOrders(s: GameState, rng: Rng, visible: boolean, events: GameEvent[
 
 /** Merkt sich, in welchen Sektoren man welche Gäste (mit ihrer Ausrüstung) getroffen hat. */
 function recordGear(s: GameState): void {
-  for (const sp of SPECIES) {
+  for (const sp of CORE_SPECIES) {
     if (!hasArrived(s, sp.id)) continue;
     const key = `${sp.id}:${s.journey.sector}`;
     if (!s.album.gear.includes(key)) s.album.gear = [...s.album.gear, key];
@@ -2732,6 +2798,15 @@ export const QUESTS: QuestDef[] = [
   { id: 'pebbles2', species: 'pebbles', metric: 'pirates', n: 1 },
   { id: 'squids1', species: 'squids', metric: 'fish', n: 5 },
   { id: 'squids2', species: 'squids', metric: 'ordersOwn', n: 3 },
+  // v1.20 Ferne Gäste
+  { id: 'moths1', species: 'moths', metric: 'stars', n: 3 },
+  { id: 'moths2', species: 'moths', metric: 'bake', n: 10 },
+  { id: 'tardis1', species: 'tardis', metric: 'fish', n: 4 },
+  { id: 'tardis2', species: 'tardis', metric: 'ordersOwn', n: 2 },
+  { id: 'newts1', species: 'newts', metric: 'orders', n: 3 },
+  { id: 'newts2', species: 'newts', metric: 'pirates', n: 1 },
+  { id: 'whales1', species: 'whales', metric: 'fish', n: 3 },
+  { id: 'whales2', species: 'whales', metric: 'stars', n: 4 },
 ];
 export function questDef(id: string): QuestDef { return QUESTS.find((q) => q.id === id)!; }
 

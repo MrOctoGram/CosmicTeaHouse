@@ -1,6 +1,6 @@
 import { ShopEggs } from './Eggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { BuildingId, Recipe, SPECIES, SpeciesId } from '../game/data';
+import { BuildingId, Recipe, SPECIES, SpeciesId, isFarSpecies } from '../game/data';
 import { AnyDecor, CupKind, SectorId, buildingStage, buffDuration, catchStar, piratesAlarm, guestRecipe, click, hasArrived, visibleDecor, decorVariant, unreadChapter, regularPresent, speciesShares, hasPerk, clickValue, effectiveLight } from '../game/engine';
 import { game, notify, rng, settings } from '../store';
 import { SHINY_CHANCE, sketchShiny } from '../game/dex';
@@ -549,10 +549,12 @@ function Crowd() {
       if (!free.length) return null;
       const slot = free[Math.floor(Math.random() * free.length)];
       // v1.20: ganz selten ein Sternstaub-Gast (bleibt länger, damit man ihn nicht verpasst).
-      const shiny = Math.random() < shinyChance();
+      const sp = pickSpecies();
+      // Sternstaub-Varianten gibt es nur von den Stammgästen der Station (v1.22: Sektorgäste nicht).
+      const shiny = !isFarSpecies(sp) && Math.random() < shinyChance();
       return {
         shiny,
-        ...((sp) => ({ species: sp, cup: randomCup(sp) }))(pickSpecies()),
+        species: sp, cup: randomCup(sp),
         id: visitorId++, v: 1 + Math.floor(Math.random() * 3), slot, pick: Math.floor(Math.random() * 12),
         from: SLOTS[slot] < 50 ? -14 : 114, placed: seated, leaving: false,
         until: Date.now() + (shiny ? 150 : 25 + Math.random() * 50) * 1000,
@@ -630,6 +632,10 @@ const REGULAR_CUPS: Record<SpeciesId, CupStyle> = {
   lumids: { kind: 'goblet', color: '#A99BD6' },
   pebbles: { kind: 'bowl', color: '#9CC08B' },
   squids: { kind: 'glass', color: '#5B7DB8' },
+  moths: { kind: 'saucer', color: '#FFF8D6' },
+  tardis: { kind: 'mug', color: '#A9D8E0' },
+  newts: { kind: 'glass', color: '#E9A23B' },
+  whales: { kind: 'bowl', color: '#A9D8E0' },
 };
 const CUP_POOL: Record<SpeciesId, CupKind[]> = {
   crew: ['cup', 'mug', 'saucer'],
@@ -638,6 +644,10 @@ const CUP_POOL: Record<SpeciesId, CupKind[]> = {
   lumids: ['goblet', 'saucer', 'cup'],
   pebbles: ['bowl', 'mug', 'cup'],
   squids: ['glass', 'goblet', 'saucer'],
+  moths: ['saucer', 'cup'],
+  tardis: ['mug', 'bowl'],
+  newts: ['glass', 'goblet'],
+  whales: ['bowl', 'mug'],
 };
 const CUP_COLORS = ['#FFF8D6', '#A9D8E0', '#F2B5B0', '#A99BD6', '#9CC08B', '#E9A23B', '#5B7DB8', '#FFFFFF'];
 

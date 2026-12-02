@@ -1,7 +1,7 @@
 // v1.20 „Am Tresen verbandelt“: Szenen zwischen Stammgästen, Quarz und Funkel, Geburtstage, Würfelrunde, Schach,
 // dazu der Abschnitt „Wer mit wem“ im Geschichtenbuch.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SPECIES, SpeciesId } from '../game/data';
+import { CORE_SPECIES, SPECIES, SpeciesId } from '../game/data';
 import { hasArrived, regularPresent } from '../game/engine';
 import {
   BIRTHDAYS, BOND_MOMENTS_MAX, BOND_STEPS, BondCue, CHESS_DAYS, LOVE_GLIMMER, LOVE_STEPS, LOVE_WEDDING, PAIRS, PairId,
@@ -306,7 +306,7 @@ export function useClink(order: SpeciesId[], neighbours: [number, number][], cal
 
 // ---------- Geschichtenbuch: Wer mit wem ----------
 
-const NET_POS: Record<SpeciesId, [number, number]> = {
+const NET_POS: Partial<Record<SpeciesId, [number, number]>> = {
   crew: [160, 34], vexari: [266, 92], pebbles: [266, 206], squids: [160, 262], glorbs: [54, 206], lumids: [54, 92],
 };
 
@@ -316,8 +316,8 @@ function BondNet() {
   return (
     <svg class="bond-net" viewBox="0 0 320 300" role="img" aria-label={L.bonds.ui.head}>
       {PAIRS.map((p) => {
-        const [x1, y1] = NET_POS[p.a];
-        const [x2, y2] = NET_POS[p.b];
+        const [x1, y1] = NET_POS[p.a]!;
+        const [x2, y2] = NET_POS[p.b]!;
         const n = pairSteps(game, p.id);
         const waiting = cue?.kind === 'pair' && cue.pair === p.id;
         const mx = (x1 + x2) / 2;
@@ -330,8 +330,8 @@ function BondNet() {
           </g>
         );
       })}
-      {SPECIES.map((sp) => {
-        const [x, y] = NET_POS[sp.id];
+      {CORE_SPECIES.map((sp) => {
+        const [x, y] = NET_POS[sp.id]!;
         const known = hasArrived(game, sp.id);
         const G = GUESTS[sp.id];
         return (

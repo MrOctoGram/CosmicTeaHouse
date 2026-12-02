@@ -9,7 +9,7 @@ const ink = { stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'strok
 type SvgProps = JSX.SVGAttributes<SVGSVGElement>;
 
 /** Kopfhöhe je Spezies im 200×230-Raster der Gäste (für Partyhütchen). */
-export const HEAD_TOP: Record<SpeciesId, number> = { crew: 58, glorbs: 100, vexari: 64, lumids: 86, pebbles: 72, squids: 36 };
+export const HEAD_TOP: Record<SpeciesId, number> = { crew: 58, glorbs: 100, vexari: 64, lumids: 86, pebbles: 72, squids: 36, moths: 62, tardis: 70, newts: 76, whales: 60 };
 
 function Crystal({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (

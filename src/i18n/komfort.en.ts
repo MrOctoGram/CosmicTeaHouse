@@ -41,6 +41,26 @@ export const komfortEn: typeof komfortDe = {
         'We painted your teapot. In ink. On a shell. It hangs in our cave now and everyone admires it.',
         'A little tip from the sea floor: if you hum while fishing, you catch more. I’ve never proved it, but it’s good for the mood.',
       ],
+      moths: [
+        'Fuzz here! The fog in Nebula Harbour is so thick today that I can’t see my own antennae. But I can always find your lantern light.',
+        'I named a lantern after you. It flickers a little when it’s happy. Just like me when there’s tea.',
+        'A little moth wisdom: you don’t need to know where you’re flying. You only need to know where it’s warm. With you.',
+      ],
+      tardis: [
+        'Tilda says hello from the Frost Ring. I only slept eleven hours today, a record! Then straight to a boiling tea. Lovely.',
+        'I found a pebble in the ice that has been lying there for a thousand years. It looked a bit lonely. I told it about you.',
+        'If I freeze again, please wake me with glacier mint. It’s the nicest alarm clock I know.',
+      ],
+      newts: [
+        'FIZZ! Sorry, one corner of this card is a bit singed. I got too excited while writing.',
+        'Ember Station has an iced tea day now. Guess who invented it. Little hint: he’s orange and he sparks.',
+        'My tail is glowing extra bright today. Grandma says that comes from good tea and good friends. So, from you!',
+      ],
+      whales: [
+        'Dear tea house, Aunt Melody is humming you a verse across space. If there’s a soft rumble today, that was me.',
+        'The Quiet Lane is so calm you can hear the tea steeping. I pictured myself sitting by your window.',
+        'An old whale saying: swim slowly and you see more stars. Drink slowly and you taste more tea.',
+      ],
     },
   },
   welcome: {

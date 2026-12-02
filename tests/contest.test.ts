@@ -58,7 +58,8 @@ describe('v1.20 Teepokal', () => {
     for (let i = 0; i < ROUND_COUNT; i++) {
       const s = richGame({ glass: ROUNDS[i].rule === 'glass' });
       const gold = eligibleSigs(s).filter((sg) => scoreEntry(s, ROUNDS[i], i, { sig: sg.id, pour: 0.85, cookie: DOUGHS.find((d) => isBestPair(sg, d)), secret: true }, 0).total >= 28);
-      expect(gold.length, `Runde ${i + 1}`).toBeLessThanOrEqual(5);
+      // v1.22: Mit den Signaturen der Sektorgäste gibt es in der letzten Runde zwei Gold-Kandidaten mehr.
+      expect(gold.length, `Runde ${i + 1}`).toBeLessThanOrEqual(7);
     }
   });
 

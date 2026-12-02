@@ -6,7 +6,7 @@ import type { FishId } from '../game/engine';
 export type ModalState =
   | { kind: 'none' }
   | { kind: 'brewing'; slot?: number; serve?: ServeTarget }
-  | { kind: 'book' }
+  | { kind: 'book'; page?: 'sigs' | 'masters' | 'pairs' }
   | { kind: 'stats' }
   | { kind: 'settings' }
   | { kind: 'story'; species: SpeciesId; chapter: number }
@@ -18,6 +18,7 @@ export type ModalState =
   | { kind: 'steep' }
   | { kind: 'kruemel'; chapter: number }
   | { kind: 'arrival'; species: SpeciesId }
+  | { kind: 'trio' }
   | { kind: 'garden' }
   | { kind: 'decorate'; sig: string }
   | { kind: 'teapot' }
@@ -40,7 +41,7 @@ export type ModalState =
   | { kind: 'atlas' }
   | { kind: 'weeds' }
   | { kind: 'inventory' }
-  | { kind: 'journey' }
+  | { kind: 'journey'; tab?: 'go' | 'book' | 'map' | 'far' }
   | { kind: 'activities' }
   | { kind: 'fishing' }
   | { kind: 'bakery' }

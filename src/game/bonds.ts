@@ -53,6 +53,11 @@ export const BIRTHDAYS: Record<SpeciesId, [number, number]> = {
   lumids: [6, 21],
   pebbles: [9, 9],
   squids: [8, 8],
+  // v1.22 Sektorgäste (feiern nur, wenn sie gerade im Laden sind)
+  moths: [4, 18],
+  tardis: [1, 23],
+  newts: [11, 5],
+  whales: [5, 30],
 };
 
 export interface BondState {

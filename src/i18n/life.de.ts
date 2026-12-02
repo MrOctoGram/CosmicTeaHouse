@@ -1,4 +1,5 @@
 // Texte für v1.3 „Lebendiger Laden“: echte Teekultur, Tagesablauf, Erinnerungen der Gäste, Spuren der Zeit.
+import { ferneOriginsDe } from './ferne.de';
 
 export const lifeDe = {
   tea: {
@@ -10,6 +11,7 @@ export const lifeDe = {
     steepCold: '{a}–{b} Std. kalt',
     steepColdOne: 'ca. {a} Std. auf Eis',
     origin: {
+      ...ferneOriginsDe,
       honey_white: 'Die „weiße Pfingstrose“ aus Fujian: junge Knospen mit zwei Blättern, sanft und honigsüß.',
       mint_morning: 'In Marokko wird grüner Gunpowder-Tee mit frischer Nana-Minze aus großer Höhe in die Gläser gegossen, damit er schäumt.',
       lemon_sun: '„Silberne Nadeln“: nur die flaumigen Knospen, im Frühling in Fuding von Hand gepflückt.',

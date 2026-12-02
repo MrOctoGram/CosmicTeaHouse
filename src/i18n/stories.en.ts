@@ -1,8 +1,10 @@
 // Regulars' stories (English). Same structure as stories.de.ts.
 import type { SpeciesId } from '../game/data';
 import type { Finale, StoryChapter } from './stories.de';
+import { ferneStoriesEn } from './ferne.en';
 
 export const storiesEn: Record<SpeciesId, StoryChapter[]> = {
+  ...ferneStoriesEn,
   crew: [
     {
       title: 'The Last Shift',

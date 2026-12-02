@@ -2,6 +2,7 @@
 // Sprecher: Spezies-IDs (der jeweilige Stammgast), 'bitter' (Käpt’n Bitterblatt), 'opa' (Opa Oolong, aus dem Buch),
 // 'kruemel' (Schiffsjunge der Schwarzen Kanne) und 'narr' (Erzähltext ohne Sprecher).
 import type { SpeciesId } from '../game/data';
+import { ferneQuestsDe, ferneChatsDe } from './ferne.de';
 
 export type Speaker = SpeciesId | 'bitter' | 'opa' | 'kruemel' | 'narr';
 export interface Line { who: Speaker; text: string }
@@ -214,6 +215,7 @@ export const storyDe = {
     },
   ] as MainChapter[],
   quests: {
+    ...ferneQuestsDe,
     crew1: {
       title: 'Laternenfische',
       goal: 'Fange {n} Fische beim Sternenangeln.',
@@ -289,6 +291,7 @@ export const storyDe = {
     },
   } as Record<string, QuestText>,
   chats: {
+    ...ferneChatsDe,
     crew: [
       { line: 'Weißt du, was ich an Schichtende am liebsten mag? Die erste Tasse danach.', choices: [{ label: '„Und die zweite?“', reply: 'Die zweite trinke ich langsam. Die ist für mich, nicht für die Müdigkeit.' }, { label: '„Ich mach dir gleich eine.“', reply: 'Du kennst mich zu gut. Mit Honig, bitte.' }] },
       { line: 'Auf der Station hört man nachts die Rohre singen. Hier hört man nur die Kanne summen.', choices: [{ label: '„Was ist schöner?“', reply: 'Die Kanne. Aber sag das nicht den Rohren.' }, { label: '„Die Kanne summt?“', reply: 'Hör mal genau hin, wenn alle gegangen sind.' }] },
