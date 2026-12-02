@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.36.0',
+        date: '01.12.2026',
+        title: 'Tidied up after the UX review',
+        items: [
+          'Calm start: before your first coin no pop-ups cover the teapot, the teapot doesn\'t say anything out of context and no red dot lights up for no reason.',
+          'Intro cards are compact on phones, tap to read the rest. Duplicate explanations in Talents, Pantry and Tea Cellar are gone.',
+          'PC: the production rate at the top is no longer cut off, and the tea kitchen and greenhouse fit on short screens with their buttons.',
+          'Minigame intros on PC are a calm card with a big start button. Settings sit in a tidy grid.',
+          'The More menu closes when a window opens. Empty orders tell you when the next wish arrives. Small counters are bigger and easier to read.',
+        ],
+      },
+      {
         version: '1.35.0',
         date: '01.12.2026',
         title: 'All the way to the enormous station',

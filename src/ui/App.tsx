@@ -101,6 +101,9 @@ function MoreMenu() {
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
   }, [open]);
   const pick = (fn: () => void) => () => { setOpen(false); fn(); };
+  // Öffnet sich ein Fenster (z. B. per Tastenkürzel), schließt das Menü, statt dahinter offen zu bleiben.
+  const modalOpen = ui.modal.kind !== 'none';
+  useEffect(() => { if (modalOpen && open) setOpen(false); }, [modalOpen]);
   return (
     <div class="more" ref={ref}>
       <button type="button" class="icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label={L.topbar.more} title={L.topbar.more} onClick={() => setOpen(!open)}>

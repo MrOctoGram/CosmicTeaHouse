@@ -369,6 +369,8 @@ export const v1En: typeof v1De = {
     served: '{name} is overjoyed! +{c}',
     newToast: '{name} has a wish.',
     none: 'Nobody has a special wish right now.',
+    noneNext: 'Guests make a wish every few minutes while the shop is open. The next one should come in about {t}.',
+    noneSoon: 'Guests make a wish every few minutes while the shop is open. Someone will speak up any moment now.',
     later: 'Decline',
     bubble: 'Wish from {name}',
   },

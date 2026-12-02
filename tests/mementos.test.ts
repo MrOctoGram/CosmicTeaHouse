@@ -6,6 +6,10 @@ describe('v1.18 Erinnerungen', () => {
   it('Geschenke kommen mit den Kapiteln, Fotos mit besonderen Momenten', () => {
     const s = newGame(0);
     newMementos(s);
+    // v1.36: Das erste Foto kommt erst mit der ersten Münze, damit der Start ruhig bleibt.
+    expect(hasMemento(s, 'photo:arrive_crew')).toBe(false);
+    s.totalEarned = 1;
+    newMementos(s);
     expect(hasMemento(s, 'photo:arrive_crew')).toBe(true);
     expect(hasMemento(s, 'gift:crew:0')).toBe(false);
     s.readChapters.crew = 2;
@@ -21,6 +25,7 @@ describe('v1.18 Erinnerungen', () => {
 
   it('neue Stücke melden sich als Ereignis und wandern bis drei von selbst auf die Leiste', () => {
     const s = newGame(0);
+    s.totalEarned = 1;
     const ev = tick(s, 1, () => 0.5);
     expect(ev.some((e) => e.type === 'memento' && e.id === 'photo:arrive_crew')).toBe(true);
     s.readChapters.crew = 3;

@@ -46,7 +46,7 @@ export const MEMENTOS: MementoDef[] = [
     id: `gift:${sp.id}:${i}`, kind: 'gift', species: sp.id, gift: g,
     check: (s) => s.readChapters[sp.id] >= Math.min(STORY_CHAPTERS, i + 1),
   }))),
-  ...SPECIES.map((sp): MementoDef => ({ id: `photo:arrive_${sp.id}`, kind: 'photo', species: sp.id, photo: `arrive_${sp.id}`, check: (s) => hasArrived(s, sp.id) })),
+  ...SPECIES.map((sp): MementoDef => ({ id: `photo:arrive_${sp.id}`, kind: 'photo', species: sp.id, photo: `arrive_${sp.id}`, check: (s) => hasArrived(s, sp.id) && s.totalEarned > 0 })),
   { id: 'photo:garden', kind: 'photo', photo: 'garden', check: (s) => s.garden.rounds >= 1 },
   { id: 'photo:fish', kind: 'photo', photo: 'fish', check: (s) => Object.keys(s.fishing.caught).length >= 1 },
   { id: 'photo:cookie', kind: 'photo', photo: 'cookie', check: (s) => s.bakery.rounds >= 1 },

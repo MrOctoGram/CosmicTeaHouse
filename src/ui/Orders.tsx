@@ -79,11 +79,15 @@ function OrderCard({ o }: { o: Order }) {
 }
 
 export function OrdersModal() {
-  const { L } = useL();
+  const { L, fill } = useL();
   const list = game.orders.list;
+  const wait = Math.max(0, game.orders.nextAt - game.time);
   return (
     <Modal title={L.v1.orders.title} dock>
-      {list.length === 0 ? <p class="muted">{L.v1.orders.none}</p> : (
+      {list.length === 0 ? (<>
+        <p class="muted">{L.v1.orders.none}</p>
+        <p class="small-text">{wait > 5 ? fill(L.v1.orders.noneNext, { t: clock(wait) }) : L.v1.orders.noneSoon}</p>
+      </>) : (
         <ul class="order-list">{list.map((o) => <OrderCard key={o.id} o={o} />)}</ul>
       )}
     </Modal>

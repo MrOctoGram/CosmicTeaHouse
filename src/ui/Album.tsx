@@ -32,6 +32,8 @@ export function AlbumModal({ tab: initial, id }: { tab?: Tab; id?: string }) {
   const counts = collectionCounts();
   // Ohne Wunsch-Reiter öffnet die Sammlung dort, wo es Neues gibt.
   const [tab, setTab] = useState<Tab>(initial ?? (ALBUM_KEYS.find((k) => newIn(k, counts) > 0) as Tab | undefined) ?? 'guests');
+  // Neuer Wunsch-Reiter bei schon offener Sammlung (z. B. aus einem Hinweis): dorthin wechseln.
+  useEffect(() => { if (initial) setTab(initial); }, [initial]);
   // Der offene Reiter gilt als gesehen (auch wenn währenddessen Neues dazukommt).
   useEffect(() => { if (!isBook(tab)) markSeen(tab); }, [tab, counts[tab][0]]);
   const news = albumNews(counts);

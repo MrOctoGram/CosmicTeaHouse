@@ -1,5 +1,5 @@
 // Laden gestalten (innen, außen, Musik) und die Außenansicht. Rein kosmetisch, gilt sofort.
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { SPECIES } from '../game/data';
 import {
   AWNING_COLORS, COUNTER_COLORS, CURTAIN_STYLES, RUNNER_STYLES, DEFAULT_SHOP, FACADE_COLORS, MUSIC_TRACKS, MusicTrack, OUTSIDE_DECOR, OutsideDecor,
@@ -106,6 +106,7 @@ function arrivedGuests() {
 export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'music' }) {
   const { L } = useL();
   const [tab, setTab] = useState<'inside' | 'outside' | 'music'>(initial ?? 'inside');
+  useEffect(() => { if (initial) setTab(initial); }, [initial]);
   const s = game.shop;
   const apply = (change: Partial<ShopStyle>) => {
     if (setShop(game, { ...s, ...change })) {

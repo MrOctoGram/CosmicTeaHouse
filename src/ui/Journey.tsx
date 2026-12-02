@@ -1,5 +1,5 @@
 // Sternenreise (Prestige): aufbrechen in einen neuen Sektor, Reisetagebuch mit Vorteilen, Sektoren und Souvenirs.
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import {
   grandGoal, JOURNEY_UNLOCK, JourneyKeep, MARK_BONUS, PERKS, PERK_BRANCHES, SECTORS, SOUVENIRS, SectorId, TREASURE_BONUS, buyPerk,
   buyTreasure, embark, hasPerk, journeyAvailable, journeyMarks, journeyMultiplier, lifetimeTotal, marksForLifetime, nextMarkIn, perkOpen,
@@ -215,6 +215,7 @@ function MapTab() {
 export function JourneyModal({ tab: start }: { tab?: 'go' | 'book' | 'map' | 'far' }) {
   const { L, fill, pct } = useL();
   const [tab, setTab] = useState<'go' | 'book' | 'map' | 'far'>(start ?? 'go');
+  useEffect(() => { if (start) setTab(start); }, [start]);
   const j = game.journey;
   return (
     <Modal title={L.journey.title} wide>
