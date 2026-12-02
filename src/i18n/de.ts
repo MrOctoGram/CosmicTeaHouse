@@ -21,6 +21,7 @@ import { komfortDe } from './komfort.de';
 import { rueckDe } from './rueck.de';
 import { zugangDe } from './zugang.de';
 import { eggsDe } from './eggs.de';
+import { houseDe } from './house.de';
 import { albumDe } from './album.de';
 import { kellerDe } from './keller.de';
 import { festeDe } from './feste.de';
@@ -59,10 +60,11 @@ export const de = {
   rueck: rueckDe,
   zugang: zugangDe,
   eggs: eggsDe,
+  house: houseDe,
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.33.0',
+    version: 'Prototyp v1.34.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',

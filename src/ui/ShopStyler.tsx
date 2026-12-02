@@ -138,7 +138,7 @@ export function ShopStyler({ tab: initial }: { tab?: 'inside' | 'outside' | 'mus
       <div class="styler">
         <div class="styler-preview">
           {tab === 'outside'
-            ? <OutsideView shop={s} name={s.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} />
+            ? <OutsideView house={game.house ?? 1} shop={s} name={s.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} />
             : <InsidePreview shop={s} />}
         </div>
         <div class="styler-options">
@@ -190,7 +190,7 @@ export function OutsideModal() {
     <Modal title={L.shop.outsideTitle} wide>
       <p class="muted">{L.shop.outsideIntro}</p>
       <div class={`outside-frame ${settings.reduceMotion ? 'calm' : ''}`}>
-        <OutsideView shop={game.shop} name={game.shop.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} weeds={weedsAvailable(game)} />
+        <OutsideView house={game.house ?? 1} shop={game.shop} name={game.shop.signText?.trim() || L.meta.title} guests={arrivedGuests()} buildings={game.buildings} teapot={<Teapot look={game.teapot} width="200" height="200" />} weeds={weedsAvailable(game)} />
       </div>
       <div class="modal-actions">
         {weedsUnlocked(game) && (weedsAvailable(game)

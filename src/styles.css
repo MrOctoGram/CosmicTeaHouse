@@ -2836,3 +2836,30 @@ kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6
 .egg-say { z-index: 12; max-width: min(260px, 70%); }
 .egg-mouse { animation: egg-peek 0.4s ease-out; }
 @keyframes egg-peek { from { transform: translateY(10px); } }
+
+/* ---------- v1.33 Teehaus-Ausbau: herauszoomen, Welt drumherum, wuselige Gäste ---------- */
+.house-world { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.house-core { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scale(var(--hz-inv, 1)); transition: transform 1.6s cubic-bezier(.2, .8, .2, 1); }
+.house-core.st1 { transform: none; }
+/* Sprech- und Denkblasen behalten ihre Lesegröße, auch wenn der Raum kleiner wird. */
+.house-core:not(.st1) :is(.speech, .pot-mind, .pop) { zoom: var(--hz, 1); }
+.house-crowd { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hc-guest { position: absolute; aspect-ratio: 200 / 230; transform: translateY(-100%); }
+.hc-art { width: 100%; height: 100%; animation: bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.hc-guest.walk { animation: hc-stroll 16s ease-in-out infinite alternate; }
+@keyframes hc-stroll { from { transform: translate(-60%, -100%); } to { transform: translate(60%, -100%); } }
+.house-crowd.calm .hc-guest, .house-crowd.calm .hc-art, .calm .house-crowd .hc-guest, .calm .house-crowd .hc-art { animation: none; }
+.house-world .hw-glow { animation: twinkle 4s ease-in-out infinite; }
+.house-world.calm * { animation: none !important; }
+.room-inner > .house-core { z-index: 1; }
+.house-card { border: 3px dashed var(--line); border-radius: 16px; padding: 10px 14px 12px; margin: 4px 0 12px; display: grid; gap: 6px; background: var(--paper); }
+.house-card.ready { border-style: solid; background: var(--hi); box-shadow: 3px 3px 0 var(--drop); }
+.house-card p { margin: 0; }
+.house-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.house-head h3 { margin: 0; font-family: Fredoka, sans-serif; font-size: 18px; }
+.house-steps { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.house-steps li { flex: 1; height: 8px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); }
+.house-steps li.done { background: var(--amber); }
+.house-steps li.next { background: repeating-linear-gradient(45deg, var(--amber) 0 4px, var(--card) 4px 8px); }
+.house-buy { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ov-beacon { animation: twinkle 1.6s ease-in-out infinite; } .calm .ov-beacon { animation: none; }

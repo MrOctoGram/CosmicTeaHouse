@@ -236,6 +236,8 @@ export interface GameState {
   cupsGame: { readyAt: number; best: number; rounds: number };
   greenhouse: GreenhouseState;
   kitchen: KitchenState;
+  /** v1.33 Teehaus-Ausbau: Größe des ganzen Teehauses (1 = ein Raum … 10 = riesige Station). */
+  house: number;
   /** Rein kosmetisch: ausgeblendete Einrichtung, gewählte Varianten. Boni gelten unabhängig davon. */
   shopDecor: ShopDecorState;
   /** Sternenreise (Prestige): bleibt über alle Reisen erhalten. */
@@ -368,6 +370,7 @@ export function newGame(now = Date.now()): GameState {
     cupsGame: { readyAt: 0, best: 0, rounds: 0 },
     greenhouse: { level: 1, frame: 0, decor: ['path'] },
     kitchen: { level: 1, tiles: 0, decor: ['tins'] },
+    house: 1,
     shopDecor: { hidden: [], variant: {} },
     journey: newJourney(),
     weedGame: { readyAt: 0, best: 0, rounds: 0 },
@@ -920,7 +923,7 @@ export function buffClickMult(s: GameState): number {
 
 /** Alle dauerhaften Multiplikatoren außer den Gebäuden selbst. */
 export function globalMultiplier(s: GameState): number {
-  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s) * steepMultiplier(s) * masterMult(s, 'starleaf') * treasureMult(s, 'home');
+  return menuMultiplier(s) * recipeBookMultiplier(s) * criticMultiplier(s) * decorMultiplier(s) * achievementMultiplier(s) * pebbleMultiplier(s) * journeyMultiplier(s) * cookieProdMult(s) * scentMultiplier(s) * pairingMultiplier(s) * talentProdMult(s) * cellarMultiplier(s) * dexMultiplier(s) * contestMultiplier(s) * festProdMult() * atlasMultiplier(s) * steepMultiplier(s) * masterMult(s, 'starleaf') * treasureMult(s, 'home') * houseMultiplier(s);
 }
 
 function upgradeSum(s: GameState, kind: string): number {
@@ -1405,6 +1408,7 @@ export function deserialize(json: string): GameState {
     cupsGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.cupsGame ?? {}) },
     greenhouse: { level: 1, frame: 0, decor: ['path'], ...(raw.greenhouse ?? {}) },
     kitchen: { level: 1, tiles: 0, decor: ['tins'], ...(raw.kitchen ?? {}) },
+    house: typeof raw.house === 'number' ? Math.max(1, Math.min(HOUSE_MAX, Math.floor(raw.house))) : 1,
     shopDecor: { hidden: [...(raw.shopDecor?.hidden ?? [])], variant: { ...(raw.shopDecor?.variant ?? {}) } },
     journey: { ...newJourney(), ...(raw.journey ?? {}), keep: { ...newJourney().keep, ...(raw.journey?.keep ?? {}) }, auto: { ...newJourney().auto, ...(raw.journey?.auto ?? {}) } },
     weedGame: { readyAt: 0, best: 0, rounds: 0, ...(raw.weedGame ?? {}) },
@@ -2206,7 +2210,7 @@ export function chooseStory(s: GameState, species: SpeciesId, chapter: number, c
 
 export interface AchievementDef { id: string; check: (s: GameState) => boolean }
 
-const totalBuildings = (s: GameState) => Object.values(s.buildings).reduce((a, b) => a + b, 0);
+export const totalBuildings = (s: GameState) => Object.values(s.buildings).reduce((a, b) => a + b, 0);
 const readTotal = (s: GameState) => Object.values(s.readChapters).reduce((a, b) => a + b, 0);
 
 export const ACHIEVEMENTS: AchievementDef[] = [
@@ -2937,4 +2941,37 @@ function tickStory(s: GameState, rng: Rng, visible: boolean, events: GameEvent[]
       events.push({ type: 'chat', species: sp });
     }
   }
+}
+
+// ---------- v1.33 Teehaus-Ausbau: das ganze Teehaus wächst in zehn Stufen ----------
+/** Kosten je Stufe (Index = Stufe - 1). Stufe 1 hat man von Anfang an. */
+export const HOUSE_COSTS = [0, 250_000, 25_000_000, 2_500_000_000, 250e9, 25e12, 2.5e15, 250e15, 25e18, 2.5e21];
+/** Wie viele Gebäude insgesamt stehen müssen, bevor die Stufe möglich ist. */
+export const HOUSE_NEEDS = [0, 25, 80, 160, 260, 380, 520, 680, 860, 1060];
+export const HOUSE_MAX = HOUSE_COSTS.length;
+/** Bis hierher gibt es schon Bilder (Teil 1: Stufen 1–4). */
+export const HOUSE_BUILT = 4;
+
+/** Jede Ausbaustufe über der ersten: +5 % Produktion. */
+export function houseMultiplier(s: GameState): number {
+  return 1 + 0.05 * (Math.max(1, s.house ?? 1) - 1);
+}
+
+export function houseNext(s: GameState): { stage: number; cost: number; need: number } | null {
+  const cur = s.house ?? 1;
+  if (cur >= Math.min(HOUSE_MAX, HOUSE_BUILT)) return null;
+  return { stage: cur + 1, cost: HOUSE_COSTS[cur], need: HOUSE_NEEDS[cur] };
+}
+
+export function canBuildHouse(s: GameState): boolean {
+  const n = houseNext(s);
+  return !!n && totalBuildings(s) >= n.need && s.coins >= n.cost;
+}
+
+export function buildHouse(s: GameState): boolean {
+  const n = houseNext(s);
+  if (!n || !canBuildHouse(s)) return false;
+  s.coins -= n.cost;
+  s.house = n.stage;
+  return true;
 }

@@ -11,6 +11,18 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.34.0',
+        date: '01.12.2026',
+        title: 'The tea house grows',
+        items: [
+          'New: expand the tea house. In ten stages your single room grows into an enormous station. The first four are here: side rooms, gallery, glass roof.',
+          'With every stage the view zooms out a little. The old shop gets smaller and new areas full of guests appear around it.',
+          'The tea kitchen and greenhouse grow too: pantry, chef robot, hanging gardens, glass dome.',
+          'You can see it from outside as well: side wings, an upper storey, a dome and a landing pad.',
+          'Every expansion stage gives +5% production.',
+        ],
+      },
+      {
         version: '1.33.0',
         date: '01.12.2026',
         title: 'Faraway Guests',

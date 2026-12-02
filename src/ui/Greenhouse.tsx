@@ -294,7 +294,7 @@ export function GreenhouseScene() {
   const blooms = bloomingPots(game, Date.now());
   return (
     <section class={`card greenhouse ${settings.reduceMotion ? 'calm' : ''}`} aria-label={L.green.title}>
-      <RoomStage light={life.light} pages={L.life.rooms.pagesGreen}
+      <RoomStage place="greenhouse" stage={game.house ?? 1} light={life.light} pages={L.life.rooms.pagesGreen}
         art={<><GreenhouseArt level={g.level} frame={g.frame} decor={g.decor} gardens={game.buildings.garden} calm={settings.reduceMotion} life={life} /><RoomEggArt id="gnome" /></>}
         pets={[...(g.level >= 2 ? [{ x: 400, y: 318, w: 260, h: 80, label: L.life.rooms.snail, lines: life.weather === 'rain' ? [L.life.rooms.snailRain, ...L.life.rooms.snailLines] : L.life.rooms.snailLines, onPoke: () => { recordEarl(game, life.weather === 'rain'); notify(); } }] : []), { x: 250, y: 288, w: 56, h: 66, label: L.eggs.gnome.label, lines: L.eggs.gnome.lines, egg: 'gnome' as const }]} />
       <div class="gh-panel">
