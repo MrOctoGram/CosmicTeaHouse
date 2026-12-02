@@ -26,7 +26,7 @@ export const festDe = {
   prep: {
     title: 'Einladungen zum Großen Fest',
     intro: 'Ada hat in Opas Rezeptbuch eine leere Seite gefunden. Darüber steht nur: »Für das große Fest.« Ihr Vorschlag: Wenn das Teehaus zum Großen Teehaus der Galaxis wird, feiern wir. Mit allen.',
-    note: 'Gefeiert wird bei 2.000 Reisemarken, so oder so mit allen. Wer vorher zusagt, hält eine eigene Rede und bringt ein Geschenk mit. Spätere Zusagen kommen per Post.',
+    note: 'Gefeiert wird bei 4.000 Reisemarken, so oder so mit allen. Wer vorher zusagt, hält eine eigene Rede und bringt ein Geschenk mit. Spätere Zusagen kommen per Post.',
     progress: '{n} von {total}',
     accepted: 'Zugesagt',
     open: 'Eingeladen',

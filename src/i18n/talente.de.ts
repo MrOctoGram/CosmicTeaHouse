@@ -39,7 +39,7 @@ export const talenteDe = {
     bakery: 'Backschichten (alle 4)',
     missions: 'Gewonnene Kampagnen-Einsätze',
     pirateWins: 'Siege gegen die Piraten (alle 3)',
-    endless: 'Endlosmodus (alle 5 Wellen)',
+    endless: 'Endlosmodus (alle 4 Wellen)',
   },
   toolsTitle: 'Werkzeuge aus der Meisterschaft',
   toolsHint: 'Diese Talente verdienst du direkt im Minispiel: Jede Meisterschaftsstufe schaltet ein Werkzeug frei und bringt einen Talentpunkt.',

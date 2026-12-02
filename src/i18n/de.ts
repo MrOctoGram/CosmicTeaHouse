@@ -64,7 +64,7 @@ export const de = {
   meta: {
     title: 'Orbit & Oolong',
     tagline: 'Ein gemütlicher Teeladen am Rand der Galaxie',
-    version: 'Prototyp v1.36.0',
+    version: 'Prototyp v1.37.0',
   },
   ui: {
     updateReady: 'Eine neue Version ist da.',
@@ -187,7 +187,7 @@ export const de = {
     favor: 'Gunst {n}',
     regular: 'Stammgast',
     goalTitle: 'Das Sternenfest',
-    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Das Sternenfest ist geschafft, danke fürs Spielen! Dein nächstes großes Ziel: das Große Teehaus der Galaxis. Brich mit der Sternenreise in neue Sektoren auf und sammle 2.000 Reisemarken.',
+    goalText: 'Am Horizont tauchen die ersten Krr’Tak auf … Das Sternenfest ist geschafft, danke fürs Spielen! Dein nächstes großes Ziel: das Große Teehaus der Galaxis. Brich mit der Sternenreise in neue Sektoren auf und sammle 4.000 Reisemarken.',
     debug: 'Debug',
     speed: 'Tempo',
     debugCoins: '+1 h Produktion',
