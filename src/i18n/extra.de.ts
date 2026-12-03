@@ -10,6 +10,17 @@ export const extraDe = {
     close: 'Los geht’s',
     entries: [
       {
+        version: '1.37.1',
+        date: '03.12.2026',
+        title: 'Piratenabwehr auf dem Handy',
+        items: [
+          'Bauplätze reagieren erst beim Loslassen des Fingers. Auf Android landete der Tipp vorher manchmal auf dem Menü, das sich gerade öffnete: Das Bauen brach ab oder ein Turm wurde abgebaut.',
+          'Das Baumenü verdeckt den angetippten Bauplatz nicht mehr, egal wo er auf der Karte liegt.',
+          'Abbauen braucht jetzt einen zweiten Tipp zur Bestätigung.',
+          'Weniger Flackern: Bildschirmwackeln, Alarmrand, Pause-Abdunklung und Dampfwolken laufen jetzt ruhiger und schonender für das Handy.',
+        ],
+      },
+      {
         version: '1.37.0',
         date: '01.12.2026',
         title: 'Länger Freude am Weg',

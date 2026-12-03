@@ -11,6 +11,17 @@ export const extraEn: typeof extraDe = {
     close: 'Let’s go',
     entries: [
       {
+        version: '1.37.1',
+        date: '03.12.2026',
+        title: 'Pirate defence on phones',
+        items: [
+          'Build spots now react when you lift your finger. On Android, the tap sometimes landed on the menu that was just opening, which cancelled the build or dismantled a tower.',
+          'The build menu no longer covers the spot you tapped, wherever it sits on the map.',
+          'Dismantling now needs a second tap to confirm.',
+          'Less flicker: screen shake, the alarm border, the pause dimming and steam clouds now run more smoothly and are easier on phones.',
+        ],
+      },
+      {
         version: '1.37.0',
         date: '01.12.2026',
         title: 'More road to enjoy',

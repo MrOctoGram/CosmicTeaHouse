@@ -230,6 +230,7 @@ export const v1De = {
     upgrade: 'Verbessern (🍃 {c})',
     branchPick: 'Ausbaupfad wählen (🍃 {c}):',
     sell: 'Abbauen (+{c})',
+    sellConfirm: 'Wirklich abbauen? (+{c})',
     maxed: 'Voll ausgebaut',
     cancel: 'Schließen',
     speed: 'Tempo',

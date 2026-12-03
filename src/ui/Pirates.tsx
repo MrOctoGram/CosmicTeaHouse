@@ -9,7 +9,7 @@ import {
   COZY_SHIELDS, ENEMIES, EnemyKind, LH, LW, MAPS, MAP_IDS, MISSIONS, MapDef, MapId, Mod, RAID_LEAVES, SHIELDS, Sim, SimEvent, Stats, TOWERS, TOWER_KINDS,
   TowerKind, Wave, baseStats, buildCost, upCost, buildTower, dps, enemiesIn, enemyPos, liveStats, newSim, posAt, raidWaves, sellTower, sellValue, step, upgradeTower, visible,
 } from '../game/pirates';
-import { game, notify } from '../store';
+import { game, notify, settings } from '../store';
 import { buzz, play, setMood, setMoodLevel, unlockAudio } from '../audio';
 import { Modal } from './Modal';
 import { useFrame } from './frames';
@@ -406,6 +406,10 @@ export function PiratesGame() {
   const [bpick, setBpick] = useState<0 | 1 | null>(null);
   const [ranges, setRanges] = useState(false);
   const [paused, setPaused] = useState(false);
+  // Abbauen braucht einen zweiten Tipp, damit kein Turm aus Versehen verschwindet.
+  const [sellArm, setSellArm] = useState<number | null>(null);
+  // Dampfwolken blenden weich ein und aus statt bei jedem Schiff am Rand der Reichweite zu springen.
+  const clouds = useRef(new Map<number, number>());
   const [result, setResult] = useState<Result | null>(null);
   const [portrait] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.1);
   const done = pirateCampaignDone(game);
@@ -474,6 +478,13 @@ export function PiratesGame() {
 
   useFrame((real) => {
     for (let k = 0; k < s.speed; k++) step(s, real, onEvent);
+    for (const t of s.towers) {
+      const [x, y] = map.pads[t.pad];
+      const r = liveStats(s, t).range;
+      const on = t.kind === 'steam' && t.stun <= 0 && s.enemies.some((e) => { const [ex, ey] = enemyPos(s, e); return Math.hypot(ex - x, ey - y) <= r; });
+      const cur = clouds.current.get(t.pad) ?? 0;
+      clouds.current.set(t.pad, Math.max(0, Math.min(1, cur + (on ? real * 5 : -real * 2.5))));
+    }
     force((n) => n + 1);
   }, phase === 'play' && !paused, 0.1);
 
@@ -488,7 +499,7 @@ export function PiratesGame() {
     setPhase('play');
   };
 
-  const openMenu = (i: number | null) => { setMenu(i); setPick(null); setBpick(null); };
+  const openMenu = (i: number | null) => { setMenu(i); setPick(null); setBpick(null); setSellArm(null); };
   const closeMenu = () => openMenu(null);
   const build = (pad: number, kind: TowerKind) => {
     if (!buildTower(s, pad, kind)) return;
@@ -500,12 +511,15 @@ export function PiratesGame() {
     const t = s.towers.find((x) => x.pad === pad);
     if (!t || !upgradeTower(s, t, branch)) return;
     setBpick(null);
+    setSellArm(null);
     play('upgrade');
     if (t.lvl >= 3) closeMenu();
   };
   const sell = (pad: number) => {
     const t = s.towers.find((x) => x.pad === pad);
     if (!t) return;
+    if (sellArm !== pad) { setSellArm(pad); play('page'); return; }
+    clouds.current.delete(pad);
     sellTower(s, t);
     closeMenu();
     play('page');
@@ -522,6 +536,13 @@ export function PiratesGame() {
   const introSetup = setup(done ? { kind: 'raid' } : { kind: 'mission', idx: nextMission });
   // Bauplatz-Menü dockt an der gegenüberliegenden Seite an, damit Bauplatz und Reichweite sichtbar bleiben.
   const dock = portrait ? (menuPos[1] / VH > 0.5 ? 'top' : 'bottom') : (menuPos[0] / VW > 0.5 ? 'left' : 'right');
+  // Platz bis zum Bauplatz (in % der Bühne): Das Menü darf den angetippten Turm nie überdecken,
+  // sonst landet der Tipp auf Android auf einem Menüknopf (Bauen abgebrochen, Turm abgebaut).
+  const PAD_R = 40;
+  const room = dock === 'top' ? (menuPos[1] - PAD_R) / VH : dock === 'bottom' ? (VH - menuPos[1] - PAD_R) / VH : dock === 'left' ? (menuPos[0] - PAD_R) / VW : (VW - menuPos[0] - PAD_R) / VW;
+  // Bildschirmwackeln als SVG-Verschiebung statt CSS-Animation auf der Bühne (die flackerte auf Android).
+  const shakeT = s.shake > 0 && !paused && !settings.reduceMotion ? s.shake : 0;
+  const shakeAt = shakeT ? `translate(${Math.round(Math.sin(shakeT * 55) * 3)} ${Math.round(Math.cos(shakeT * 47) * 2)})` : undefined;
 
   // Vorschau: aktuelle und künftige Reichweite am gewählten Bauplatz.
   const preview: { r: number; now?: number; color: string } | null = (() => {
@@ -637,9 +658,10 @@ export function PiratesGame() {
               <button type="button" class="td-speed td-pause" aria-pressed={paused} aria-keyshortcuts="Space P" title={T.pauseKey} onClick={() => togglePause()}>{paused ? `▶ ${T.resume}` : `❚❚ ${T.pause}`}</button>
               <button type="button" class="td-speed" aria-pressed={s.speed === 2} onClick={() => { s.speed = s.speed === 1 ? 2 : 1; force((n) => n + 1); }}>{T.speed} ×{s.speed}</button>
             </div>
-            <div class={`td-stage ${portrait ? 'portrait' : ''} ${paused ? 'paused' : ''} ${s.shake > 0 && !paused ? 'shake' : ''} ${s.shields <= 3 ? 'critical' : ''}`}>
-              <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMenu(); }}>
+            <div class={`td-stage ${portrait ? 'portrait' : ''} ${paused ? 'paused' : ''} ${s.shields <= 3 ? 'critical' : ''}`}>
+              <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" onClick={(e) => { if (e.target === e.currentTarget) closeMenu(); }}>
                 <Defs />
+                <g transform={shakeAt}>
                 <g transform={rot} pointer-events="none"><Backdrop map={map} fog={s.mod === 'fog'} /></g>
                 <g transform={`translate(${house[0]} ${house[1]})`} pointer-events="none"><HouseArt shields={s.shields} max={s.max} /></g>
                 {ranges && s.towers.map((t) => {
@@ -651,10 +673,10 @@ export function PiratesGame() {
                   const t = s.towers.find((tw) => tw.pad === i);
                   const r = t ? liveStats(s, t).range : 0;
                   return (
-                    <g key={i} transform={`translate(${px} ${py})`} class="td-pad" onPointerDown={(e) => { e.stopPropagation(); openMenu(menu === i ? null : i); play('page'); }}>
+                    <g key={i} transform={`translate(${px} ${py})`} class="td-pad" onClick={(e) => { e.stopPropagation(); openMenu(menu === i ? null : i); play('page'); }}>
                       <Pad selected={menu === i} empty={!t} />
-                      {t && t.kind === 'steam' && t.stun <= 0 && s.enemies.some((e) => { const [ex, ey] = enemyPos(s, e); return Math.hypot(ex - x, ey - y) <= r; }) && (
-                        <g class="steam-cloud">
+                      {t && t.kind === 'steam' && (clouds.current.get(i) ?? 0) > 0.01 && (
+                        <g class="steam-cloud" opacity={clouds.current.get(i)}>
                           <circle r={r} fill={t.lvl >= 3 && t.branch === 1 ? '#FFB08A' : t.lvl >= 3 && t.branch === 0 ? '#BFE7FF' : '#FFFFFF'} fill-opacity="0.07" />
                           {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={Math.cos(k * 1.26) * r * 0.55} cy={Math.sin(k * 1.26) * r * 0.55} r="12" fill="#FFFFFF" fill-opacity="0.12" />)}
                         </g>
@@ -743,9 +765,10 @@ export function PiratesGame() {
                   );
                 })}
                 {s.floats.map((fl) => { const [x, y] = P(fl.x, fl.y); return <text key={fl.id} x={x} y={y - fl.t * 30} class={`td-float ${fl.tone ?? ''}`} opacity={1 - fl.t / 0.9}>{fl.text}</text>; })}
+                </g>
               </svg>
               {menu !== null && (
-                <div class={`td-menu card dock-${dock}`} onPointerDown={(e) => e.stopPropagation()}>
+                <div class={`td-menu card dock-${dock}`} style={{ '--room': `${Math.max(0, room * 100).toFixed(1)}%` }} onClick={(e) => e.stopPropagation()}>
                   {!menuTower && (<>
                     <strong class="td-title">{T.buildTitle}</strong>
                     <div class="td-grid">
@@ -789,7 +812,7 @@ export function PiratesGame() {
                         </>)}
                       </>)}
                       {menuTower.lvl >= 3 && <span class="muted small">{T.maxed}</span>}
-                      <button type="button" class="btn small ghost" onClick={() => sell(menu)}>{fill(T.sell, { c: sellValue(s, menuTower) })}</button>
+                      <button type="button" class={`btn small ${sellArm === menu ? 'danger' : 'ghost'}`} onClick={() => sell(menu)}>{fill(sellArm === menu ? T.sellConfirm : T.sell, { c: sellValue(s, menuTower) })}</button>
                     </>);
                   })()}
                   <button type="button" class="link-btn small" onClick={closeMenu}>{T.cancel}</button>
