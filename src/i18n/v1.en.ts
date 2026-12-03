@@ -231,6 +231,7 @@ export const v1En: typeof v1De = {
     upgrade: 'Upgrade (🍃 {c})',
     branchPick: 'Choose an upgrade path (🍃 {c}):',
     sell: 'Dismantle (+{c})',
+    sellConfirm: 'Really dismantle? (+{c})',
     maxed: 'Fully upgraded',
     cancel: 'Close',
     speed: 'Speed',
